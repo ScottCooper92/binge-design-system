@@ -176,7 +176,7 @@ class FieldCaret internal constructor(
  *
  * [answerGrace] is how long the field waits for the caller's value to catch up with an edit. Null, the default, waits [ANSWER_GRACE_FRAMES]
  * frames, so a caller that rejects an edit by leaving its value as it was sees the field revert at once. A caller whose echo lags by
- * seconds passes a time instead, and the field keeps what was typed for that long.
+ * seconds passes a time instead, and the field keeps what was typed for that long. A grace changed mid-wait restarts the wait with the new one.
  */
 @Composable
 @DesignSystemInternalApi
@@ -188,10 +188,9 @@ fun rememberFieldCaret(
     val caret = remember { FieldCaret(initial) }
     SideEffect { caret.settle(value) }
     val latest by rememberUpdatedState(value)
-    val latestGrace by rememberUpdatedState(answerGrace)
-    LaunchedEffect(caret.progress) {
+    LaunchedEffect(caret.progress, answerGrace) {
         if (caret.isWaiting) {
-            val grace = latestGrace
+            val grace = answerGrace
             if (grace == null) repeat(ANSWER_GRACE_FRAMES) { withFrameNanos { } } else delay(grace)
             caret.giveUp(latest)
         }

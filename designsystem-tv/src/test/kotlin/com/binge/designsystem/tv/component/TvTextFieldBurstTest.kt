@@ -39,12 +39,14 @@ class TvTextFieldBurstTest {
     val rule = createTakeDownKeyboardComposeRule()
 
     private var value by mutableStateOf("")
+    private var grace by mutableStateOf<Duration?>(null)
     private val reported = mutableListOf<String>()
 
     private fun show(initial: String = "", answerGrace: Duration? = null) {
         value = initial
+        grace = answerGrace
         rule.setContent {
-            BingeTvTheme { TvTextField(value = value, onValueChange = { reported += it }, label = NAME, answerGrace = answerGrace) }
+            BingeTvTheme { TvTextField(value = value, onValueChange = { reported += it }, label = NAME, answerGrace = grace) }
         }
         rule.waitForIdle()
         rule.onNode(hasContentDescription(NAME) and isFocusable() and !hasSetTextAction()).requestFocus()
@@ -126,7 +128,21 @@ class TvTextFieldBurstTest {
         assertEquals("gpu", shownText())
     }
 
+    @Test
+    fun `a grace changed while the field waits applies to that wait`() {
+        show("gpu", answerGrace = GRACE)
+        input().performTextInput("s")
+        rule.mainClock.advanceTimeBy(ECHO_LAG_MILLIS)
+        grace = LONGER_GRACE
+        rule.mainClock.advanceTimeBy(GRACE.inWholeMilliseconds)
+        assertEquals("gpus", shownText())
+
+        rule.mainClock.advanceTimeBy(LONGER_GRACE.inWholeMilliseconds)
+        assertEquals("gpu", shownText())
+    }
+
     private companion object {
+        val LONGER_GRACE = 10.seconds
         val GRACE = 3.seconds
         const val ECHO_LAG_MILLIS = 2_000L
         const val GRACE_FRAMES = 4
