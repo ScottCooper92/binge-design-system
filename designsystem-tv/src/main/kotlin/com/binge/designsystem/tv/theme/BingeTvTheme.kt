@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.tv.material3.ColorScheme
+import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import com.binge.designsystem.theme.DarkBingeColors
 import com.binge.designsystem.theme.LocalBingeColors
@@ -62,7 +63,10 @@ fun BingeTvTheme(
             colorScheme = colorScheme,
             shapes = BingeTvShapes,
             typography = BingeTvTypography,
-            content = content,
-        )
+        ) {
+            // tv-material's LocalContentColor is not the scheme's: outside a Surface a bare Text comes out near-black on a
+            // device. Setting it here means no app wraps a transparent Surface or colours each Text itself.
+            CompositionLocalProvider(LocalContentColor provides colorScheme.onSurface, content = content)
+        }
     }
 }
