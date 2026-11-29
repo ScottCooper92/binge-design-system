@@ -34,7 +34,7 @@ object TvLayoutAnchors {
     fun entry(key: String): String = "$PREFIX$key"
 
     /** The key for a page's hero entry, which its skeleton counterpart has to match. */
-    const val HERO_KEY: String = "hero"
+    const val HERO_KEY: String = "binge:hero"
 
     /** An immersive hub's copy band above its rows, which the hub's skeleton reserves. */
     const val HUB_COPY: String = "${PREFIX}hub-copy"

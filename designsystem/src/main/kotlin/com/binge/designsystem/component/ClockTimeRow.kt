@@ -1,7 +1,7 @@
 package com.binge.designsystem.component
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
@@ -53,7 +53,7 @@ fun ClockTimeRow(
         rows =
             listOf(
                 ListItem(
-                    icon = Icons.Outlined.Schedule,
+                    icon = Icons.Filled.Schedule,
                     label = label,
                     detail = clockTimeText(minutes, is24Hour, locale),
                     destination = ListItemDestination.Action,
