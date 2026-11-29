@@ -48,6 +48,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
@@ -59,6 +60,8 @@ import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.OnBackCompletedFallback
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
+import com.binge.designsystem.tv.focus.TV_FOCUS_SINK_TAG
+import com.binge.designsystem.tv.template.TvMessagePage
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -121,6 +124,20 @@ class TvTopBarScaffoldFocusTest {
     fun `back from the content lands on the selected tab`() {
         setBar()
         pressBack()
+        composeTestRule.onNodeWithContentDescription(MOVIES).assertIsFocused()
+    }
+
+    /** An action-less message page keeps a focus sink for Down to reach, and Up must give focus back to the bar, not trap it. */
+    @Test
+    fun `down from a tab onto an action-less message page, then up, returns to the tab`() {
+        setBar(messagePage = true)
+        composeTestRule.onNodeWithContentDescription(MOVIES).requestFocus()
+        composeTestRule.waitForIdle()
+
+        press(Key.DirectionDown)
+        composeTestRule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertIsFocused()
+
+        press(Key.DirectionUp)
         composeTestRule.onNodeWithContentDescription(MOVIES).assertIsFocused()
     }
 
@@ -600,6 +617,7 @@ class TvTopBarScaffoldFocusTest {
         signedIn: Boolean = false,
         remountContent: Boolean = false,
         behindBar: Boolean = false,
+        messagePage: Boolean = false,
     ) {
         signedInNow.value = signedIn
         val owner = object : NavigationEventDispatcherOwner {
@@ -651,6 +669,10 @@ class TvTopBarScaffoldFocusTest {
                         contentBehindBar = behindBar,
                     ) {
                         pageInset = LocalTvTopInset.current
+                        if (messagePage) {
+                            TvMessagePage(body = "Nothing here")
+                            return@TvTopBarScaffold
+                        }
                         key(if (remountContent) selectedKey else Unit) {
                             Box(Modifier.fillMaxSize().testTag(PAGE)) {
                                 Box(
