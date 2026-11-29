@@ -2,9 +2,6 @@ package com.binge.designsystem.tv.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -13,9 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
@@ -56,7 +51,9 @@ fun TvCompactButton(
     var focused by remember { mutableStateOf(initiallyFocused) }
     val palette = tvCompactButtonColors(style = style, enabled = enabled, isFocused = focused)
     val shape = MaterialTheme.shapes.small
-    Box(
+    TvButtonFrame(
+        contentColor = palette.content,
+        loading = loading,
         modifier = modifier
             .height(dimensionResource(TvR.dimen.tv_compact_button_height))
             .clip(shape)
@@ -66,36 +63,22 @@ fun TvCompactButton(
             .tvClickable(enabled = enabled, role = Role.Button, onFocusChanged = { focused = it }, onClick = { if (!loading) onClick() })
             .padding(horizontal = dimensionResource(TvR.dimen.tv_compact_button_padding_horizontal))
             .semantics { if (loading) progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
-        contentAlignment = Alignment.Center,
     ) {
-        Row(
-            modifier = if (loading) Modifier.alpha(0f) else Modifier,
-            horizontalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_button_icon_gap)),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            leadingIcon?.let {
-                Icon(
-                    imageVector = it,
-                    contentDescription = null,
-                    tint = palette.content,
-                    modifier = Modifier.size(dimensionResource(TvR.dimen.tv_button_icon)),
-                )
-            }
-            Text(
-                text = label,
-                style = MaterialTheme.typography.titleSmall,
-                color = palette.content,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+        leadingIcon?.let {
+            Icon(
+                imageVector = it,
+                contentDescription = null,
+                tint = palette.content,
+                modifier = Modifier.size(dimensionResource(TvR.dimen.tv_button_icon)),
             )
         }
-        if (loading) {
-            TvSpinner(
-                color = palette.content,
-                diameter = dimensionResource(TvR.dimen.tv_button_icon),
-                stroke = dimensionResource(TvR.dimen.tv_button_spinner_stroke),
-            )
-        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleSmall,
+            color = palette.content,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -125,7 +108,9 @@ fun TvCompactIconButton(
     var focused by remember { mutableStateOf(initiallyFocused) }
     val palette = tvCompactButtonColors(style = style, enabled = enabled, isFocused = focused)
     val shape = MaterialTheme.shapes.small
-    Box(
+    TvButtonFrame(
+        contentColor = palette.content,
+        loading = loading,
         modifier = modifier
             .size(dimensionResource(TvR.dimen.tv_compact_button_height))
             .clip(shape)
@@ -136,20 +121,12 @@ fun TvCompactIconButton(
                 contentDescription = label
                 if (loading) progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
             },
-        contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
             tint = palette.content,
-            modifier = Modifier.size(dimensionResource(TvR.dimen.tv_button_icon)).then(if (loading) Modifier.alpha(0f) else Modifier),
+            modifier = Modifier.size(dimensionResource(TvR.dimen.tv_button_icon)),
         )
-        if (loading) {
-            TvSpinner(
-                color = palette.content,
-                diameter = dimensionResource(TvR.dimen.tv_button_icon),
-                stroke = dimensionResource(TvR.dimen.tv_button_spinner_stroke),
-            )
-        }
     }
 }
