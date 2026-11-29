@@ -322,7 +322,7 @@ fun <T : Any> TvImmersiveGrid(
                                         .then(entryFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
                                         .then(tvPageArrival(hosting, entry, enabled = entryLoaded, key = queryKey)),
                                 contentPadding = cellPadding,
-                                verticalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_immersive_grid_row_gap)),
+                                verticalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_media_grid_row_gap)),
                                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_media_row_card_gap)),
                             ) {
                                 items(count = content.count, key = content.key) { index ->

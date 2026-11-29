@@ -164,7 +164,7 @@ private fun SkeletonRows(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth().wrapContentHeight(align = Alignment.Top, unbounded = true).padding(contentPadding),
-        verticalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_immersive_grid_row_gap)),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_media_grid_row_gap)),
     ) {
         repeat(GRID_SKELETON_ROWS) { row ->
             Row(
