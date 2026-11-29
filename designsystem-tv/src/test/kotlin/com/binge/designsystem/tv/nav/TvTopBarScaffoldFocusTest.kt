@@ -124,6 +124,22 @@ class TvTopBarScaffoldFocusTest {
         composeTestRule.onNodeWithContentDescription(MOVIES).assertIsFocused()
     }
 
+    /** Tabs too wide for the bar shrink, the widest first, and stay clear of the Settings button and inside the bar. */
+    @Test
+    fun `tabs that do not fit shrink to stay clear of the end button and inside the bar`() {
+        val labels = List(6) { "A rather long tab label number $it" }
+        setBar(tabLabels = labels)
+
+        val barWidth = composeTestRule.onRoot().getBoundsInRoot().width
+        val settingsLeft = composeTestRule.onNodeWithContentDescription(SETTINGS).getBoundsInRoot().left
+        labels.forEach { label ->
+            val bounds = composeTestRule.onNodeWithContentDescription(label).getBoundsInRoot()
+            assertTrue("$label starts inside the bar: ${bounds.left}", bounds.left >= 0.dp)
+            assertTrue("$label ends clear of Settings: ${bounds.right} vs $settingsLeft", bounds.right <= settingsLeft)
+            assertTrue("$label ends inside the bar: ${bounds.right} vs $barWidth", bounds.right <= barWidth)
+        }
+    }
+
     @Test
     fun `down from a tab reaches the content`() {
         setBar()
@@ -600,6 +616,7 @@ class TvTopBarScaffoldFocusTest {
         signedIn: Boolean = false,
         remountContent: Boolean = false,
         behindBar: Boolean = false,
+        tabLabels: List<String>? = null,
     ) {
         signedInNow.value = signedIn
         val owner = object : NavigationEventDispatcherOwner {
@@ -618,11 +635,12 @@ class TvTopBarScaffoldFocusTest {
                                 Icons.Filled.Person,
                                 displayName = if (signedInNow.value) "Glurt" else null,
                             ),
-                            items = listOf(
-                                TvNavItem(KEY_SEARCH, SEARCH, Icons.Filled.Search),
-                                TvNavItem(KEY_MOVIES, MOVIES, Icons.Filled.Movie),
-                                TvNavItem(KEY_TV, SHOWS, Icons.Filled.Tv),
-                            ),
+                            items = tabLabels?.mapIndexed { index, label -> TvNavItem("tab-$index", label, Icons.Filled.Movie) }
+                                ?: listOf(
+                                    TvNavItem(KEY_SEARCH, SEARCH, Icons.Filled.Search),
+                                    TvNavItem(KEY_MOVIES, MOVIES, Icons.Filled.Movie),
+                                    TvNavItem(KEY_TV, SHOWS, Icons.Filled.Tv),
+                                ),
                             footer = TvNavItem(KEY_SETTINGS, SETTINGS, Icons.Filled.Settings),
                         ),
                         selectedKey = selectedKey,
