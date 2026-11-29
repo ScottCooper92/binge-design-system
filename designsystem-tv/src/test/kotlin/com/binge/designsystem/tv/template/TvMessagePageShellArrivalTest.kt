@@ -29,11 +29,12 @@ class TvMessagePageShellArrivalTest {
         arrival: TvShellArrival,
         hosting: TvPageHosting,
         primary: ScreenAction? = null,
+        loading: Boolean = false,
     ) {
         rule.setContent {
             BingeTvTheme {
                 CompositionLocalProvider(LocalTvShellArrival provides arrival) {
-                    TvMessagePage(body = "Nothing here", hosting = hosting, primary = primary)
+                    TvMessagePage(body = "Nothing here", hosting = hosting, primary = primary, loading = loading)
                 }
             }
         }
@@ -63,6 +64,15 @@ class TvMessagePageShellArrivalTest {
         val arrival = TvShellArrival().also { it.arm() }
 
         show(arrival, TvPageHosting.Overlay)
+
+        assertTrue(arrival.isPending)
+    }
+
+    @Test
+    fun `a loading page under a top bar leaves the arrival for the content`() {
+        val arrival = TvShellArrival().also { it.arm() }
+
+        show(arrival, TvPageHosting.Destination, loading = true)
 
         assertTrue(arrival.isPending)
     }
