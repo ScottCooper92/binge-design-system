@@ -5,6 +5,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Person
@@ -75,6 +76,7 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 
 private const val CONTENT = "content"
+private const val LAYER = "layer"
 private const val PAGE = "page"
 private const val ACCOUNT = "Account"
 private const val SEARCH = "Search"
@@ -113,6 +115,8 @@ class TvTopBarScaffoldFocusTest {
     private val selections = mutableListOf<Any>()
     private var wentHome = 0
     private val signedInNow = mutableStateOf(false)
+    private val layerOpen = mutableStateOf(false)
+    private val layer = FocusRequester()
 
     @Test
     fun `startup focus lands in the content`() {
@@ -155,6 +159,47 @@ class TvTopBarScaffoldFocusTest {
 
         press(Key.DirectionUp)
         composeTestRule.onNodeWithContentDescription(MOVIES).assertIsFocused()
+    }
+
+    /** A top layer closing over an action-less page must not send focus to the page's sink: the bar owns it. */
+    @Test
+    fun `a top layer closing over an action-less message page leaves focus on the bar`() {
+        setBar(messagePage = true)
+        composeTestRule.onNodeWithContentDescription(MOVIES).requestFocus()
+        composeTestRule.waitForIdle()
+        layerOpen.value = true
+        composeTestRule.waitForIdle()
+        composeTestRule.runOnUiThread { layer.requestFocus() }
+        composeTestRule.onNodeWithTag(LAYER).assertIsFocused()
+
+        layerOpen.value = false
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertIsNotFocused()
+        composeTestRule.onNodeWithContentDescription(MOVIES).assertIsFocused()
+    }
+
+    /** A shell first entered on an action-less message page leaves focus off the sink, which only Down from the bar reaches. */
+    @Test
+    fun `a shell opening on an action-less message page does not put focus on the sink`() {
+        setBar(messagePage = true)
+
+        composeTestRule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertIsNotFocused()
+    }
+
+    /** Switching to a tab whose page is an action-less message leaves focus on the tab, not on the page's sink. */
+    @Test
+    fun `switching to an empty tab leaves focus on the tab`() {
+        setBar(messagePage = true)
+        composeTestRule.onNodeWithContentDescription(MOVIES).requestFocus()
+        composeTestRule.waitForIdle()
+
+        press(Key.DirectionRight)
+        press(Key.DirectionCenter)
+
+        assertEquals(listOf<Any>(KEY_TV), selections)
+        composeTestRule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertIsNotFocused()
+        composeTestRule.onNodeWithContentDescription(SHOWS).assertIsFocused()
     }
 
     @Test
@@ -688,7 +733,19 @@ class TvTopBarScaffoldFocusTest {
                     ) {
                         pageInset = LocalTvTopInset.current
                         if (messagePage) {
-                            TvMessagePage(body = "Nothing here")
+                            Box(Modifier.fillMaxSize()) {
+                                TvMessagePage(body = "Nothing here")
+                                // A top layer drawn over the page, as a host's sheet is.
+                                if (layerOpen.value) {
+                                    Box(
+                                        Modifier
+                                            .size(20.dp)
+                                            .focusRequester(layer)
+                                            .testTag(LAYER)
+                                            .focusable(),
+                                    )
+                                }
+                            }
                             return@TvTopBarScaffold
                         }
                         key(if (remountContent) selectedKey else Unit) {

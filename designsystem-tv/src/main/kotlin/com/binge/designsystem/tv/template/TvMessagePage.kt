@@ -16,6 +16,7 @@ import com.binge.designsystem.template.ScreenAction
 import com.binge.designsystem.tv.component.TvCompactButton
 import com.binge.designsystem.tv.component.TvMessagePlate
 import com.binge.designsystem.tv.focus.TvFocusSink
+import com.binge.designsystem.tv.focus.TvShellArrivalNone
 import com.binge.designsystem.tv.theme.TvButtonStyle
 
 /** An [action] as a compact TV button: its label, icon and modifier, with [modifier] added for the page's own focus wiring. */
@@ -41,7 +42,9 @@ internal fun TvCompactActionButton(
  * while a page loads. A centred [TvMessagePlate] with up to two actions.
  *
  * Focus arrives on [primary] as [hosting] places it. With no action there is nothing to land on, so the page
- * holds a [TvFocusSink] and focus cannot fall through to whatever was behind it. [loading] shows the body
+ * holds a [TvFocusSink] and focus cannot fall through to whatever was behind it. Under a top bar ([TvPageHosting.Destination])
+ * the page settles the shell's arrival with [TvShellArrivalNone] instead and offers the sink to nothing: Down from the bar still
+ * reaches the sink and Up returns, but a tab switch or a closing top layer leaves focus on the bar. [loading] shows the body
  * alone with no actions. The plate is centred and reserves nothing, so when the real message replaces it, an
  * icon, a headline or an action row that arrives moves the copy. A page that resolves to its own content, not
  * to a message, never sees that.
@@ -73,10 +76,20 @@ fun TvMessagePage(
     val entry = remember { FocusRequester() }
     val sinkEntry = remember { FocusRequester() }
     val hasAction = !loading && primary != null
+    // Under a top bar an action-less page owes the shell's arrival to no one: the sink is reached by Down from the bar, and is
+    // not where a closing top layer or a tab switch should send focus.
+    val shellOwesNothing = !hasAction && hosting == TvPageHosting.Destination
+    if (shellOwesNothing) TvShellArrivalNone()
     val arrival =
         tvPageArrival(
             hosting = hosting,
-            entry = if (hasAction) entry else sinkEntry,
+            entry = if (hasAction) {
+                entry
+            } else if (shellOwesNothing) {
+                null
+            } else {
+                sinkEntry
+            },
             enabled = true,
             key = if (hasAction) primary.label else null,
         )
