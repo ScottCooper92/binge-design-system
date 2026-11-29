@@ -92,7 +92,9 @@ class TvPosterCell(
  * that re-orders its results can use. A grid inside the immersive hub's template, whose parent owns the scroll and the focus
  * and whose cell is the caller's own, is `TvImmersiveGridInPlace` instead. Both share the cell-count rule in `TvPlateGrid.kt`.
  *
- * @need show a grid of posters on tv
+ * For cells that are not posters, which the caller draws, use [TvCardGrid].
+ *
+ * @need show a grid of posters, with their art, marks and loading plates, on tv
  * @group tv
  * @replaces a hand-built LazyVerticalGrid of poster cards
  */

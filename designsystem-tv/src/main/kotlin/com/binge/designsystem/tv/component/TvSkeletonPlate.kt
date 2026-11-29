@@ -1,16 +1,16 @@
 package com.binge.designsystem.tv.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.MaterialTheme
+import com.binge.designsystem.modifier.SKELETON_HIGHLIGHT_ALPHA
+import com.binge.designsystem.modifier.shimmerSkeleton
 import com.binge.designsystem.theme.BingeShapes
 
 /**
@@ -28,7 +28,11 @@ internal fun TvSkeletonPlate(
         modifier = modifier
             .fillMaxWidth(widthFraction)
             .height(height)
-            .clip(shape)
-            .background(color),
+            .shimmerSkeleton(
+                visible = true,
+                shape = shape,
+                base = color,
+                highlight = MaterialTheme.colorScheme.surface.copy(alpha = SKELETON_HIGHLIGHT_ALPHA),
+            ),
     )
 }

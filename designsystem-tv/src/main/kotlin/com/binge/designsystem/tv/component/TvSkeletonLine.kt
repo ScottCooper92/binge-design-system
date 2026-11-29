@@ -1,6 +1,5 @@
 package com.binge.designsystem.tv.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -9,12 +8,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.TextStyle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.binge.designsystem.modifier.SKELETON_HIGHLIGHT_ALPHA
+import com.binge.designsystem.modifier.shimmerSkeleton
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.R as DesR
 
@@ -42,8 +42,12 @@ fun TvSkeletonLine(
             Modifier
                 .matchParentSize()
                 .padding(vertical = dimensionResource(DesR.dimen.padding_xs))
-                .clip(BingeShapes.Tag)
-                .background(color),
+                .shimmerSkeleton(
+                    visible = true,
+                    shape = BingeShapes.Tag,
+                    base = color,
+                    highlight = MaterialTheme.colorScheme.surface.copy(alpha = SKELETON_HIGHLIGHT_ALPHA),
+                ),
         )
     }
 }
@@ -72,8 +76,12 @@ internal fun TvSkeletonMetaLine(
                     .fillMaxWidth(widthFraction)
                     .fillMaxHeight()
                     .padding(vertical = dimensionResource(DesR.dimen.padding_xs))
-                    .clip(BingeShapes.Tag)
-                    .background(color),
+                    .shimmerSkeleton(
+                        visible = true,
+                        shape = BingeShapes.Tag,
+                        base = color,
+                        highlight = MaterialTheme.colorScheme.surface.copy(alpha = SKELETON_HIGHLIGHT_ALPHA),
+                    ),
             )
         }
     }
@@ -102,8 +110,12 @@ internal fun TvSkeletonParagraph(
                                 .fillMaxWidth(if (line == lines - 1) lastLineFraction else 1f)
                                 .fillMaxHeight()
                                 .padding(vertical = dimensionResource(DesR.dimen.padding_xs))
-                                .clip(BingeShapes.Tag)
-                                .background(color),
+                                .shimmerSkeleton(
+                                    visible = true,
+                                    shape = BingeShapes.Tag,
+                                    base = color,
+                                    highlight = MaterialTheme.colorScheme.surface.copy(alpha = SKELETON_HIGHLIGHT_ALPHA),
+                                ),
                         )
                     }
                 }
