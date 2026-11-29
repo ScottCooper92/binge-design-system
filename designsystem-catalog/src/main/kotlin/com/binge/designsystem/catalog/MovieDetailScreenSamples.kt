@@ -3,18 +3,22 @@
 
 package com.binge.designsystem.catalog
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.outlined.CheckCircleOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.binge.designsystem.ErrorKind
+import com.binge.designsystem.PaneContent
+import com.binge.designsystem.PaneEdge
 import com.binge.designsystem.component.BingeBarIconAction
 import com.binge.designsystem.component.BingeStatusButton
 import com.binge.designsystem.component.BingeStatusButtonEmphasis
@@ -120,7 +126,7 @@ fun MovieDetailScreenSample() {
                 },
                 roundActions = listOf(
                     DetailRoundAction(
-                        icon = if (watched) Icons.Filled.Check else Icons.Outlined.CheckCircleOutline,
+                        icon = if (watched) Icons.Filled.Check else Icons.Filled.CheckCircleOutline,
                         label = "Watched",
                         onClick = { watched = !watched },
                         contentDescription = if (watched) "Mark as not watched" else "Mark as watched",
@@ -137,6 +143,18 @@ fun MovieDetailScreenSample() {
                 },
             )
         }
+    }
+}
+
+/**
+ * The same page in the right pane of two side by side, in a window at the expanded width: it lays out for the pane's width, with the hero and
+ * the stacked stats and actions of a phone, not the cinematic header and the row of actions the whole window has room for.
+ */
+@Composable
+fun MovieDetailScreenInPaneSample() {
+    Row(Modifier.fillMaxSize()) {
+        Spacer(Modifier.weight(1f).fillMaxHeight())
+        Box(Modifier.weight(1f).fillMaxHeight()) { PaneContent(innerEdge = PaneEdge.Start) { MovieDetailScreenSample() } }
     }
 }
 
@@ -241,7 +259,7 @@ fun MovieDetailScreenRoundActionsOnlySample() {
             ),
             callbacks = MediaDetailCallbacks(onBack = LocalDemoBack.current),
             roundActions = listOf(
-                DetailRoundAction(Icons.Outlined.CheckCircleOutline, "Watched", onClick = {}),
+                DetailRoundAction(Icons.Filled.CheckCircleOutline, "Watched", onClick = {}),
                 DetailRoundAction(Icons.Filled.FavoriteBorder, "Favourite", onClick = {}),
             ),
         )
@@ -250,7 +268,7 @@ fun MovieDetailScreenRoundActionsOnlySample() {
 
 /**
  * A page with little under its hero (the stats, one poster rail and the facts: no cast and no overview), scrolled to its end. The page is
- * kept at least a window tall, so it can scroll the whole hero away and the bar's hand-over finishes: the bar has its solid surface and its
+ * kept at least a window tall, so it can scroll the whole hero away and the bar's hand-over finishes: the bar has its scrim and its
  * title, the hero's own title is gone, and nothing is drawn over the content. Scroll it in the catalog to see the hand-over.
  */
 @Composable

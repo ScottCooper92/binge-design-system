@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Inbox
+import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,7 +32,7 @@ import com.binge.designsystem.tv.focus.tvFocusIndicator
 import com.binge.designsystem.tv.theme.TvButtonStyle
 
 /** The emblem for an empty grid whose caller has none of its own, so the plate never reads as a lone grey line. */
-private val DEFAULT_EMPTY_ICON = Icons.Outlined.Inbox
+private val DEFAULT_EMPTY_ICON = Icons.Filled.Inbox
 
 /**
  * What a grid shows in place of its cells when the load failed or came back empty: one message plate with a standard

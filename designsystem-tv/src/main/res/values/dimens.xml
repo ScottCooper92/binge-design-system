@@ -153,8 +153,6 @@
     <dimen name="tv_detail_page_copy_gap">13dp</dimen>
     <dimen name="tv_detail_page_synopsis_padding">10dp</dimen>
     <dimen name="tv_detail_page_meta_gap">10dp</dimen>
-    <dimen name="tv_detail_page_certification_padding_horizontal">5dp</dimen>
-    <dimen name="tv_detail_page_certification_padding_vertical">1dp</dimen>
     <dimen name="tv_detail_page_action_primary_min_width">220dp</dimen>
     <dimen name="tv_detail_page_section_gap">32dp</dimen>
     <dimen name="tv_detail_page_section_anchor_top">64dp</dimen>

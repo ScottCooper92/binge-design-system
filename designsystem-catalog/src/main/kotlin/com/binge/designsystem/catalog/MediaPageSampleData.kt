@@ -3,8 +3,8 @@ package com.binge.designsystem.catalog
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.Shield
 import com.binge.designsystem.component.DetailStat
 
 /** The film the media detail page samples show: a title over two lines, a tagline of one and three genres, like the skeleton's placeholder. */
@@ -19,5 +19,5 @@ internal val MediaPageStats = listOf(
     DetailStat(Icons.Filled.Star, "8.4", "24.0k votes"),
     DetailStat(Icons.Filled.CalendarMonth, "2026", "Released"),
     DetailStat(Icons.Filled.Schedule, "2h 12m", "Runtime"),
-    DetailStat(Icons.Outlined.Shield, "PG-13", "Rated"),
+    DetailStat(Icons.Filled.Shield, "PG-13", "Rated"),
 )

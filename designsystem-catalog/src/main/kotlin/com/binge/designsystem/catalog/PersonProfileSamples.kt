@@ -28,6 +28,20 @@ fun PersonProfileHeaderSample() {
     }
 }
 
+/** The header with a badge over the portrait's corner, "Top 1%", in the chip a poster shows its score in. */
+@Composable
+fun PersonProfileHeaderBadgeSample() {
+    ScreenshotTheme {
+        PersonProfileHeader(
+            name = "Maya Rodrigues",
+            photoUrl = null,
+            eyebrow = "Acting",
+            facts = listOf(PersonFact("Lisbon, Portugal", "Place of birth")),
+            photoBadge = "Top 1%",
+        )
+    }
+}
+
 /** A long name and a long fact at the header's narrow column: both wrap onto more lines rather than clipping. */
 @Composable
 fun PersonProfileHeaderLongSample() {
