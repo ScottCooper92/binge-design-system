@@ -39,6 +39,9 @@ const val TV_FOCUS_SINK_TAG = "tv-focus-sink"
  * Every other direction is cancelled, so a stray press during a skeleton does nothing rather than landing on a
  * geometric pick behind the pane.
  *
+ * [releaseUp] lets the key toward the top edge go on to whatever sits above, for a page under a top bar, where Down from the bar reaches
+ * the sink and Up must be able to return, or focus is trapped under the bar. Overlays leave it off, since there Back is the way out.
+ *
  * 1dp and fully transparent rather than zero-size: some Compose versions drop zero-size nodes from directional
  * search, so this stays a real laid-out node. No `Modifier` parameter — the geometry, alpha and semantics here
  * are the whole contract, not something a call site should be able to override.
@@ -47,7 +50,7 @@ const val TV_FOCUS_SINK_TAG = "tv-focus-sink"
  * @group tv
  */
 @Composable
-fun TvFocusSink(startEntry: FocusRequester? = null) {
+fun TvFocusSink(startEntry: FocusRequester? = null, releaseUp: Boolean = false) {
     // Focus directions are physical, so the start edge's key is picked from the layout direction here.
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val exit = startEntry ?: FocusRequester.Cancel
@@ -58,7 +61,7 @@ fun TvFocusSink(startEntry: FocusRequester? = null) {
             .alpha(0f)
             .focusProperties {
                 left = if (rtl) FocusRequester.Cancel else exit
-                up = FocusRequester.Cancel
+                if (!releaseUp) up = FocusRequester.Cancel
                 down = FocusRequester.Cancel
                 right = if (rtl) exit else FocusRequester.Cancel
             }.focusable()

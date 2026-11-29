@@ -88,7 +88,7 @@ fun TvMessagePage(
                 .then(arrival)
                 .padding(tvPagePadding(hosting)),
     ) {
-        if (!hasAction) Box(Modifier.focusRequester(sinkEntry)) { TvFocusSink() }
+        if (!hasAction) Box(Modifier.focusRequester(sinkEntry)) { TvFocusSink(releaseUp = hosting == TvPageHosting.Destination) }
         TvMessagePlate(
             body = body,
             headline = headline,
