@@ -39,6 +39,7 @@ import com.binge.designsystem.component.LogRowEntry
 import com.binge.designsystem.layout.LayoutAnchors
 import com.binge.designsystem.layout.layoutAnchorIf
 import com.binge.designsystem.navOverlayPadding
+import com.binge.designsystem.resolvedContentPadding
 
 /** How many rows from the end the list asks for the next page. */
 const val LOG_READER_LOAD_MORE_AHEAD: Int = 6
@@ -169,10 +170,8 @@ fun LogReaderScreen(
     ) { padding ->
         val inner =
             navOverlayPadding(
-                PaddingValues(
-                    start = dimensionResource(R.dimen.screen_content_inset),
+                resolvedContentPadding(
                     top = padding.calculateTopPadding() + dimensionResource(R.dimen.padding_s),
-                    end = dimensionResource(R.dimen.screen_content_inset),
                     bottom = padding.calculateBottomPadding() + dimensionResource(R.dimen.padding_m),
                 ),
             )
