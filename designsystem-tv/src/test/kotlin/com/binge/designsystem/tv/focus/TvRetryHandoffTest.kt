@@ -23,14 +23,14 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val RAIL = "rail"
+private const val OUTSIDE = "outside"
 private const val TRY_AGAIN = "tryAgain"
 private const val HOLD = "hold"
 
 /**
  * [TvRetryHandoff.begin] moves focus to the hold in the press itself. The hold is composed before the press, so its requester
  * has a node to take the request while the plate still holds focus; asked only after it composed, the request would land after
- * the plate had gone and the rail had taken focus.
+ * the plate had gone and the outside node had taken focus.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class, qualifiers = "w960dp-h540dp-television-xhdpi")
@@ -84,7 +84,7 @@ class TvRetryHandoffTest {
             BingeTvTheme {
                 handoff = rememberTvRetryHandoff(showingFailure = failed, hasResults = false, takeFocus = {})
                 Row {
-                    Box(Modifier.testTag(RAIL).size(48.dp).focusable())
+                    Box(Modifier.testTag(OUTSIDE).size(48.dp).focusable())
                     if (failed) Box(Modifier.testTag(TRY_AGAIN).size(48.dp).focusable())
                     TvRetryHold(handoff, Modifier.testTag(HOLD))
                 }

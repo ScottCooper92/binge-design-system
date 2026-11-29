@@ -99,15 +99,15 @@ class TvSideSheetStackPageChangeFocusTest {
     }
 
     @Test
-    fun `an opener that cannot take focus on the way back hands it to the first row, not to nothing`() {
+    fun `a disabled opener still takes focus on the way back, since a disabled row stays focusable`() {
         disableOpener = true
         setSheet()
         press(Key.DirectionCenter, on = "root $OPENER")
 
         press(Key.DirectionLeft, on = "child $ARRIVAL")
 
-        composeTestRule.onNodeWithText("root 1").assertIsFocused()
-        assertEquals("focus order: $focused", listOf("root-1"), focused.toList())
+        composeTestRule.onNodeWithText("root $OPENER").assertIsFocused()
+        assertEquals("focus order: $focused", listOf("root-$OPENER"), focused.toList())
     }
 
     private fun showFocusEntry(arrival: String?, disabled: String? = null): () -> Boolean {
@@ -156,13 +156,13 @@ class TvSideSheetStackPageChangeFocusTest {
     }
 
     @Test
-    fun `focusEntry hands focus to the first row when the arrival row is disabled`() {
+    fun `focusEntry still puts focus on a disabled arrival row, since a disabled row stays focusable`() {
         val focusEntry = showFocusEntry(arrival = "page-3", disabled = "page-3")
 
         composeTestRule.runOnUiThread { assertTrue(focusEntry()) }
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("row 1").assertIsFocused()
+        composeTestRule.onNodeWithText("row 3").assertIsFocused()
     }
 
     private companion object {

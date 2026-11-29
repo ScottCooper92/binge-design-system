@@ -35,7 +35,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val RAIL = "rail"
+private const val OUTSIDE = "outside"
 private const val COLUMNS = 3
 private const val COUNT = 9
 private const val FEW = 2
@@ -60,7 +60,7 @@ class TvImmersiveGridInPlaceTest {
     @Test
     fun `focus on a loading plate is on the same node when the items arrive`() {
         setGrid()
-        enterFromRail()
+        enterFromOutside()
         val plate = focusedId()
 
         content = TvImmersiveGridContent.Items(count = COUNT, key = { it }, at = { it })
@@ -73,7 +73,7 @@ class TvImmersiveGridInPlaceTest {
     @Test
     fun `an end press on a loading plate moves along the row`() {
         setGrid(onNavigateToEnd = { leftGrid++ })
-        enterFromRail()
+        enterFromOutside()
         val first = focusedId()
 
         press(Key.DirectionRight)
@@ -85,13 +85,13 @@ class TvImmersiveGridInPlaceTest {
     @Test
     fun `a plate focused when its item arrives is where the grid re-enters`() {
         setGrid()
-        enterFromRail()
+        enterFromOutside()
         press(Key.DirectionRight)
         val plate = focusedId()
 
         content = TvImmersiveGridContent.Items(count = COUNT, key = { it }, at = { it })
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.waitForIdle()
         press(Key.DirectionRight)
 
@@ -101,7 +101,7 @@ class TvImmersiveGridInPlaceTest {
     @Test
     fun `items arriving under the plate focus is on keep focus in the grid`() {
         setGrid()
-        enterFromRail()
+        enterFromOutside()
         press(Key.DirectionDown)
         press(Key.DirectionRight)
         press(Key.DirectionRight)
@@ -129,7 +129,7 @@ class TvImmersiveGridInPlaceTest {
     fun `swapping cells for a message keeps focus in the body when a requester is given`() {
         content = TvImmersiveGridContent.Items(count = COUNT, key = { it }, at = { it })
         setGrid(withEntryRequester = true)
-        enterFromRail()
+        enterFromOutside()
         composeTestRule.onNode(isFocused()).assertExists()
 
         content = TvImmersiveGridContent.Message()
@@ -141,7 +141,7 @@ class TvImmersiveGridInPlaceTest {
     @Test
     fun `a plate does nothing on OK while loading`() {
         setGrid()
-        enterFromRail()
+        enterFromOutside()
 
         press(Key.DirectionCenter)
 
@@ -156,8 +156,8 @@ class TvImmersiveGridInPlaceTest {
         composeTestRule.waitForIdle()
     }
 
-    private fun enterFromRail() {
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+    private fun enterFromOutside() {
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.waitForIdle()
         press(Key.DirectionRight)
     }
@@ -167,7 +167,7 @@ class TvImmersiveGridInPlaceTest {
             BingeTvTheme {
                 val entry = remember { FocusRequester() }
                 Row {
-                    Box(Modifier.size(48.dp).testTag(RAIL).focusable())
+                    Box(Modifier.size(48.dp).testTag(OUTSIDE).focusable())
                     TvImmersiveGrid(
                         heading = "Heading",
                         content = content,

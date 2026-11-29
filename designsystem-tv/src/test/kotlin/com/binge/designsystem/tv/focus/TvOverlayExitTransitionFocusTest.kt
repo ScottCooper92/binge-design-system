@@ -69,7 +69,7 @@ class TvOverlayExitTransitionFocusTest {
             BingeTvTheme {
                 Row {
                     // A focusable elsewhere, so the disposal has somewhere to recover to other than the content.
-                    Box(Modifier.testTag(RAIL).size(80.dp).focusable())
+                    Box(Modifier.testTag(OUTSIDE).size(80.dp).focusable())
                     Box(
                         Modifier
                             .testTag(CONTENT)
@@ -109,7 +109,7 @@ class TvOverlayExitTransitionFocusTest {
     }
 
     private companion object {
-        const val RAIL = "rail"
+        const val OUTSIDE = "outside"
         const val CONTENT = "content"
         const val OVERLAY = "overlay"
 

@@ -38,7 +38,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val RAIL = "rail"
+private const val OUTSIDE = "outside"
 private const val SYNOPSIS = "synopsis"
 private const val ACTION = "action"
 private const val SECTION = "cast"
@@ -64,7 +64,7 @@ class TvDetailPageFocusTest {
     @Test
     fun `entry from the rail lands on the action row, not the first focusable in the hero`() {
         setPage()
-        enterFromRail()
+        enterFromOutside()
 
         composeTestRule.onNodeWithTag(ACTION).assertIsFocused()
     }
@@ -72,15 +72,15 @@ class TvDetailPageFocusTest {
     @Test
     fun `re-entry from the rail lands on the section card last focused`() {
         setPage()
-        enterFromRail()
+        enterFromOutside()
         move(FocusDirection.Down)
         composeTestRule.onNodeWithTag("$SECTION-0").assertIsFocused()
         move(FocusDirection.Right)
         composeTestRule.onNodeWithTag("$SECTION-1").assertIsFocused()
 
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.settle(ANCHOR_COALESCE_WAIT_MILLIS)
-        enterFromRail()
+        enterFromOutside()
 
         composeTestRule.onNodeWithTag("$SECTION-1").assertIsFocused()
     }
@@ -88,7 +88,7 @@ class TvDetailPageFocusTest {
     @Test
     fun `a page seeded on a section takes entry there`() {
         setPage(initialFocusedSectionKey = SECTION)
-        enterFromRail()
+        enterFromOutside()
 
         composeTestRule.onNodeWithTag("$SECTION-0").assertIsFocused()
     }
@@ -128,7 +128,7 @@ class TvDetailPageFocusTest {
                 val actions = remember { FocusRequester() }
                 arrival = rememberTvArrivalFocus()
                 Row {
-                    if (withRail) Box(Modifier.size(48.dp).testTag(RAIL).focusable())
+                    if (withRail) Box(Modifier.size(48.dp).testTag(OUTSIDE).focusable())
                     TvDetailPage(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         entryFocus = actions,
@@ -168,11 +168,11 @@ class TvDetailPageFocusTest {
                 }
             }
         }
-        if (withRail) composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        if (withRail) composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.waitForIdle()
     }
 
-    private fun enterFromRail() = move(FocusDirection.Right)
+    private fun enterFromOutside() = move(FocusDirection.Right)
 
     private fun move(direction: FocusDirection) {
         composeTestRule.runOnIdle { focusManager.moveFocus(direction) }

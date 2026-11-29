@@ -27,7 +27,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val RAIL = "rail"
+private const val OUTSIDE = "outside"
 private const val GRID = "grid"
 private const val OVERLAY = "overlay"
 private const val FRAMES = 20
@@ -93,7 +93,7 @@ class TvOverlayCloserTest {
 
     /**
      * An overlay that reports its disposal gets its one request in the frame it is gone, where an offer that retried could land a
-     * frame or more later. Stepped a frame at a time, with the rail the nearest node focus can park on, the grid holds focus from
+     * frame or more later. Stepped a frame at a time, with the outside node the nearest node focus can park on, the grid holds focus from
      * the first frame without the overlay and never leaves it.
      */
     @Test
@@ -141,13 +141,13 @@ class TvOverlayCloserTest {
 
     /**
      * With no `restoreTo` the close still releases the trap for the whole exit, runs `onClose` once, takes the overlay down
-     * and re-arms, but asks for no focus: the rail, where the test parks focus before the close, keeps it.
+     * and re-arms, but asks for no focus: the outside node, where the test parks focus before the close, keeps it.
      */
     @Test
     fun `a close with no restore target releases the trap and requests no focus`() {
         val fixture = fixture(trapped = true, reports = true, restore = false)
         fixture.openAndFocusOverlay()
-        composeTestRule.runOnIdle { composeTestRule.onNodeWithTag(RAIL).requestFocus() }
+        composeTestRule.runOnIdle { composeTestRule.onNodeWithTag(OUTSIDE).requestFocus() }
         composeTestRule.waitForIdle()
 
         composeTestRule.runOnIdle {
@@ -157,7 +157,7 @@ class TvOverlayCloserTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag(OVERLAY).assertDoesNotExist()
-        composeTestRule.onNodeWithTag(RAIL).assertIsFocused()
+        composeTestRule.onNodeWithTag(OUTSIDE).assertIsFocused()
         assertEquals(1, fixture.closeCount)
         assertEquals("the trap is back once the overlay is gone", true, fixture.closer.trapping)
     }
@@ -189,10 +189,10 @@ class TvOverlayCloserTest {
                     fixture.overlayOpen = false
                 }
                 Row {
-                    // The rail stand-in: a focusable elsewhere, so a failed restore has somewhere for focus to be
+                    // The outside stand-in: a focusable elsewhere, so a failed restore has somewhere for focus to be
                     // other than the grid — otherwise Compose recovers onto the grid unaided and the test passes
                     // for the wrong reason.
-                    Box(Modifier.testTag(RAIL).size(80.dp).focusable())
+                    Box(Modifier.testTag(OUTSIDE).size(80.dp).focusable())
                     val decoy = remember { FocusRequester() }
                     val grid = Modifier
                         .testTag(GRID)

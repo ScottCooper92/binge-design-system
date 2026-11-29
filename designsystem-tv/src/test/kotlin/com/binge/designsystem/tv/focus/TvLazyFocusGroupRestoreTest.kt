@@ -45,7 +45,7 @@ class TvLazyFocusGroupRestoreTest {
                 focusManager = LocalFocusManager.current
                 val fallback = remember { FocusRequester() }
                 Row {
-                    FocusCell(RAIL)
+                    FocusCell(OUTSIDE)
                     LazyRow(Modifier.tvLazyFocusGroup(fallback = fallback.takeIf { withFallback })) {
                         items(CELLS) {
                             FocusCell("cell$it", if (it == FALLBACK) Modifier.focusRequester(fallback) else Modifier)
@@ -60,8 +60,8 @@ class TvLazyFocusGroupRestoreTest {
         rule.waitForIdle()
     }
 
-    private fun enterFromRail() {
-        rule.onNodeWithTag(RAIL).requestFocus()
+    private fun enterFromOutside() {
+        rule.onNodeWithTag(OUTSIDE).requestFocus()
         rule.waitForIdle()
         move(FocusDirection.Right)
     }
@@ -70,7 +70,7 @@ class TvLazyFocusGroupRestoreTest {
     fun `without a fallback the first entry from the side lands on the first cell`() {
         show(withFallback = false)
 
-        enterFromRail()
+        enterFromOutside()
 
         rule.onNodeWithTag("cell0").assertIsFocused()
     }
@@ -79,7 +79,7 @@ class TvLazyFocusGroupRestoreTest {
     fun `with a fallback the first entry from the side lands on it`() {
         show(withFallback = true)
 
-        enterFromRail()
+        enterFromOutside()
 
         rule.onNodeWithTag("cell$FALLBACK").assertIsFocused()
     }
@@ -87,14 +87,14 @@ class TvLazyFocusGroupRestoreTest {
     @Test
     fun `coming back from the side lands on the cell that last held focus, not the fallback`() {
         show(withFallback = true)
-        enterFromRail()
+        enterFromOutside()
         move(FocusDirection.Right)
         rule.onNodeWithTag("cell2").assertIsFocused()
 
         // Leave from the third cell itself, so it is the one saved.
-        rule.onNodeWithTag(RAIL).requestFocus()
+        rule.onNodeWithTag(OUTSIDE).requestFocus()
         rule.waitForIdle()
-        rule.onNodeWithTag(RAIL).assertIsFocused()
+        rule.onNodeWithTag(OUTSIDE).assertIsFocused()
 
         move(FocusDirection.Right)
 
@@ -102,7 +102,7 @@ class TvLazyFocusGroupRestoreTest {
     }
 
     private companion object {
-        const val RAIL = "rail"
+        const val OUTSIDE = "outside"
         const val CELLS = 3
         const val FALLBACK = 1
     }

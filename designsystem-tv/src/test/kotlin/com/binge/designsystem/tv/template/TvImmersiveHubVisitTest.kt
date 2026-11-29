@@ -33,7 +33,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val RAIL = "rail"
+private const val OUTSIDE = "outside"
 private const val HERO_TARGET = "hero-target"
 private const val ITEMS_PER_ROW = 3
 
@@ -67,7 +67,7 @@ class TvImmersiveHubVisitTest {
     @Test
     fun `focus arriving on the hero reports the hero and no row`() {
         setHub(withHero = true)
-        enterFromRail()
+        enterFromOutside()
 
         assertEquals(listOf("hero"), visible.distinct())
     }
@@ -75,7 +75,7 @@ class TvImmersiveHubVisitTest {
     @Test
     fun `focus arriving in a row reports that row only`() {
         setHub(withHero = true)
-        enterFromRail()
+        enterFromOutside()
         move(FocusDirection.Down)
 
         assertEquals(listOf("hero", "first"), visible.distinct())
@@ -84,7 +84,7 @@ class TvImmersiveHubVisitTest {
     @Test
     fun `a click reports its row and its position in the row`() {
         setHub(withHero = false)
-        enterFromRail()
+        enterFromOutside()
         move(FocusDirection.Down)
         move(FocusDirection.Right)
         composeTestRule.onNodeWithTag("card-11").assertIsFocused().performClick()
@@ -95,7 +95,7 @@ class TvImmersiveHubVisitTest {
     @Test
     fun `leaving on the hero reports depth zero`() {
         setHub(withHero = true)
-        enterFromRail()
+        enterFromOutside()
         leave()
 
         assertEquals(listOf<Int?>(0), deepest)
@@ -104,7 +104,7 @@ class TvImmersiveHubVisitTest {
     @Test
     fun `with a hero the first row is depth one`() {
         setHub(withHero = true)
-        enterFromRail()
+        enterFromOutside()
         move(FocusDirection.Down)
         leave()
 
@@ -114,7 +114,7 @@ class TvImmersiveHubVisitTest {
     @Test
     fun `without a hero the rows count from zero, and moving back up keeps the deepest`() {
         setHub(withHero = false)
-        enterFromRail()
+        enterFromOutside()
         move(FocusDirection.Down)
         move(FocusDirection.Up)
         leave()
@@ -136,7 +136,7 @@ class TvImmersiveHubVisitTest {
             BingeTvTheme {
                 focusManager = LocalFocusManager.current
                 Row {
-                    Box(Modifier.size(48.dp).testTag(RAIL).focusable())
+                    Box(Modifier.size(48.dp).testTag(OUTSIDE).focusable())
                     if (attached) {
                         TvImmersiveHub(
                             rows = Rows,
@@ -164,7 +164,7 @@ class TvImmersiveHubVisitTest {
                 }
             }
         }
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.waitForIdle()
     }
 
@@ -173,7 +173,7 @@ class TvImmersiveHubVisitTest {
         composeTestRule.waitForIdle()
     }
 
-    private fun enterFromRail() = move(FocusDirection.Right)
+    private fun enterFromOutside() = move(FocusDirection.Right)
 
     private fun move(direction: FocusDirection) {
         composeTestRule.runOnIdle { focusManager.moveFocus(direction) }

@@ -68,7 +68,7 @@ class TvImmersiveHubSeeAllStableTest {
             BingeTvTheme {
                 focusManager = LocalFocusManager.current
                 Row {
-                    Box(Modifier.size(48.dp).testTag("rail").focusable())
+                    Box(Modifier.size(48.dp).testTag("outside").focusable())
                     TvImmersiveHub(
                         rows = StableRows,
                         itemId = { it },
@@ -94,7 +94,7 @@ class TvImmersiveHubSeeAllStableTest {
                 }
             }
         }
-        composeTestRule.onNodeWithTag("rail").requestFocus()
+        composeTestRule.onNodeWithTag("outside").requestFocus()
         composeTestRule.waitForIdle()
         move(FocusDirection.Right)
         move(FocusDirection.Down)

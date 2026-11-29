@@ -29,7 +29,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val RAIL = "rail"
+private const val OUTSIDE = "outside"
 private const val SIBLING = "sibling"
 private const val CONTENT = "content"
 
@@ -49,7 +49,7 @@ private const val DISPOSAL_DELAY_MS = 300L
  * The ordering assertions look device-only, since Robolectric lays out synchronously. They are not: holding the
  * clock with `autoAdvance = false` and stepping frames orders the mount, the claim and the disposal deliberately.
  *
- * Every fixture keeps a **rail stand-in** holding focus first: without a focusable elsewhere, Compose
+ * Every fixture keeps an **outside stand-in** holding focus first: without a focusable elsewhere, Compose
  * recovers focus onto the sole remaining node unaided and a no-op effect would pass for the wrong reason. The
  * rail is where focus sits until the request moves it, so asserting the content holds focus proves the request ran.
  */
@@ -60,10 +60,10 @@ class TvArrivalFocusTest {
     val composeTestRule = createTakeDownKeyboardComposeRule()
 
     /**
-     * The arrival claims focus for the content even with other focusables present (the rail, a not-yet-disposed
+     * The arrival claims focus for the content even with other focusables present (the outside node, a not-yet-disposed
      * sibling), and keeps it once that sibling disposes — the "claim early so the outgoing screen's disposal
      * finds our nodes already unfocused" behaviour. A no-op effect leaves the content unfocused: nothing else
-     * requests it, and the rail stand-in stops Compose recovering focus onto it unaided.
+     * requests it, and the outside node stand-in stops Compose recovering focus onto it unaided.
      */
     @Test
     fun `the arrival effect claims focus for the target past a disposing sibling`() {
@@ -90,7 +90,7 @@ class TvArrivalFocusTest {
     }
 
     /**
-     * With the gate shut no request is made, so the rail keeps focus; opening it (false→true) makes it and the
+     * With the gate shut no request is made, so the outside node keeps focus; opening it (false→true) makes it and the
      * content claims focus. Keying the effect on `Unit` instead of `enabled` fails this — the request would run once
      * against the shut gate and never retry.
      */
@@ -113,7 +113,7 @@ class TvArrivalFocusTest {
                 }
             }
         }
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag(CONTENT).assertIsNotFocused()
 
@@ -153,8 +153,8 @@ class TvArrivalFocusTest {
                 }
             }
         }
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
-        composeTestRule.onNodeWithTag(RAIL).assertIsFocused()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).assertIsFocused()
 
         shown = true
         composeTestRule.waitForIdle()
@@ -164,7 +164,7 @@ class TvArrivalFocusTest {
 
     /**
      * The arrival makes no further request once its target has held focus, so it never fights the user. A request
-     * made again would undo a move back to the rail within a frame or two, and a held D-pad press would stutter.
+     * made again would undo a move back to the outside node within a frame or two, and a held D-pad press would stutter.
      *
      * Pumping frames after the move is the assertion: `waitForIdle` alone would pass even against a repeating
      * request, because the repeat itself settles.
@@ -183,10 +183,10 @@ class TvArrivalFocusTest {
         repeat(PUMP_FRAMES) { composeTestRule.mainClock.advanceTimeByFrame() }
         composeTestRule.onNodeWithTag(CONTENT).assertIsFocused()
 
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         repeat(PUMP_FRAMES) { composeTestRule.mainClock.advanceTimeByFrame() }
 
-        composeTestRule.onNodeWithTag(RAIL).assertIsFocused()
+        composeTestRule.onNodeWithTag(OUTSIDE).assertIsFocused()
         composeTestRule.onNodeWithTag(CONTENT).assertIsNotFocused()
     }
 
@@ -266,13 +266,13 @@ class TvArrivalFocusTest {
         repeat(PUMP_FRAMES) { composeTestRule.mainClock.advanceTimeByFrame() }
         composeTestRule.onNodeWithTag(CONTENT).assertIsFocused()
 
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         targetPresent = false
         repeat(PUMP_FRAMES) { composeTestRule.mainClock.advanceTimeByFrame() }
         targetPresent = true
         repeat(PUMP_FRAMES) { composeTestRule.mainClock.advanceTimeByFrame() }
 
-        composeTestRule.onNodeWithTag(RAIL).assertIsFocused()
+        composeTestRule.onNodeWithTag(OUTSIDE).assertIsFocused()
         composeTestRule.onNodeWithTag(CONTENT).assertIsNotFocused()
     }
 
@@ -303,14 +303,14 @@ class TvArrivalFocusTest {
                 }
             }
         }
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         repeat(PUMP_FRAMES) { composeTestRule.mainClock.advanceTimeByFrame() }
 
         moves.note()
         enabled = true
         repeat(PUMP_FRAMES) { composeTestRule.mainClock.advanceTimeByFrame() }
 
-        composeTestRule.onNodeWithTag(RAIL).assertIsFocused()
+        composeTestRule.onNodeWithTag(OUTSIDE).assertIsFocused()
         composeTestRule.onNodeWithTag(CONTENT).assertIsNotFocused()
     }
 
@@ -343,16 +343,16 @@ class TvArrivalFocusTest {
         repeat(PUMP_FRAMES) { composeTestRule.mainClock.advanceTimeByFrame() }
         composeTestRule.onNodeWithTag(CONTENT).assertIsFocused()
 
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         repeat(PUMP_FRAMES) { composeTestRule.mainClock.advanceTimeByFrame() }
-        composeTestRule.onNodeWithTag(RAIL).assertIsFocused()
+        composeTestRule.onNodeWithTag(OUTSIDE).assertIsFocused()
 
         composeTestRule.runOnUiThread { unrelated = 1 }
         repeat(PUMP_FRAMES) {
             composeTestRule.mainClock.advanceTimeByFrame()
             composeTestRule.waitForIdle()
         }
-        composeTestRule.onNodeWithTag(RAIL).assertIsFocused()
+        composeTestRule.onNodeWithTag(OUTSIDE).assertIsFocused()
 
         composeTestRule.runOnUiThread { key = 2 }
         repeat(PUMP_FRAMES) {
@@ -362,10 +362,10 @@ class TvArrivalFocusTest {
         composeTestRule.onNodeWithTag(CONTENT).assertIsFocused()
     }
 
-    /** The stand-in the request moves focus away from — the rail every arrival surface sits beside. */
+    /** The stand-in the request moves focus away from — the outside node every arrival surface sits beside. */
     @Composable
     private fun RailStandIn() {
-        Box(Modifier.testTag(RAIL).size(80.dp).focusable())
+        Box(Modifier.testTag(OUTSIDE).size(80.dp).focusable())
     }
 
     /** A focusable content node wired with the arrival holder + effect, exactly as a screen wires it. */

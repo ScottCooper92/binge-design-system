@@ -25,7 +25,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val RAIL = "rail"
+private const val OUTSIDE = "outside"
 private const val TARGET = "target"
 
 /** Frames to run after the target is placed, enough for the effect to have made its one request or ruled it out. */
@@ -64,7 +64,7 @@ class TvArrivalFocusAdverseScheduleTest {
         composeTestRule.setContent {
             BingeTvTheme {
                 Row {
-                    Box(Modifier.testTag(RAIL).size(80.dp).focusable())
+                    Box(Modifier.testTag(OUTSIDE).size(80.dp).focusable())
                     val arrival = rememberTvArrivalFocus()
                     TvArrivalFocusEffect(arrival)
                     TvLateTarget(delayFrames = delayFrames, dispose = dispose) {
@@ -89,6 +89,6 @@ class TvArrivalFocusAdverseScheduleTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag(TARGET).assertIsFocused()
-        composeTestRule.onNodeWithTag(RAIL).assertIsNotFocused()
+        composeTestRule.onNodeWithTag(OUTSIDE).assertIsNotFocused()
     }
 }

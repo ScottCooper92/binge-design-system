@@ -2,6 +2,7 @@ package com.binge.designsystem.tv.component
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -258,11 +259,11 @@ fun TvSideSheetBody(text: String, modifier: Modifier = Modifier) {
 /**
  * One row of a side sheet, pressed with the remote. Focus is the fill. A [destructive] row rests in the error colour, so it reads
  * as one before it is reached, and fills with it when focused, as a destructive button does. [trailing] ends the row, such as a switch or a short
- * value, and is told whether the row is focused so it can match the fill. It is held to `tv_side_sheet_trailing_max_width`, so
+ * value, and is told whether the row is drawn with the focus fill (a focused disabled row has none) so it can match it. It is held to `tv_side_sheet_trailing_max_width`, so
  * at a large font a value cannot take the label's room: give a text value one line and an ellipsis. A row that [opensPage],
  * one that pushes a page on a [TvSideSheetStack], ends in a chevron, after the trailing value and the tick. [role] is what a screen reader calls the row: `Role.Switch` for a row
  * ending in a [TvSwitch], whose on or off state the row then announces with it. A [selected] row carries a tick, for a sheet that is a choice. [enabled] false dims a control that cannot
- * be used yet and keeps it out of the focus order; a fact the sheet shows is a [TvSideSheetReadout]. [initiallyFocused] draws the focused state, for a frame.
+ * be used yet: it stays in the focus order, shows focus as an opaque edge and ignores a press; a fact the sheet shows is a [TvSideSheetReadout]. [initiallyFocused] draws the focused state, for a frame.
  *
  * The [label] holds to one line with an ellipsis, as every TV row's does, unless the caller raises [labelMaxLines]: for a row whose label is the whole point, such as a service's name, which an ellipsis would hide at a large font scale. The switch, icon and trailing value keep their slot and the label wraps in the space left. [supportingText] is a second line under it, held to one line with an ellipsis: what the row does. [leading] replaces [icon] with a visual of the caller's, such
  * as a poster thumbnail for a sheet about one title; size it with `tv_side_sheet_thumbnail_width` and `_height`.
@@ -308,23 +309,21 @@ fun TvSideSheetRow(
             else -> MaterialTheme.colorScheme.onSurface
         }
     val style = MaterialTheme.tvStyle
-    val focusedDestructive = focused && destructive
-    val content = if (focusedDestructive) style.onDestructiveFocusContainer else tvFocusContentColor(isFocused = focused, resting = resting)
+    val filled = focused && enabled
+    val focusedDestructive = filled && destructive
+    val content = if (focusedDestructive) style.onDestructiveFocusContainer else tvFocusContentColor(isFocused = filled, resting = resting)
     val supporting =
         if (focusedDestructive) {
             style.onDestructiveFocusContainer
         } else {
             tvFocusContentColor(
-                isFocused = focused,
+                isFocused = filled,
                 resting = if (enabled && !destructive) MaterialTheme.colorScheme.onSurfaceVariant else resting,
             )
         }
-    val clickable =
-        if (enabled) {
-            Modifier.tvClickable(role = role, onFocusChanged = { focused = it }, onClick = onClick)
-        } else {
-            Modifier
-        }
+    // A disabled row stays in the focus order (so ↓ is not a dead end) and shows focus as an opaque edge, not a fill.
+    val focusedDisabled = focused && !enabled
+    val clickable = Modifier.tvClickable(enabled = enabled, role = role, onFocusChanged = { focused = it }, onClick = onClick)
     SideSheetRowLayout(
         label = label,
         content = content,
@@ -334,9 +333,19 @@ fun TvSideSheetRow(
                 .fillMaxWidth()
                 .clip(BingeShapes.TvListItem)
                 .tvFocusFill(
-                    isFocused = focused,
+                    isFocused = filled,
                     shape = BingeShapes.TvListItem,
                     fillColor = if (destructive) style.destructiveFocusContainer else style.focusContainer,
+                ).then(
+                    if (focusedDisabled) {
+                        Modifier.border(
+                            dimensionResource(TvR.dimen.tv_button_border_width),
+                            if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.border.copy(alpha = 1f),
+                            BingeShapes.TvListItem,
+                        )
+                    } else {
+                        Modifier
+                    },
                 ).then(clickable)
                 .then(if (selected) Modifier.semantics { this.selected = true } else Modifier)
                 .then(if (saving) Modifier.semantics { stateDescription = savingDescription } else Modifier),
@@ -348,13 +357,13 @@ fun TvSideSheetRow(
                 else -> style.rowIcon
             },
         focusedIconTint = if (destructive) style.onDestructiveFocusContainer else style.onFocusContainer,
-        isFocused = focused,
+        isFocused = filled,
         selected = selected,
         supportingText = supportingText,
         leading = leading,
         labelMaxLines = labelMaxLines,
         reserveSupportingLine = reserveSupportingLine,
-        trailing = trailing?.let { slot -> { slot(focused) } },
+        trailing = trailing?.let { slot -> { slot(filled) } },
         chevronTint = if (opensPage) supporting else null,
         saving = saving,
         note = note,

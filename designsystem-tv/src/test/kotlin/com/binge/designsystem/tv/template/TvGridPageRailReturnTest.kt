@@ -35,7 +35,7 @@ private const val COLUMNS = 5
 // grid at column 0, never column 2.
 private const val CELL = 7
 
-private const val TAG_RAIL = "rail"
+private const val TAG_RAIL = "outside"
 
 /**
  * **A rail round trip lands back on the exact cell, on a grid with no focus-keeper.**

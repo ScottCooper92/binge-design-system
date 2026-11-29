@@ -30,7 +30,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val RAIL = "rail"
+private const val OUTSIDE = "outside"
 private const val HERO_TARGET = "hero-target"
 private const val ITEMS_PER_ROW = 3
 
@@ -63,7 +63,7 @@ class TvImmersiveHubHeroTest {
     @Test
     fun `the hero shows with no backdrop artwork while focus is in it`() {
         setHub()
-        enterFromRail()
+        enterFromOutside()
 
         composeTestRule.onNodeWithTag(HERO_TARGET).assertIsFocused()
         assertEquals(0, artworkCount())
@@ -72,7 +72,7 @@ class TvImmersiveHubHeroTest {
     @Test
     fun `focus moving from the hero into a row swaps the hero for that card's backdrop`() {
         setHub()
-        enterFromRail()
+        enterFromOutside()
         move(FocusDirection.Down)
         composeTestRule.onNodeWithTag("card-0").assertIsFocused()
         composeTestRule.settle(ANCHOR_COALESCE_WAIT_MILLIS)
@@ -84,7 +84,7 @@ class TvImmersiveHubHeroTest {
     @Test
     fun `focus returning to the hero from a row brings the hero back and clears the backdrop`() {
         setHub()
-        enterFromRail()
+        enterFromOutside()
         move(FocusDirection.Down)
         composeTestRule.settle(ANCHOR_COALESCE_WAIT_MILLIS)
         assertEquals(1, artworkCount())
@@ -111,7 +111,7 @@ class TvImmersiveHubHeroTest {
             BingeTvTheme {
                 focusManager = LocalFocusManager.current
                 Row {
-                    Box(Modifier.size(48.dp).testTag(RAIL).focusable())
+                    Box(Modifier.size(48.dp).testTag(OUTSIDE).focusable())
                     TvImmersiveHub(
                         rows = Rows,
                         itemId = { it },
@@ -128,11 +128,11 @@ class TvImmersiveHubHeroTest {
                 }
             }
         }
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.waitForIdle()
     }
 
-    private fun enterFromRail() = move(FocusDirection.Right)
+    private fun enterFromOutside() = move(FocusDirection.Right)
 
     private fun move(direction: FocusDirection) {
         composeTestRule.runOnIdle { focusManager.moveFocus(direction) }

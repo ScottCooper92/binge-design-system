@@ -17,14 +17,15 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
@@ -146,12 +147,20 @@ class TvSideSheetTest {
     }
 
     @Test
-    fun `a disabled row is a read-out, not a control`() {
+    fun `a disabled row stays focusable and does nothing when pressed`() {
+        var clicked = 0
         composeTestRule.setContent {
-            BingeTvTheme { TvSideSheetPanel { TvSideSheetRow(label = "Not available", onClick = {}, enabled = false) } }
+            BingeTvTheme {
+                TvSideSheetPanel {
+                    TvSideSheetRow(label = "Not available", onClick = { clicked++ }, enabled = false)
+                }
+            }
         }
 
-        composeTestRule.onNodeWithText("Not available").assertHasNoClickAction()
+        composeTestRule.onNodeWithText("Not available").assertIsNotEnabled().requestFocus()
+        composeTestRule.onNodeWithText("Not available").assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
+
+        assertEquals(0, clicked)
     }
 
     @Test

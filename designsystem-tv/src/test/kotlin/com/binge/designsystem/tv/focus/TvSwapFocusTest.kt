@@ -28,7 +28,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val RAIL = "rail"
+private const val OUTSIDE = "outside"
 private const val OLD = "old"
 private const val REPLACEMENT = "replacement"
 private const val LATE_ATTACH_FRAMES = 10
@@ -66,7 +66,7 @@ class TvSwapFocusTest {
 
         fixture.swapInReplacement()
 
-        composeTestRule.onNodeWithTag(RAIL).assertIsFocused()
+        composeTestRule.onNodeWithTag(OUTSIDE).assertIsFocused()
         composeTestRule.onNodeWithTag(REPLACEMENT).assertIsNotFocused()
     }
 
@@ -115,7 +115,7 @@ class TvSwapFocusTest {
         composeTestRule.runOnIdle { fixture.swap.arm() }
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithTag(RAIL).assertIsFocused()
+        composeTestRule.onNodeWithTag(OUTSIDE).assertIsFocused()
         composeTestRule.runOnIdle { assertTrue("still waiting for the replacement", fixture.swap.armed) }
 
         fixture.swapInReplacement()
@@ -140,7 +140,7 @@ class TvSwapFocusTest {
 
         fixture.swapInReplacement()
 
-        composeTestRule.onNodeWithTag(RAIL).assertIsFocused()
+        composeTestRule.onNodeWithTag(OUTSIDE).assertIsFocused()
         composeTestRule.onNodeWithTag(REPLACEMENT).assertIsNotFocused()
     }
 
@@ -153,7 +153,7 @@ class TvSwapFocusTest {
                 Row {
                     // A focusable elsewhere, so an absent request has somewhere for focus to be other than the
                     // replacement; otherwise Compose recovers onto it unaided and the guard tests pass for the wrong reason.
-                    Box(Modifier.testTag(RAIL).size(80.dp).focusable())
+                    Box(Modifier.testTag(OUTSIDE).size(80.dp).focusable())
                     if (fixture.replaced) {
                         var mounted by remember { mutableStateOf(!fixture.lateReplacement) }
                         if (!mounted) {
@@ -200,8 +200,8 @@ class TvSwapFocusTest {
         }
 
         fun focusRail() {
-            composeTestRule.onNodeWithTag(RAIL).requestFocus()
-            composeTestRule.onNodeWithTag(RAIL).assertIsFocused()
+            composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
+            composeTestRule.onNodeWithTag(OUTSIDE).assertIsFocused()
         }
 
         /** Swap the replacement subtree in, as the press's state change does. */
