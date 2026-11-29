@@ -7,17 +7,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -34,7 +29,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -44,12 +38,9 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.binge.designsystem.DISABLED_ALPHA
@@ -324,7 +315,7 @@ fun TvSideSheetRow(
     // A disabled row stays in the focus order (so ↓ is not a dead end) and shows focus as an opaque edge, not a fill.
     val focusedDisabled = focused && !enabled
     val clickable = Modifier.tvClickable(enabled = enabled, role = role, onFocusChanged = { focused = it }, onClick = onClick)
-    SideSheetRowLayout(
+    TvRowLayout(
         label = label,
         content = content,
         supporting = supporting,
@@ -401,7 +392,7 @@ fun TvSideSheetReadout(
     leading: (@Composable () -> Unit)? = null,
     reserveSupportingLine: Boolean = false,
 ) {
-    SideSheetRowLayout(
+    TvRowLayout(
         label = label,
         content = MaterialTheme.colorScheme.onSurface,
         supporting = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -414,138 +405,6 @@ fun TvSideSheetReadout(
         leading = leading,
         reserveSupportingLine = reserveSupportingLine,
     )
-}
-
-/**
- * The row both [TvSideSheetRow] and [TvSideSheetReadout] draw: what leads, the label and its second line, then the trailing
- * slot, the tick or, while [saving], the spinner in its place, and, given a [chevronTint], the chevron of a row that opens a page.
- */
-@Composable
-private fun SideSheetRowLayout(
-    label: String,
-    content: Color,
-    supporting: Color,
-    modifier: Modifier,
-    icon: ImageVector?,
-    iconTint: Color,
-    isFocused: Boolean,
-    selected: Boolean,
-    supportingText: String?,
-    leading: (@Composable () -> Unit)?,
-    reserveSupportingLine: Boolean,
-    labelMaxLines: Int = 1,
-    trailing: (@Composable () -> Unit)? = null,
-    focusedIconTint: Color = MaterialTheme.tvStyle.onFocusContainer,
-    chevronTint: Color? = null,
-    saving: Boolean = false,
-    note: TvSideSheetNote? = null,
-    noteColor: Color = supporting,
-) {
-    Row(
-        modifier =
-            modifier.padding(
-                horizontal = dimensionResource(DesR.dimen.padding_sm),
-                vertical = dimensionResource(DesR.dimen.padding_s),
-            ),
-        horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_m)),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        when {
-            leading != null -> leading()
-            icon != null ->
-                TvRowIcon(
-                    icon = icon,
-                    tint = iconTint,
-                    isFocused = isFocused,
-                    focusedTint = focusedIconTint,
-                )
-        }
-        if (supportingText == null && note == null && reserveSupportingLine) {
-            // The reserved line is ghost text that only sets the height, so the label centres in the row against the icon plate
-            // rather than sitting at the top of the two lines.
-            Box(modifier = Modifier.weight(1f)) {
-                Column(modifier = Modifier.clearAndSetSemantics {}) {
-                    Text(text = "", style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                    Text(text = "", style = MaterialTheme.typography.bodyMedium)
-                }
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = content,
-                    maxLines = labelMaxLines,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.align(Alignment.CenterStart),
-                )
-            }
-        } else {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = content,
-                    maxLines = labelMaxLines,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (supportingText != null) {
-                    Text(
-                        text = supportingText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = supporting,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                note?.let { RowNote(it, noteColor) }
-            }
-        }
-        if (trailing != null) {
-            Box(
-                modifier = Modifier.widthIn(max = dimensionResource(TvR.dimen.tv_side_sheet_trailing_max_width)),
-                contentAlignment = Alignment.CenterEnd,
-            ) { trailing() }
-        }
-        when {
-            saving ->
-                Box(modifier = Modifier.size(dimensionResource(TvR.dimen.tv_selected_tick_size)), contentAlignment = Alignment.Center) {
-                    TvSpinner(
-                        color = content,
-                        diameter = dimensionResource(TvR.dimen.tv_list_pane_row_spinner),
-                        stroke = dimensionResource(TvR.dimen.tv_list_pane_row_spinner_stroke),
-                    )
-                }
-            selected -> TvSelectedTick(tint = content)
-        }
-        if (chevronTint != null) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = chevronTint,
-                modifier = Modifier.size(dimensionResource(TvR.dimen.tv_side_sheet_chevron_size)),
-            )
-        }
-    }
-}
-
-@Composable
-private fun RowNote(note: TvSideSheetNote, color: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        note.icon?.let {
-            Icon(
-                imageVector = it,
-                contentDescription = null,
-                tint = color,
-                modifier = Modifier.size(dimensionResource(TvR.dimen.tv_side_sheet_note_icon_size)),
-            )
-            Spacer(Modifier.width(dimensionResource(DesR.dimen.padding_xs)))
-        }
-        Text(
-            text = note.text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = color,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
 }
 
 /**
