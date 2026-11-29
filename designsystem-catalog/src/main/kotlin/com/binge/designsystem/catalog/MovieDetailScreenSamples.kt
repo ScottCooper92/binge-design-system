@@ -13,12 +13,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.outlined.CheckCircleOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -126,7 +126,7 @@ fun MovieDetailScreenSample() {
                 },
                 roundActions = listOf(
                     DetailRoundAction(
-                        icon = if (watched) Icons.Filled.Check else Icons.Outlined.CheckCircleOutline,
+                        icon = if (watched) Icons.Filled.Check else Icons.Filled.CheckCircleOutline,
                         label = "Watched",
                         onClick = { watched = !watched },
                         contentDescription = if (watched) "Mark as not watched" else "Mark as watched",
@@ -259,7 +259,7 @@ fun MovieDetailScreenRoundActionsOnlySample() {
             ),
             callbacks = MediaDetailCallbacks(onBack = LocalDemoBack.current),
             roundActions = listOf(
-                DetailRoundAction(Icons.Outlined.CheckCircleOutline, "Watched", onClick = {}),
+                DetailRoundAction(Icons.Filled.CheckCircleOutline, "Watched", onClick = {}),
                 DetailRoundAction(Icons.Filled.FavoriteBorder, "Favourite", onClick = {}),
             ),
         )
