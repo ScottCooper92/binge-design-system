@@ -545,6 +545,34 @@ fun TvSwitchDisabledSample() {
     }
 }
 
+/**
+ * A row that cannot be used yet, with focus on it: it stays in the focus order but draws an opaque edge in place of the fill, its label
+ * stays dimmed, and its switch is told there is no fill. The first row is neutral and the second destructive, whose edge is the error colour.
+ */
+@Composable
+fun TvSwitchDisabledFocusedSample() {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
+        TvSideSheetPanel {
+            TvSideSheetTitle("This app")
+            TvSideSheetRows {
+                TvSideSheetRow(label = "Sync watchlists", onClick = {}, enabled = false, initiallyFocused = true, role = Role.Switch) { isFocused ->
+                    TvSwitch(checked = true, isFocused = isFocused, enabled = false)
+                }
+                TvSideSheetRow(
+                    label = "Reset on update",
+                    onClick = {},
+                    enabled = false,
+                    destructive = true,
+                    initiallyFocused = true,
+                    role = Role.Switch,
+                ) { isFocused ->
+                    TvSwitch(checked = false, isFocused = isFocused, enabled = false, destructive = true)
+                }
+            }
+        }
+    }
+}
+
 /** A switch in a destructive row, focused: the row fills with the error colour and the switch inverts against it. */
 @Composable
 fun TvSwitchDestructiveSample() {

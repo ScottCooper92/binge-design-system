@@ -82,6 +82,11 @@ class TvOverlaySamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun switchDisabledFocused() = Frame { TvSwitchDisabledFocusedSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun switchDestructive() = Frame { TvSwitchDestructiveSample() }
 
     @PreviewTest
