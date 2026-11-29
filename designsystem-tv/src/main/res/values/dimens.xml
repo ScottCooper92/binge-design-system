@@ -57,6 +57,7 @@
     <!-- Message plate and illustration -->
     <dimen name="tv_message_plate_max_width">520dp</dimen>
     <dimen name="tv_pairing_qr_size">200dp</dimen>
+    <dimen name="tv_phone_code_size">240dp</dimen>
     <!-- Text and search fields: a form's field width, and the frame the remote lands on. -->
     <dimen name="tv_text_field_width">520dp</dimen>
     <dimen name="tv_text_field_height">56dp</dimen>
