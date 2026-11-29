@@ -6,10 +6,8 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
+import com.binge.designsystem.tv.testing.pressOnRoot
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import com.binge.designsystem.tv.theme.TvStyle
 import org.junit.Rule
@@ -45,11 +43,6 @@ class TvSideSheetParentTitleTest {
         composeTestRule.waitForIdle()
     }
 
-    private fun press(key: Key) {
-        composeTestRule.onRoot().performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
-    }
-
     private fun backNamesSettings() = composeTestRule.onAllNodesWithText("Settings")
 
     @Test
@@ -58,7 +51,7 @@ class TvSideSheetParentTitleTest {
         backNamesSettings().assertCountEquals(1)
         composeTestRule.onNodeWithText("Alpha page").assertDoesNotExist()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressOnRoot(Key.DirectionCenter)
 
         composeTestRule.onNodeWithText("Alpha page").assertExists()
         backNamesSettings().assertCountEquals(1)
@@ -68,9 +61,9 @@ class TvSideSheetParentTitleTest {
     @Test
     fun `going back drops the back from the page`() {
         show(TvStyle.Monochrome)
-        press(Key.DirectionCenter)
+        composeTestRule.pressOnRoot(Key.DirectionCenter)
 
-        press(Key.DirectionLeft)
+        composeTestRule.pressOnRoot(Key.DirectionLeft)
 
         composeTestRule.onNodeWithText("Alpha page").assertDoesNotExist()
         backNamesSettings().assertCountEquals(1)
@@ -81,7 +74,7 @@ class TvSideSheetParentTitleTest {
     fun `the accent style draws the back too`() {
         show(TvStyle.Accent)
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressOnRoot(Key.DirectionCenter)
 
         composeTestRule.onNodeWithText("Alpha page").assertExists()
         backNamesSettings().assertCountEquals(1)

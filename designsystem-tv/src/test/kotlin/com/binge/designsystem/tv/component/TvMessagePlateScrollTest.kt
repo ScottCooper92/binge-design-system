@@ -13,13 +13,11 @@ import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
+import com.binge.designsystem.tv.testing.pressOnRoot
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -75,11 +73,6 @@ class TvMessagePlateScrollTest {
         rule.waitForIdle()
     }
 
-    private fun press(key: Key) {
-        rule.onRoot().performKeyInput { pressKey(key) }
-        rule.waitForIdle()
-    }
-
     private fun bodyTop() =
         rule
             .onNode(hasText(longBody.take(BODY_PREFIX), substring = true))
@@ -96,13 +89,13 @@ class TvMessagePlateScrollTest {
     fun `with actions, Down scrolls the copy to its end and then focus moves to the action`() {
         show(longBody, withActions = true)
         rule.onNodeWithText("Try again").requestFocus()
-        press(Key.DirectionUp)
+        rule.pressOnRoot(Key.DirectionUp)
         rule.onNodeWithText("Try again").assertIsNotFocused()
         val before = bodyTop()
 
         var presses = 0
         while (presses < MAX_PRESSES && !isFocused("Try again")) {
-            press(Key.DirectionDown)
+            rule.pressOnRoot(Key.DirectionDown)
             presses++
         }
 
@@ -117,7 +110,7 @@ class TvMessagePlateScrollTest {
         show(longBody, withActions = true)
         rule.onNodeWithText("Try again").requestFocus()
 
-        press(Key.DirectionUp)
+        rule.pressOnRoot(Key.DirectionUp)
 
         rule.onNodeWithText("Try again").assertIsNotFocused()
     }
@@ -125,15 +118,15 @@ class TvMessagePlateScrollTest {
     @Test
     fun `without actions the copy is the one focus stop, and Down scrolls it to its end`() {
         show(longBody, withActions = false)
-        press(Key.DirectionDown)
+        rule.pressOnRoot(Key.DirectionDown)
         val first = bodyTop()
-        repeat(MAX_PRESSES) { press(Key.DirectionDown) }
+        repeat(MAX_PRESSES) { rule.pressOnRoot(Key.DirectionDown) }
         val last = bodyTop()
 
         assertTrue("Down did not scroll the copy", last < first)
         // At the end the copy has scrolled by as much as it can: another press moves nothing.
         val bottom = bodyBottom()
-        press(Key.DirectionDown)
+        rule.pressOnRoot(Key.DirectionDown)
         assertEquals(bottom, bodyBottom(), TOLERANCE)
     }
 
@@ -142,7 +135,7 @@ class TvMessagePlateScrollTest {
         show(shortBody, withActions = true, fontScale = 1f)
         rule.onNodeWithText("Try again").requestFocus()
 
-        press(Key.DirectionUp)
+        rule.pressOnRoot(Key.DirectionUp)
 
         // Nothing above the action to take focus: it keeps it.
         rule.onNodeWithText("Try again").assertIsFocused()

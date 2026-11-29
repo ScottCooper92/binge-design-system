@@ -20,13 +20,12 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.binge.designsystem.ErrorKind
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
 import com.binge.designsystem.tv.component.TvPosterCell
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -56,7 +55,7 @@ class TvFilterResultsRetryFocusTest {
     fun `Try again hands focus to the first title, a frame at a time, without passing the bar`() {
         setGrid()
         composeTestRule.onNode(hasText(TRY_AGAIN)).assertIsFocused()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(1, retries)
         results = TvGridResults.Loading
         composeTestRule.waitForIdle()
@@ -79,7 +78,7 @@ class TvFilterResultsRetryFocusTest {
     @Test
     fun `a retry that fails again puts focus back on Try again`() {
         setGrid()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         results = TvGridResults.Loading
         composeTestRule.waitForIdle()
 
@@ -102,11 +101,6 @@ class TvFilterResultsRetryFocusTest {
 
         composeTestRule.onNode(hasText(resources.getString(ErrorKind.Generic.messageRes))).assertExists()
         composeTestRule.onNode(hasText(resources.getString(ErrorKind.Network.messageRes))).assertDoesNotExist()
-    }
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
     }
 
     private fun setGrid() {

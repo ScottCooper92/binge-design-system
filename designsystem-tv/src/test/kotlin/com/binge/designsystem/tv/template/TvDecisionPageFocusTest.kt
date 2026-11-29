@@ -5,14 +5,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import com.binge.designsystem.DecisionCopy
 import com.binge.designsystem.DecisionPoint
 import com.binge.designsystem.template.ScreenAction
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Rule
 import org.junit.Test
@@ -51,19 +49,14 @@ class TvDecisionPageFocusTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText(ACCEPT).assertIsFocused()
 
-        repeat(POINT_COUNT + 1) { press(Key.DirectionUp) }
+        repeat(POINT_COUNT + 1) { composeTestRule.pressFocused(Key.DirectionUp) }
         composeTestRule.onNodeWithText("Point 1").assertIsFocused()
 
         (2..POINT_COUNT).forEach {
-            press(Key.DirectionDown)
+            composeTestRule.pressFocused(Key.DirectionDown)
             composeTestRule.onNodeWithText("Point $it").assertIsFocused()
         }
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
         composeTestRule.onNodeWithText(ACCEPT).assertIsFocused()
-    }
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
     }
 }

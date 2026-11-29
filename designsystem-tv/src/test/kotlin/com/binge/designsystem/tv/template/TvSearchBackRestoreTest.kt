@@ -16,14 +16,12 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocusable
-import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performImeAction
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
 import com.binge.designsystem.tv.testing.MainThreadImageLoaderRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Rule
 import org.junit.Test
@@ -58,8 +56,8 @@ class TvSearchBackRestoreTest {
         setScreen(resultsState())
         focusField()
         focusPoster("Title 0")
-        repeat(ROWS_DOWN) { press(Key.DirectionDown) }
-        press(Key.DirectionRight)
+        repeat(ROWS_DOWN) { composeTestRule.pressFocused(Key.DirectionDown) }
+        composeTestRule.pressFocused(Key.DirectionRight)
         poster("Title 13").assertIsFocused()
 
         openPageAndBack()
@@ -72,7 +70,7 @@ class TvSearchBackRestoreTest {
     fun `a suggestion is focused when the screen comes back`() {
         setScreen(SearchUiState(isTv = true, recentSearches = List(SUGGESTIONS) { "Search $it" }))
         focusField()
-        repeat(3) { press(Key.DirectionDown) }
+        repeat(3) { composeTestRule.pressFocused(Key.DirectionDown) }
         suggestion("Search 2").assertIsFocused()
 
         openPageAndBack()
@@ -84,7 +82,7 @@ class TvSearchBackRestoreTest {
     fun `a result that filled the plate focus was on is where the screen comes back to`() {
         setScreen(SearchUiState(query = "title", isTv = true, state = TvSearchState.LoadingResults))
         focusField()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         composeTestRule.onNode(hasSetTextAction()).performImeAction()
         composeTestRule.waitForIdle()
 
@@ -146,11 +144,6 @@ class TvSearchBackRestoreTest {
         poster(title).requestFocus()
         composeTestRule.waitForIdle()
         poster(title).assertIsFocused()
-    }
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
     }
 
     private fun poster(title: String): SemanticsNodeInteraction = composeTestRule.onAllNodes(hasText(title) and isFocusable()).onLast()

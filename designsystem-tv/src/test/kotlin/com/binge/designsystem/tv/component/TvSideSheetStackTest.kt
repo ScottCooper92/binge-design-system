@@ -4,10 +4,8 @@ import android.app.Application
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
+import com.binge.designsystem.tv.testing.pressOnRoot
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -56,11 +54,6 @@ class TvSideSheetStackTest {
         composeTestRule.waitForIdle()
     }
 
-    private fun press(key: Key) {
-        composeTestRule.onRoot().performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
-    }
-
     @Test
     fun `the root's first row takes focus when the sheet opens`() {
         show()
@@ -71,14 +64,14 @@ class TvSideSheetStackTest {
     @Test
     fun `opening a page puts focus on its first row, and back returns it to the row that opened the page`() {
         show()
-        press(Key.DirectionDown) // Beta
+        composeTestRule.pressOnRoot(Key.DirectionDown) // Beta
         composeTestRule.onNodeWithText("Beta").assertIsFocused()
-        press(Key.DirectionCenter)
+        composeTestRule.pressOnRoot(Key.DirectionCenter)
         composeTestRule.onNodeWithText("beta page").assertExists()
         composeTestRule.onNodeWithText("First").assertIsFocused()
         composeTestRule.onNodeWithText("Alpha").assertDoesNotExist()
 
-        press(Key.DirectionLeft)
+        composeTestRule.pressOnRoot(Key.DirectionLeft)
 
         composeTestRule.onNodeWithText("Settings").assertExists()
         composeTestRule.onNodeWithText("Beta").assertIsFocused()
@@ -88,12 +81,12 @@ class TvSideSheetStackTest {
     @Test
     fun `a confirm page lands on its Cancel, and Cancel returns to the row that opened it`() {
         show()
-        press(Key.DirectionDown)
-        press(Key.DirectionDown) // Gamma
-        press(Key.DirectionCenter)
+        composeTestRule.pressOnRoot(Key.DirectionDown)
+        composeTestRule.pressOnRoot(Key.DirectionDown) // Gamma
+        composeTestRule.pressOnRoot(Key.DirectionCenter)
         composeTestRule.onNodeWithText("Cancel").assertIsFocused()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressOnRoot(Key.DirectionCenter)
 
         composeTestRule.onNodeWithText("Gamma").assertIsFocused()
     }
@@ -102,7 +95,7 @@ class TvSideSheetStackTest {
     fun `the start key at the root closes the sheet rather than going back`() {
         show()
 
-        press(Key.DirectionLeft)
+        composeTestRule.pressOnRoot(Key.DirectionLeft)
 
         assertEquals(1, dismissed)
     }

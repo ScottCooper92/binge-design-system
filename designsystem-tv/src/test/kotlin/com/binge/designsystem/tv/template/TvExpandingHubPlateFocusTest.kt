@@ -11,8 +11,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import com.binge.designsystem.component.HeroItem
@@ -20,6 +18,7 @@ import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
 import com.binge.designsystem.tv.template.TvHubRow
 import com.binge.designsystem.tv.testing.LeanbackRule
 import com.binge.designsystem.tv.testing.MainThreadImageLoaderRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -60,8 +59,8 @@ class TvExpandingHubPlateFocusTest {
 
         composeTestRule.onNode(isFocused()).assertIsFocused()
         assertEquals(plate, composeTestRule.onNode(isFocused()).fetchSemanticsNode().id)
-        press(Key.DirectionRight)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(HERO_FIRST + 1), opened)
     }
 
@@ -72,12 +71,12 @@ class TvExpandingHubPlateFocusTest {
         val plate = composeTestRule.onNode(isFocused()).fetchSemanticsNode().id
 
         for (key in listOf(Key.DirectionCenter, Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight)) {
-            press(key)
+            composeTestRule.pressFocused(key)
             assertEquals(plate, composeTestRule.onNode(isFocused()).fetchSemanticsNode().id)
         }
         assertEquals(emptyList<Int>(), opened)
 
-        press(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionUp)
         composeTestRule.onNodeWithTag(BAR).assertIsFocused()
     }
 
@@ -86,15 +85,15 @@ class TvExpandingHubPlateFocusTest {
         setHeroless()
         enterFromBar()
         val plate = composeTestRule.onNode(isFocused()).fetchSemanticsNode().id
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(emptyList<Int>(), opened)
 
         loading.value = false
         composeTestRule.waitForIdle()
 
         assertEquals(plate, composeTestRule.onNode(isFocused()).fetchSemanticsNode().id)
-        press(Key.DirectionRight)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(1), opened)
     }
 
@@ -103,7 +102,7 @@ class TvExpandingHubPlateFocusTest {
         setHeroless()
         enterFromBar()
 
-        press(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionUp)
 
         composeTestRule.onNodeWithTag(BAR).assertIsFocused()
     }
@@ -121,15 +120,10 @@ class TvExpandingHubPlateFocusTest {
         composeTestRule.waitForIdle()
     }
 
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
-    }
-
     private fun enterFromBar() {
         composeTestRule.onNodeWithTag(BAR).requestFocus()
         composeTestRule.waitForIdle()
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
     }
 
     private fun setHub() {

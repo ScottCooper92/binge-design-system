@@ -26,6 +26,7 @@ import com.binge.designsystem.tv.catalog.LABEL_MINIMUM
 import com.binge.designsystem.tv.catalog.LABEL_RATING
 import com.binge.designsystem.tv.catalog.SampleFilterPane
 import com.binge.designsystem.tv.testing.LeanbackRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -112,7 +113,7 @@ class TvFilterPaneBackKeyTest {
         composeTestRule.waitForIdle()
         repeat(MAX_CATEGORIES) {
             if (composeTestRule.onAllNodes(isFocused() and hasText(CATEGORY)).fetchSemanticsNodes().isNotEmpty()) return@repeat
-            press(Key.DirectionDown)
+            composeTestRule.pressFocused(Key.DirectionDown)
         }
 
         composeTestRule.mainClock.autoAdvance = false
@@ -132,16 +133,11 @@ class TvFilterPaneBackKeyTest {
         composeTestRule.waitForIdle()
         repeat(MAX_CATEGORIES) {
             if (composeTestRule.onAllNodes(isFocused() and hasText(label)).fetchSemanticsNodes().isNotEmpty()) {
-                press(Key.DirectionCenter)
+                composeTestRule.pressFocused(Key.DirectionCenter)
                 return
             }
-            press(Key.DirectionDown)
+            composeTestRule.pressFocused(Key.DirectionDown)
         }
-    }
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
     }
 
     private fun pressBackKeyWithoutIdling() {

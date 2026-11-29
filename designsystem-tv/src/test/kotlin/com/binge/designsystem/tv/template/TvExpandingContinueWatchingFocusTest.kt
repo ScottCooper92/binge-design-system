@@ -16,8 +16,6 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
@@ -27,6 +25,7 @@ import com.binge.designsystem.tv.layout.TvLayoutAnchors
 import com.binge.designsystem.tv.template.TvHubRow
 import com.binge.designsystem.tv.testing.LeanbackRule
 import com.binge.designsystem.tv.testing.MainThreadImageLoaderRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -65,17 +64,17 @@ class TvExpandingContinueWatchingFocusTest {
     fun `a late answer while focus is on the watchlist row leaves it where it is, and the row waits for the next visit`() {
         setHub()
         enterFromBar()
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
         val before = focusedBounds()
 
         rows.value = listOf(continueWatching(CW_FIRST, CW_FIRST + 1), watchlist(), other())
         composeTestRule.waitForIdle()
 
         assertEquals(before, focusedBounds())
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         // Up passes no "Continue watching" on the way to the hero: the row is not in the list this visit.
-        press(Key.DirectionUp)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(WATCHLIST_FIRST, HERO_FIRST), opened)
 
         revisit()
@@ -93,8 +92,8 @@ class TvExpandingContinueWatchingFocusTest {
         composeTestRule.waitForIdle()
 
         assertEquals(pendingHeading, headingBounds(CW_TITLE))
-        press(Key.DirectionDown)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(CW_FIRST), opened)
     }
 
@@ -103,15 +102,15 @@ class TvExpandingContinueWatchingFocusTest {
         rows.value = listOf(pendingContinueWatching(), watchlist(), other())
         setHub()
         enterFromBar()
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
         val before = focusedBounds()
 
         rows.value = listOf(continueWatching(CW_FIRST, CW_FIRST + 1), watchlist(), other())
         composeTestRule.waitForIdle()
 
         assertEquals(before, focusedBounds())
-        press(Key.DirectionUp)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(CW_FIRST), opened)
     }
 
@@ -120,7 +119,7 @@ class TvExpandingContinueWatchingFocusTest {
         rows.value = listOf(pendingContinueWatching(), watchlist(), other())
         setHub()
         enterFromBar()
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
         val watchlistSlot = TvLayoutAnchors.hubRow(1)
         val before = focusedBounds()
         val slotBefore = composeTestRule.onNodeWithTag(watchlistSlot).getBoundsInRoot()
@@ -130,9 +129,9 @@ class TvExpandingContinueWatchingFocusTest {
 
         assertEquals(before, focusedBounds())
         assertEquals(slotBefore, composeTestRule.onNodeWithTag(watchlistSlot).getBoundsInRoot())
-        press(Key.DirectionCenter)
-        press(Key.DirectionUp)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(WATCHLIST_FIRST, HERO_FIRST), opened)
     }
 
@@ -141,7 +140,7 @@ class TvExpandingContinueWatchingFocusTest {
         rows.value = listOf(pendingContinueWatching(), watchlist(), other())
         setHub()
         enterFromBar()
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
         val before = focusedBounds()
 
         rows.value = listOf(watchlist(), other())
@@ -150,14 +149,14 @@ class TvExpandingContinueWatchingFocusTest {
         composeTestRule.waitForIdle()
 
         assertEquals(before, focusedBounds())
-        press(Key.DirectionUp)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(HERO_FIRST), opened)
 
         revisit()
         reenterFromBar()
-        press(Key.DirectionDown)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(HERO_FIRST, CW_FIRST), opened)
     }
 
@@ -166,12 +165,12 @@ class TvExpandingContinueWatchingFocusTest {
         rows.value = listOf(continueWatching(CW_FIRST, CW_FIRST + 1, CW_FIRST + 2), watchlist())
         setHub()
         enterFromBar()
-        press(Key.DirectionDown)
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         revisit { rows.value = listOf(continueWatching(CW_FIRST, CW_FIRST + 2), watchlist()) }
         reenterFromBar()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(listOf(CW_FIRST + 2), opened)
     }
@@ -181,13 +180,13 @@ class TvExpandingContinueWatchingFocusTest {
         rows.value = listOf(continueWatching(CW_FIRST, CW_FIRST + 1, CW_FIRST + 2), watchlist())
         setHub()
         enterFromBar()
-        press(Key.DirectionDown)
-        press(Key.DirectionRight)
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         revisit { rows.value = listOf(continueWatching(CW_FIRST, CW_FIRST + 1), watchlist()) }
         reenterFromBar()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(listOf(CW_FIRST + 1), opened)
     }
@@ -197,13 +196,13 @@ class TvExpandingContinueWatchingFocusTest {
         rows.value = listOf(continueWatching(CW_FIRST, CW_FIRST + 1, CW_FIRST + 2, CW_FIRST + 3), watchlist())
         setHub()
         enterFromBar()
-        press(Key.DirectionDown)
-        press(Key.DirectionRight)
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         revisit { rows.value = listOf(continueWatching(CW_FIRST + 1, CW_FIRST + 2, CW_FIRST + 3), watchlist()) }
         reenterFromBar()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(listOf(CW_FIRST + 2), opened)
     }
@@ -213,12 +212,12 @@ class TvExpandingContinueWatchingFocusTest {
         rows.value = listOf(continueWatching(CW_FIRST, CW_FIRST + 1, CW_FIRST + 2), watchlist())
         setHub()
         enterFromBar()
-        press(Key.DirectionDown)
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         rows.value = listOf(continueWatching(CW_FIRST + 2, CW_FIRST, CW_FIRST + 1), watchlist())
         composeTestRule.waitForIdle()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(listOf(CW_FIRST + 1), opened)
     }
@@ -228,11 +227,11 @@ class TvExpandingContinueWatchingFocusTest {
         rows.value = listOf(continueWatching(CW_FIRST), watchlist(), other())
         setHub()
         enterFromBar()
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
 
         revisit { rows.value = listOf(watchlist(), other()) }
         reenterFromBar()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(listOf(WATCHLIST_FIRST), opened)
     }
@@ -242,13 +241,13 @@ class TvExpandingContinueWatchingFocusTest {
         rows.value = listOf(continueWatching(CW_FIRST), watchlist(), other())
         setHub()
         enterFromBar()
-        press(Key.DirectionDown)
-        press(Key.DirectionDown)
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         revisit { rows.value = listOf(watchlist(), other()) }
         reenterFromBar()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(listOf(WATCHLIST_FIRST + 1), opened)
     }
@@ -258,15 +257,15 @@ class TvExpandingContinueWatchingFocusTest {
         rows.value = listOf(continueWatching(CW_FIRST), watchlist(), other())
         setHub()
         enterFromBar()
-        press(Key.DirectionDown)
-        press(Key.DirectionDown)
-        press(Key.DirectionDown)
-        press(Key.DirectionRight)
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         revisit { rows.value = listOf(watchlist(), other()) }
         reenterFromBar()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(listOf(OTHER_FIRST + 2), opened)
     }
@@ -276,13 +275,13 @@ class TvExpandingContinueWatchingFocusTest {
         rows.value = listOf(continueWatching(CW_FIRST), watchlist(), other())
         setHub()
         enterFromBar()
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
 
         rows.value = listOf(watchlist(), other())
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag(BAR).assertIsNotFocused()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(WATCHLIST_FIRST), opened)
     }
 
@@ -292,29 +291,24 @@ class TvExpandingContinueWatchingFocusTest {
         rows.value = listOf(watchlist(), other(), third())
         setHub()
         enterFromBar()
-        press(Key.DirectionDown)
-        press(Key.DirectionDown)
-        press(Key.DirectionDown)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(THIRD_FIRST), opened)
 
         rows.value = listOf(watchlist(), other())
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag(BAR).assertIsNotFocused()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(THIRD_FIRST, OTHER_FIRST), opened)
-    }
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
     }
 
     private fun enterFromBar() {
         composeTestRule.onNodeWithTag(BAR).requestFocus()
         composeTestRule.waitForIdle()
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
     }
 
     /** The return from a page opened from the hub: Back lands focus on the top bar's side of the hub, and ↓ re-enters it. */

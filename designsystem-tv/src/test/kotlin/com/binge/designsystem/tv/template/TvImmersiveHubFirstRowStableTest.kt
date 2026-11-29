@@ -7,15 +7,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
 import com.binge.designsystem.tv.focus.tvClickable
 import com.binge.designsystem.tv.testing.LeanbackRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -71,11 +69,6 @@ class TvImmersiveHubFirstRowStableTest {
             .fetchSemanticsNode()
             .boundsInRoot.top
 
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
-    }
-
     @Test
     fun `the first row's top is the same at rest and after focus arrives on it`() {
         setHub()
@@ -94,10 +87,10 @@ class TvImmersiveHubFirstRowStableTest {
         composeTestRule.onNodeWithTag("card-0").requestFocus()
         composeTestRule.waitForIdle()
 
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
 
         assertEquals(atRest, top(10), 0.5f)
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
         assertEquals(atRest, top(20), 0.5f)
     }
 }
