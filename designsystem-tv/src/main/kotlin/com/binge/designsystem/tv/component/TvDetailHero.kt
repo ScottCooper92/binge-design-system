@@ -1,7 +1,6 @@
 package com.binge.designsystem.tv.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,7 +32,6 @@ import com.binge.designsystem.tv.focus.tvFocusIndicator
 import com.binge.designsystem.tv.nav.LocalTvTopInset
 import com.binge.designsystem.tv.nav.tvContentGutterStart
 import com.binge.designsystem.uppercaseLocalised
-import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
 /** The separator between facts on one line. */
@@ -256,27 +254,6 @@ private fun TvDetailHeroMeta(item: TvDetailHeroItem) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        certification?.let { TvDetailHeroCertification(it) }
+        certification?.let { TvMetaCertification(it) }
     }
-}
-
-/** The age rating, boxed. Bordered rather than filled: it is a classification, not a state of anything. */
-@Composable
-private fun TvDetailHeroCertification(certification: String) {
-    Text(
-        text = certification,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        modifier =
-            Modifier
-                .border(
-                    width = dimensionResource(DesR.dimen.hairline_thickness),
-                    color = MaterialTheme.colorScheme.border,
-                    shape = BingeShapes.Tag,
-                ).padding(
-                    horizontal = dimensionResource(TvR.dimen.tv_detail_page_certification_padding_horizontal),
-                    vertical = dimensionResource(TvR.dimen.tv_detail_page_certification_padding_vertical),
-                ),
-    )
 }
