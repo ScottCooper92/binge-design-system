@@ -150,6 +150,11 @@ class TvTopBarSamplesScreenshotTest {
     @Composable
     fun tabScaffoldPendingTabs() = Frame { TvTopBarScaffoldPendingTabsSample() }
 
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun tabScaffoldCrowded() = Frame { TvTopBarScaffoldCrowdedSample() }
+
     @Composable
     private fun Frame(content: @Composable () -> Unit) {
         TvScreenshotTheme(modifier = Modifier.fillMaxSize()) {

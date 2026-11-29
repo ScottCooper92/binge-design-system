@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.zIndex
 import androidx.tv.material3.Icon
@@ -247,7 +248,14 @@ private fun TopBarItem(
                 modifier = Modifier.size(dimensionResource(TvR.dimen.tv_button_icon)),
             )
         } else {
-            Text(text = entry.label, style = MaterialTheme.typography.titleMedium, color = tint, maxLines = 1, softWrap = false)
+            Text(
+                text = entry.label,
+                style = MaterialTheme.typography.titleMedium,
+                color = tint,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
