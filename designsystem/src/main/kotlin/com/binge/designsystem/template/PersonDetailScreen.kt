@@ -112,11 +112,11 @@ class PersonDetail(
     val photoUrl: String? = null,
     val eyebrow: String? = null,
     val facts: List<PersonFact> = emptyList(),
-    val photoBadge: String? = null,
     val biography: String? = null,
     val biographyHeading: String? = null,
     val credits: CreditsState = CreditsState.Loading,
     val refreshing: Boolean = false,
+    val photoBadge: String? = null,
 )
 
 /** The three states of a person's page. [Failed] keeps the back control, so the user is never stranded. */
