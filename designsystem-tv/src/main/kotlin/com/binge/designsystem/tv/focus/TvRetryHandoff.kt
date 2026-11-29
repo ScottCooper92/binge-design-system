@@ -49,7 +49,7 @@ class TvRetryHandoff internal constructor(
         placed = false
         leftFailure = false
         held = true
-        runCatching { hold.requestFocus() }
+        hold.tryRequestFocus()
     }
 
     /** Call from a result cell as it is placed. */

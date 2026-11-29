@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import com.binge.designsystem.tv.focus.LocalTvUserMoves
 import com.binge.designsystem.tv.focus.TvUserMoves
+import com.binge.designsystem.tv.focus.tryRequestFocus
 
 /**
  * A pressed Try again, held until the grid it brings back takes focus from the failure plate. The plate stays composed,
@@ -75,7 +76,7 @@ internal fun rememberTvSearchRetry(
         when {
             query != pending || retry.userMoved() -> retry.end()
             retry.handingOff(content, hasCells) && retry.arrived(content, hasCells) && retry.entryPlaced -> {
-                runCatching { gridEntry.requestFocus() }
+                gridEntry.tryRequestFocus()
                 retry.end()
             }
         }

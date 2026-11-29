@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.FocusState
+import com.binge.designsystem.tv.focus.tryRequestFocus
 
 /**
  * The cell a grid is built around, by index and by the key the content gives it. The key is what retires the memory
@@ -96,7 +97,7 @@ internal class TvBodyFocusKeeper {
         owed = false
         // Only if nothing else got there first: requesting focus on a group that already holds it skips its entry
         // routing and lands on the first cell, off the one the user left.
-        if (!bodyHasFocus) runCatching { entryFocusRequester?.requestFocus() }
+        if (!bodyHasFocus) entryFocusRequester?.tryRequestFocus()
     }
 }
 

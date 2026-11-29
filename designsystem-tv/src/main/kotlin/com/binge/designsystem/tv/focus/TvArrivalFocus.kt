@@ -121,7 +121,7 @@ fun TvUserMovesHost(modifier: Modifier = Modifier, content: @Composable () -> Un
     }
 }
 
-private val DIRECTION_KEYS = setOf(Key.DirectionUp, Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight)
+internal val DIRECTION_KEYS = setOf(Key.DirectionUp, Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight)
 
 /** The [TvUserMoves] the host feeds. The default is never fed, so an arrival without a host claims unconditionally. */
 val LocalTvUserMoves = staticCompositionLocalOf { TvUserMoves() }

@@ -24,7 +24,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -34,12 +33,14 @@ import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Constraints
 import androidx.tv.material3.MaterialTheme
+import com.binge.designsystem.tv.focus.DIRECTION_KEYS
 import com.binge.designsystem.tv.focus.LocalTvShellArrival
 import com.binge.designsystem.tv.focus.LocalTvUserMoves
 import com.binge.designsystem.tv.focus.TvShellArrival
 import com.binge.designsystem.tv.focus.TvUserMoves
 import com.binge.designsystem.tv.focus.logTvHandoffMiss
 import com.binge.designsystem.tv.focus.logTvHandoffTrace
+import com.binge.designsystem.tv.focus.tryRequestFocus
 
 /** One focus requester per bar item, kept while the set of items is unchanged. */
 @Composable
@@ -93,9 +94,6 @@ private fun rememberShellUserChoices(destination: Any, userMoves: TvUserMoves): 
     return remember { ShellUserChoices(userMoves, arrival) }
 }
 
-private val DIRECTION_KEYS = setOf(Key.DirectionUp, Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight)
-
-/** The bar's three slots: the account avatar at the start, the tabs centred, the Settings gear at the end. */
 class TvTopBarSlots(
     val header: TvNavItem,
     val items: List<TvNavItem>,
@@ -304,7 +302,7 @@ private fun BarEntryEffect(
     val currentOnSpent by rememberUpdatedState(onSpent)
     LaunchedEffect(entry) {
         val key = entry ?: return@LaunchedEffect
-        runCatching { requesters[key]?.requestFocus() }
+        requesters[key]?.tryRequestFocus()
         if (!currentBarHasFocus()) context.logTvHandoffMiss("the bar did not take focus on $key")
         currentOnSpent()
     }
@@ -325,11 +323,11 @@ private fun TopBarBackHandler(
         when {
             !barHasFocus -> {
                 onChoseBar()
-                runCatching { requesters.getValue(selectedKey).requestFocus() }
+                requesters.getValue(selectedKey).tryRequestFocus()
             }
             else -> {
                 onGoHome()
-                runCatching { requesters.getValue(homeKey).requestFocus() }
+                requesters.getValue(homeKey).tryRequestFocus()
             }
         }
     }

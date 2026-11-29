@@ -45,6 +45,7 @@ import com.binge.designsystem.tv.component.hasTvRowStatus
 import com.binge.designsystem.tv.component.tvRowEmphasis
 import com.binge.designsystem.tv.component.tvRowListItemColors
 import com.binge.designsystem.tv.focus.TvStableFocusScroll
+import com.binge.designsystem.tv.focus.tryRequestFocus
 import com.binge.designsystem.tv.focus.tvEndFocusDirection
 import com.binge.designsystem.tv.layout.TvLayoutAnchors
 import com.binge.designsystem.tv.layout.tvLayoutAnchor
@@ -256,7 +257,7 @@ internal fun TvPaneList(
                     // Routes focus as it enters rather than requesting it on mount, so it never takes focus from a
                     // top bar that still holds it. It is also what sends ← from an option back to the described row.
                     .focusProperties {
-                        onEnter = { runCatching { describedRowFocus.requestFocus() } }
+                        onEnter = { describedRowFocus.tryRequestFocus() }
                         onExit = {
                             if (onStepIn != null && describedRowHasFocus && requestedFocusDirection == endDirection) {
                                 cancelFocusChange()

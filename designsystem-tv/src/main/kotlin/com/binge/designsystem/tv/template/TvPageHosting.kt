@@ -12,6 +12,7 @@ import com.binge.designsystem.tv.focus.TvArrivalFocusEffect
 import com.binge.designsystem.tv.focus.TvOverlayArrivalFocusEffect
 import com.binge.designsystem.tv.focus.tvArrivalObserver
 import com.binge.designsystem.tv.focus.tvEntryFocusGroup
+import com.binge.designsystem.tv.focus.tvShellArrivalClaims
 import com.binge.designsystem.tv.nav.LocalTvHostedAsOverlay
 import com.binge.designsystem.tv.nav.LocalTvTabHosted
 import com.binge.designsystem.tv.nav.LocalTvTopInset
@@ -72,7 +73,8 @@ internal fun tvPageArrival(
 ): Modifier {
     if (entry == null) return Modifier
     return when (hosting) {
-        TvPageHosting.Destination -> Modifier.tvEntryFocusGroup(entry)
+        // Under a shell the page owes it the first focus: claim the shell's pending arrival on the page's entry.
+        TvPageHosting.Destination -> Modifier.tvEntryFocusGroup(entry).tvShellArrivalClaims(entry)
         TvPageHosting.Overlay -> {
             // A tab's page is entered from its tab, so it claims no focus of its own: that would pull focus off the tab.
             if (LocalTvTabHosted.current) return Modifier.tvEntryFocusGroup(entry)

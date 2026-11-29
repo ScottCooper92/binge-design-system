@@ -26,6 +26,7 @@ import com.binge.designsystem.tv.component.TvPosterGrid
 import com.binge.designsystem.tv.focus.TvOverlayArrivalFocusEffect
 import com.binge.designsystem.tv.focus.TvRetryHold
 import com.binge.designsystem.tv.focus.rememberTvRetryHandoff
+import com.binge.designsystem.tv.focus.tryRequestFocus
 import com.binge.designsystem.R as DesR
 
 /** What the results side of a [TvFilterGridPage] says, supplied as words so the page owns none. */
@@ -66,7 +67,7 @@ internal fun <T : Any> TvFilterResults(
     val retry = rememberTvRetryHandoff(
         showingFailure = failed || results is TvGridResults.Empty,
         hasResults = count > 0,
-        takeFocus = { runCatching { entry.requestFocus() } },
+        takeFocus = { entry.tryRequestFocus() },
     )
     when {
         results is TvGridResults.Error -> Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_m))) {
@@ -129,7 +130,7 @@ internal fun <T : Any> TvFilterResults(
                     if (!loading && index == entryIndex) {
                         base.onGloballyPositioned {
                             retry.cellPlaced()
-                            staleClaim.onEntryPlaced { runCatching { entry.requestFocus() } }
+                            staleClaim.onEntryPlaced { entry.tryRequestFocus() }
                         }
                     } else {
                         base

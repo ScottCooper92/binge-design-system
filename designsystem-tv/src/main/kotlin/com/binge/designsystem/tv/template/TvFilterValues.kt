@@ -28,6 +28,7 @@ import com.binge.designsystem.tv.component.TvFilterCategory
 import com.binge.designsystem.tv.component.TvFilterValue
 import com.binge.designsystem.tv.component.TvFilterValueState
 import com.binge.designsystem.tv.component.TvSwitch
+import com.binge.designsystem.tv.focus.tryRequestFocus
 import com.binge.designsystem.tv.focus.tvPaneEntry
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
@@ -196,7 +197,7 @@ private fun TvFilterValuesPinned(
             clearLabel = copy.clear,
             // Clearing makes this row unfocusable, so focus goes to a pinned control that stays: the switch, else the header.
             onClear = {
-                runCatching { (if (joinOption != null) focus.switch else focus.header).requestFocus() }
+                (if (joinOption != null) focus.switch else focus.header).tryRequestFocus()
                 onClearCategory()
             },
             initiallyFocused = seed.pinned,

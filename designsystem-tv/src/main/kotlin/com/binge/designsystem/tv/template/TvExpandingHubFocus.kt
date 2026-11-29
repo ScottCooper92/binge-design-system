@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.binge.designsystem.theme.LocalReduceMotion
 import com.binge.designsystem.tv.focus.TvOverlayArrivalFocusEffect
 import com.binge.designsystem.tv.focus.logTvHandoffMiss
+import com.binge.designsystem.tv.focus.tryRequestFocus
 import com.binge.designsystem.tv.template.TvHubRow
 
 private const val NO_KEY = ""
@@ -102,7 +103,7 @@ internal class TvExpandingHubFocus(
         if (!awaitingEntry) return
         awaitingEntry = false
         if (yieldsToUser && userMoved) return
-        runCatching { entry.requestFocus() }
+        entry.tryRequestFocus()
     }
 
     companion object {
