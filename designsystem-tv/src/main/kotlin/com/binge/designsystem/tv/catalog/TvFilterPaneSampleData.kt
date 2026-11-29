@@ -9,9 +9,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.dimensionResource
+import com.binge.designsystem.component.IncludeExcludeState
 import com.binge.designsystem.tv.component.TvFilterCategory
 import com.binge.designsystem.tv.component.TvFilterValue
-import com.binge.designsystem.tv.component.TvFilterValueState
 import com.binge.designsystem.tv.component.chosenIf
 import com.binge.designsystem.tv.template.TvFilterPaneCopy
 import com.binge.designsystem.tv.template.TvFilterPaneHost
@@ -77,8 +77,8 @@ internal val RatingSteps: List<TvRangeStep> = (1..9).map { TvRangeStep("$it.0", 
 private fun ratingRank(key: String): Float = key.toFloatOrNull() ?: Float.NEGATIVE_INFINITY
 
 /** Three genres set, two chosen and one ruled out, as the moved pane tests start from. */
-internal val ThreeGenres: Map<String, TvFilterValueState> =
-    mapOf("action" to TvFilterValueState.Included, "comedy" to TvFilterValueState.Included, "horror" to TvFilterValueState.Excluded)
+internal val ThreeGenres: Map<String, IncludeExcludeState> =
+    mapOf("action" to IncludeExcludeState.Include, "comedy" to IncludeExcludeState.Include, "horror" to IncludeExcludeState.Exclude)
 
 /**
  * The filter state the catalog's pane and the moved pane tests apply their picks to: a plain stand-in for an app's own, with the shape
@@ -88,7 +88,7 @@ internal val ThreeGenres: Map<String, TvFilterValueState> =
 internal data class FilterFixture(
     val content: String = "movie",
     val sort: String = "release",
-    val genres: Map<String, TvFilterValueState> = emptyMap(),
+    val genres: Map<String, IncludeExcludeState> = emptyMap(),
     val matchAll: Boolean = false,
     val providers: Set<String> = emptySet(),
     val savedProviders: Int = 0,
@@ -119,7 +119,7 @@ internal data class FilterFixture(
                 TvFilterCategory(
                     key = CATEGORY_GENRES,
                     label = LABEL_GENRES,
-                    values = GenreLabels.map { TvFilterValue(it.lowercase(), it, genres[it.lowercase()] ?: TvFilterValueState.Neutral) },
+                    values = GenreLabels.map { TvFilterValue(it.lowercase(), it, genres[it.lowercase()] ?: IncludeExcludeState.Neutral) },
                     multiSelect = true,
                     pinnedOptions = listOf(TvFilterValue("match_all", LABEL_MATCH_ALL, chosenIf(matchAll))),
                 ),
@@ -160,7 +160,7 @@ internal data class FilterFixture(
                     TvFilterCategory(
                         key = CATEGORY_COMPANIES,
                         label = LABEL_COMPANIES,
-                        values = companies.map { TvFilterValue(it, "Studio Ghibli", TvFilterValueState.Included) },
+                        values = companies.map { TvFilterValue(it, "Studio Ghibli", IncludeExcludeState.Include) },
                         multiSelect = true,
                     ),
                 )
@@ -180,8 +180,8 @@ internal data class FilterFixture(
                     copy(matchAll = !matchAll)
                 } else {
                     val next = when (genres[valueKey]) {
-                        null -> TvFilterValueState.Included
-                        TvFilterValueState.Included -> TvFilterValueState.Excluded
+                        null -> IncludeExcludeState.Include
+                        IncludeExcludeState.Include -> IncludeExcludeState.Exclude
                         else -> null
                     }
                     copy(genres = if (next == null) genres - valueKey else genres + (valueKey to next))
