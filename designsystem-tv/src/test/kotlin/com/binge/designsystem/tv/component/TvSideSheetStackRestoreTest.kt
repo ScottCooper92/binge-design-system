@@ -10,10 +10,8 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
+import com.binge.designsystem.tv.testing.pressOnRoot
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -59,11 +57,6 @@ class TvSideSheetStackRestoreTest {
         composeTestRule.waitForIdle()
     }
 
-    private fun press(key: Key) {
-        composeTestRule.onRoot().performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
-    }
-
     private val rootStep = TvSideSheetStep("root")
 
     private fun childStep(focusedRow: String?) =
@@ -98,7 +91,7 @@ class TvSideSheetStackRestoreTest {
     fun `Back from a restored page goes to the page below with focus on the row that opened it`() {
         setSheet(listOf(rootStep, childStep("child-3")))
 
-        press(Key.DirectionLeft)
+        composeTestRule.pressOnRoot(Key.DirectionLeft)
 
         composeTestRule.onNodeWithText("root $OPENER").assertIsFocused()
         composeTestRule.onNodeWithText("child title").assertDoesNotExist()
@@ -109,15 +102,15 @@ class TvSideSheetStackRestoreTest {
         setSheet()
         assertEquals(listOf(TvSideSheetStep("root", focusedRow = "root-1")), state.path)
 
-        press(Key.DirectionDown)
-        press(Key.DirectionCenter)
+        composeTestRule.pressOnRoot(Key.DirectionDown)
+        composeTestRule.pressOnRoot(Key.DirectionCenter)
         assertEquals(2, state.path.size)
         assertEquals(childStep("child-1"), state.path.last())
 
-        press(Key.DirectionDown)
+        composeTestRule.pressOnRoot(Key.DirectionDown)
         assertEquals("child-2", state.path.last().focusedRow)
 
-        press(Key.DirectionLeft)
+        composeTestRule.pressOnRoot(Key.DirectionLeft)
         assertEquals(1, state.path.size)
         assertEquals("root-$OPENER", state.path.single().focusedRow)
     }

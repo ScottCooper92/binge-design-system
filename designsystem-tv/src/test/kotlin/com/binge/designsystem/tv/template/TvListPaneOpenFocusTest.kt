@@ -13,15 +13,13 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocusable
-import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.tv.material3.Button
 import androidx.tv.material3.Text
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
 import com.binge.designsystem.tv.focus.tvStepOutFocusGroup
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -58,7 +56,7 @@ class TvListPaneOpenFocusTest {
         setBoard(describedKey = KEY_OPENS, paneContent = false)
         focusRow(ROW_OPENS)
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(1, opened)
     }
@@ -68,7 +66,7 @@ class TvListPaneOpenFocusTest {
         setBoard(describedKey = KEY_OPENS, paneContent = true)
         focusRow(ROW_OPENS)
 
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         assertEquals(1, opened)
         row(ROW_OPENS).assertIsFocused()
@@ -79,7 +77,7 @@ class TvListPaneOpenFocusTest {
         setBoard(describedKey = KEY_OPENS, paneContent = true, layoutDirection = LayoutDirection.Rtl)
         focusRow(ROW_OPENS)
 
-        press(Key.DirectionLeft)
+        composeTestRule.pressFocused(Key.DirectionLeft)
 
         assertEquals(1, opened)
     }
@@ -89,7 +87,7 @@ class TvListPaneOpenFocusTest {
         setBoard(describedKey = KEY_OPENS, paneContent = false)
         focusRow(ROW_OPENS)
 
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         assertEquals(0, opened)
     }
@@ -99,7 +97,7 @@ class TvListPaneOpenFocusTest {
         setBoard(describedKey = KEY_OPENS, paneContent = true, clearAll = true)
         focusClearAll()
 
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         assertEquals(0, opened)
         composeTestRule.onNode(hasText(CLEAR_ALL) and isFocusable()).assertIsFocused()
@@ -110,7 +108,7 @@ class TvListPaneOpenFocusTest {
         setBoard(describedKey = KEY_OPENS, paneContent = true, clearAll = true)
         focusRow(ROW_OPENS)
 
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         assertEquals(1, opened)
         row(ROW_OPENS).assertIsFocused()
@@ -121,7 +119,7 @@ class TvListPaneOpenFocusTest {
         setBoard(describedKey = KEY_OPENS, paneContent = true, clearAll = true, layoutDirection = LayoutDirection.Rtl)
         focusClearAll()
 
-        press(Key.DirectionLeft)
+        composeTestRule.pressFocused(Key.DirectionLeft)
 
         assertEquals(0, opened)
     }
@@ -131,7 +129,7 @@ class TvListPaneOpenFocusTest {
         setBoard(describedKey = KEY_PREVIEWS, paneContent = true)
         focusRow(ROW_PREVIEWS)
 
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         row(ROW_PREVIEWS).assertIsFocused()
         composeTestRule.onNode(hasText(PREVIEW_ROW)).assertDoesNotExist()
@@ -143,7 +141,7 @@ class TvListPaneOpenFocusTest {
         composeTestRule.onNode(hasText(INSIDE) and isFocusable()).requestFocus()
         composeTestRule.waitForIdle()
 
-        press(Key.DirectionLeft)
+        composeTestRule.pressFocused(Key.DirectionLeft)
 
         assertEquals(1, steppedOut)
         composeTestRule.onNode(hasText(INSIDE) and isFocusable()).assertIsFocused()
@@ -155,7 +153,7 @@ class TvListPaneOpenFocusTest {
         composeTestRule.onNode(hasText(INSIDE) and isFocusable()).requestFocus()
         composeTestRule.waitForIdle()
 
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         assertEquals(1, steppedOut)
     }
@@ -166,7 +164,7 @@ class TvListPaneOpenFocusTest {
         composeTestRule.onNode(hasText(INSIDE) and isFocusable()).requestFocus()
         composeTestRule.waitForIdle()
 
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         assertEquals(0, steppedOut)
         composeTestRule.onNode(hasText(OUTSIDE) and isFocusable()).assertIsFocused()
@@ -230,7 +228,7 @@ class TvListPaneOpenFocusTest {
     /** Walks down from the stepping-in row, which [setBoard] puts last when there is a Clear all, so it stays the described one. */
     private fun focusClearAll() {
         focusRow(ROW_OPENS)
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
         composeTestRule.onNode(hasText(CLEAR_ALL) and isFocusable()).assertIsFocused()
     }
 
@@ -241,9 +239,4 @@ class TvListPaneOpenFocusTest {
     }
 
     private fun row(label: String) = composeTestRule.onNode(hasText(label) and isFocusable())
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
-    }
 }

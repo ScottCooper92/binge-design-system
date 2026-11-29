@@ -11,12 +11,10 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocusable
-import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.LayoutDirection
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -62,7 +60,7 @@ class TvListPaneBoardFocusTest {
         composeTestRule.waitForIdle()
         row(ROW_SERVER).assertIsFocused()
 
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
 
         row(ROW_DISCONNECT).assertIsFocused()
         assertEquals(KEY_DISCONNECT, described.last())
@@ -74,9 +72,9 @@ class TvListPaneBoardFocusTest {
         row(ROW_DISCONNECT).requestFocus()
         composeTestRule.waitForIdle()
 
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
         option().assertIsFocused()
-        press(Key.DirectionLeft)
+        composeTestRule.pressFocused(Key.DirectionLeft)
 
         row(ROW_DISCONNECT).assertIsFocused()
         assertEquals(listOf(KEY_DISCONNECT), described.distinct())
@@ -87,10 +85,10 @@ class TvListPaneBoardFocusTest {
         setBoard(describedKey = KEY_DISCONNECT)
         row(ROW_DISCONNECT).requestFocus()
         composeTestRule.waitForIdle()
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
         option().assertIsFocused()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(1, commits)
     }
@@ -152,9 +150,4 @@ class TvListPaneBoardFocusTest {
     private fun row(label: String) = composeTestRule.onNode(hasText(label) and isFocusable())
 
     private fun option() = composeTestRule.onNode(hasText(OPTION_DISCONNECT) and isFocusable())
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
-    }
 }

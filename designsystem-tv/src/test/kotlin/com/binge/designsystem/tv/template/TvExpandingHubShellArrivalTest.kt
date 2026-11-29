@@ -9,9 +9,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
 import com.binge.designsystem.component.HeroItem
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
@@ -21,6 +18,7 @@ import com.binge.designsystem.tv.template.TvHubRow
 import com.binge.designsystem.tv.template.TvHubRowFailure
 import com.binge.designsystem.tv.testing.LeanbackRule
 import com.binge.designsystem.tv.testing.MainThreadImageLoaderRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -59,7 +57,7 @@ class TvExpandingHubShellArrivalTest {
         setHub(rows = ROWS, heroes = HEROES)
         arrival.arm()
         mount()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(HERO_FIRST), opened)
     }
 
@@ -68,7 +66,7 @@ class TvExpandingHubShellArrivalTest {
         setHub(rows = ROWS, heroes = HEROES, restoredRow = SECOND_KEY)
         arrival.arm()
         mount()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(SECOND_FIRST), opened)
     }
 
@@ -77,7 +75,7 @@ class TvExpandingHubShellArrivalTest {
         setHub(rows = ROWS)
         arrival.arm()
         mount()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(FIRST_FIRST), opened)
     }
 
@@ -86,17 +84,12 @@ class TvExpandingHubShellArrivalTest {
         setHub(rows = listOf(failedRow(FIRST_KEY)))
         arrival.arm()
         mount()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(1, retries)
     }
 
     private fun mount() {
         shown.value = true
-        composeTestRule.waitForIdle()
-    }
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
         composeTestRule.waitForIdle()
     }
 

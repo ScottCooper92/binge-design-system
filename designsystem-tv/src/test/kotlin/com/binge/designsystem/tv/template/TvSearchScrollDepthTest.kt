@@ -12,14 +12,12 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocusable
-import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import com.binge.designsystem.ErrorKind
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
 import com.binge.designsystem.tv.testing.MainThreadImageLoaderRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -50,10 +48,10 @@ class TvSearchScrollDepthTest {
     fun `leaving reports the deepest result focus reached, once, not where focus ended`() {
         setScreen()
         focusPoster(FIRST)
-        press(Key.DirectionDown)
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionRight)
         poster(SIXTH).assertIsFocused()
-        press(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionUp)
         assertEquals(emptyList<Int?>(), visits)
 
         leave()
@@ -145,11 +143,6 @@ class TvSearchScrollDepthTest {
         poster(title).requestFocus()
         composeTestRule.waitForIdle()
         poster(title).assertIsFocused()
-    }
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
     }
 
     private fun field(): SemanticsNodeInteraction = composeTestRule.onNode(hasContentDescription("Search") and !hasSetTextAction())

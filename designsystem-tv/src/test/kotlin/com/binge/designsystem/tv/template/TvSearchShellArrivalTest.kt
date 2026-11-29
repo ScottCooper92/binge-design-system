@@ -17,13 +17,12 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocusable
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
 import com.binge.designsystem.tv.focus.LocalTvShellArrival
 import com.binge.designsystem.tv.focus.TvShellArrival
 import com.binge.designsystem.tv.testing.MainThreadImageLoaderRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Rule
 import org.junit.Test
@@ -76,7 +75,7 @@ class TvSearchShellArrivalTest {
     fun `an armed arrival reaches the suggestion last focused`() {
         setScreen(SearchUiState(isTv = true, recentSearches = List(SUGGESTIONS) { "Search $it" }))
         focusField()
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
         suggestion("Search 0").assertIsFocused()
         hide()
         arrival.arm()
@@ -90,9 +89,9 @@ class TvSearchShellArrivalTest {
     fun `an armed arrival reaches a later result cell, not the first`() {
         setScreen(resultsState())
         focusField()
-        press(Key.DirectionDown)
-        press(Key.DirectionRight)
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
         poster("Title 1").assertIsFocused()
         hide()
         arrival.arm()
@@ -105,8 +104,8 @@ class TvSearchShellArrivalTest {
     fun `an armed arrival reaches a later suggestion, not the first`() {
         setScreen(SearchUiState(isTv = true, recentSearches = List(SUGGESTIONS) { "Search $it" }))
         focusField()
-        press(Key.DirectionDown)
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
         suggestion("Search 1").assertIsFocused()
         hide()
         arrival.arm()
@@ -175,11 +174,6 @@ class TvSearchShellArrivalTest {
         poster(title).requestFocus()
         composeTestRule.waitForIdle()
         poster(title).assertIsFocused()
-    }
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
     }
 
     private fun field(): SemanticsNodeInteraction = composeTestRule.onNode(hasContentDescription(FIELD_LABEL) and !hasSetTextAction())

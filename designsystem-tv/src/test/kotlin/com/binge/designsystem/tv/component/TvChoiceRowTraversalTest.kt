@@ -9,14 +9,12 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
 import com.binge.designsystem.tv.focus.TvArrivalFocusEffect
 import com.binge.designsystem.tv.focus.rememberTvArrivalFocus
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -50,7 +48,7 @@ class TvChoiceRowTraversalTest {
         composeTestRule.waitForIdle()
         option(MOVIES_LABEL).assertIsFocused()
 
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         option(TV_LABEL).assertIsFocused()
         assertEquals("Arriving on an option must commit nothing, but committed $committed", emptyList<String>(), committed)
@@ -63,7 +61,7 @@ class TvChoiceRowTraversalTest {
         composeTestRule.waitForIdle()
         option(TV_LABEL).assertIsFocused()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(listOf(TV), committed)
     }
@@ -75,7 +73,7 @@ class TvChoiceRowTraversalTest {
         composeTestRule.waitForIdle()
         option(MOVIES_LABEL).assertIsFocused()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals("Re-pressing the chosen option must commit nothing, but committed $committed", emptyList<String>(), committed)
     }
@@ -140,9 +138,4 @@ class TvChoiceRowTraversalTest {
     /** An option is one clickable node wrapping its label. */
     private fun option(label: String): SemanticsNodeInteraction =
         composeTestRule.onNode(hasClickAction() and hasAnyDescendant(hasText(label)), useUnmergedTree = true)
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
-    }
 }

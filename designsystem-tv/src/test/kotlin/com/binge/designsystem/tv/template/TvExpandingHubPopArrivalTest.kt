@@ -10,10 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
@@ -22,6 +19,7 @@ import com.binge.designsystem.tv.focus.TvShellArrival
 import com.binge.designsystem.tv.template.TvHubRow
 import com.binge.designsystem.tv.testing.LeanbackRule
 import com.binge.designsystem.tv.testing.MainThreadImageLoaderRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -58,11 +56,11 @@ class TvExpandingHubPopArrivalTest {
     fun `after a pop the armed arrival lands on the card opened in a later row, not the row's first`() {
         setHub()
         composeTestRule.onNodeWithTag(BAR).requestFocus()
-        press(Key.DirectionDown)
-        press(Key.DirectionDown)
-        press(Key.DirectionRight)
-        press(Key.DirectionRight)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(SECOND_FIRST + 2), opened)
 
         shown.value = false
@@ -70,7 +68,7 @@ class TvExpandingHubPopArrivalTest {
         arrival.arm()
         shown.value = true
         composeTestRule.waitForIdle()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(listOf(SECOND_FIRST + 2, SECOND_FIRST + 2), opened)
     }
@@ -79,10 +77,10 @@ class TvExpandingHubPopArrivalTest {
     fun `after a pop the armed arrival lands on the card opened in the first row, not its first`() {
         setHub()
         composeTestRule.onNodeWithTag(BAR).requestFocus()
-        press(Key.DirectionDown)
-        press(Key.DirectionRight)
-        press(Key.DirectionRight)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(FIRST_FIRST + 2), opened)
 
         shown.value = false
@@ -90,14 +88,9 @@ class TvExpandingHubPopArrivalTest {
         arrival.arm()
         shown.value = true
         composeTestRule.waitForIdle()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(listOf(FIRST_FIRST + 2, FIRST_FIRST + 2), opened)
-    }
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
     }
 
     private fun setHub() {

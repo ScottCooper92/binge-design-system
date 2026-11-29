@@ -9,13 +9,11 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocusable
-import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import com.binge.designsystem.SaveStatus
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -73,9 +71,9 @@ class TvListPaneBoardSaveStatusTest {
         status = SaveStatus.Failed
         composeTestRule.waitForIdle()
 
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
         composeTestRule.onNode(hasText(RETRY) and isFocusable()).assertIsFocused()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(1, retries)
         option(LAST_OPTION).assertIsFocused()
@@ -142,17 +140,12 @@ class TvListPaneBoardSaveStatusTest {
     private fun focusLastOption() {
         row().requestFocus()
         composeTestRule.waitForIdle()
-        press(Key.DirectionRight)
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionDown)
         option(LAST_OPTION).assertIsFocused()
     }
 
     private fun row() = composeTestRule.onNode(hasText(ROW_PLAYBACK) and isFocusable())
 
     private fun option(label: String) = composeTestRule.onNode(hasText(label) and isFocusable())
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
-    }
 }

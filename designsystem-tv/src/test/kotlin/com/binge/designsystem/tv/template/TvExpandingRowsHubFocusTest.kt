@@ -11,10 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import com.binge.designsystem.component.HeroItem
@@ -24,6 +21,7 @@ import com.binge.designsystem.tv.focus.TvShellArrival
 import com.binge.designsystem.tv.template.TvHubRow
 import com.binge.designsystem.tv.testing.LeanbackRule
 import com.binge.designsystem.tv.testing.MainThreadImageLoaderRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -60,7 +58,7 @@ class TvExpandingRowsHubFocusTest {
     fun `arriving from the bar lands on the first row's first title`() {
         setHub(rows = ROWS)
         enterFromBar()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(SHORT_FIRST), opened)
     }
 
@@ -68,8 +66,8 @@ class TvExpandingRowsHubFocusTest {
     fun `arriving from the bar lands on the hero when there is one, and arrows step its slides`() {
         setHub(rows = ROWS, heroes = HEROES)
         enterFromBar()
-        press(Key.DirectionRight)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(HERO_FIRST + 1), opened)
     }
 
@@ -77,9 +75,9 @@ class TvExpandingRowsHubFocusTest {
     fun `leaving the hub reports the deepest row focus reached, counting the hero as 0`() {
         setHub(rows = ROWS, heroes = HEROES)
         enterFromBar()
-        press(Key.DirectionDown)
-        press(Key.DirectionDown)
-        press(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionUp)
         shown.value = false
         composeTestRule.waitForIdle()
         assertEquals(listOf<Int?>(2), visits)
@@ -89,7 +87,7 @@ class TvExpandingRowsHubFocusTest {
     fun `without a hero the first row is 0, and a visit that focused nothing reports null`() {
         setHub(rows = ROWS)
         enterFromBar()
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
         shown.value = false
         composeTestRule.waitForIdle()
         assertEquals(listOf<Int?>(1), visits)
@@ -106,10 +104,10 @@ class TvExpandingRowsHubFocusTest {
     fun `the hero wraps at both ends`() {
         setHub(rows = ROWS, heroes = HEROES)
         enterFromBar()
-        press(Key.DirectionLeft)
-        press(Key.DirectionCenter)
-        press(Key.DirectionRight)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionLeft)
+        composeTestRule.pressFocused(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(HERO_FIRST + HEROES.lastIndex, HERO_FIRST), opened)
     }
 
@@ -117,10 +115,10 @@ class TvExpandingRowsHubFocusTest {
     fun `right and left step a row's titles and OK opens the one in the slot`() {
         setHub(rows = ROWS)
         enterFromBar()
-        press(Key.DirectionRight)
-        press(Key.DirectionRight)
-        press(Key.DirectionLeft)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionLeft)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(SHORT_FIRST + 1), opened)
     }
 
@@ -128,8 +126,8 @@ class TvExpandingRowsHubFocusTest {
     fun `a short row stops at its last title instead of wrapping`() {
         setHub(rows = ROWS)
         enterFromBar()
-        repeat(SHORT_COUNT + 2) { press(Key.DirectionRight) }
-        press(Key.DirectionCenter)
+        repeat(SHORT_COUNT + 2) { composeTestRule.pressFocused(Key.DirectionRight) }
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(SHORT_FIRST + SHORT_COUNT - 1), opened)
     }
 
@@ -137,9 +135,9 @@ class TvExpandingRowsHubFocusTest {
     fun `a long row whose source has ended wraps past its last title`() {
         setHub(rows = ROWS)
         enterFromBar()
-        press(Key.DirectionDown)
-        repeat(LONG_COUNT) { press(Key.DirectionRight) }
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        repeat(LONG_COUNT) { composeTestRule.pressFocused(Key.DirectionRight) }
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(LONG_FIRST), opened)
     }
 
@@ -147,8 +145,8 @@ class TvExpandingRowsHubFocusTest {
     fun `a long row that sets loops false stops at its last title instead of wrapping`() {
         setHub(rows = listOf(ROWS[1].copy(loops = false)))
         enterFromBar()
-        repeat(LONG_COUNT + 1) { press(Key.DirectionRight) }
-        press(Key.DirectionCenter)
+        repeat(LONG_COUNT + 1) { composeTestRule.pressFocused(Key.DirectionRight) }
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(LONG_FIRST + LONG_COUNT - 1), opened)
     }
 
@@ -157,15 +155,15 @@ class TvExpandingRowsHubFocusTest {
         val ended = mutableStateOf(false)
         setHub(rows = ROWS, pages = { key -> if (key == LONG_KEY) pagesOf(LONG_COUNT, ended.value) else null })
         enterFromBar()
-        press(Key.DirectionDown)
-        repeat(LONG_COUNT + 1) { press(Key.DirectionRight) }
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        repeat(LONG_COUNT + 1) { composeTestRule.pressFocused(Key.DirectionRight) }
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(LONG_FIRST + LONG_COUNT - 1), opened)
 
         ended.value = true
         composeTestRule.waitForIdle()
-        press(Key.DirectionRight)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(LONG_FIRST, opened.last())
     }
 
@@ -173,10 +171,10 @@ class TvExpandingRowsHubFocusTest {
     fun `a row remembers its title when focus leaves it and comes back`() {
         setHub(rows = ROWS)
         enterFromBar()
-        press(Key.DirectionRight)
-        press(Key.DirectionDown)
-        press(Key.DirectionUp)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(SHORT_FIRST + 1), opened)
     }
 
@@ -184,12 +182,12 @@ class TvExpandingRowsHubFocusTest {
     fun `going back to the bar and down again re-enters the row that was left`() {
         setHub(rows = ROWS)
         enterFromBar()
-        press(Key.DirectionDown)
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionRight)
         composeTestRule.onNodeWithTag(BAR).requestFocus()
         composeTestRule.waitForIdle()
-        press(Key.DirectionDown)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(LONG_FIRST + 1), opened)
     }
 
@@ -197,7 +195,7 @@ class TvExpandingRowsHubFocusTest {
     fun `a drill-down that disposes the hub and returns re-enters the row's remembered title`() {
         setHub(rows = ROWS)
         enterFromBar()
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         shown.value = false
         composeTestRule.waitForIdle()
@@ -205,8 +203,8 @@ class TvExpandingRowsHubFocusTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag(BAR).requestFocus()
         composeTestRule.waitForIdle()
-        press(Key.DirectionDown)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(listOf(SHORT_FIRST + 1), opened)
     }
@@ -219,19 +217,14 @@ class TvExpandingRowsHubFocusTest {
         arrival.arm()
         shown.value = true
         composeTestRule.waitForIdle()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(SHORT_FIRST), opened)
-    }
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
     }
 
     private fun enterFromBar() {
         composeTestRule.onNodeWithTag(BAR).requestFocus()
         composeTestRule.waitForIdle()
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
     }
 
     private fun setHub(

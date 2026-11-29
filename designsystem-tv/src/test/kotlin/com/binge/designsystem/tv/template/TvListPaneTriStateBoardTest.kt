@@ -16,11 +16,9 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocusable
-import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -89,7 +87,7 @@ class TvListPaneTriStateBoardTest {
         rule.waitForIdle()
         node(ROW_LABEL).requestFocus()
         rule.waitForIdle()
-        press(Key.DirectionRight)
+        rule.pressFocused(Key.DirectionRight)
     }
 
     private fun next(state: String?) =
@@ -100,11 +98,6 @@ class TvListPaneTriStateBoardTest {
         }
 
     private fun node(label: String) = rule.onNode(hasText(label) and isFocusable())
-
-    private fun press(key: Key) {
-        rule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        rule.waitForIdle()
-    }
 
     private fun toggle(state: ToggleableState) = SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, state)
 
@@ -124,11 +117,11 @@ class TvListPaneTriStateBoardTest {
         show()
         node(FIRST).assertIsFocused()
 
-        press(Key.DirectionCenter)
+        rule.pressFocused(Key.DirectionCenter)
         node(FIRST).assert(toggle(ToggleableState.On))
-        press(Key.DirectionCenter)
+        rule.pressFocused(Key.DirectionCenter)
         node(FIRST).assert(toggle(ToggleableState.Indeterminate))
-        press(Key.DirectionCenter)
+        rule.pressFocused(Key.DirectionCenter)
         node(FIRST).assert(toggle(ToggleableState.Off))
 
         node(FIRST).assertIsFocused()
@@ -139,25 +132,25 @@ class TvListPaneTriStateBoardTest {
         show()
 
         node(FIRST).assertIsFocused()
-        press(Key.DirectionUp)
+        rule.pressFocused(Key.DirectionUp)
         node(PINNED).assertIsFocused()
-        press(Key.DirectionDown)
+        rule.pressFocused(Key.DirectionDown)
         node(FIRST).assertIsFocused()
-        press(Key.DirectionUp)
+        rule.pressFocused(Key.DirectionUp)
 
-        press(Key.DirectionCenter)
+        rule.pressFocused(Key.DirectionCenter)
         assertEquals(1, pinnedPressed)
     }
 
     @Test
     fun `re-entering a pinned row resumes on the option last focused, not the first value`() {
         show()
-        press(Key.DirectionDown)
+        rule.pressFocused(Key.DirectionDown)
         node(SECOND).assertIsFocused()
 
-        press(Key.DirectionLeft)
+        rule.pressFocused(Key.DirectionLeft)
         node(ROW_LABEL).assertIsFocused()
-        press(Key.DirectionRight)
+        rule.pressFocused(Key.DirectionRight)
 
         node(SECOND).assertIsFocused()
     }

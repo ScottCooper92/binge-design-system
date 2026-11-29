@@ -20,13 +20,12 @@ import androidx.compose.ui.test.isFocusable
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performImeAction
-import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import com.binge.designsystem.ErrorKind
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
 import com.binge.designsystem.tv.testing.MainThreadImageLoaderRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -60,7 +59,7 @@ class TvSearchFocusTest {
     fun submitHandsFocusToTheGridOnTheKeyAndTheFirstResultFillsTheSameNode() {
         setScreen(tvSearchLoadingResultsUiState())
         focusField()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         editor().performImeAction()
         composeTestRule.waitForIdle()
@@ -81,7 +80,7 @@ class TvSearchFocusTest {
     fun aSearchThatFoundNothingLeavesFocusOnTheGridAndLeftReachesTheField() {
         setScreen(tvSearchLoadingResultsUiState())
         focusField()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         editor().performImeAction()
         composeTestRule.waitForIdle()
 
@@ -89,7 +88,7 @@ class TvSearchFocusTest {
         composeTestRule.waitForIdle()
 
         field().assertIsNotFocused()
-        press(Key.DirectionLeft)
+        composeTestRule.pressFocused(Key.DirectionLeft)
         field().assertIsFocused()
     }
 
@@ -98,7 +97,7 @@ class TvSearchFocusTest {
     fun searchOnTextTheResultsOnScreenAreNotForStillMovesFocusAtOnce() {
         setScreen(tvResultsUiState())
         focusField()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         editor().performTextReplacement("heat")
         editor().performImeAction()
         composeTestRule.waitForIdle()
@@ -122,7 +121,7 @@ class TvSearchFocusTest {
         composeTestRule.waitForIdle()
 
         assertFocusOnTryAgain()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(1, retries)
     }
 
@@ -131,16 +130,16 @@ class TvSearchFocusTest {
     fun aFailureMovesFocusFromAnyLoadingPlateToTryAgain() {
         setScreen(tvSearchLoadingResultsUiState())
         focusField()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         editor().performImeAction()
         composeTestRule.waitForIdle()
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         uiState = tvSearchLoadingResultsUiState().failed()
         composeTestRule.waitForIdle()
 
         assertFocusOnTryAgain()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(1, retries)
     }
 
@@ -153,14 +152,14 @@ class TvSearchFocusTest {
         setScreen(manyResultsUiState())
         focusField()
         focusPoster(MANY_RESULTS_FIRST)
-        repeat(ROWS_DOWN) { press(Key.DirectionDown) }
+        repeat(ROWS_DOWN) { composeTestRule.pressFocused(Key.DirectionDown) }
         poster(manyResultTitle(ROWS_DOWN * GRID_COLUMNS)).assertIsFocused()
 
         uiState = manyResultsUiState().failed()
         composeTestRule.waitForIdle()
 
         assertFocusOnTryAgain()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(1, retries)
     }
 
@@ -174,7 +173,7 @@ class TvSearchFocusTest {
         composeTestRule.waitForIdle()
 
         field().assertIsFocused()
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
         assertFocusOnTryAgain()
     }
 
@@ -188,7 +187,7 @@ class TvSearchFocusTest {
         composeTestRule.waitForIdle()
         assertFocusOnTryAgain()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         uiState = tvSearchLoadingResultsUiState()
         composeTestRule.waitForIdle()
 
@@ -206,8 +205,8 @@ class TvSearchFocusTest {
         val base = tvResultsUiState().resultsFor("okapi")
         setScreen(base.failed())
         focusField()
-        press(Key.DirectionRight)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         composeTestRule.waitForIdle()
 
         composeTestRule.mainClock.autoAdvance = false
@@ -231,12 +230,12 @@ class TvSearchFocusTest {
         setScreen(base)
         focusField()
         focusPoster(MANY_RESULTS_FIRST)
-        repeat(ROWS_DOWN) { press(Key.DirectionDown) }
+        repeat(ROWS_DOWN) { composeTestRule.pressFocused(Key.DirectionDown) }
         uiState = base.failed()
         composeTestRule.waitForIdle()
         assertFocusOnTryAgain()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         uiState = base
         composeTestRule.waitForIdle()
 
@@ -254,10 +253,10 @@ class TvSearchFocusTest {
         val idle = tvSearchIdleUiState()
         setScreen(idle.failed())
         focusField()
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
         assertFocusOnTryAgain()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         composeTestRule.mainClock.autoAdvance = false
         uiState = idle
         repeat(STEPPED_FRAMES) {
@@ -282,8 +281,8 @@ class TvSearchFocusTest {
         val failed = tvResultsUiState().resultsFor("okapi").failed()
         setScreen(failed)
         focusField()
-        press(Key.DirectionRight)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         uiState = failed
         composeTestRule.waitForIdle()
         focusField()
@@ -300,8 +299,8 @@ class TvSearchFocusTest {
         val failed = tvResultsUiState().resultsFor("okapi").failed()
         setScreen(failed)
         focusField()
-        press(Key.DirectionRight)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         focusField()
 
         uiState = failed.copy(query = "", state = TvSearchState.Idle)
@@ -319,9 +318,9 @@ class TvSearchFocusTest {
     fun focusOnASuggestionPlateStaysOnTheRowWhenTheSuggestionsArrive() {
         setScreen(tvSearchLoadingIdleUiState().copy(recentSearches = emptyList(), trendingTitles = emptyList()))
         focusField()
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
         val plate = composeTestRule.onNode(isFocused()).fetchSemanticsNode().id
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(plate, composeTestRule.onNode(isFocused()).fetchSemanticsNode().id)
 
         uiState = SearchUiState(isTv = true, recentSearches = listOf("Search 0", "Search 1"))
@@ -339,7 +338,7 @@ class TvSearchFocusTest {
         focusField()
         focusPoster(FIRST_RESULT)
 
-        press(Key.DirectionLeft)
+        composeTestRule.pressFocused(Key.DirectionLeft)
 
         field().assertIsFocused()
     }
@@ -351,9 +350,9 @@ class TvSearchFocusTest {
         focusField()
         suggestion("Search 0").assertIsDisplayed()
 
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
         suggestion("Search 0").assertIsFocused()
-        repeat(LIST_LENGTH - 1) { press(Key.DirectionDown) }
+        repeat(LIST_LENGTH - 1) { composeTestRule.pressFocused(Key.DirectionDown) }
 
         val last = suggestion("Search ${LIST_LENGTH - 1}")
         last.assertIsFocused()
@@ -399,11 +398,6 @@ class TvSearchFocusTest {
         poster(title).requestFocus()
         composeTestRule.waitForIdle()
         poster(title).assertIsFocused()
-    }
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
     }
 
     /** The field's focus frame; the input inside carries the same label, so the frame is the one that cannot take text. */

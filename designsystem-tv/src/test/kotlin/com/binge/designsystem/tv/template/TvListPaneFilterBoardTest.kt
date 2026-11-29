@@ -17,12 +17,10 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocusable
-import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -110,11 +108,6 @@ class TvListPaneFilterBoardTest {
         rule.waitForIdle()
     }
 
-    private fun press(key: Key) {
-        rule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        rule.waitForIdle()
-    }
-
     private fun role(role: Role) = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
 
     @Test
@@ -144,7 +137,7 @@ class TvListPaneFilterBoardTest {
         rule.onNode(hasText("1 selected")).assertExists()
 
         focus(COMEDY)
-        press(Key.DirectionCenter)
+        rule.pressFocused(Key.DirectionCenter)
 
         rule.onNode(hasText("2 selected")).assertExists()
     }
@@ -154,7 +147,7 @@ class TvListPaneFilterBoardTest {
         show()
         focus(COMEDY)
 
-        press(Key.DirectionCenter)
+        rule.pressFocused(Key.DirectionCenter)
 
         assertEquals(setOf(DRAMA, COMEDY), genres)
         node(COMEDY).assertIsFocused()
@@ -164,14 +157,14 @@ class TvListPaneFilterBoardTest {
     @Test
     fun `down walks the values to the clear button, and OK clears`() {
         show()
-        press(Key.DirectionRight)
+        rule.pressFocused(Key.DirectionRight)
         node(DRAMA).assertIsFocused()
 
-        press(Key.DirectionDown)
+        rule.pressFocused(Key.DirectionDown)
         node(COMEDY).assertIsFocused()
-        press(Key.DirectionDown)
+        rule.pressFocused(Key.DirectionDown)
         node(CLEAR_GENRE).assertIsFocused()
-        press(Key.DirectionCenter)
+        rule.pressFocused(Key.DirectionCenter)
 
         assertEquals(1, clearedGenre)
     }
@@ -179,13 +172,13 @@ class TvListPaneFilterBoardTest {
     @Test
     fun `re-entering a pane with no pinned options resumes on the option last focused`() {
         show()
-        press(Key.DirectionRight)
-        press(Key.DirectionDown)
+        rule.pressFocused(Key.DirectionRight)
+        rule.pressFocused(Key.DirectionDown)
         node(COMEDY).assertIsFocused()
 
-        press(Key.DirectionLeft)
+        rule.pressFocused(Key.DirectionLeft)
         node(ROW_GENRE).assertIsFocused()
-        press(Key.DirectionRight)
+        rule.pressFocused(Key.DirectionRight)
 
         node(COMEDY).assertIsFocused()
     }
@@ -195,7 +188,7 @@ class TvListPaneFilterBoardTest {
         show()
         focus(CLEAR_GENRE)
 
-        press(Key.DirectionLeft)
+        rule.pressFocused(Key.DirectionLeft)
 
         node(ROW_GENRE).assertIsFocused()
     }
@@ -219,9 +212,9 @@ class TvListPaneFilterBoardTest {
         focus(ROW_LANGUAGE)
         val describedBefore = described.toList()
 
-        press(Key.DirectionDown)
+        rule.pressFocused(Key.DirectionDown)
         node(CLEAR_ALL).assertIsFocused()
-        press(Key.DirectionCenter)
+        rule.pressFocused(Key.DirectionCenter)
 
         assertEquals(1, clearedAll)
         assertEquals(describedBefore, described)

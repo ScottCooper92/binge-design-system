@@ -36,6 +36,7 @@ import com.binge.designsystem.tv.catalog.LABEL_SORT
 import com.binge.designsystem.tv.catalog.SampleFilterPane
 import com.binge.designsystem.tv.catalog.ThreeGenres
 import com.binge.designsystem.tv.testing.LeanbackRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -107,7 +108,7 @@ class TvFilterPaneFocusTest {
         open(LABEL_GENRES)
         text("Action").assertIsFocused()
 
-        press(Key.DirectionLeft)
+        composeTestRule.pressFocused(Key.DirectionLeft)
 
         text(LABEL_GENRES).assertIsFocused()
         composeTestRule.onAllNodesWithText("Action").assertCountEquals(0)
@@ -118,13 +119,13 @@ class TvFilterPaneFocusTest {
         state = FilterFixture(savedProviders = 2)
         setPane()
         open(LABEL_PROVIDERS)
-        press(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionUp)
         text("Use my 2 services").assertIsFocused()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         text("2 selected").assertIsFocused()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         text("Use my 2 services").assertIsFocused()
     }
 
@@ -133,11 +134,11 @@ class TvFilterPaneFocusTest {
         state = FilterFixture(genres = ThreeGenres)
         setPane()
         open(LABEL_GENRES)
-        press(Key.DirectionUp)
-        press(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionUp)
         text("3 selected").assertIsFocused()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         text(LABEL_MATCH_ALL).assertIsFocused()
         text("None selected")
@@ -148,10 +149,10 @@ class TvFilterPaneFocusTest {
         state = FilterFixture(genres = ThreeGenres)
         setPane()
         focusPane()
-        press(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionUp)
         text("1 filter").assertIsFocused()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         text(LABEL_CONTENT).assertIsFocused()
         text("No filters")
@@ -162,10 +163,10 @@ class TvFilterPaneFocusTest {
     fun `OK on the services row with none saved opens Watch services, not a filter`() {
         setPane()
         open(LABEL_PROVIDERS)
-        press(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionUp)
         text("Add your services").assertIsFocused()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(1, watchProviderOpens)
         assertEquals(emptySet<String>(), state.providers)
@@ -187,11 +188,11 @@ class TvFilterPaneFocusTest {
     fun `Back from the scale leaves in one press while the Maximum is the bound being set`() {
         setPane()
         open(LABEL_RATING)
-        press(Key.DirectionUp)
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionRight)
         text(LABEL_MAXIMUM).assertIsFocused()
-        press(Key.DirectionCenter)
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionDown)
 
         pressBack()
 
@@ -204,7 +205,7 @@ class TvFilterPaneFocusTest {
         setPane()
         open(LABEL_RATING)
 
-        press(Key.DirectionLeft)
+        composeTestRule.pressFocused(Key.DirectionLeft)
 
         text(LABEL_RATING).assertIsFocused()
         composeTestRule.onAllNodesWithText(LABEL_MINIMUM).assertCountEquals(0)
@@ -214,9 +215,9 @@ class TvFilterPaneFocusTest {
     fun `a pick sets the bound being set, Minimum first`() {
         setPane()
         open(LABEL_RATING)
-        repeat(3) { press(Key.DirectionDown) }
+        repeat(3) { composeTestRule.pressFocused(Key.DirectionDown) }
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(3f, state.ratingFrom)
         assertEquals(null, state.ratingTo)
@@ -228,12 +229,12 @@ class TvFilterPaneFocusTest {
         setPane()
         open(LABEL_RATING)
         moveUpTo(LABEL_MINIMUM)
-        press(Key.DirectionRight)
-        press(Key.DirectionCenter)
-        press(Key.DirectionDown)
-        repeat(3) { press(Key.DirectionDown) }
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        repeat(3) { composeTestRule.pressFocused(Key.DirectionDown) }
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(null, state.ratingFrom)
         assertEquals(3f, state.ratingTo)
@@ -243,9 +244,9 @@ class TvFilterPaneFocusTest {
     fun `content rating is a range over the region's certifications`() {
         setPane()
         open(LABEL_CERT)
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals("G", state.certGte)
         assertEquals(null, state.certLte)
@@ -256,13 +257,13 @@ class TvFilterPaneFocusTest {
         state = FilterFixture(ratingFrom = 7.5f)
         setPane()
         open(LABEL_RATING)
-        press(Key.DirectionUp)
-        press(Key.DirectionRight)
-        press(Key.DirectionCenter)
-        press(Key.DirectionDown)
-        repeat(5) { press(Key.DirectionDown) }
+        composeTestRule.pressFocused(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        repeat(5) { composeTestRule.pressFocused(Key.DirectionDown) }
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(null, state.ratingFrom)
         assertEquals(5f, state.ratingTo)
@@ -283,10 +284,10 @@ class TvFilterPaneFocusTest {
         state = FilterFixture(companies = setOf(COMPANY))
         setPane()
         open(LABEL_COMPANIES)
-        press(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionUp)
         text("1 selected").assertIsFocused()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         composeTestRule.onAllNodesWithText(LABEL_COMPANIES).assertCountEquals(0)
         text(LABEL_CONTENT).assertIsFocused()
@@ -334,7 +335,7 @@ class TvFilterPaneFocusTest {
     private fun moveUpTo(label: String) {
         repeat(MAX_CATEGORIES) {
             if (composeTestRule.onAllNodes(isFocused() and hasText(label)).fetchSemanticsNodes().isNotEmpty()) return
-            press(Key.DirectionUp)
+            composeTestRule.pressFocused(Key.DirectionUp)
         }
         text(label).assertIsFocused()
     }
@@ -350,22 +351,17 @@ class TvFilterPaneFocusTest {
         focusPane()
         repeat(MAX_CATEGORIES) {
             if (composeTestRule.onAllNodes(isFocused() and hasText(label)).fetchSemanticsNodes().isNotEmpty()) return
-            press(Key.DirectionDown)
+            composeTestRule.pressFocused(Key.DirectionDown)
         }
     }
 
     /** Opens [category]'s values: walks to it and presses OK. */
     private fun open(category: String) {
         moveToCategory(category)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
     }
 
     private fun text(label: String): SemanticsNodeInteraction = composeTestRule.onNodeWithText(label)
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
-    }
 
     private fun pressBack() {
         composeTestRule.runOnUiThread {

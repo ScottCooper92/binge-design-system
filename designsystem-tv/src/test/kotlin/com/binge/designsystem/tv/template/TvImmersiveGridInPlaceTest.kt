@@ -19,13 +19,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
 import com.binge.designsystem.tv.focus.tvClickable
 import com.binge.designsystem.tv.testing.LeanbackRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -76,7 +75,7 @@ class TvImmersiveGridInPlaceTest {
         enterFromOutside()
         val first = focusedId()
 
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         assertEquals(0, leftGrid)
         assertTrue(first != focusedId())
@@ -86,14 +85,14 @@ class TvImmersiveGridInPlaceTest {
     fun `a plate focused when its item arrives is where the grid re-enters`() {
         setGrid()
         enterFromOutside()
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
         val plate = focusedId()
 
         content = TvImmersiveGridContent.Items(count = COUNT, key = { it }, at = { it })
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.waitForIdle()
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         assertEquals(plate, focusedId())
     }
@@ -102,9 +101,9 @@ class TvImmersiveGridInPlaceTest {
     fun `items arriving under the plate focus is on keep focus in the grid`() {
         setGrid()
         enterFromOutside()
-        press(Key.DirectionDown)
-        press(Key.DirectionRight)
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         content = TvImmersiveGridContent.Items(count = FEW, key = { it }, at = { it })
         composeTestRule.waitForIdle()
@@ -143,7 +142,7 @@ class TvImmersiveGridInPlaceTest {
         setGrid()
         enterFromOutside()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(0, clicks)
         assertTrue(composeTestRule.onAllNodes(isFocused()).fetchSemanticsNodes().isNotEmpty())
@@ -151,15 +150,10 @@ class TvImmersiveGridInPlaceTest {
 
     private fun focusedId() = composeTestRule.onNode(isFocused()).fetchSemanticsNode().id
 
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
-    }
-
     private fun enterFromOutside() {
         composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.waitForIdle()
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
     }
 
     private fun setGrid(onNavigateToEnd: (() -> Unit)? = null, withEntryRequester: Boolean = false) {

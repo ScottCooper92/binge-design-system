@@ -11,11 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
@@ -23,6 +20,7 @@ import com.binge.designsystem.tv.template.TvHubRow
 import com.binge.designsystem.tv.template.TvHubRowFailure
 import com.binge.designsystem.tv.testing.LeanbackRule
 import com.binge.designsystem.tv.testing.MainThreadImageLoaderRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -63,7 +61,7 @@ class TvExpandingRowsHubFailedRowTest {
 
         enterFromBar()
         composeTestRule.onNodeWithText(RETRY).assertIsFocused()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(1, retries)
     }
@@ -73,13 +71,13 @@ class TvExpandingRowsHubFailedRowTest {
         setHub(listOf(loaded("above", ABOVE_FIRST), failed("middle"), loaded("below", BELOW_FIRST)))
 
         enterFromBar()
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
         composeTestRule.onNodeWithText(RETRY).assertIsFocused()
-        press(Key.DirectionDown)
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(BELOW_FIRST), opened)
 
-        press(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionUp)
         composeTestRule.onNodeWithText(RETRY).assertIsFocused()
     }
 
@@ -101,7 +99,7 @@ class TvExpandingRowsHubFailedRowTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText(RETRY).assertDoesNotExist()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(ABOVE_FIRST), opened)
     }
 
@@ -110,15 +108,10 @@ class TvExpandingRowsHubFailedRowTest {
 
     private fun loaded(key: String, first: Int) = TvHubRow(key = key, title = key, items = List(ROW_COUNT) { title(first + it) })
 
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
-    }
-
     private fun enterFromBar() {
         composeTestRule.onNodeWithTag(BAR).requestFocus()
         composeTestRule.waitForIdle()
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
     }
 
     private fun setHub(rows: List<TvHubRow<TvHubItem>>) = setHub(rows = { rows })

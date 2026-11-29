@@ -22,13 +22,12 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import com.binge.designsystem.ErrorKind
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
 import com.binge.designsystem.tv.testing.LeanbackRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -82,7 +81,7 @@ class TvGridPageInPlaceFocusTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNode(hasText("Try again")).assertIsFocused()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(1, retries)
     }
 
@@ -92,7 +91,7 @@ class TvGridPageInPlaceFocusTest {
         setPane()
         composeTestRule.onNode(hasText("Try again")).assertIsFocused()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         results = TvGridResults.Loading
         composeTestRule.waitForIdle()
 
@@ -109,7 +108,7 @@ class TvGridPageInPlaceFocusTest {
     fun `titles that arrive after focus fell elsewhere take it back`() {
         results = TvGridResults.Error(ErrorKind.Network)
         setPane()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         results = TvGridResults.Loading
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag(BAR).requestFocus()
@@ -130,7 +129,7 @@ class TvGridPageInPlaceFocusTest {
     fun `focus goes from Try again to the first title without passing the bar`() {
         results = TvGridResults.Error(ErrorKind.Network)
         setPane()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         results = TvGridResults.Loading
         composeTestRule.waitForIdle()
 
@@ -151,7 +150,7 @@ class TvGridPageInPlaceFocusTest {
     fun `a retry that goes straight from Error to titles lands on the first title`() {
         results = TvGridResults.Error(ErrorKind.Network)
         setPane()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         results = gridItems(ITEMS)
         composeTestRule.waitForIdle()
 
@@ -164,7 +163,7 @@ class TvGridPageInPlaceFocusTest {
         setPane(emptyAction = TvGridAction("Clear filters") { cleared++ })
 
         composeTestRule.onNode(hasText("Clear filters")).assertIsFocused()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(1, cleared)
     }
 
@@ -216,22 +215,17 @@ class TvGridPageInPlaceFocusTest {
         results = TvGridResults.Error(ErrorKind.Network)
         setPane()
 
-        press(Key.Back)
+        composeTestRule.pressFocused(Key.Back)
 
         assertEquals(1, backs)
     }
 
     private fun focusedId() = composeTestRule.onNode(isFocused()).fetchSemanticsNode().id
 
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
-    }
-
     private fun enterFromBar() {
         composeTestRule.onNodeWithTag(BAR).requestFocus()
         composeTestRule.waitForIdle()
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
     }
 
     private fun setPane(emptyAction: TvGridAction? = null) {

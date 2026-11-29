@@ -14,8 +14,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
@@ -30,6 +28,7 @@ import com.binge.designsystem.tv.focus.LocalTvShellArrival
 import com.binge.designsystem.tv.focus.TvShellArrival
 import com.binge.designsystem.tv.layout.TvLayoutAnchors
 import com.binge.designsystem.tv.testing.LeanbackRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -92,8 +91,8 @@ class TvFilterGridPageFocusTest {
         val arrival = TvShellArrival()
         setScreen(arrival = arrival)
         focusPane()
-        press(Key.DirectionRight)
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionDown)
         text("Title 5").assertIsFocused()
 
         shown = false
@@ -109,15 +108,15 @@ class TvFilterGridPageFocusTest {
     fun `the grid remembers its cell across a trip to the pane`() {
         setScreen()
         focusPane()
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
         text("Title 1").assertIsFocused()
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
         text("Title 5").assertIsFocused()
 
-        press(Key.DirectionLeft)
+        composeTestRule.pressFocused(Key.DirectionLeft)
         composeTestRule.onAllNodes(isFocused() and hasText("Title 5")).assertCountEquals(0)
 
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
         text("Title 5").assertIsFocused()
     }
 
@@ -125,11 +124,11 @@ class TvFilterGridPageFocusTest {
     fun `leaving reports the deepest cell focus reached, once, not where focus ended`() {
         setScreen()
         focusPane()
-        press(Key.DirectionRight)
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionDown)
         text("Title 5").assertIsFocused()
-        press(Key.DirectionUp)
-        press(Key.DirectionLeft)
+        composeTestRule.pressFocused(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionLeft)
         assertEquals(emptyList<Int?>(), visits)
 
         shown = false
@@ -154,8 +153,8 @@ class TvFilterGridPageFocusTest {
     fun `a filter change that reloads the grid is the same visit, and keeps its depth`() {
         setScreen()
         focusPane()
-        press(Key.DirectionRight)
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionDown)
         text("Title 5").assertIsFocused()
 
         reloading = true
@@ -175,9 +174,9 @@ class TvFilterGridPageFocusTest {
         setScreen()
         moveToCategory(LABEL_GENRES)
 
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
         composeTestRule.onAllNodes(isFocused() and hasText(LABEL_GENRES)).assertCountEquals(0)
-        press(Key.DirectionLeft)
+        composeTestRule.pressFocused(Key.DirectionLeft)
 
         text(LABEL_GENRES).assertIsFocused()
     }
@@ -193,16 +192,11 @@ class TvFilterGridPageFocusTest {
         focusPane()
         repeat(MAX_CATEGORIES) {
             if (composeTestRule.onAllNodes(isFocused() and hasText(label)).fetchSemanticsNodes().isNotEmpty()) return
-            press(Key.DirectionDown)
+            composeTestRule.pressFocused(Key.DirectionDown)
         }
     }
 
     private fun text(label: String): SemanticsNodeInteraction = composeTestRule.onNodeWithText(label)
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
-    }
 
     private fun firstCategory() = composeTestRule.onNodeWithTag(TvLayoutAnchors.entry(TV_FILTER_ANCHOR_FIRST_CATEGORY))
 

@@ -21,9 +21,9 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
+import com.binge.designsystem.tv.testing.pressOnRoot
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -66,7 +66,7 @@ class TvTextFieldFocusTest {
         frame(ADDRESS).requestFocus()
         composeTestRule.waitForIdle()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressOnRoot(Key.DirectionCenter)
 
         input(ADDRESS).assertIsFocused()
     }
@@ -77,10 +77,10 @@ class TvTextFieldFocusTest {
         setFields()
         frame(ADDRESS).requestFocus()
         composeTestRule.waitForIdle()
-        press(Key.DirectionCenter)
+        composeTestRule.pressOnRoot(Key.DirectionCenter)
         input(ADDRESS).assertIsFocused()
 
-        press(Key.DirectionDown)
+        composeTestRule.pressOnRoot(Key.DirectionDown)
 
         input(ADDRESS).assertIsNotFocused()
         frame(NOTES).assertIsFocused()
@@ -95,7 +95,7 @@ class TvTextFieldFocusTest {
         setFields()
         frame(ADDRESS).requestFocus()
         composeTestRule.waitForIdle()
-        press(Key.DirectionCenter)
+        composeTestRule.pressOnRoot(Key.DirectionCenter)
 
         input(ADDRESS).performImeAction()
         composeTestRule.waitForIdle()
@@ -114,7 +114,7 @@ class TvTextFieldFocusTest {
         setFields()
         frame(ADDRESS).requestFocus()
         composeTestRule.waitForIdle()
-        press(Key.DirectionCenter)
+        composeTestRule.pressOnRoot(Key.DirectionCenter)
         input(ADDRESS).assertIsFocused()
 
         composeTestRule.onRoot().performKeyInput { keyDown(Key.Enter) }
@@ -150,7 +150,7 @@ class TvTextFieldFocusTest {
         composeTestRule.waitForIdle()
         input(SEARCH).assertIsNotFocused()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressOnRoot(Key.DirectionCenter)
         input(SEARCH).assertIsFocused()
         input(SEARCH).performImeAction()
         composeTestRule.waitForIdle()
@@ -176,13 +176,13 @@ class TvTextFieldFocusTest {
 
         frame(NAME).requestFocus()
         composeTestRule.waitForIdle()
-        press(Key.DirectionCenter)
+        composeTestRule.pressOnRoot(Key.DirectionCenter)
         input(NAME).performTextInput("e")
         composeTestRule.waitForIdle()
 
         frame(SEARCH).requestFocus()
         composeTestRule.waitForIdle()
-        press(Key.DirectionCenter)
+        composeTestRule.pressOnRoot(Key.DirectionCenter)
         input(SEARCH).performTextInput("e")
         composeTestRule.waitForIdle()
 
@@ -269,9 +269,4 @@ class TvTextFieldFocusTest {
     private fun frame(label: String) = composeTestRule.onNode(hasContentDescription(label) and isFocusable() and !hasSetTextAction())
 
     private fun input(label: String) = composeTestRule.onNode(hasContentDescription(label) and hasSetTextAction())
-
-    private fun press(key: Key) {
-        composeTestRule.onRoot().performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
-    }
 }

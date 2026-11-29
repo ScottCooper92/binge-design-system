@@ -13,14 +13,12 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocusable
-import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -55,7 +53,7 @@ class TvOptionRowsTest {
         composeTestRule.waitForIdle()
         option(FIRST).assertIsFocused()
 
-        press(Key.DirectionDown)
+        composeTestRule.pressFocused(Key.DirectionDown)
 
         option(SECOND).assertIsFocused()
         assertEquals(emptyList<String>(), committed)
@@ -67,7 +65,7 @@ class TvOptionRowsTest {
         option(SECOND).requestFocus()
         composeTestRule.waitForIdle()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(listOf(SECOND), committed)
     }
@@ -78,7 +76,7 @@ class TvOptionRowsTest {
         option(FIRST).requestFocus()
         composeTestRule.waitForIdle()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(emptyList<String>(), committed)
     }
@@ -121,7 +119,7 @@ class TvOptionRowsTest {
 
         option(SECOND).requestFocus()
         composeTestRule.waitForIdle()
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(listOf(SECOND), committed)
     }
@@ -131,7 +129,7 @@ class TvOptionRowsTest {
         setCheckbox(enabled = true)
         checkbox().assertIsFocused()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         assertEquals(listOf(true), checks)
     }
@@ -141,7 +139,7 @@ class TvOptionRowsTest {
         setCheckbox(enabled = false)
         checkbox().assertIsFocused()
 
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
 
         checkbox().assertIsFocused()
         assertEquals(emptyList<Boolean>(), checks)
@@ -173,9 +171,4 @@ class TvOptionRowsTest {
     private fun option(label: String) = composeTestRule.onNode(hasText(label) and isFocusable())
 
     private fun checkbox() = composeTestRule.onNode(hasText(AGREE) and isFocusable())
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
-    }
 }

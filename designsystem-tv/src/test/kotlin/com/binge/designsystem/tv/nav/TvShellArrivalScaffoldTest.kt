@@ -22,11 +22,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
-import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.DirectNavigationEventInput
@@ -37,6 +34,7 @@ import androidx.navigationevent.OnBackCompletedFallback
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
 import com.binge.designsystem.tv.focus.tvShellArrivalTarget
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Rule
 import org.junit.Test
@@ -78,7 +76,7 @@ class TvShellArrivalScaffoldTest {
     @Test
     fun `a direction key pressed after the switch stops the arrival`() {
         switchToShows()
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         composeTestRule.runOnUiThread { lateContent.value = true }
         composeTestRule.waitForIdle()
@@ -110,14 +108,9 @@ class TvShellArrivalScaffoldTest {
         setBar()
         composeTestRule.onNodeWithContentDescription(MOVIES_TAB).requestFocus()
         composeTestRule.waitForIdle()
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
         composeTestRule.onNodeWithContentDescription(SHOWS_TAB).assertIsFocused()
-        press(Key.DirectionCenter)
-    }
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
+        composeTestRule.pressFocused(Key.DirectionCenter)
     }
 
     private fun setBar() {

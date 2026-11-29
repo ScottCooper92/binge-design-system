@@ -17,8 +17,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
@@ -27,6 +25,7 @@ import androidx.tv.material3.Text
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
 import com.binge.designsystem.tv.testing.LeanbackRule
 import com.binge.designsystem.tv.testing.MainThreadImageLoaderRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -63,12 +62,12 @@ class TvDetailPopRestoreTest {
     @Test
     fun `back from a cast member past the first lands on that member`() {
         setPage()
-        repeat(DOWNS_TO_CONTENT) { press(Key.DirectionDown) }
+        repeat(DOWNS_TO_CONTENT) { composeTestRule.pressFocused(Key.DirectionDown) }
         assertSlotFocusedOn("Ada")
-        press(Key.DirectionRight)
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
         assertSlotFocusedOn("Cleo")
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(2), opened)
 
         shown = false
@@ -77,7 +76,7 @@ class TvDetailPopRestoreTest {
         composeTestRule.waitForIdle()
 
         assertSlotFocusedOn("Cleo")
-        press(Key.DirectionCenter)
+        composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(2, 2), opened)
     }
 
@@ -87,11 +86,6 @@ class TvDetailPopRestoreTest {
         composeTestRule.onNodeWithTag(ACTIONS).assertDoesNotExist()
         composeTestRule.onNodeWithText(name).assertExists()
         (CAST_MEMBERS - name).forEach { other -> composeTestRule.onNodeWithText(other).assertDoesNotExist() }
-    }
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
-        composeTestRule.waitForIdle()
     }
 
     private fun setPage() {

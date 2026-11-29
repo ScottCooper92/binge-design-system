@@ -17,15 +17,13 @@ import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertWidthIsEqualTo
-import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
+import com.binge.designsystem.tv.testing.pressFocused
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -79,7 +77,7 @@ class TvTabRowTraversalTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Movies").assertIsFocused()
 
-        press(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
 
         composeTestRule.onNodeWithText("TV shows").assertIsFocused()
         assertEquals(listOf(KEY_TV), committed)
@@ -99,7 +97,7 @@ class TvTabRowTraversalTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Season 1").assertIsFocused()
 
-        repeat(SEASON_COUNT - 1) { press(Key.DirectionRight) }
+        repeat(SEASON_COUNT - 1) { composeTestRule.pressFocused(Key.DirectionRight) }
 
         composeTestRule.onNodeWithText("Season $SEASON_COUNT").assertIsFocused()
         composeTestRule.onNodeWithText("Season $SEASON_COUNT").assertIsDisplayed()
@@ -122,7 +120,7 @@ class TvTabRowTraversalTest {
         composeTestRule.onNodeWithContentDescription(BELOW).requestFocus()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithContentDescription(BELOW).assertIsFocused()
-        press(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionUp)
     }
 
     /** The padding gives the search a direction to resolve by, rather than overlap. */
@@ -160,11 +158,6 @@ class TvTabRowTraversalTest {
                 }
             }
         }
-        composeTestRule.waitForIdle()
-    }
-
-    private fun press(key: Key) {
-        composeTestRule.onNode(isFocused()).performKeyInput { pressKey(key) }
         composeTestRule.waitForIdle()
     }
 }
