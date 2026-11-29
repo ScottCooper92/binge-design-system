@@ -56,6 +56,12 @@ private val PendingSlots = TvTopBarSlots(
     footer = TvNavItem(key = "settings", label = "Settings", icon = Icons.Filled.Settings),
 )
 
+private val CrowdedSlots = TvTopBarSlots(
+    header = TvNavItem(key = "account", label = "Account", icon = Icons.Filled.Person, displayName = "Scott Cooper"),
+    items = List(6) { index -> TvNavItem(key = "tab-$index", label = "A rather long tab label number $index", icon = Icons.Filled.Movie) },
+    footer = TvNavItem(key = "settings", label = "Settings", icon = Icons.Filled.Settings),
+)
+
 private val ScaffoldSlots = TvTopBarSlots(
     header = TvNavItem(key = "account", label = "Account", icon = Icons.Filled.Person, displayName = "Scott Cooper"),
     items = listOf(
@@ -130,6 +136,26 @@ fun TvTopBarScaffoldPendingTabsSample() {
         contentFocusRequester = content,
         iconOnlyKeys = setOf(SEARCH),
         pendingKeys = setOf("requests", "issues"),
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            TvButton(label = "Page content", onClick = {}, modifier = Modifier.focusRequester(content))
+        }
+    }
+}
+
+/** Tabs too wide for the bar: they shrink, the widest first, and a cut label ends in an ellipsis, clear of the avatar and the gear. */
+@Composable
+fun TvTopBarScaffoldCrowdedSample() {
+    val content = remember { FocusRequester() }
+    TvTopBarScaffold(
+        slots = CrowdedSlots,
+        selectedKey = "tab-1",
+        homeKey = "tab-1",
+        onSelect = {},
+        contentDepth = 0,
+        onGoHome = {},
+        overlayOpen = false,
+        contentFocusRequester = content,
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             TvButton(label = "Page content", onClick = {}, modifier = Modifier.focusRequester(content))

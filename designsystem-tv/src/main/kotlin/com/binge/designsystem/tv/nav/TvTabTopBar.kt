@@ -4,8 +4,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,11 +24,13 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.zIndex
 import androidx.tv.material3.Icon
@@ -99,7 +99,8 @@ internal fun TvTabTopBar(
             .focusRequester(requesters.getValue(entry.key))
             .focusProperties { this.down = down }
     }
-    Box(
+    TvTopBarSlotsLayout(
+        endClearance = dimensionResource(DesR.dimen.padding_m),
         modifier = Modifier
             .fillMaxWidth()
             // Above the content below it, which draws later: the account menu opens downward out of the bar's own bounds.
@@ -132,7 +133,7 @@ internal fun TvTabTopBar(
                 onOpenChange = account.onOpenChange,
                 selected = header.key == selectedKey,
                 modifier = Modifier
-                    .align(Alignment.CenterStart)
+                    .layoutId(TvTopBarSlot.Start)
                     .reportingSize(dimensionResource(TvR.dimen.tv_top_bar_avatar_size))
                     .onFocusChanged { if (it.hasFocus) lastFocusedKey = header.key }
                     // Right out of the menu goes to the first tab, from the avatar and from every row alike.
@@ -143,16 +144,15 @@ internal fun TvTabTopBar(
                 entry = header,
                 selected = header.key == selectedKey,
                 onClick = { onSelect(header.key) },
-                modifier = item(header).align(Alignment.CenterStart),
+                modifier = item(header).layoutId(TvTopBarSlot.Start),
             )
         }
-        Row(
-            modifier = Modifier.align(Alignment.Center).graphicsLayer {
+        TvTopBarTabs(
+            spacing = dimensionResource(DesR.dimen.padding_s),
+            modifier = Modifier.layoutId(TvTopBarSlot.Tabs).graphicsLayer {
                 scaleX = scale
                 scaleY = scale
             },
-            horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
             shownItems.forEach { entry ->
                 TopBarItem(
@@ -169,7 +169,7 @@ internal fun TvTabTopBar(
             entry = slots.footer,
             selected = null,
             onClick = { onSelect(slots.footer.key) },
-            modifier = item(slots.footer).align(Alignment.CenterEnd),
+            modifier = item(slots.footer).layoutId(TvTopBarSlot.End),
             iconOnly = true,
         )
     }
@@ -248,7 +248,14 @@ private fun TopBarItem(
                 modifier = Modifier.size(dimensionResource(TvR.dimen.tv_button_icon)),
             )
         } else {
-            Text(text = entry.label, style = MaterialTheme.typography.titleMedium, color = tint, maxLines = 1, softWrap = false)
+            Text(
+                text = entry.label,
+                style = MaterialTheme.typography.titleMedium,
+                color = tint,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
