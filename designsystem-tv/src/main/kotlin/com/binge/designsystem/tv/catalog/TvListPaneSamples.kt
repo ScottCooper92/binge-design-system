@@ -464,7 +464,7 @@ private fun SampleBoard(initialListHasFocus: Boolean, initialFocusedOptionLabel:
 
 /**
  * The same groups a settings board takes, drawn as the root page of a stacked side sheet: a row with options opens a page (the chevron),
- * a row with only a click runs it, and a read-out shows its value.
+ * a row with only a click runs it, a row that steps in (a click and pane content) runs its click, and a read-out shows its value.
  */
 @Composable
 fun TvPaneGroupsSheetSample() {
@@ -494,6 +494,7 @@ fun TvPaneGroupsSheetSample() {
                     rows = listOf(
                         TvPaneRow(key = "version", label = "Version", detail = "1.4.2"),
                         TvPaneRow(key = "logs", label = "Show logs", onClick = {}),
+                        TvPaneRow(key = "library", label = "Library", detail = "3 lists", onClick = {}, paneContent = {}),
                     ),
                 ),
             ),
