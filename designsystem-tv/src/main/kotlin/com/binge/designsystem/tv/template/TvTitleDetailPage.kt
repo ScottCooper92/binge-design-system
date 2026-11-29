@@ -38,6 +38,7 @@ import androidx.tv.material3.MaterialTheme
 import coil3.compose.AsyncImage
 import com.binge.designsystem.theme.LocalReduceMotion
 import com.binge.designsystem.tv.focus.TvOverlayArrivalFocusEffect
+import com.binge.designsystem.tv.focus.tryRequestFocus
 import com.binge.designsystem.tv.nav.tvContentGutterStart
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
@@ -170,7 +171,7 @@ fun TvTitleDetailPage(
     // in the composition that places it in the resting layout.
     var foldEpoch by remember { mutableIntStateOf(0) }
     LaunchedEffect(foldEpoch) {
-        if (foldEpoch > 0) runCatching { tabsEntry.requestFocus() }
+        if (foldEpoch > 0) tabsEntry.tryRequestFocus()
     }
     val fold = {
         expandedState = false

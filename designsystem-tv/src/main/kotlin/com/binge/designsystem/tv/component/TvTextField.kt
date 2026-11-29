@@ -66,6 +66,7 @@ import com.binge.designsystem.component.DesignSystemInternalApi
 import com.binge.designsystem.component.rememberFieldCaret
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.tv.focus.TvArrivalFocus
+import com.binge.designsystem.tv.focus.tryRequestFocus
 import com.binge.designsystem.tv.focus.tvArrivalTarget
 import com.binge.designsystem.tv.focus.tvFocusIndicator
 import com.binge.designsystem.tv.theme.tvStyle
@@ -227,12 +228,12 @@ private fun TvFieldFrame(
     LaunchedEffect(editing) {
         if (editing) {
             caret.reset(TextFieldValue(value, TextRange(value.length)))
-            runCatching { input.requestFocus() }
+            input.tryRequestFocus()
         }
     }
     val finish = {
         // Back to the frame first: an input that gives up focus with nowhere to go sends it to the page's first stop.
-        runCatching { frame.requestFocus() }
+        frame.tryRequestFocus()
         editing = false
         onImeAction?.invoke()
     }

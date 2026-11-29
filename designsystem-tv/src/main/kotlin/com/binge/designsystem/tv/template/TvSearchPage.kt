@@ -23,6 +23,7 @@ import androidx.compose.ui.res.dimensionResource
 import com.binge.designsystem.ErrorKind
 import com.binge.designsystem.tv.component.TvPosterShape
 import com.binge.designsystem.tv.component.TvSearchField
+import com.binge.designsystem.tv.focus.tryRequestFocus
 import com.binge.designsystem.tv.focus.tvEntryFocusGroup
 import com.binge.designsystem.tv.focus.tvShellArrivalTarget
 import com.binge.designsystem.tv.layout.TvLayoutAnchors
@@ -156,14 +157,14 @@ fun TvSearchPage(
                 onSubmit()
                 lastCellKey = null
                 lastSuggestionKey = null
-                runCatching { gridEntry.requestFocus() }
+                gridEntry.tryRequestFocus()
             },
             onSuggestionClick = { suggestion ->
                 fieldText = suggestion
                 onSuggestionSelected(suggestion)
                 lastCellKey = null
                 lastSuggestionKey = null
-                runCatching { gridEntry.requestFocus() }
+                gridEntry.tryRequestFocus()
             },
         )
         TvSearchResultsPane(

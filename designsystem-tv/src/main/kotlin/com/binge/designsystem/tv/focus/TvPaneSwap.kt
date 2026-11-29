@@ -41,7 +41,7 @@ internal class TvPaneSwap(
     fun begin(target: String?) {
         this.target = target
         swapping = true
-        runCatching { hold.requestFocus() }
+        hold.tryRequestFocus()
     }
 
     /**
@@ -66,7 +66,7 @@ internal class TvPaneSwap(
     }
 
     internal fun claimEntry() {
-        runCatching { entry.requestFocus() }
+        entry.tryRequestFocus()
         finish()
     }
 }

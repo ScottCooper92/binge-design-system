@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.binge.designsystem.tv.focus.TvRetryHold
 import com.binge.designsystem.tv.focus.rememberTvRetryHandoff
+import com.binge.designsystem.tv.focus.tryRequestFocus
 import com.binge.designsystem.tv.focus.tvShellArrivalClaims
 
 private const val TV_GRID_PAGE_COLUMNS = 5
@@ -66,7 +67,7 @@ fun <T : Any> TvGridPage(
     val retry = rememberTvRetryHandoff(
         showingFailure = collapsed,
         hasResults = results is TvGridResults.Items,
-        takeFocus = { runCatching { gridEntry.requestFocus() } },
+        takeFocus = { gridEntry.tryRequestFocus() },
     )
     Box(modifier = modifier.tvShellArrivalClaims(gridEntry)) {
         TvImmersiveGrid(
