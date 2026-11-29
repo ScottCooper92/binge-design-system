@@ -6,9 +6,9 @@ description: Whole-repo (or module-scoped) sweep of binge-design-system for comp
 # Design system audit
 
 CI runs `./gradlew build validateDebugScreenshotTest`: compile, unit tests, `ktlintCheck`, Android lint,
-`checkTvMaterialSeparation` (wired into `designsystem-tv`'s `check`) and `checkComponentIndex` (wired into
-`catalog-registry`'s `check`), plus screenshot validation against the committed PNGs. There is **no**
-coverage floor, detekt or baseline here, and no custom convention task beyond those two — do not look for
+`checkTvMaterialSeparation` (wired into `designsystem-tv`'s `check`), `checkComponentIndex` (wired into
+`catalog-registry`'s `check`) and `checkLibraryScope`, plus screenshot validation against the committed PNGs.
+There is **no** coverage floor, detekt or baseline here, and no custom convention task beyond those three — do not look for
 one and do not report a finding as though one had caught it. The audit's value
 is what those don't decide: whether a component belongs here at all, whether every component has its
 catalog fixture and frame, and what the four consumers (Binge, binge-seerr, binge-archive, ephyra) will trip over.
