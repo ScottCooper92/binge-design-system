@@ -23,6 +23,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 private const val NAME = "Display name"
 
@@ -39,9 +41,11 @@ class TvTextFieldBurstTest {
     private var value by mutableStateOf("")
     private val reported = mutableListOf<String>()
 
-    private fun show(initial: String = "") {
+    private fun show(initial: String = "", answerGrace: Duration? = null) {
         value = initial
-        rule.setContent { BingeTvTheme { TvTextField(value = value, onValueChange = { reported += it }, label = NAME) } }
+        rule.setContent {
+            BingeTvTheme { TvTextField(value = value, onValueChange = { reported += it }, label = NAME, answerGrace = answerGrace) }
+        }
         rule.waitForIdle()
         rule.onNode(hasContentDescription(NAME) and isFocusable() and !hasSetTextAction()).requestFocus()
         rule.waitForIdle()
@@ -111,7 +115,20 @@ class TvTextFieldBurstTest {
         assertEquals("gpu", shownText())
     }
 
+    @Test
+    fun `a field with an answer grace keeps the typed text while the echo lags, then reverts when it is over`() {
+        show("gpu", answerGrace = GRACE)
+        input().performTextInput("s")
+        rule.mainClock.advanceTimeBy(ECHO_LAG_MILLIS)
+        assertEquals("gpus", shownText())
+
+        rule.mainClock.advanceTimeBy(GRACE.inWholeMilliseconds)
+        assertEquals("gpu", shownText())
+    }
+
     private companion object {
+        val GRACE = 3.seconds
+        const val ECHO_LAG_MILLIS = 2_000L
         const val GRACE_FRAMES = 4
         const val FRAMES_AFTER_GRACE = 6
     }

@@ -188,9 +188,11 @@ fun rememberFieldCaret(
     val caret = remember { FieldCaret(initial) }
     SideEffect { caret.settle(value) }
     val latest by rememberUpdatedState(value)
+    val latestGrace by rememberUpdatedState(answerGrace)
     LaunchedEffect(caret.progress) {
         if (caret.isWaiting) {
-            if (answerGrace == null) repeat(ANSWER_GRACE_FRAMES) { withFrameNanos { } } else delay(answerGrace)
+            val grace = latestGrace
+            if (grace == null) repeat(ANSWER_GRACE_FRAMES) { withFrameNanos { } } else delay(grace)
             caret.giveUp(latest)
         }
     }
