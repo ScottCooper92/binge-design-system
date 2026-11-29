@@ -18,6 +18,12 @@ class PersonProfileSamplesScreenshotTest {
     @ComponentPreviews
     @WorstCaseFontPreviews
     @Composable
+    fun headerBadge() = PersonProfileHeaderBadgeSample()
+
+    @PreviewTest
+    @ComponentPreviews
+    @WorstCaseFontPreviews
+    @Composable
     fun headerLong() = PersonProfileHeaderLongSample()
 
     @PreviewTest
