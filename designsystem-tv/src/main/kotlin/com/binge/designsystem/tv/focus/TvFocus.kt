@@ -313,7 +313,7 @@ internal fun FocusRequester.tryRequestFocus(): Boolean = runCatching { requestFo
  */
 fun Modifier.tvSelectionFocusGroup(selected: FocusRequester): Modifier =
     this
-        // `runCatching` because the requester has no node whenever nothing is selected yet — an empty list, or a
+        // The request may fail because the requester has no node whenever nothing is selected yet — an empty list, or a
         // surface whose selection has not resolved. A failed request falls through to the ordinary search, which
         // is the right outcome: there is no selected child to prefer.
         .focusProperties { onEnter = { selected.tryRequestFocus() } }

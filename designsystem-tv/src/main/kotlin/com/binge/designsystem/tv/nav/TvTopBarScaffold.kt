@@ -94,6 +94,7 @@ private fun rememberShellUserChoices(destination: Any, userMoves: TvUserMoves): 
     return remember { ShellUserChoices(userMoves, arrival) }
 }
 
+/** The bar's three slots: the account avatar at the start, the tabs centred, the Settings gear at the end. */
 class TvTopBarSlots(
     val header: TvNavItem,
     val items: List<TvNavItem>,
