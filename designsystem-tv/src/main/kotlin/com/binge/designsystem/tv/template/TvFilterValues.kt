@@ -24,9 +24,9 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.dimensionResource
+import com.binge.designsystem.component.IncludeExcludeState
 import com.binge.designsystem.tv.component.TvFilterCategory
 import com.binge.designsystem.tv.component.TvFilterValue
-import com.binge.designsystem.tv.component.TvFilterValueState
 import com.binge.designsystem.tv.component.TvSwitch
 import com.binge.designsystem.tv.focus.tryRequestFocus
 import com.binge.designsystem.tv.focus.tvPaneEntry
@@ -144,7 +144,7 @@ private fun TvFilterValueRow(
         logoUrl = value.logoUrl,
         trailing = value.marker(),
         reserveTrailing = true,
-        excluded = value.state == TvFilterValueState.Excluded,
+        excluded = value.state == IncludeExcludeState.Exclude,
         onClick = { onToggle(value.key) },
         onFocused = { onFocused(value.key) },
         initiallyFocused = seeded,
@@ -208,7 +208,7 @@ private fun TvFilterValuesPinned(
         TvFilterRow(
             label = joinOption.label,
             onClick = { onToggle(joinOption.key) },
-            trailingContent = { focused -> TvSwitch(checked = joinOption.state != TvFilterValueState.Neutral, isFocused = focused) },
+            trailingContent = { focused -> TvSwitch(checked = joinOption.state != IncludeExcludeState.Neutral, isFocused = focused) },
             initiallyFocused = seed.switch,
             modifier = leftGoesBack.focusRequester(focus.switch),
         )
@@ -260,7 +260,7 @@ class TvFilterValueExtras(
 
 /** How many of the category's values are chosen or ruled out, the value keyed [anyKey] not being a choice. */
 internal fun TvFilterCategory.selectedCount(anyKey: String): Int =
-    values.count { it.state != TvFilterValueState.Neutral && it.key != anyKey }
+    values.count { it.state != IncludeExcludeState.Neutral && it.key != anyKey }
 
 /** The default key of a switch-like pinned option that joins a multi-select's values (match all). */
 const val TV_FILTER_KEY_MATCH_ALL: String = "match_all"
@@ -271,7 +271,7 @@ const val TV_FILTER_KEY_ANY: String = "any"
 /** A chosen value's tick, a ruled-out one's cross, and nothing for the rest. */
 private fun TvFilterValue.marker(): ImageVector? =
     when (state) {
-        TvFilterValueState.Included -> Icons.Filled.Check
-        TvFilterValueState.Excluded -> Icons.Filled.Close
-        TvFilterValueState.Neutral -> null
+        IncludeExcludeState.Include -> Icons.Filled.Check
+        IncludeExcludeState.Exclude -> Icons.Filled.Close
+        IncludeExcludeState.Neutral -> null
     }

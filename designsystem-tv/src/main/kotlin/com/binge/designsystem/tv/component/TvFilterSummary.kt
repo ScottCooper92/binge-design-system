@@ -1,5 +1,6 @@
 package com.binge.designsystem.tv.component
 
+import com.binge.designsystem.component.IncludeExcludeState
 import java.util.Locale
 
 /**
@@ -19,8 +20,8 @@ fun TvFilterCategory.summary(
     excludedFormat: String,
     separator: String,
 ): String {
-    val included = values.filter { it.state == TvFilterValueState.Included }
-    val excluded = values.filter { it.state == TvFilterValueState.Excluded }
+    val included = values.filter { it.state == IncludeExcludeState.Include }
+    val excluded = values.filter { it.state == IncludeExcludeState.Exclude }
     val parts = buildList {
         included.takeIf { it.isNotEmpty() }?.let { add(it.joinToString(separator) { value -> value.label }) }
         excluded
