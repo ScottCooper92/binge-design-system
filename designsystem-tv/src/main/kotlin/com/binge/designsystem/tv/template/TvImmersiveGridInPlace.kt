@@ -63,7 +63,7 @@ internal fun <T : Any> TvImmersiveGridBody(
                 state = gridState,
                 modifier = gridModifier,
                 contentPadding = cellPadding,
-                verticalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_immersive_grid_row_gap)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_media_grid_row_gap)),
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_media_row_card_gap)),
             ) {
                 // Focus keeps its cell composed, even past the plate rows or fewer items than were focused: a cell past the

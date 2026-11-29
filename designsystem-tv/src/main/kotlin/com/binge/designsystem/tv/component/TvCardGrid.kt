@@ -1,10 +1,8 @@
 package com.binge.designsystem.tv.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -17,12 +15,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.dimensionResource
-import androidx.tv.material3.MaterialTheme
-import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.tv.focus.tvEntryFocusGroup
 import com.binge.designsystem.tv.layout.TvLayoutAnchors
 import com.binge.designsystem.tv.layout.tvLayoutAnchor
@@ -39,9 +34,6 @@ internal const val TV_MEDIA_GRID_COLUMNS = 5
  * fraction of them.
  */
 private const val SKELETON_ROWS = 2
-
-/** A poster's 2:3, so a plate and a resolved poster card occupy identical space. */
-private const val TV_MEDIA_GRID_PLATE_ASPECT_RATIO = 2f / 3f
 
 /**
  * A D-pad grid of cells the caller draws, with entry focus that remembers the cell last focused: entering the grid lands on that cell, or the first on a fresh grid, rather than a geometric pick.
@@ -138,7 +130,7 @@ internal fun TvMediaGridSkeleton(
     // The plate itself, so a grid whose cell is not a 2:3 poster reserves *its* shape — the gallery's
     // format aspect, the cast list's circle over a two-line caption. Default is the poster plate,
     // which is what the poster grids want.
-    plate: @Composable () -> Unit = { TvMediaGridPlate() },
+    plate: @Composable () -> Unit = { TvPosterPlate() },
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(columns),
@@ -156,18 +148,6 @@ internal fun TvMediaGridSkeleton(
             Box(modifier = Modifier.tvGridFirstCellAnchor(index == 0)) { plate() }
         }
     }
-}
-
-/** One empty cell, at the poster shape the real card will take. */
-@Composable
-internal fun TvMediaGridPlate() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .aspectRatio(TV_MEDIA_GRID_PLATE_ASPECT_RATIO)
-            .clip(BingeShapes.MediaCard)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-    )
 }
 
 /**
