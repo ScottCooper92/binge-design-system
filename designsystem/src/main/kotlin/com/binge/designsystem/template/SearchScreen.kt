@@ -76,6 +76,7 @@ import com.binge.designsystem.navOverlayPadding
 import com.binge.designsystem.navOverlayStart
 import com.binge.designsystem.nestedScrollConnection
 import com.binge.designsystem.rememberCollapsingTitleState
+import com.binge.designsystem.resolvedContentPadding
 import com.binge.designsystem.searchResultColumns
 
 /** The lazy key of the append footer. An app's own keys are text too, so it carries the reserved `binge:` prefix and cannot collide with them. */
@@ -548,10 +549,8 @@ private fun SearchState.pagedTypes(): PagedTypes? {
 @Composable
 private fun resultsPadding(top: Dp, bottom: Dp): PaddingValues =
     navOverlayPadding(
-        PaddingValues(
-            start = dimensionResource(R.dimen.screen_content_inset),
+        resolvedContentPadding(
             top = top + dimensionResource(R.dimen.padding_s),
-            end = dimensionResource(R.dimen.screen_content_inset),
             bottom = bottom + dimensionResource(R.dimen.padding_m),
         ),
     )
@@ -681,8 +680,14 @@ private fun RecentSearches(
     onClear: () -> Unit,
 ) {
     var confirming by rememberSaveable { mutableStateOf(false) }
-    val gutter = dimensionResource(R.dimen.screen_content_inset)
-    Column(Modifier.fillMaxWidth().padding(start = gutter + navOverlayStart(), end = gutter)) {
+    val gutter = resolvedContentPadding()
+    val direction = LocalLayoutDirection.current
+    Column(
+        Modifier.fillMaxWidth().padding(
+            start = gutter.calculateStartPadding(direction) + navOverlayStart(),
+            end = gutter.calculateEndPadding(direction),
+        ),
+    ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(text = copy.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             TextButton(onClick = { confirming = true }) {
