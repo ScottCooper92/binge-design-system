@@ -8,7 +8,7 @@ import com.binge.designsystem.tv.preview.TvPreviews
 import com.binge.designsystem.tv.preview.TvScreenshotTheme
 import com.binge.designsystem.tv.preview.TvWorstCaseFontPreviews
 
-/** Screenshot coverage for the TV top bar: at rest, with each kind of item focused, and with long labels at larger fonts. */
+/** Screenshot coverage for the TV account menu in a top-end avatar and gear row, and for the tab top bar scaffold: at rest, behind the bar, with pending tabs and crowded tabs. */
 class TvTopBarSamplesScreenshotTest {
     /** The account menu closed in the trailing slot: the avatar and the gear. */
     @PreviewTest

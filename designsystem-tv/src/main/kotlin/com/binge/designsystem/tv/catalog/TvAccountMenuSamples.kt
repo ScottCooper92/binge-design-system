@@ -36,7 +36,7 @@ import com.binge.designsystem.tv.R as TvR
 
 private const val ART_FRACTION = 0.3f
 
-/** The account menu in the top bar's trailing slot, closed: only the avatar and the gear show, and the bar keeps its size. */
+/** The account menu at the top end, closed: only the avatar and the gear show. */
 @Composable
 fun TvAccountMenuSample() {
     AccountMenuBar(initiallyOpen = false)
