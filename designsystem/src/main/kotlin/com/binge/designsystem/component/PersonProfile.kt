@@ -12,7 +12,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +39,7 @@ import com.binge.designsystem.modifier.skeleton
 import com.binge.designsystem.resolvedContentInset
 import com.binge.designsystem.template.readingMargin
 import com.binge.designsystem.theme.BingeShapes
+import com.binge.designsystem.theme.BingeTheme
 import com.binge.designsystem.toInitials
 
 /** One line of a person's profile: a [value] such as a birthday or a place, under its [label] when it has one. The caller owns both words. */
@@ -48,6 +53,9 @@ class PersonFact(
  * The top of a person's page: a portrait, an optional [eyebrow] over the [name], and the [facts] under it, a label over each value, or a plain line
  * where a fact has no label. The portrait is two thirds as wide as it is tall; with no [photoUrl], or while it loads or if it fails, the person's
  * initials stand in. The eyebrow is set in capitals in the user's language. The name is a heading and wraps rather than ellipsizing.
+ *
+ * A [photoBadge], such as "Top 1%", is drawn over the portrait's bottom-start corner in the same glass chip a poster shows its score in, with a
+ * trending icon. It is a short phrase the caller words; null draws nothing.
  *
  * It starts where the page's reading column does and takes the screen's content inset, so it lines up with the sections under it. It carries the
  * [LayoutAnchors.Detail.PROFILE] anchor, which [PersonProfileSkeleton] shares.
@@ -63,9 +71,10 @@ fun PersonProfileHeader(
     modifier: Modifier = Modifier,
     eyebrow: String? = null,
     facts: List<PersonFact> = emptyList(),
+    photoBadge: String? = null,
 ) {
     ProfileRow(modifier) {
-        PersonPortrait(name = name, photoUrl = photoUrl)
+        PersonPortrait(name = name, photoUrl = photoUrl, badge = photoBadge)
         Column(Modifier.weight(1f)) {
             if (eyebrow != null) {
                 Text(
@@ -182,7 +191,11 @@ private fun FactLine(fact: PersonFact) {
 }
 
 @Composable
-private fun PersonPortrait(name: String, photoUrl: String?) {
+private fun PersonPortrait(
+    name: String,
+    photoUrl: String?,
+    badge: String?,
+) {
     Box(
         Modifier
             .width(dimensionResource(R.dimen.person_profile_photo_width))
@@ -201,6 +214,37 @@ private fun PersonPortrait(name: String, photoUrl: String?) {
                 error = { PortraitInitials(name) },
             )
         }
+        if (badge != null) {
+            PortraitBadge(
+                text = badge,
+                modifier = Modifier.align(Alignment.BottomStart).padding(dimensionResource(R.dimen.card_rating_padding)),
+            )
+        }
+    }
+}
+
+/** The portrait's chip: the poster's glass rating chip with a trending icon where the star is, and a phrase where the score is. */
+@Composable
+private fun PortraitBadge(text: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier =
+            modifier
+                .clip(BingeShapes.Pill)
+                .background(BingeTheme.colors.scrim.copy(alpha = 0.65f))
+                .padding(
+                    horizontal = dimensionResource(R.dimen.rating_chip_padding_h),
+                    vertical = dimensionResource(R.dimen.rating_chip_padding_v),
+                ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.TrendingUp,
+            contentDescription = null,
+            tint = BingeTheme.colors.onScrim,
+            modifier = Modifier.size(dimensionResource(R.dimen.rating_chip_star_size)),
+        )
+        Spacer(Modifier.width(dimensionResource(R.dimen.rating_chip_star_spacing)))
+        Text(text = text, style = MaterialTheme.typography.labelSmall, color = BingeTheme.colors.onScrim, maxLines = 1)
     }
 }
 

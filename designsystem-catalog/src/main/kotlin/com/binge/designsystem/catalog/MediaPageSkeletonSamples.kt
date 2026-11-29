@@ -17,7 +17,7 @@ import com.binge.designsystem.R
 import com.binge.designsystem.component.DetailHeroSkeleton
 import com.binge.designsystem.component.DetailOverviewSkeleton
 import com.binge.designsystem.component.DetailStatsRowsSkeleton
-import com.binge.designsystem.isExpandedLayout
+import com.binge.designsystem.isExpandedPane
 import com.binge.designsystem.layout.LayoutAnchors
 import com.binge.designsystem.layout.layoutAnchor
 import com.binge.designsystem.preview.ScreenshotTheme
@@ -31,7 +31,7 @@ import com.binge.designsystem.template.HeroDetailScreen
 @Composable
 fun MediaPageSkeletonSample() {
     ScreenshotTheme(modifier = Modifier.fillMaxSize()) {
-        val cinematic = isExpandedLayout()
+        val cinematic = isExpandedPane()
         HeroDetailScreen(
             title = "",
             onBack = LocalDemoBack.current,

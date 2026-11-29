@@ -102,6 +102,7 @@ sealed interface CreditsState {
  * has nothing for is left out: no [biography], no section.
  *
  * @property eyebrow a line above the name in capitals, such as the department they are known for
+ * @property photoBadge a short phrase over the portrait's corner, such as "Top 1%"; null draws none
  * @property biographyHeading the heading over [biography]; null uses this library's word for it
  * @property refreshing a pull to refresh is under way
  */
@@ -115,6 +116,7 @@ class PersonDetail(
     val biographyHeading: String? = null,
     val credits: CreditsState = CreditsState.Loading,
     val refreshing: Boolean = false,
+    val photoBadge: String? = null,
 )
 
 /** The three states of a person's page. [Failed] keeps the back control, so the user is never stranded. */
@@ -246,7 +248,13 @@ private fun ColumnScope.PersonContent(
     callbacks: PersonDetailCallbacks,
     afterCredits: @Composable ColumnScope.() -> Unit,
 ) {
-    PersonProfileHeader(name = person.name, photoUrl = person.photoUrl, eyebrow = person.eyebrow, facts = person.facts)
+    PersonProfileHeader(
+        name = person.name,
+        photoUrl = person.photoUrl,
+        eyebrow = person.eyebrow,
+        facts = person.facts,
+        photoBadge = person.photoBadge,
+    )
     if (person.biography != null) {
         Spacer(Modifier.height(dimensionResource(R.dimen.padding_m)))
         DetailOverviewSection(

@@ -6,9 +6,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.ReportProblem
-import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,7 +46,7 @@ fun DetailActionsSample() {
             roundActions = listOf(
                 DetailRoundAction(Icons.Filled.PlayArrow, "Trailer", onClick = {}),
                 DetailRoundAction(
-                    icon = if (onList) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                    icon = if (onList) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
                     label = "Watchlist",
                     onClick = { onList = !onList },
                     contentDescription = if (onList) "Remove from watchlist" else "Add to watchlist",
@@ -150,7 +150,7 @@ fun DetailActionsTrailingMarkSample() {
                     trailingIcon = Icons.AutoMirrored.Filled.OpenInNew,
                     trailingContentDescription = "Opens outside the app",
                 ),
-                DetailRoundAction(Icons.Outlined.BookmarkBorder, "Watchlist", onClick = {}),
+                DetailRoundAction(Icons.Filled.BookmarkBorder, "Watchlist", onClick = {}),
             ),
         )
     }

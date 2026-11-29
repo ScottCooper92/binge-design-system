@@ -1,7 +1,13 @@
 package com.binge.designsystem.catalog
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import com.binge.designsystem.R
 import com.binge.designsystem.component.SectionHeader
+import com.binge.designsystem.component.TagRow
 import com.binge.designsystem.preview.ScreenshotTheme
 
 /** Section header with a trailing "More" pill — the carousel-heading variant. */
@@ -33,5 +39,20 @@ fun SectionHeaderLongTitleSample() {
 fun SectionHeaderLongTitleSpanishSample() {
     ScreenshotTheme {
         SectionHeader(title = "Porque viste El Señor de los Anillos: El retorno del Rey", onMoreClick = {})
+    }
+}
+
+/** A header with the tight bottom gap above a short tag row, as the movie detail page lays out its tags section. */
+@Composable
+fun SectionHeaderTightPaddingSample() {
+    ScreenshotTheme {
+        Column {
+            SectionHeader(title = "Tags", bottomPadding = dimensionResource(R.dimen.section_header_padding_bottom_tight))
+            TagRow(
+                tags = listOf("Heist", "Time loop", "Found family", "Based on a novel"),
+                modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.screen_content_inset)),
+                compact = true,
+            )
+        }
     }
 }
