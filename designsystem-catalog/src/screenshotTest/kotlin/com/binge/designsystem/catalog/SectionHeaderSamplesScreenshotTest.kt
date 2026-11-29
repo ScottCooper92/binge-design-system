@@ -32,6 +32,13 @@ class SectionHeaderSamplesScreenshotTest {
     }
 
     @PreviewTest
+    @ComponentPreviews
+    @Composable
+    fun TightPadding() {
+        SectionHeaderTightPaddingSample()
+    }
+
+    @PreviewTest
     @Preview(name = "es", widthDp = STANDARD_PHONE_WIDTH_DP, locale = "es")
     @Preview(name = "es-font13", widthDp = STANDARD_PHONE_WIDTH_DP, fontScale = 1.3f, locale = "es", uiMode = UI_MODE_NIGHT_YES)
     @Preview(name = "es-font20", widthDp = STANDARD_PHONE_WIDTH_DP, fontScale = 2.0f, locale = "es", uiMode = UI_MODE_NIGHT_YES)

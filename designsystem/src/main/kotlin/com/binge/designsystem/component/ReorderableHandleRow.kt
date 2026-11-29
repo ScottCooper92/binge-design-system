@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DragHandle
+import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
@@ -75,7 +75,7 @@ fun ReorderableHandleRow(
         // in the same row the Move up/Move down actions above already cover.
         IconButton(onClick = {}, modifier = handleModifier.clearAndSetSemantics {}) {
             Icon(
-                imageVector = Icons.Rounded.DragHandle,
+                imageVector = Icons.Filled.DragHandle,
                 contentDescription = stringResource(R.string.cd_reorder_handle),
             )
         }
