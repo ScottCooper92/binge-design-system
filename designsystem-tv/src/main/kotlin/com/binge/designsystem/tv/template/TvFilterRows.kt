@@ -3,7 +3,6 @@ package com.binge.designsystem.tv.template
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,11 +22,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.SubcomposeAsyncImage
+import com.binge.designsystem.tv.component.TvRowLayout
 import com.binge.designsystem.tv.focus.tvClickable
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
@@ -56,7 +56,11 @@ internal fun TvFilterRow(
     var focused by remember { mutableStateOf(initiallyFocused) }
     val scheme = MaterialTheme.colorScheme
     val content = if (focused) scheme.surface else scheme.onSurface
-    Row(
+    val supporting = if (focused) scheme.surface else scheme.onSurfaceVariant
+    TvRowLayout(
+        label = label,
+        content = if (excluded && !focused) scheme.error else content,
+        supporting = supporting,
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
@@ -67,66 +71,70 @@ internal fun TvFilterRow(
                     if (it) onFocused()
                 },
                 onClick = onClick,
-            ).padding(horizontal = dimensionResource(DesR.dimen.padding_m), vertical = dimensionResource(DesR.dimen.padding_s)),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_m)),
-    ) {
-        TvFilterRowLeading(leadingText = leadingText, logoUrl = logoUrl, icon = icon, tint = content)
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.titleSmall,
-                color = if (excluded && !focused) scheme.error else content,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            detail?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (focused) scheme.surface else scheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        code?.let {
-            Text(
-                it.uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                color = if (focused) scheme.surface else scheme.onSurfaceVariant,
-            )
-        }
-        trailingContent?.invoke(focused)
+            ),
+        icon = null,
+        iconTint = content,
+        isFocused = focused,
+        selected = false,
+        supportingText = detail,
+        leading = filterRowLeading(leadingText = leadingText, logoUrl = logoUrl, icon = icon, tint = content),
+        labelStyle = MaterialTheme.typography.titleSmall,
+        supportingStyle = MaterialTheme.typography.bodySmall,
+        horizontalPadding = dimensionResource(DesR.dimen.padding_m),
+        trailingMaxWidth = Dp.Infinity,
+        reserveSupportingLine = false,
         // The tick's slot is kept whether or not it is ticked, so ticking a value never changes the row's height.
-        if (trailing != null || reserveTrailing) TvFilterRowMark(trailing, content)
-    }
+        trailing =
+            if (code != null || trailingContent != null || trailing != null || reserveTrailing) {
+                {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_m)),
+                    ) {
+                        code?.let { Text(it.uppercase(), style = MaterialTheme.typography.labelMedium, color = supporting) }
+                        trailingContent?.invoke(focused)
+                        if (trailing != null || reserveTrailing) TvFilterRowMark(trailing, content)
+                    }
+                }
+            } else {
+                null
+            },
+    )
 }
 
-/** What leads a row: a flag or other text, a logo, or an icon, in that order of preference. */
-@Composable
-private fun TvFilterRowLeading(
+/** What leads a row: a flag or other text, a logo, or an icon, in that order of preference; null when it has none. */
+private fun filterRowLeading(
     leadingText: String?,
     logoUrl: String?,
     icon: ImageVector?,
     tint: Color,
-) {
+): (@Composable () -> Unit)? =
     when {
-        leadingText != null -> Text(leadingText, style = MaterialTheme.typography.titleMedium)
-        logoUrl != null -> SubcomposeAsyncImage(
-            model = logoUrl,
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier.size(dimensionResource(TvR.dimen.tv_button_icon)).clip(MaterialTheme.shapes.extraSmall),
-        )
-        icon != null -> Icon(
-            icon,
-            contentDescription = null,
-            tint = tint,
-            modifier = Modifier.size(dimensionResource(TvR.dimen.tv_button_icon)),
-        )
+        leadingText != null -> {
+            { Text(leadingText, style = MaterialTheme.typography.titleMedium) }
+        }
+        logoUrl != null -> {
+            {
+                SubcomposeAsyncImage(
+                    model = logoUrl,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(dimensionResource(TvR.dimen.tv_button_icon)).clip(MaterialTheme.shapes.extraSmall),
+                )
+            }
+        }
+        icon != null -> {
+            {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(dimensionResource(TvR.dimen.tv_button_icon)),
+                )
+            }
+        }
+        else -> null
     }
-}
 
 /** The row's tick or cross, in a slot of the icon's size. */
 @Composable
@@ -150,28 +158,37 @@ internal fun TvFilterPinnedRow(
     var focused by remember { mutableStateOf(initiallyFocused) }
     val scheme = MaterialTheme.colorScheme
     val content = if (focused) scheme.surface else scheme.onSurface
-    Row(
+    TvRowLayout(
+        label = text,
+        content = content,
+        supporting = content,
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
             .background(if (focused) scheme.onSurface else Color.Transparent)
             .then(
                 if (focusable) Modifier.tvClickable(role = Role.Button, onFocusChanged = { focused = it }, onClick = onClick) else Modifier,
-            ).padding(horizontal = dimensionResource(DesR.dimen.padding_m), vertical = dimensionResource(DesR.dimen.padding_s)),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_m)),
-    ) {
-        icon?.let {
-            Icon(
-                it,
-                contentDescription = null,
-                tint = content,
-                modifier = Modifier.size(dimensionResource(TvR.dimen.tv_button_icon)),
-            )
-        }
-        Text(text = text, style = MaterialTheme.typography.titleMedium, color = content, modifier = Modifier.weight(1f), maxLines = 1)
-        action?.let { Text(text = it, style = MaterialTheme.typography.titleSmall, color = content) }
-    }
+            ),
+        icon = null,
+        iconTint = content,
+        isFocused = focused,
+        selected = false,
+        supportingText = null,
+        leading = icon?.let {
+            {
+                Icon(
+                    it,
+                    contentDescription = null,
+                    tint = content,
+                    modifier = Modifier.size(dimensionResource(TvR.dimen.tv_button_icon)),
+                )
+            }
+        },
+        horizontalPadding = dimensionResource(DesR.dimen.padding_m),
+        trailingMaxWidth = Dp.Infinity,
+        reserveSupportingLine = false,
+        trailing = action?.let { { Text(text = it, style = MaterialTheme.typography.titleSmall, color = content) } },
+    )
 }
 
 /** A line of text and, when [canClear], Clear at its end, the whole row one focusable press. */

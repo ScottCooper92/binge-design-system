@@ -324,7 +324,7 @@ fun TvSideSheetRow(
     // A disabled row stays in the focus order (so ↓ is not a dead end) and shows focus as an opaque edge, not a fill.
     val focusedDisabled = focused && !enabled
     val clickable = Modifier.tvClickable(enabled = enabled, role = role, onFocusChanged = { focused = it }, onClick = onClick)
-    SideSheetRowLayout(
+    TvRowLayout(
         label = label,
         content = content,
         supporting = supporting,
@@ -401,7 +401,7 @@ fun TvSideSheetReadout(
     leading: (@Composable () -> Unit)? = null,
     reserveSupportingLine: Boolean = false,
 ) {
-    SideSheetRowLayout(
+    TvRowLayout(
         label = label,
         content = MaterialTheme.colorScheme.onSurface,
         supporting = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -416,137 +416,6 @@ fun TvSideSheetReadout(
     )
 }
 
-/**
- * The row both [TvSideSheetRow] and [TvSideSheetReadout] draw: what leads, the label and its second line, then the trailing
- * slot, the tick or, while [saving], the spinner in its place, and, given a [chevronTint], the chevron of a row that opens a page.
- */
-@Composable
-private fun SideSheetRowLayout(
-    label: String,
-    content: Color,
-    supporting: Color,
-    modifier: Modifier,
-    icon: ImageVector?,
-    iconTint: Color,
-    isFocused: Boolean,
-    selected: Boolean,
-    supportingText: String?,
-    leading: (@Composable () -> Unit)?,
-    reserveSupportingLine: Boolean,
-    labelMaxLines: Int = 1,
-    trailing: (@Composable () -> Unit)? = null,
-    focusedIconTint: Color = MaterialTheme.tvStyle.onFocusContainer,
-    chevronTint: Color? = null,
-    saving: Boolean = false,
-    note: TvSideSheetNote? = null,
-    noteColor: Color = supporting,
-) {
-    Row(
-        modifier =
-            modifier.padding(
-                horizontal = dimensionResource(DesR.dimen.padding_sm),
-                vertical = dimensionResource(DesR.dimen.padding_s),
-            ),
-        horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_m)),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        when {
-            leading != null -> leading()
-            icon != null ->
-                TvRowIcon(
-                    icon = icon,
-                    tint = iconTint,
-                    isFocused = isFocused,
-                    focusedTint = focusedIconTint,
-                )
-        }
-        if (supportingText == null && note == null && reserveSupportingLine) {
-            // The reserved line is ghost text that only sets the height, so the label centres in the row against the icon plate
-            // rather than sitting at the top of the two lines.
-            Box(modifier = Modifier.weight(1f)) {
-                Column(modifier = Modifier.clearAndSetSemantics {}) {
-                    Text(text = "", style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                    Text(text = "", style = MaterialTheme.typography.bodyMedium)
-                }
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = content,
-                    maxLines = labelMaxLines,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.align(Alignment.CenterStart),
-                )
-            }
-        } else {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = content,
-                    maxLines = labelMaxLines,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (supportingText != null) {
-                    Text(
-                        text = supportingText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = supporting,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                note?.let { RowNote(it, noteColor) }
-            }
-        }
-        if (trailing != null) {
-            Box(
-                modifier = Modifier.widthIn(max = dimensionResource(TvR.dimen.tv_side_sheet_trailing_max_width)),
-                contentAlignment = Alignment.CenterEnd,
-            ) { trailing() }
-        }
-        when {
-            saving ->
-                Box(modifier = Modifier.size(dimensionResource(TvR.dimen.tv_selected_tick_size)), contentAlignment = Alignment.Center) {
-                    TvSpinner(
-                        color = content,
-                        diameter = dimensionResource(TvR.dimen.tv_list_pane_row_spinner),
-                        stroke = dimensionResource(TvR.dimen.tv_list_pane_row_spinner_stroke),
-                    )
-                }
-            selected -> TvSelectedTick(tint = content)
-        }
-        if (chevronTint != null) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = chevronTint,
-                modifier = Modifier.size(dimensionResource(TvR.dimen.tv_side_sheet_chevron_size)),
-            )
-        }
-    }
-}
-
-@Composable
-private fun RowNote(note: TvSideSheetNote, color: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        note.icon?.let {
-            Icon(
-                imageVector = it,
-                contentDescription = null,
-                tint = color,
-                modifier = Modifier.size(dimensionResource(TvR.dimen.tv_side_sheet_note_icon_size)),
-            )
-            Spacer(Modifier.width(dimensionResource(DesR.dimen.padding_xs)))
-        }
-        Text(
-            text = note.text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = color,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
 
 /**
  * A sheet's second step, for an action that deletes or blocks: what is about to happen, then the safe answer first and the
