@@ -38,7 +38,10 @@ private const val SKELETON_ROWS = 2
 /**
  * A D-pad grid of cells the caller draws, with entry focus that remembers the cell last focused: entering the grid lands on that cell, or the first on a fresh grid, rather than a geometric pick.
  *
- * @need lay out a d-pad grid of cells that remembers the cell last focused on a tv screen
+ * This is the grid for cells that are not posters, such as a cast list's circles over a caption. For posters, with their art, marks and
+ * loading plates drawn for you, use [TvPosterGrid].
+ *
+ * @need lay out a d-pad grid of cells you draw yourself, not posters, that remembers the cell last focused on a tv screen
  * @group tv
  * @replaces a hand-built tv LazyVerticalGrid with its own entry focus
  */
