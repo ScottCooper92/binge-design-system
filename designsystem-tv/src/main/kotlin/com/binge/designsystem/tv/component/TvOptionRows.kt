@@ -1,5 +1,6 @@
 package com.binge.designsystem.tv.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -30,18 +32,16 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.tv.material3.ExperimentalTvMaterial3Api
-import androidx.tv.material3.ListItem
 import androidx.tv.material3.ListItemColors
 import androidx.tv.material3.ListItemDefaults
-import androidx.tv.material3.ListItemScale
-import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.binge.designsystem.DISABLED_ALPHA
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.tv.focus.TvArrivalFocus
 import com.binge.designsystem.tv.focus.tvArrivalTarget
+import com.binge.designsystem.tv.focus.tvClickable
+import com.binge.designsystem.tv.focus.tvFocusContentColor
 import com.binge.designsystem.tv.theme.tvStyle
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
@@ -97,7 +97,7 @@ fun <T> TvOptionGroup(
 }
 
 /**
- * One option, as a tv-material `ListItem`: its label, and a [TvSelectedTick] when [selected].
+ * One option, drawn with the one TV row layout: its label, and a [TvSelectedTick] when [selected].
  *
  * Focus is the fill and selection is the tick, and the two are independent: the current value keeps its tick while
  * focus passes over it. The chosen option's label and tick take the accent at rest, and invert with the fill. The
@@ -110,9 +110,8 @@ fun <T> TvOptionGroup(
  *
  * @need show one selectable option as a tv list row
  * @group tv
- * @replaces a hand-built ListItem with a tick
+ * @replaces a hand-built selectable row with a tick
  */
-@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun TvOptionRow(
     label: String,
@@ -128,40 +127,34 @@ fun TvOptionRow(
 ) {
     var focused by remember { mutableStateOf(initiallyFocused) }
     val savingDescription = stringResource(DesR.string.cd_list_item_loading)
-    ListItem(
-        // Passed through so the row announces its state. The colours below give selection no container of its
-        // own: the container belongs to focus, and the tick is the selection.
-        selected = selected,
-        onClick = onClick,
-        headlineContent = {
-            Text(text = label, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        },
-        supportingContent = supportingText?.let { { SupportingLine(it, supportingLines) } },
-        leadingContent = icon?.let { { TvRowIcon(icon = it, isFocused = focused) } },
-        trailingContent =
-            if (selected || saving || trailingContent != null) {
-                { OptionTrailing(selected = selected, saving = saving, trailing = trailingContent) }
-            } else {
-                null
-            },
-        shape = ListItemDefaults.shape(shape = BingeShapes.TvListItem),
-        colors =
-            tvRowListItemColors(
-                emphasis = if (focused) TvRowEmphasis.Focused else TvRowEmphasis.Resting,
-                restingContainer = MaterialTheme.colorScheme.surface,
-                restingContent = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            ),
-        scale = ListItemScale.None,
+    val scheme = MaterialTheme.colorScheme
+    TvRowLayout(
+        label = label,
+        // The chosen option's label and tick take the accent at rest and invert with the fill.
+        content = tvFocusContentColor(isFocused = focused, resting = if (selected) scheme.primary else scheme.onSurface),
+        supporting = tvFocusContentColor(isFocused = focused, resting = scheme.onSurfaceVariant),
         modifier =
             modifier
                 .fillMaxWidth()
-                .onFocusChanged { focused = it.isFocused }
+                .clip(BingeShapes.TvListItem)
+                // One background whose colour changes, so the modifier chain keeps its shape as focus moves.
+                .background(if (focused) MaterialTheme.tvStyle.focusContainer else scheme.surface)
                 // One of a set, so it announces as a radio button, as the checkbox row announces as a checkbox.
+                .tvClickable(role = Role.RadioButton, onFocusChanged = { focused = it }, onClick = onClick)
                 .semantics {
-                    role = Role.RadioButton
                     this.selected = selected
                     if (saving) stateDescription = savingDescription
                 },
+        icon = icon,
+        iconTint = MaterialTheme.tvStyle.rowIcon,
+        isFocused = focused,
+        selected = selected,
+        supportingText = supportingText,
+        leading = null,
+        reserveSupportingLine = false,
+        supportingMaxLines = supportingLines,
+        trailing = trailingContent,
+        saving = saving,
     )
 }
 
@@ -181,7 +174,6 @@ fun TvOptionRow(
  * @group tv
  * @replaces a hand-built Row of checkbox and label
  */
-@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun TvCheckboxRow(
     label: String,
@@ -197,41 +189,43 @@ fun TvCheckboxRow(
 ) {
     var focused by remember { mutableStateOf(initiallyFocused) }
     val excludedDescription = stringResource(DesR.string.cd_option_excluded)
-    ListItem(
+    val scheme = MaterialTheme.colorScheme
+    val content = tvFocusContentColor(isFocused = focused, resting = scheme.onSurface)
+    TvRowLayout(
+        label = label,
+        content = content,
+        supporting = tvFocusContentColor(isFocused = focused, resting = scheme.onSurfaceVariant),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                // Dimmed, and still in the focus order, so the remote does not lose its place.
+                .alpha(if (enabled) 1f else DISABLED_ALPHA)
+                .clip(BingeShapes.TvListItem)
+                .background(if (focused) MaterialTheme.tvStyle.focusContainer else Color.Transparent)
+                .tvClickable(
+                    enabled = enabled,
+                    role = Role.Checkbox,
+                    onFocusChanged = { focused = it },
+                    onClick = { onCheckedChange(!checked) },
+                ).semantics {
+                    toggleableState = if (excluded) ToggleableState.Indeterminate else ToggleableState(checked)
+                    if (excluded) stateDescription = excludedDescription
+                },
+        icon = null,
+        iconTint = MaterialTheme.tvStyle.rowIcon,
+        isFocused = focused,
         selected = false,
-        onClick = { onCheckedChange(!checked) },
-        enabled = enabled,
-        headlineContent = {
-            Text(text = label, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        },
-        supportingContent = supportingText?.let { { SupportingLine(it) } },
-        leadingContent = {
+        supportingText = supportingText,
+        leading = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
             ) {
-                CheckboxMark(checked = checked, excluded = excluded)
+                CheckboxMark(checked = checked, excluded = excluded, color = content)
                 if (leading != null) leading() else icon?.let { TvRowIcon(icon = it, isFocused = focused) }
             }
         },
-        shape = ListItemDefaults.shape(shape = BingeShapes.TvListItem),
-        colors =
-            tvRowListItemColors(
-                emphasis = if (focused) TvRowEmphasis.Focused else TvRowEmphasis.Resting,
-                restingContainer = Color.Transparent,
-                restingContent = MaterialTheme.colorScheme.onSurface,
-            ),
-        scale = ListItemScale.None,
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .alpha(if (enabled) 1f else DISABLED_ALPHA)
-                .onFocusChanged { focused = it.isFocused }
-                .semantics {
-                    role = Role.Checkbox
-                    toggleableState = if (excluded) ToggleableState.Indeterminate else ToggleableState(checked)
-                    if (excluded) stateDescription = excludedDescription
-                },
+        reserveSupportingLine = false,
     )
 }
 
@@ -270,32 +264,13 @@ private fun SupportingLine(text: String, maxLines: Int = 1) {
     Text(text = text, style = MaterialTheme.typography.bodyMedium, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 }
 
-/** The tick reads `ListItem`'s content colour rather than re-deriving it, so it inverts with the focus fill. */
-@Composable
-private fun OptionTrailing(
-    selected: Boolean,
-    saving: Boolean,
-    trailing: (@Composable () -> Unit)?,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
-    ) {
-        trailing?.invoke()
-        when {
-            saving ->
-                Box(modifier = Modifier.size(dimensionResource(TvR.dimen.tv_selected_tick_size)), contentAlignment = Alignment.Center) {
-                    TvRowStatus(badgeCount = null, badgeAlert = false, loading = true)
-                }
-            selected -> TvSelectedTick(tint = LocalContentColor.current)
-        }
-    }
-}
-
 /** An outline and a tick, or the excluded mark, in the row's own content colour, so both read on the focus fill and off it. */
 @Composable
-private fun CheckboxMark(checked: Boolean, excluded: Boolean) {
-    val color = LocalContentColor.current
+private fun CheckboxMark(
+    checked: Boolean,
+    excluded: Boolean,
+    color: Color,
+) {
     Box(
         modifier =
             Modifier

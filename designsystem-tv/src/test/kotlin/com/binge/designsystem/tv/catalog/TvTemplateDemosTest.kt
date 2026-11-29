@@ -77,6 +77,7 @@ class TvTemplateDemosTest {
         node.requestFocus()
         composeTestRule.mainClock.advanceTimeByFrame()
         node.performKeyInput { pressKey(Key.DirectionCenter) }
+        composeTestRule.waitForIdle()
         composeTestRule.mainClock.advanceTimeBy(SETTLE_MILLIS)
     }
 

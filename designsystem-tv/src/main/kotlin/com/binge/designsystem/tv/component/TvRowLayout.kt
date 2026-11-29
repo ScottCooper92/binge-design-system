@@ -48,6 +48,7 @@ internal fun TvRowLayout(
     labelMaxLines: Int = 1,
     labelStyle: TextStyle = MaterialTheme.typography.titleMedium,
     supportingStyle: TextStyle = MaterialTheme.typography.bodyMedium,
+    supportingMaxLines: Int = 1,
     horizontalPadding: Dp = dimensionResource(DesR.dimen.padding_sm),
     trailingMaxWidth: Dp = dimensionResource(TvR.dimen.tv_side_sheet_trailing_max_width),
     trailing: (@Composable () -> Unit)? = null,
@@ -107,7 +108,7 @@ internal fun TvRowLayout(
                         text = supportingText,
                         style = supportingStyle,
                         color = supporting,
-                        maxLines = 1,
+                        maxLines = supportingMaxLines,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
