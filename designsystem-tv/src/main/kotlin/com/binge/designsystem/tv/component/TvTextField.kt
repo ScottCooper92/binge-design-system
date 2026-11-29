@@ -69,6 +69,7 @@ import com.binge.designsystem.tv.focus.TvArrivalFocus
 import com.binge.designsystem.tv.focus.tvArrivalTarget
 import com.binge.designsystem.tv.focus.tvFocusIndicator
 import com.binge.designsystem.tv.theme.tvStyle
+import kotlin.time.Duration
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
@@ -82,6 +83,9 @@ private const val SECRET_MASK = '•'
  * [imeAction] hands focus back to the frame before [onImeAction] runs. [placeholder] shows while the field is empty.
  * A disabled field is dimmed by [DISABLED_ALPHA], label and frame alike.
  * [fillWidth] takes the parent's width rather than a form's. [initiallyFocused] seeds the ring for a frame.
+ * [answerGrace] is how long the field keeps what was typed while the caller's [value] has not caught up. Null, the default, is a
+ * few frames, so a caller that rejects an edit by leaving its value unchanged sees the field revert at once. Pass a few seconds
+ * when the value round-trips through a server or a store.
  *
  * @need type text with a remote
  * @group tv
@@ -104,6 +108,7 @@ fun TvTextField(
     fillWidth: Boolean = false,
     initiallyFocused: Boolean = false,
     arrival: TvArrivalFocus? = null,
+    answerGrace: Duration? = null,
 ) {
     Column(
         modifier = if (fillWidth) modifier else modifier.width(dimensionResource(TvR.dimen.tv_text_field_width)),
@@ -128,6 +133,7 @@ fun TvTextField(
             onImeAction = onImeAction,
             initiallyFocused = initiallyFocused,
             arrival = arrival,
+            answerGrace = answerGrace,
         )
     }
 }
@@ -136,7 +142,7 @@ fun TvTextField(
  * [TvTextField] as a search bar: a pill with a leading search icon and no label above it, as wide as its [modifier]
  * makes it. [label] is what a screen reader calls it, "Search" say, and [placeholder] what to type. The keyboard's
  * action is Search, and runs [onSearch] once focus is back on the frame. The frame, the ring, select to edit and the
- * vertical leave are the text field's.
+ * vertical leave are the text field's. [answerGrace] is the text field's too.
  *
  * @need add a search bar on tv
  * @group tv
@@ -153,6 +159,7 @@ fun TvSearchField(
     enabled: Boolean = true,
     initiallyFocused: Boolean = false,
     arrival: TvArrivalFocus? = null,
+    answerGrace: Duration? = null,
 ) {
     TvFieldFrame(
         value = value,
@@ -167,6 +174,7 @@ fun TvSearchField(
         onImeAction = onSearch,
         initiallyFocused = initiallyFocused,
         arrival = arrival,
+        answerGrace = answerGrace,
         modifier = modifier,
         leading = {
             Icon(
@@ -200,6 +208,7 @@ private fun TvFieldFrame(
     onImeAction: (() -> Unit)?,
     initiallyFocused: Boolean,
     arrival: TvArrivalFocus?,
+    answerGrace: Duration?,
     modifier: Modifier = Modifier,
     leading: (@Composable () -> Unit)? = null,
 ) {
@@ -213,7 +222,7 @@ private fun TvFieldFrame(
     // Owned here, not left to the String overload, so the caret can start at the end: re-opening a field that holds
     // text must append, not insert at the start. The text is the field's own while the caller catches up, so a
     // character typed before it has handed the last one back builds on it.
-    val caret = rememberFieldCaret(value, TextFieldValue(value, TextRange(value.length)))
+    val caret = rememberFieldCaret(value, TextFieldValue(value, TextRange(value.length)), answerGrace)
     // Guarded as the TV focus lint asks: a requester with no node returns false, and focus stays where it is.
     LaunchedEffect(editing) {
         if (editing) {
