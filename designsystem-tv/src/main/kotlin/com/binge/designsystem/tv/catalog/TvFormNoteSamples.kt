@@ -20,7 +20,7 @@ import com.binge.designsystem.tv.component.TvLinkCode
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
-/** A hint, an error, a long note that ellipsizes, and an empty note that holds two lines of height, each under a rule. */
+/** A hint, an error, a long note that ellipsizes, and an empty note that holds two lines of height, each under a caption. */
 @Composable
 fun TvFormNoteSample() {
     Column(

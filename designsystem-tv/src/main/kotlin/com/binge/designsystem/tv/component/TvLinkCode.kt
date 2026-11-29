@@ -33,7 +33,7 @@ fun TvLinkCode(
     codeDescription: String? = null,
 ) {
     Column(
-        modifier = modifier.semantics(mergeDescendants = true) { codeDescription?.let { contentDescription = it } },
+        modifier = modifier.semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
     ) {
@@ -53,6 +53,7 @@ fun TvLinkCode(
             textAlign = TextAlign.Center,
             softWrap = false,
             maxLines = 1,
+            modifier = codeDescription?.let { description -> Modifier.semantics { contentDescription = description } } ?: Modifier,
         )
     }
 }
