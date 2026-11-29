@@ -25,7 +25,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val RAIL = "rail"
+private const val OUTSIDE = "outside"
 private const val TRAILING = "trailing"
 private const val CELL_WIDTH_DP = 40
 private const val CELL_COUNT = 3
@@ -78,7 +78,7 @@ class TvCardRowFocusMemoryTest {
         composeTestRule.onNodeWithTag(TRAILING).assertIsFocused()
 
         // Leave the row — the tile's own drill-down would do this by navigating away entirely.
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.waitForIdle()
 
         // Re-enter the row the way Back does: through its entry requester, not a fresh focus search.
@@ -151,7 +151,7 @@ class TvCardRowFocusMemoryTest {
     /** The stand-in the entry requester moves focus away from — the rail every row-hosting screen sits beside. */
     @Composable
     private fun RailStandIn() {
-        Box(Modifier.testTag(RAIL).size(CELL_WIDTH_DP.dp).focusable())
+        Box(Modifier.testTag(OUTSIDE).size(CELL_WIDTH_DP.dp).focusable())
     }
 
     /** Three cards plus a trailing see-all tile, wired exactly as a real caller would. */

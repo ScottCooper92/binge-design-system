@@ -42,7 +42,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val RAIL = "rail"
+private const val OUTSIDE = "outside"
 private const val HERO = "hero-target"
 private const val RETRY = "Retry"
 private const val MESSAGE = "These could not be loaded."
@@ -149,7 +149,7 @@ class TvImmersiveHubFailedRowTest {
             BingeTvTheme {
                 focusManager = LocalFocusManager.current
                 Row {
-                    Box(Modifier.size(48.dp).testTag(RAIL).focusable())
+                    Box(Modifier.size(48.dp).testTag(OUTSIDE).focusable())
                     TvImmersiveHub(
                         rows = rows(),
                         itemId = { it },
@@ -166,7 +166,7 @@ class TvImmersiveHubFailedRowTest {
                 }
             }
         }
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.waitForIdle()
     }
 

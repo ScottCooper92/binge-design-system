@@ -33,7 +33,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val RAIL = "rail"
+private const val OUTSIDE = "outside"
 private const val COLUMNS = 3
 private const val COUNT = 9
 private const val REMEMBERED = 4
@@ -63,7 +63,7 @@ class TvImmersiveGridFocusTest {
     @Test
     fun `re-entry from the rail lands on the cell last focused`() {
         setGrid(TvPageHosting.Destination)
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.waitForIdle()
 
         move(FocusDirection.Right)
@@ -72,7 +72,7 @@ class TvImmersiveGridFocusTest {
         move(FocusDirection.Down)
         composeTestRule.onNodeWithTag("cell-$REMEMBERED").assertIsFocused()
 
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.waitForIdle()
         move(FocusDirection.Right)
 
@@ -87,7 +87,7 @@ class TvImmersiveGridFocusTest {
 
         // The cells before the remembered one are composed, but focus waits for the one it is meant for.
         composeTestRule.onNodeWithTag("cell-0").assertIsNotFocused()
-        composeTestRule.onNodeWithTag(RAIL).assertIsNotFocused()
+        composeTestRule.onNodeWithTag(OUTSIDE).assertIsNotFocused()
         assertEquals(0, composeTestRule.onAllNodes(isFocused()).fetchSemanticsNodes().size)
 
         loaded = COUNT
@@ -114,7 +114,7 @@ class TvImmersiveGridFocusTest {
             BingeTvTheme {
                 focusManager = LocalFocusManager.current
                 Row {
-                    Box(Modifier.size(48.dp).testTag(RAIL).focusable())
+                    Box(Modifier.size(48.dp).testTag(OUTSIDE).focusable())
                     TvImmersiveGrid(
                         heading = "Heading",
                         count = COUNT,

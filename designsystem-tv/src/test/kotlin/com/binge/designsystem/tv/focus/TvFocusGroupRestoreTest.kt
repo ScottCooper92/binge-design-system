@@ -41,7 +41,7 @@ class TvFocusGroupRestoreTest {
             BingeTvTheme {
                 focusManager = LocalFocusManager.current
                 Row {
-                    FocusCell(RAIL)
+                    FocusCell(OUTSIDE)
                     Row(Modifier.tvFocusGroup()) {
                         repeat(CELLS) { FocusCell("cell$it") }
                     }
@@ -57,7 +57,7 @@ class TvFocusGroupRestoreTest {
     @Test
     fun `the first entry from the side lands on the first cell`() {
         show()
-        rule.onNodeWithTag(RAIL).requestFocus()
+        rule.onNodeWithTag(OUTSIDE).requestFocus()
         rule.waitForIdle()
 
         move(FocusDirection.Right)
@@ -68,7 +68,7 @@ class TvFocusGroupRestoreTest {
     @Test
     fun `coming back from the side lands on the cell that last held focus`() {
         show()
-        rule.onNodeWithTag(RAIL).requestFocus()
+        rule.onNodeWithTag(OUTSIDE).requestFocus()
         rule.waitForIdle()
         move(FocusDirection.Right)
         move(FocusDirection.Right)
@@ -77,9 +77,9 @@ class TvFocusGroupRestoreTest {
 
         // Leave from the third cell itself, not by stepping back across the others, which would make the first
         // cell the last one to hold focus.
-        rule.onNodeWithTag(RAIL).requestFocus()
+        rule.onNodeWithTag(OUTSIDE).requestFocus()
         rule.waitForIdle()
-        rule.onNodeWithTag(RAIL).assertIsFocused()
+        rule.onNodeWithTag(OUTSIDE).assertIsFocused()
 
         move(FocusDirection.Right)
 
@@ -87,7 +87,7 @@ class TvFocusGroupRestoreTest {
     }
 
     private companion object {
-        const val RAIL = "rail"
+        const val OUTSIDE = "outside"
         const val CELLS = 3
     }
 }

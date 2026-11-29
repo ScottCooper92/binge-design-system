@@ -40,7 +40,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.math.abs
 
-private const val RAIL = "rail"
+private const val OUTSIDE = "outside"
 private const val PENDING = "pending-row"
 private const val ITEMS_PER_ROW = 3
 private const val HELD_SLOT_SHIFT_FRACTION = 0.25f
@@ -73,7 +73,7 @@ class TvImmersiveHubPendingRowTest {
         setHub()
         composeTestRule.onNodeWithTag(PENDING).assertExists()
 
-        enterFromRail()
+        enterFromOutside()
         composeTestRule.onNodeWithTag("card-0").assertIsFocused()
         move(FocusDirection.Down)
         composeTestRule.onNodeWithTag("card-20").assertIsFocused()
@@ -113,7 +113,7 @@ class TvImmersiveHubPendingRowTest {
             BingeTvTheme {
                 focusManager = LocalFocusManager.current
                 Row {
-                    Box(Modifier.size(48.dp).testTag(RAIL).focusable())
+                    Box(Modifier.size(48.dp).testTag(OUTSIDE).focusable())
                     TvImmersiveHub(
                         rows = rows,
                         itemId = { it },
@@ -133,7 +133,7 @@ class TvImmersiveHubPendingRowTest {
                 }
             }
         }
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.waitForIdle()
     }
 
@@ -143,7 +143,7 @@ class TvImmersiveHubPendingRowTest {
                 .hasTestTag(tag),
         ).fetchSemanticsNodes().size
 
-    private fun enterFromRail() = move(FocusDirection.Right)
+    private fun enterFromOutside() = move(FocusDirection.Right)
 
     private fun move(direction: FocusDirection) {
         composeTestRule.runOnIdle { focusManager.moveFocus(direction) }

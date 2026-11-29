@@ -146,7 +146,7 @@ Three rules follow, and they are the whole model.
    would promise a press that does nothing. So a focused disabled control draws an opaque edge, for every
    style including `Text` and `TextDestructive`: `border` with its alpha raised to 1 for the neutral styles (`border` itself is translucent, fainter than the dimmed resting edge), `error` for the red ones, so it still
    reads as destructive. The container stays transparent and the label stays dimmed. A disabled control is dimmed, never hidden and never
-   left always enabled. `TvSideSheetRow` does not follow the focus half yet: a disabled row leaves the focus order.
+   left always enabled.
 3. **Selected and focused are independent, and both can be true.** A chosen tile keeps its tick
    whether or not focus is on it, so a grid never loses which tiles are picked while the user moves
    through it. The tick is also legible where colour alone is not — a mis-calibrated panel, or a

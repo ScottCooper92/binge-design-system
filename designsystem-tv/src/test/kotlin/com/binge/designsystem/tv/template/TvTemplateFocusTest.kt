@@ -34,7 +34,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val RAIL = "rail"
+private const val OUTSIDE = "outside"
 private const val ENTRY = "entry"
 private const val SECOND_ENTRY = "second-entry"
 private const val LAST_ROW = "last-row"
@@ -82,11 +82,11 @@ class TvTemplateFocusTest {
         composeTestRule.setContent {
             Hosted { TwoPane(hosting = TvPageHosting.Destination) }
         }
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag(ENTRY).assertIsNotFocused()
 
-        composeTestRule.onNodeWithTag(RAIL).performKeyInput { pressKey(Key.DirectionRight) }
+        composeTestRule.onNodeWithTag(OUTSIDE).performKeyInput { pressKey(Key.DirectionRight) }
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag(ENTRY).assertIsFocused()
@@ -250,7 +250,7 @@ class TvTemplateFocusTest {
     private fun Hosted(page: @Composable () -> Unit) {
         BingeTvTheme {
             Row {
-                Box(Modifier.testTag(RAIL).size(80.dp).focusable())
+                Box(Modifier.testTag(OUTSIDE).size(80.dp).focusable())
                 Box(Modifier.weight(1f).fillMaxHeight()) { page() }
             }
         }

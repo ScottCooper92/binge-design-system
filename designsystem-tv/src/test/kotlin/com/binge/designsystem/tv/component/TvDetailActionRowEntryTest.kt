@@ -34,7 +34,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val RAIL = "rail"
+private const val OUTSIDE = "outside"
 private const val SYNOPSIS = "synopsis"
 
 /**
@@ -76,7 +76,7 @@ class TvDetailActionRowEntryTest {
                 focusManager = LocalFocusManager.current
                 val entry = remember { FocusRequester() }
                 Row {
-                    if (withRail) Box(Modifier.size(48.dp).testTag(RAIL).focusable())
+                    if (withRail) Box(Modifier.size(48.dp).testTag(OUTSIDE).focusable())
                     TvDetailPage(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         entryFocus = entry,
@@ -99,7 +99,7 @@ class TvDetailActionRowEntryTest {
                 }
             }
         }
-        if (withRail) composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        if (withRail) composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.waitForIdle()
     }
 }

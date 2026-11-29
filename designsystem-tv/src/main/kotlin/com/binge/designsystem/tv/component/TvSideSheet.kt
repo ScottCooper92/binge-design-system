@@ -2,6 +2,7 @@ package com.binge.designsystem.tv.component
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -308,23 +309,21 @@ fun TvSideSheetRow(
             else -> MaterialTheme.colorScheme.onSurface
         }
     val style = MaterialTheme.tvStyle
-    val focusedDestructive = focused && destructive
-    val content = if (focusedDestructive) style.onDestructiveFocusContainer else tvFocusContentColor(isFocused = focused, resting = resting)
+    val filled = focused && enabled
+    val focusedDestructive = filled && destructive
+    val content = if (focusedDestructive) style.onDestructiveFocusContainer else tvFocusContentColor(isFocused = filled, resting = resting)
     val supporting =
         if (focusedDestructive) {
             style.onDestructiveFocusContainer
         } else {
             tvFocusContentColor(
-                isFocused = focused,
+                isFocused = filled,
                 resting = if (enabled && !destructive) MaterialTheme.colorScheme.onSurfaceVariant else resting,
             )
         }
-    val clickable =
-        if (enabled) {
-            Modifier.tvClickable(role = role, onFocusChanged = { focused = it }, onClick = onClick)
-        } else {
-            Modifier
-        }
+    // A disabled row stays in the focus order (so ↓ is not a dead end) and shows focus as an opaque edge, not a fill.
+    val focusedDisabled = focused && !enabled
+    val clickable = Modifier.tvClickable(enabled = enabled, role = role, onFocusChanged = { focused = it }, onClick = onClick)
     SideSheetRowLayout(
         label = label,
         content = content,
@@ -334,9 +333,19 @@ fun TvSideSheetRow(
                 .fillMaxWidth()
                 .clip(BingeShapes.TvListItem)
                 .tvFocusFill(
-                    isFocused = focused,
+                    isFocused = filled,
                     shape = BingeShapes.TvListItem,
                     fillColor = if (destructive) style.destructiveFocusContainer else style.focusContainer,
+                ).then(
+                    if (focusedDisabled) {
+                        Modifier.border(
+                            dimensionResource(TvR.dimen.tv_button_border_width),
+                            if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.border.copy(alpha = 1f),
+                            BingeShapes.TvListItem,
+                        )
+                    } else {
+                        Modifier
+                    },
                 ).then(clickable)
                 .then(if (selected) Modifier.semantics { this.selected = true } else Modifier)
                 .then(if (saving) Modifier.semantics { stateDescription = savingDescription } else Modifier),
@@ -348,7 +357,7 @@ fun TvSideSheetRow(
                 else -> style.rowIcon
             },
         focusedIconTint = if (destructive) style.onDestructiveFocusContainer else style.onFocusContainer,
-        isFocused = focused,
+        isFocused = filled,
         selected = selected,
         supportingText = supportingText,
         leading = leading,

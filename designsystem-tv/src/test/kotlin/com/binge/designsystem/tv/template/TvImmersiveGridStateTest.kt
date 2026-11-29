@@ -43,7 +43,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val RAIL = "rail"
+private const val OUTSIDE = "outside"
 private const val RETRY = "retry"
 private const val COLUMNS = 3
 private const val COUNT = 9
@@ -84,7 +84,7 @@ class TvImmersiveGridStateTest {
         content = TvImmersiveGridContent.Loading
         composeTestRule.waitForIdle()
         content = cells(firstId = 0)
-        reenterFromRail()
+        reenterFromOutside()
 
         composeTestRule.onNodeWithTag("cell-$REMEMBERED").assertIsFocused()
     }
@@ -95,7 +95,7 @@ class TvImmersiveGridStateTest {
         focusRemembered()
 
         queryKey = "second"
-        reenterFromRail()
+        reenterFromOutside()
 
         composeTestRule.onNodeWithTag("cell-0").assertIsFocused()
     }
@@ -106,7 +106,7 @@ class TvImmersiveGridStateTest {
         focusRemembered()
 
         content = cells(firstId = 100)
-        reenterFromRail()
+        reenterFromOutside()
 
         composeTestRule.onNodeWithTag("cell-100").assertIsFocused()
     }
@@ -134,7 +134,7 @@ class TvImmersiveGridStateTest {
     @Test
     fun `an end press leaves from the end edge only`() {
         setGrid()
-        enterFromRail()
+        enterFromOutside()
         composeTestRule.onNodeWithTag("cell-0").performKeyInput { pressKey(Key.DirectionRight) }
         composeTestRule.waitForIdle()
         assertEquals(0, endPresses)
@@ -189,7 +189,7 @@ class TvImmersiveGridStateTest {
         composeTestRule.settle(SETTLE_MILLIS)
 
         composeTestRule.onNodeWithTag(RETRY).assertDoesNotExist()
-        composeTestRule.onNodeWithTag(RAIL).assertIsNotFocused()
+        composeTestRule.onNodeWithTag(OUTSIDE).assertIsNotFocused()
         composeTestRule.onNode(isFocused() and aCell).assertExists()
     }
 
@@ -202,7 +202,7 @@ class TvImmersiveGridStateTest {
                 focusManager = LocalFocusManager.current
                 val entry = remember { FocusRequester() }
                 Row {
-                    Box(Modifier.size(48.dp).testTag(RAIL).focusable())
+                    Box(Modifier.size(48.dp).testTag(OUTSIDE).focusable())
                     if (attached) {
                         TvImmersiveGrid(
                             heading = "Heading",
@@ -240,24 +240,24 @@ class TvImmersiveGridStateTest {
                 }
             }
         }
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.waitForIdle()
     }
 
     private fun focusRemembered() {
-        enterFromRail()
+        enterFromOutside()
         move(FocusDirection.Right)
         move(FocusDirection.Down)
         composeTestRule.onNodeWithTag("cell-$REMEMBERED").assertIsFocused()
     }
 
-    private fun reenterFromRail() {
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+    private fun reenterFromOutside() {
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.settle(SETTLE_MILLIS)
-        enterFromRail()
+        enterFromOutside()
     }
 
-    private fun enterFromRail() = move(FocusDirection.Right)
+    private fun enterFromOutside() = move(FocusDirection.Right)
 
     private fun move(direction: FocusDirection) {
         composeTestRule.runOnIdle { focusManager.moveFocus(direction) }

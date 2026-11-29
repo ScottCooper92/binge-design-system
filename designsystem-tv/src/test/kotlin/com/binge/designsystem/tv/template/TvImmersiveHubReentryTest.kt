@@ -33,7 +33,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val RAIL = "rail"
+private const val OUTSIDE = "outside"
 private const val SEE_ALL = "See all"
 private const val ITEMS_PER_ROW = 3
 private const val NEW_CARD = 99
@@ -67,44 +67,44 @@ class TvImmersiveHubReentryTest {
     @Test
     fun `re-entry from the rail lands on the card last focused`() {
         setHub()
-        enterFromRail()
+        enterFromOutside()
         composeTestRule.onNodeWithTag("card-0").assertIsFocused()
 
         move(FocusDirection.Right, times = 2)
         composeTestRule.onNodeWithTag("card-2").assertIsFocused()
 
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
-        enterFromRail()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
+        enterFromOutside()
         composeTestRule.onNodeWithTag("card-2").assertIsFocused()
     }
 
     @Test
     fun `re-entry from the rail lands on the see-all tile when it held focus`() {
         setHub()
-        enterFromRail()
+        enterFromOutside()
         move(FocusDirection.Down)
         composeTestRule.onNodeWithTag("card-10").assertIsFocused()
 
         move(FocusDirection.Right, times = ITEMS_PER_ROW)
         composeTestRule.onNodeWithText(SEE_ALL).assertIsFocused()
 
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
-        enterFromRail()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
+        enterFromOutside()
         composeTestRule.onNodeWithText(SEE_ALL).assertIsFocused()
     }
 
     @Test
     fun `re-entry finds the card last focused by its id when a card arrives before it`() {
         setHub()
-        enterFromRail()
+        enterFromOutside()
         move(FocusDirection.Right, times = 2)
         composeTestRule.onNodeWithTag("card-2").assertIsFocused()
 
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         // The row remembers a slot, and card-2 is now one slot further on: only the hub's memory knows the card.
         rows = listOf(Rows[0].copy(items = listOf(NEW_CARD) + Rows[0].items), Rows[1])
         composeTestRule.settle(ANCHOR_COALESCE_WAIT_MILLIS)
-        enterFromRail()
+        enterFromOutside()
 
         composeTestRule.onNodeWithTag("card-2").assertIsFocused()
     }
@@ -112,16 +112,16 @@ class TvImmersiveHubReentryTest {
     @Test
     fun `re-entry lands on the see-all tile when a card arrives in its row`() {
         setHub()
-        enterFromRail()
+        enterFromOutside()
         move(FocusDirection.Down)
         move(FocusDirection.Right, times = ITEMS_PER_ROW)
         composeTestRule.onNodeWithText(SEE_ALL).assertIsFocused()
 
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         // The tile's old slot now holds a card, so the row alone would bring focus back to that card.
         rows = listOf(Rows[0], Rows[1].copy(items = Rows[1].items + NEW_CARD))
         composeTestRule.settle(ANCHOR_COALESCE_WAIT_MILLIS)
-        enterFromRail()
+        enterFromOutside()
 
         composeTestRule.onNodeWithText(SEE_ALL).assertIsFocused()
     }
@@ -143,7 +143,7 @@ class TvImmersiveHubReentryTest {
             BingeTvTheme {
                 focusManager = LocalFocusManager.current
                 Row {
-                    Box(Modifier.size(48.dp).testTag(RAIL).focusable())
+                    Box(Modifier.size(48.dp).testTag(OUTSIDE).focusable())
                     TvImmersiveHub(
                         rows = rows,
                         itemId = itemId,
@@ -160,11 +160,11 @@ class TvImmersiveHubReentryTest {
                 }
             }
         }
-        composeTestRule.onNodeWithTag(RAIL).requestFocus()
+        composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.waitForIdle()
     }
 
-    private fun enterFromRail() = move(FocusDirection.Right)
+    private fun enterFromOutside() = move(FocusDirection.Right)
 
     private fun move(direction: FocusDirection, times: Int = 1) {
         repeat(times) { composeTestRule.runOnIdle { focusManager.moveFocus(direction) } }
