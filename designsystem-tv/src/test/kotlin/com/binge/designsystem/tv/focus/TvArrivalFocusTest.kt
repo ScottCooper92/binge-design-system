@@ -49,7 +49,7 @@ private const val DISPOSAL_DELAY_MS = 300L
  * The ordering assertions look device-only, since Robolectric lays out synchronously. They are not: holding the
  * clock with `autoAdvance = false` and stepping frames orders the mount, the claim and the disposal deliberately.
  *
- * Every fixture keeps a **outside stand-in** holding focus first: without a focusable elsewhere, Compose
+ * Every fixture keeps an **outside stand-in** holding focus first: without a focusable elsewhere, Compose
  * recovers focus onto the sole remaining node unaided and a no-op effect would pass for the wrong reason. The
  * rail is where focus sits until the request moves it, so asserting the content holds focus proves the request ran.
  */

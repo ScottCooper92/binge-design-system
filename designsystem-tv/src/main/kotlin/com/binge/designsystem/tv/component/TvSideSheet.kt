@@ -259,11 +259,11 @@ fun TvSideSheetBody(text: String, modifier: Modifier = Modifier) {
 /**
  * One row of a side sheet, pressed with the remote. Focus is the fill. A [destructive] row rests in the error colour, so it reads
  * as one before it is reached, and fills with it when focused, as a destructive button does. [trailing] ends the row, such as a switch or a short
- * value, and is told whether the row is focused so it can match the fill. It is held to `tv_side_sheet_trailing_max_width`, so
+ * value, and is told whether the row is drawn with the focus fill (a focused disabled row has none) so it can match it. It is held to `tv_side_sheet_trailing_max_width`, so
  * at a large font a value cannot take the label's room: give a text value one line and an ellipsis. A row that [opensPage],
  * one that pushes a page on a [TvSideSheetStack], ends in a chevron, after the trailing value and the tick. [role] is what a screen reader calls the row: `Role.Switch` for a row
  * ending in a [TvSwitch], whose on or off state the row then announces with it. A [selected] row carries a tick, for a sheet that is a choice. [enabled] false dims a control that cannot
- * be used yet and keeps it out of the focus order; a fact the sheet shows is a [TvSideSheetReadout]. [initiallyFocused] draws the focused state, for a frame.
+ * be used yet: it stays in the focus order, shows focus as an opaque edge and ignores a press; a fact the sheet shows is a [TvSideSheetReadout]. [initiallyFocused] draws the focused state, for a frame.
  *
  * The [label] holds to one line with an ellipsis, as every TV row's does, unless the caller raises [labelMaxLines]: for a row whose label is the whole point, such as a service's name, which an ellipsis would hide at a large font scale. The switch, icon and trailing value keep their slot and the label wraps in the space left. [supportingText] is a second line under it, held to one line with an ellipsis: what the row does. [leading] replaces [icon] with a visual of the caller's, such
  * as a poster thumbnail for a sheet about one title; size it with `tv_side_sheet_thumbnail_width` and `_height`.
@@ -363,7 +363,7 @@ fun TvSideSheetRow(
         leading = leading,
         labelMaxLines = labelMaxLines,
         reserveSupportingLine = reserveSupportingLine,
-        trailing = trailing?.let { slot -> { slot(focused) } },
+        trailing = trailing?.let { slot -> { slot(filled) } },
         chevronTint = if (opensPage) supporting else null,
         saving = saving,
         note = note,
