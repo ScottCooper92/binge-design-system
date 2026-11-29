@@ -3,7 +3,9 @@
 package com.binge.designsystem.tv.catalog
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,12 +27,12 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.binge.designsystem.catalog.SelfDescribing
 import com.binge.designsystem.tv.component.TvIconButton
-import com.binge.designsystem.tv.nav.BingeTvTopBar
 import com.binge.designsystem.tv.nav.TvAccountMenuAnchor
 import com.binge.designsystem.tv.nav.TvAccountMenuConfirm
 import com.binge.designsystem.tv.nav.TvAccountMenuContent
 import com.binge.designsystem.tv.nav.TvAccountMenuRow
 import com.binge.designsystem.R as DesR
+import com.binge.designsystem.tv.R as TvR
 
 private const val ART_FRACTION = 0.3f
 
@@ -121,23 +123,23 @@ private fun AccountMenuBar(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.align(Alignment.Center),
         )
-        BingeTvTopBar(
-            header = null,
-            items = emptyList(),
-            footer = null,
-            selectedKey = "none",
-            onSelect = {},
-            itemFocusRequesters = emptyMap(),
-            down = down,
-            onFocusedChange = {},
-            trailing = {
-                AccountMenu(down, initiallyOpen, TvAccountMenuAnchor.End, selected = selected, focusedRowKey = focusedRowKey) { action ->
-                    lastAction = action
-                }
-                // Stays a circle on focus: the bar lays the tabs out around the trailing slot, so nothing in it may change size.
-                TvIconButton(icon = Icons.Filled.Settings, label = "Settings", onClick = {}, expandOnFocus = false)
-            },
-        )
+        // The bar's trailing slot as it sits at the end of a top bar: the account avatar then the gear, in the overscan margins.
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(
+                    top = dimensionResource(TvR.dimen.tv_overscan_vertical),
+                    end = dimensionResource(TvR.dimen.tv_overscan_horizontal),
+                ),
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AccountMenu(down, initiallyOpen, TvAccountMenuAnchor.End, selected = selected, focusedRowKey = focusedRowKey) { action ->
+                lastAction = action
+            }
+            // Stays a circle on focus, as in the bar: nothing in this slot may change size.
+            TvIconButton(icon = Icons.Filled.Settings, label = "Settings", onClick = {}, expandOnFocus = false)
+        }
     }
 }
 

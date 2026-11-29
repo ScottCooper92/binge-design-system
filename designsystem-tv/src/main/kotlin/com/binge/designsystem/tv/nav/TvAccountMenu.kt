@@ -100,7 +100,7 @@ enum class TvAccountMenuAnchor { Start, End }
  * false.
  *
  * [selected] marks the avatar as the bar's current destination, for a host whose Account page is the one showing: the avatar's
- * ring is drawn faintly while focus is elsewhere (and on the header's avatar while the menu is open), where a selected tab in [BingeTvTopBar] keeps a faint tile, and a screen
+ * ring is drawn faintly while focus is elsewhere (and on the header's avatar while the menu is open), where a selected tab in the top bar keeps a faint tile, and a screen
  * reader reads it as selected. The focused ring is the same either way. The default draws and reads as it did before the parameter.
  *
  * [avatarFocusRequester], when set, is the requester the avatar uses in place of its own, so a host that routes entry focus
