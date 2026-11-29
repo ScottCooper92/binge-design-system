@@ -1,7 +1,6 @@
 package com.binge.designsystem.tv.template
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,7 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -34,6 +32,7 @@ import coil3.compose.AsyncImage
 import com.binge.designsystem.tv.focus.rememberTvRowEntry
 import com.binge.designsystem.tv.focus.tvClickable
 import com.binge.designsystem.tv.focus.tvEntryFocusGroup
+import com.binge.designsystem.tv.focus.tvFocusIndicator
 import com.binge.designsystem.tv.nav.tvContentGutterStart
 import com.binge.designsystem.tv.R as TvR
 
@@ -92,14 +91,21 @@ fun TvDetailGalleryGrid(
 ) {
     val rowHeight = dimensionResource(TvR.dimen.tv_detail_gallery_row_height)
     val gap = dimensionResource(TvR.dimen.tv_media_row_card_gap)
+    // The ring is drawn outside the cells, and a lazy grid clips its viewport, so the grid keeps room for it above and below.
+    val ring = dimensionResource(TvR.dimen.tv_focus_ring_offset) + dimensionResource(TvR.dimen.tv_focus_ring_width)
     var focusedIndex by remember { mutableStateOf(initialFocusedIndex) }
     val entry = rememberTvRowEntry(images.size)
     // Centred in the space under the tabs, like the carousels.
     Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
         LazyHorizontalGrid(
             rows = GridCells.Fixed(ROWS),
-            modifier = Modifier.height(rowHeight * ROWS + gap).tvEntryFocusGroup(entry.entryFocus),
-            contentPadding = PaddingValues(start = tvContentGutterStart(), end = dimensionResource(TvR.dimen.tv_overscan_horizontal)),
+            modifier = Modifier.height(rowHeight * ROWS + gap + ring * 2).tvEntryFocusGroup(entry.entryFocus),
+            contentPadding = PaddingValues(
+                start = tvContentGutterStart(),
+                end = dimensionResource(TvR.dimen.tv_overscan_horizontal),
+                top = ring,
+                bottom = ring,
+            ),
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
@@ -146,14 +152,12 @@ private fun TvGalleryGridCell(
     Box(
         modifier = modifier
             .size(width, height)
+            // The shared focus ring, outside the card, so it reads the same as the See all card's.
+            .tvFocusIndicator(isFocused = isFocused, shape = shape)
             .clip(shape)
             .semantics { contentDescription = label }
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(
-                dimensionResource(TvR.dimen.tv_focus_ring_width),
-                if (isFocused) MaterialTheme.colorScheme.onSurface else Color.Transparent,
-                shape,
-            ).tvClickable(role = Role.Button, onFocusChanged = onFocusChanged, onClick = onClick),
+            .tvClickable(role = Role.Button, onFocusChanged = onFocusChanged, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         AsyncImage(

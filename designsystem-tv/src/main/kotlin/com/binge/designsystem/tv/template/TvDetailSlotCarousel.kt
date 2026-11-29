@@ -4,7 +4,6 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -44,6 +43,7 @@ import com.binge.designsystem.tv.component.readAs
 import com.binge.designsystem.tv.component.tvExpandingStepKeys
 import com.binge.designsystem.tv.component.unreadWhen
 import com.binge.designsystem.tv.focus.tvClickable
+import com.binge.designsystem.tv.focus.tvFocusIndicator
 import com.binge.designsystem.tv.nav.tvContentGutterStart
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
@@ -181,21 +181,13 @@ private fun <T : Any> TvSlotCard(
     image: @Composable (T) -> Unit,
 ) {
     val shape = MaterialTheme.shapes.medium
-    val ring = if (ringed) {
-        Modifier.border(
-            dimensionResource(TvR.dimen.tv_focus_ring_width),
-            MaterialTheme.colorScheme.onSurface,
-            shape,
-        )
-    } else {
-        Modifier
-    }
+    // The shared focus ring, outside the card as the See all card's is, so stepping onto it does not change the ring.
     Box(
         modifier = Modifier
             .size(width, height)
+            .tvFocusIndicator(isFocused = ringed, shape = shape)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .then(ring),
+            .background(MaterialTheme.colorScheme.surfaceVariant),
     ) {
         Box(Modifier.fillMaxSize().clip(shape)) { image(item) }
     }
