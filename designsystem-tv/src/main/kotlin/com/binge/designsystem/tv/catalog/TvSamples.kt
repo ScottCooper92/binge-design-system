@@ -57,6 +57,7 @@ import com.binge.designsystem.tv.component.TvSideSheetPanel
 import com.binge.designsystem.tv.component.TvSideSheetRow
 import com.binge.designsystem.tv.component.TvSideSheetRows
 import com.binge.designsystem.tv.component.TvSideSheetTitle
+import com.binge.designsystem.tv.component.TvSwitch
 import com.binge.designsystem.tv.component.TvVerticalDivider
 import com.binge.designsystem.tv.component.containerColor
 import com.binge.designsystem.tv.component.contentColor
@@ -439,6 +440,28 @@ fun TvSideSheetSample() {
                 TvSideSheetRow(label = "4K", onClick = {}, selected = true)
                 TvSideSheetRow(label = "Not available", onClick = {}, enabled = false)
                 TvSideSheetRow(label = "Delete request", onClick = {}, icon = Icons.Filled.Delete, destructive = true)
+            }
+        }
+    }
+}
+
+/** A disabled row that holds focus: no fill, an opaque edge round a dimmed label, in the neutral colour and in the error colour. */
+@Composable
+fun TvSideSheetDisabledFocusedSample() {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
+        TvSideSheetPanel {
+            TvSideSheetTitle("Dune: Part Two")
+            TvSideSheetRows {
+                TvSideSheetRow(label = "Not available", onClick = {}, enabled = false, initiallyFocused = true)
+                TvSideSheetRow(
+                    label = "Delete request",
+                    onClick = {},
+                    icon = Icons.Filled.Delete,
+                    destructive = true,
+                    enabled = false,
+                    initiallyFocused = true,
+                    trailing = { isFocused -> TvSwitch(checked = true, isFocused = isFocused, enabled = false) },
+                )
             }
         }
     }

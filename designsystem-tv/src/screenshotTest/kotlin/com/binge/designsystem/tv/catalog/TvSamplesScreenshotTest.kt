@@ -92,6 +92,11 @@ class TvSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun sideSheetDisabledFocused() = Frame { TvSideSheetDisabledFocusedSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun errorPlate() = Frame { TvErrorPlateSample() }
 
     @PreviewTest
