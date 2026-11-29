@@ -118,4 +118,9 @@ class TvListPaneSamplesScreenshotTest {
             content()
         }
     }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun paneGroupsSheet() = Frame { TvPaneGroupsSheetSample() }
 }

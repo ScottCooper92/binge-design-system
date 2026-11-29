@@ -4,6 +4,7 @@ package com.binge.designsystem.tv.catalog
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Analytics
@@ -22,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
@@ -32,6 +34,7 @@ import com.binge.designsystem.tv.template.TvListPaneBoardSkeleton
 import com.binge.designsystem.tv.template.TvPageHosting
 import com.binge.designsystem.tv.template.TvPaneAction
 import com.binge.designsystem.tv.template.TvPaneGroup
+import com.binge.designsystem.tv.template.TvPaneGroupsSheet
 import com.binge.designsystem.tv.template.TvPaneOption
 import com.binge.designsystem.tv.template.TvPaneRow
 import com.binge.designsystem.tv.R as TvR
@@ -457,4 +460,44 @@ private fun SampleBoard(initialListHasFocus: Boolean, initialFocusedOptionLabel:
         initialListHasFocus = initialListHasFocus,
         initialFocusedOptionLabel = initialFocusedOptionLabel,
     )
+}
+
+/**
+ * The same groups a settings board takes, drawn as the root page of a stacked side sheet: a row with options opens a page (the chevron),
+ * a row with only a click runs it, and a read-out shows its value.
+ */
+@Composable
+fun TvPaneGroupsSheetSample() {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
+        TvPaneGroupsSheet(
+            title = "Settings",
+            groups = listOf(
+                TvPaneGroup(
+                    title = "Playback",
+                    rows = listOf(
+                        TvPaneRow(
+                            key = "quality",
+                            label = "Quality",
+                            detail = "Auto",
+                            options = listOf(TvPaneOption("Auto", selected = true), TvPaneOption("1080p"), TvPaneOption("720p")),
+                        ),
+                        TvPaneRow(
+                            key = "subtitles",
+                            label = "Subtitles",
+                            detail = "Off",
+                            options = listOf(TvPaneOption("Off", selected = true)),
+                        ),
+                    ),
+                ),
+                TvPaneGroup(
+                    title = "About",
+                    rows = listOf(
+                        TvPaneRow(key = "version", label = "Version", detail = "1.4.2"),
+                        TvPaneRow(key = "logs", label = "Show logs", onClick = {}),
+                    ),
+                ),
+            ),
+            onDismissRequest = {},
+        )
+    }
 }
