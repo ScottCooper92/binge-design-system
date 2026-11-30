@@ -1,9 +1,14 @@
+@file:Suppress("DEPRECATION")
+
 package com.binge.designsystem.tv.template
 
 /**
  * What a [TvImmersiveGrid] shows. Paging-free, so every state renders in a frame: a caller translates its source into
  * one of these at the screen's edge.
+ *
+ * Superseded by [TvGridResults], the one results type a grid takes. Kept so a caller moves over on its own schedule.
  */
+@Deprecated("Use TvGridResults: TvImmersiveGrid takes it as results.")
 sealed interface TvImmersiveGridContent<out T : Any> {
     /** The first page has not arrived. The grid draws its `loading` slot where the cells will be. */
     data object Loading : TvImmersiveGridContent<Nothing>
