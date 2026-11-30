@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Person
@@ -94,7 +93,7 @@ private val signInMethods =
         TvMethodUi(API_KEY, "API key", Icons.Filled.Key),
     )
 
-private val sampleServer = TvSetupIdentity(icon = Icons.Filled.Dns, detail = "Request server 2.7.2 · http://requests.lan:5055")
+private val sampleServer = TvSetupIdentity(detail = "Request server 2.7.2 · http://requests.lan:5055")
 
 /** What a sample's card shows beyond the method's resting state: the worst cases each region has to hold. */
 private enum class CardCase { Resting, Problem, LongError, ResetSent, Preparing, Busy }
@@ -221,6 +220,7 @@ private fun AddressStep(
         eyebrow = "Set up · Step 1 of 2",
         headline = "Connect to your server",
         body = "Pick how you want to give this TV the address.",
+        methodsLabel = "Choose how to add your server",
         hosting = TvPageHosting.PreShell,
         entry = entry,
         cardEntry = cardEntry,
@@ -301,6 +301,7 @@ private fun SignInStep(
         headline = "Living room server",
         identity = sampleServer,
         body = if (reconnect) "The server turned down the saved sign-in." else null,
+        methodsLabel = "Choose how to sign in",
         hosting = TvPageHosting.PreShell,
         entry = entry,
         cardEntry = cardEntry,
@@ -324,7 +325,8 @@ private fun SignInStep(
         },
         actions = signInActions(selected, formCase, primary),
         actionsEntry = primary,
-        centered = selected == PHONE_SIGN_IN || selected == CODE,
+        // A code, or a state that replaces the form, is centred in the card.
+        centered = selected == PHONE_SIGN_IN || selected == CODE || formCase == CardCase.Busy,
         messages = signInMessages(selected, formCase),
     ) {
         val method = signInMethods.first { it.key == selected }
@@ -536,14 +538,18 @@ private fun CodeBody() {
     )
 }
 
-/** The form's place while a sign-in is in flight: what is happening, and nothing to press. */
+/** The form's place while a sign-in is in flight, centred in the card: a spinner, what is happening, and nothing to press. */
 @Composable
 private fun Connecting(method: String) {
-    CardHeading(method, "Signing in to Living room server…")
     TvSpinner(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         diameter = dimensionResource(TvR.dimen.tv_setup_sample_spinner),
         stroke = dimensionResource(TvR.dimen.tv_list_pane_row_spinner_stroke),
+    )
+    CenteredLine(
+        "$method: signing in to Living room server…",
+        MaterialTheme.typography.bodyLarge,
+        MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 

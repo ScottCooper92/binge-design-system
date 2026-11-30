@@ -91,9 +91,8 @@
     <dimen name="tv_setup_eyebrow_gap">8dp</dimen>
     <dimen name="tv_setup_body_gap">12dp</dimen>
     <dimen name="tv_setup_methods_gap">16dp</dimen>
-    <!-- The server's plate beside the headline on a setup page that names a server, and the glyph in it -->
-    <dimen name="tv_setup_identity_plate">44dp</dimen>
-    <dimen name="tv_setup_identity_icon">24dp</dimen>
+    <!-- Between the methods' label and the list it names: twice the gap between methods, so the list starts as its own group -->
+    <dimen name="tv_setup_methods_label_gap">8dp</dimen>
     <!-- The QR code in the setup page samples' card: as large as the card allows with a line above it and the PIN, status and
          address under it -->
     <dimen name="tv_setup_sample_qr_size">232dp</dimen>

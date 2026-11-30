@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,13 +23,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.binge.designsystem.tv.component.TvButtonShape
@@ -44,12 +41,11 @@ import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
 /**
- * The server a [TvSetupPage] is about, shown beside its headline: a glyph for the kind of server, and one [detail] line
- * such as its type, version and address. The headline then names the server.
+ * The server a [TvSetupPage] is about: one [detail] line under the headline, such as its type, version and address. The
+ * headline then names the server. It is text alone, with no icon tile, so the header never reads as one of the methods.
  */
 @Immutable
 data class TvSetupIdentity(
-    val icon: ImageVector,
     val detail: String,
 )
 
@@ -67,7 +63,8 @@ enum class TvSetupTone {
  * the right.
  *
  * The left side reads top down: the [eyebrow] in the accent (or the error tone, by [tone]), the [headline], an optional
- * [identity] for the server the page is about, an optional [body] sentence, then [methods], usually a [TvMethodList].
+ * [identity] line for the server the page is about, an optional [body] sentence, then [methods], usually a [TvMethodList],
+ * under an optional [methodsLabel] that says what the list is for ("Choose how to sign in").
  * [footer] sits at the bottom of the left side, for text actions that leave the step: change server, sign out. Put
  * [TvCompactButton]s in a text style there: the row is pulled out by their inset, so their labels line up with the methods. The
  * left side scrolls if a large font makes it overflow, so a method is never starved to a sliver.
@@ -108,6 +105,7 @@ fun TvSetupPage(
     tone: TvSetupTone = TvSetupTone.Step,
     identity: TvSetupIdentity? = null,
     body: String? = null,
+    methodsLabel: String? = null,
     hosting: TvPageHosting = currentTvPageHosting(),
     entry: FocusRequester? = null,
     arrivalEnabled: Boolean = true,
@@ -139,6 +137,7 @@ fun TvSetupPage(
                 tone = tone,
                 identity = identity,
                 body = body,
+                methodsLabel = methodsLabel,
                 footer = footer,
                 methods = methods,
                 modifier = Modifier.width(dimensionResource(TvR.dimen.tv_setup_side_width)).fillMaxHeight(),
@@ -164,6 +163,7 @@ private fun SetupSide(
     tone: TvSetupTone,
     identity: TvSetupIdentity?,
     body: String?,
+    methodsLabel: String?,
     footer: (@Composable RowScope.() -> Unit)?,
     methods: @Composable ColumnScope.() -> Unit,
     modifier: Modifier = Modifier,
@@ -202,6 +202,11 @@ private fun SetupSide(
                     )
                 }
                 Spacer(modifier = Modifier.height(dimensionResource(TvR.dimen.tv_setup_methods_gap)))
+                // A label starts the methods as a group of their own, under the header rather than part of it.
+                methodsLabel?.let {
+                    Text(text = it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(modifier = Modifier.height(dimensionResource(TvR.dimen.tv_setup_methods_label_gap)))
+                }
                 methods()
             }
         }
@@ -239,40 +244,19 @@ private fun SetupHeadline(
     )
 }
 
-/** The server's plate beside its name, and the [TvSetupIdentity.detail] line under the name. */
+/** The server's name, held to one line, with the [TvSetupIdentity.detail] line under it: the header's own block. */
 @Composable
 private fun IdentityHeadline(headline: String, identity: TvSetupIdentity) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_m)),
-    ) {
-        val accent = MaterialTheme.tvStyle.rowIcon
-        Box(
-            modifier =
-                Modifier
-                    .size(dimensionResource(TvR.dimen.tv_setup_identity_plate))
-                    .clip(BingeTvCorners.Small)
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = identity.icon,
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier.size(dimensionResource(TvR.dimen.tv_setup_identity_icon)),
-            )
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            // A server's name, beside its plate: one line, so a long name ends in an ellipsis rather than breaking a word.
-            SetupHeadline(headline, MaterialTheme.typography.headlineMedium, maxLines = 1)
-            Text(
-                text = identity.detail,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+    Column {
+        // One line, so a long name ends in an ellipsis rather than breaking a word.
+        SetupHeadline(headline, MaterialTheme.typography.headlineMedium, maxLines = 1)
+        Text(
+            text = identity.detail,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
