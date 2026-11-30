@@ -28,7 +28,10 @@ import com.binge.designsystem.tv.R as TvR
  *
  * The frame every board, list and form page sits in, so none of them hand-roll the padding and background.
  * [entry] is where focus lands when it enters the page; whether the page also claims it is [hosting]'s call
- * (see [TvPageHosting]), and [arrivalEnabled] holds the claim back until the target exists. [trailingContent] sits in
+ * (see [TvPageHosting]), and [arrivalEnabled] holds the claim back until the target exists. [arrivalKey] names what the page
+ * shows, as [TvStepFlow]'s step does: when it changes, an overlay or pre-shell page places focus on [entry] again, so a page
+ * that swaps its content in place, such as a form's next step, lands focus on the new step. The default never changes, which
+ * places it once. [trailingContent] sits in
  * the heading band, so it is not shown when [title] is null.
  *
  * @need frame a tv page with a heading and safe insets
@@ -42,6 +45,7 @@ fun TvBoard(
     hosting: TvPageHosting = currentTvPageHosting(),
     entry: FocusRequester? = null,
     arrivalEnabled: Boolean = true,
+    arrivalKey: Any? = Unit,
     trailingContent: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -50,7 +54,7 @@ fun TvBoard(
             modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .then(tvPageArrival(hosting, entry, arrivalEnabled, key = Unit))
+                .then(tvPageArrival(hosting, entry, arrivalEnabled, key = arrivalKey))
                 .padding(tvPagePadding(hosting)),
         verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_m)),
     ) {
