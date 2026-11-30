@@ -117,6 +117,7 @@ class TvTopBarScaffoldFocusTest {
     private val signedInNow = mutableStateOf(false)
     private val layerOpen = mutableStateOf(false)
     private val layer = FocusRequester()
+    private val contentRequester = FocusRequester()
 
     @Test
     fun `startup focus lands in the content`() {
@@ -147,21 +148,37 @@ class TvTopBarScaffoldFocusTest {
         }
     }
 
-    /** An action-less message page keeps a focus sink for Down to reach, and Up must give focus back to the bar, not trap it. */
+    /** Under a top bar an action-less message page has no sink: the bar owns focus, so Down from a tab stays on the tab. */
     @Test
-    fun `down from a tab onto an action-less message page, then up, returns to the tab`() {
+    fun `down from a tab onto an action-less message page keeps focus on the tab`() {
         setBar(messagePage = true)
         composeTestRule.onNodeWithContentDescription(MOVIES).requestFocus()
         composeTestRule.waitForIdle()
 
         press(Key.DirectionDown)
-        composeTestRule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertIsFocused()
 
-        press(Key.DirectionUp)
+        composeTestRule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertDoesNotExist()
         composeTestRule.onNodeWithContentDescription(MOVIES).assertIsFocused()
     }
 
-    /** A top layer closing over an action-less page must not send focus to the page's sink: the bar owns it. */
+    /** With nothing on the page to focus, Up and Down trap nothing: focus stays on the bar and the tab keeps it. */
+    @Test
+    fun `up and down on an action-less message page leave the tab focused`() {
+        setBar(messagePage = true)
+        composeTestRule.onNodeWithContentDescription(MOVIES).requestFocus()
+        composeTestRule.waitForIdle()
+
+        press(Key.DirectionDown)
+        press(Key.DirectionUp)
+        press(Key.DirectionDown)
+
+        composeTestRule.onNodeWithContentDescription(MOVIES).assertIsFocused()
+    }
+
+    /**
+     * A top layer closing over an action-less page, then the shell handing focus back to the page's content with a request on
+     * its content requester: nothing on the page takes it, so the bar tab keeps focus.
+     */
     @Test
     fun `a top layer closing over an action-less message page leaves focus on the bar`() {
         setBar(messagePage = true)
@@ -174,20 +191,39 @@ class TvTopBarScaffoldFocusTest {
 
         layerOpen.value = false
         composeTestRule.waitForIdle()
+        composeTestRule.runOnUiThread { contentRequester.requestFocus() }
+        composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertIsNotFocused()
+        composeTestRule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertDoesNotExist()
         composeTestRule.onNodeWithContentDescription(MOVIES).assertIsFocused()
     }
 
-    /** A shell first entered on an action-less message page leaves focus off the sink, which only Down from the bar reaches. */
+    /** The hand-back that found nothing to take it leaves no sink behind for a later switch to another empty tab. */
     @Test
-    fun `a shell opening on an action-less message page does not put focus on the sink`() {
+    fun `a hand back that found nothing leaves no sink for a later empty tab`() {
         setBar(messagePage = true)
+        composeTestRule.onNodeWithContentDescription(MOVIES).requestFocus()
+        composeTestRule.waitForIdle()
+        composeTestRule.runOnUiThread { contentRequester.requestFocus() }
+        composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertIsNotFocused()
+        press(Key.DirectionRight)
+        press(Key.DirectionCenter)
+
+        assertEquals(listOf<Any>(KEY_TV), selections)
+        composeTestRule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription(SHOWS).assertIsFocused()
     }
 
-    /** Switching to a tab whose page is an action-less message leaves focus on the tab, not on the page's sink. */
+    /** A shell first entered on an action-less message page has no sink to put focus on. */
+    @Test
+    fun `a shell opening on an action-less message page has no sink`() {
+        setBar(messagePage = true)
+
+        composeTestRule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertDoesNotExist()
+    }
+
+    /** Switching to a tab whose page is an action-less message leaves focus on the tab. */
     @Test
     fun `switching to an empty tab leaves focus on the tab`() {
         setBar(messagePage = true)
@@ -198,7 +234,7 @@ class TvTopBarScaffoldFocusTest {
         press(Key.DirectionCenter)
 
         assertEquals(listOf<Any>(KEY_TV), selections)
-        composeTestRule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertIsNotFocused()
+        composeTestRule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertDoesNotExist()
         composeTestRule.onNodeWithContentDescription(SHOWS).assertIsFocused()
     }
 
@@ -688,7 +724,7 @@ class TvTopBarScaffoldFocusTest {
         composeTestRule.setContent {
             CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides owner) {
                 BingeTvTheme {
-                    val content = remember { FocusRequester() }
+                    val content = remember { contentRequester }
                     var selectedKey by selected
                     TvTopBarScaffold(
                         slots = TvTopBarSlots(

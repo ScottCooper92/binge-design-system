@@ -2,9 +2,11 @@ package com.binge.designsystem.tv.template
 
 import android.app.Application
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.onNodeWithTag
 import com.binge.designsystem.template.ScreenAction
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
 import com.binge.designsystem.tv.focus.LocalTvShellArrival
+import com.binge.designsystem.tv.focus.TV_FOCUS_SINK_TAG
 import com.binge.designsystem.tv.focus.TvShellArrival
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertFalse
@@ -75,5 +77,33 @@ class TvMessagePageShellArrivalTest {
         show(arrival, TvPageHosting.Destination, loading = true)
 
         assertTrue(arrival.isPending)
+    }
+
+    @Test
+    fun `an action-less page under a top bar draws no sink`() {
+        show(TvShellArrival(), TvPageHosting.Destination)
+
+        rule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a loading page under a top bar keeps its sink`() {
+        show(TvShellArrival(), TvPageHosting.Destination, loading = true)
+
+        rule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertExists()
+    }
+
+    @Test
+    fun `an action-less page above the shell keeps its sink`() {
+        show(TvShellArrival(), TvPageHosting.Overlay)
+
+        rule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertExists()
+    }
+
+    @Test
+    fun `a page with an action draws no sink`() {
+        show(TvShellArrival(), TvPageHosting.Destination, primary = ScreenAction(label = "Retry", onClick = {}))
+
+        rule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertDoesNotExist()
     }
 }
