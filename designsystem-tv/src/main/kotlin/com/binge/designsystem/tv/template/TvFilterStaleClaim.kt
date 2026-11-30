@@ -24,7 +24,7 @@ internal class TvFilterStaleClaim(
     private var armed = false
 
     fun begin() {
-        pressedAtMove = moves.count
+        pressedAtMove = moves.mark()
         armed = false
     }
 
@@ -35,7 +35,7 @@ internal class TvFilterStaleClaim(
     fun onEntryPlaced(request: () -> Unit) {
         if (!armed) return
         armed = false
-        if (moves.count == pressedAtMove) request()
+        if (!moves.movedSince(pressedAtMove)) request()
     }
 }
 

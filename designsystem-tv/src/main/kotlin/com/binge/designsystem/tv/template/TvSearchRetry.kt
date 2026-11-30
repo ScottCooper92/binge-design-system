@@ -32,7 +32,7 @@ internal class TvSearchRetry(
 
     fun begin(query: String) {
         of = query
-        pressedAtMove = moves.count
+        pressedAtMove = moves.mark()
     }
 
     fun end() {
@@ -48,7 +48,7 @@ internal class TvSearchRetry(
         lastFailure = failure
     }
 
-    internal fun userMoved() = moves.count != pressedAtMove
+    internal fun userMoved() = moves.movedSince(pressedAtMove)
 
     /** Whether the retried content is in with cells to land on: results for the query, or the idle content of a cold start. */
     fun arrived(content: TvSearchState, hasCells: Boolean): Boolean =

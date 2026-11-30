@@ -45,7 +45,7 @@ class TvRetryHandoff internal constructor(
      * [held], so it is attached when this asks and focus moves in the press itself, before the plate goes.
      */
     fun begin() {
-        pressedAtMove = moves.count
+        pressedAtMove = moves.mark()
         placed = false
         leftFailure = false
         held = true
@@ -57,7 +57,7 @@ class TvRetryHandoff internal constructor(
         if (held) placed = true
     }
 
-    internal fun movedSinceBegin() = moves.count != pressedAtMove
+    internal fun movedSinceBegin() = moves.movedSince(pressedAtMove)
 
     internal fun noteLeftFailure() {
         leftFailure = true
