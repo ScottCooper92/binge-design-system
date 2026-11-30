@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,21 +20,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.ListItemColors
 import androidx.tv.material3.ListItemDefaults
+import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.binge.designsystem.DISABLED_ALPHA
@@ -128,10 +127,11 @@ fun TvOptionRow(
     var focused by remember { mutableStateOf(initiallyFocused) }
     val savingDescription = stringResource(DesR.string.cd_list_item_loading)
     val scheme = MaterialTheme.colorScheme
+    // The chosen option's label and tick take the accent at rest and invert with the fill.
+    val content = tvFocusContentColor(isFocused = focused, resting = if (selected) scheme.primary else scheme.onSurface)
     TvRowLayout(
         label = label,
-        // The chosen option's label and tick take the accent at rest and invert with the fill.
-        content = tvFocusContentColor(isFocused = focused, resting = if (selected) scheme.primary else scheme.onSurface),
+        content = content,
         supporting = tvFocusContentColor(isFocused = focused, resting = scheme.onSurfaceVariant),
         modifier =
             modifier
@@ -153,7 +153,8 @@ fun TvOptionRow(
         leading = null,
         reserveSupportingLine = false,
         supportingMaxLines = supportingLines,
-        trailing = trailingContent,
+        // The caller's value follows the row's content colour, as it did under ListItem.
+        trailing = trailingContent?.let { slot -> { CompositionLocalProvider(LocalContentColor provides content) { slot() } } },
         saving = saving,
     )
 }
@@ -217,12 +218,14 @@ fun TvCheckboxRow(
         selected = false,
         supportingText = supportingText,
         leading = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
-            ) {
-                CheckboxMark(checked = checked, excluded = excluded, color = content)
-                if (leading != null) leading() else icon?.let { TvRowIcon(icon = it, isFocused = focused) }
+            CompositionLocalProvider(LocalContentColor provides content) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
+                ) {
+                    CheckboxMark(checked = checked, excluded = excluded, color = content)
+                    if (leading != null) leading() else icon?.let { TvRowIcon(icon = it, isFocused = focused) }
+                }
             }
         },
         reserveSupportingLine = false,
@@ -256,12 +259,6 @@ fun tvRowListItemColors(
         focusedSelectedContainerColor = focusedContainer,
         focusedSelectedContentColor = focusedContent,
     )
-}
-
-/** A row's second line, saying what the option does: one line by default, ellipsized after [maxLines]. */
-@Composable
-private fun SupportingLine(text: String, maxLines: Int = 1) {
-    Text(text = text, style = MaterialTheme.typography.bodyMedium, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 }
 
 /** An outline and a tick, or the excluded mark, in the row's own content colour, so both read on the focus fill and off it. */
