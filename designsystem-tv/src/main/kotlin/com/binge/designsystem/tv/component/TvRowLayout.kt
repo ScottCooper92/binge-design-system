@@ -29,8 +29,8 @@ import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
 /**
- * The one row layout the TV rows draw ([TvSideSheetRow], [TvSideSheetReadout], [TvOptionRow], [TvCheckboxRow] and the filter
- * pane's rows): what leads, the label and its second line, then the trailing
+ * The one row layout the TV rows draw ([TvSideSheetRow], [TvSideSheetReadout], [TvOptionRow], [TvCheckboxRow], the list pane's rows and its
+ * board action, and the filter pane's rows): what leads, the label and its second line, then the trailing
  * slot, the tick or, while [saving], the spinner in its place, and, given a [chevronTint], the chevron of a row that opens a page.
  */
 @Composable
@@ -50,6 +50,8 @@ internal fun TvRowLayout(
     labelStyle: TextStyle = MaterialTheme.typography.titleMedium,
     supportingStyle: TextStyle = MaterialTheme.typography.bodyMedium,
     supportingMaxLines: Int = 1,
+    labelModifier: Modifier = Modifier,
+    spacing: Dp = dimensionResource(DesR.dimen.padding_m),
     horizontalPadding: Dp = dimensionResource(DesR.dimen.padding_sm),
     trailingMaxWidth: Dp = dimensionResource(TvR.dimen.tv_side_sheet_trailing_max_width),
     trailing: (@Composable () -> Unit)? = null,
@@ -65,7 +67,7 @@ internal fun TvRowLayout(
                 horizontal = horizontalPadding,
                 vertical = dimensionResource(DesR.dimen.padding_s),
             ),
-        horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_m)),
+        horizontalArrangement = Arrangement.spacedBy(spacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         when {
@@ -92,7 +94,7 @@ internal fun TvRowLayout(
                     color = content,
                     maxLines = labelMaxLines,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.align(Alignment.CenterStart),
+                    modifier = labelModifier.align(Alignment.CenterStart),
                 )
             }
         } else {
@@ -103,6 +105,7 @@ internal fun TvRowLayout(
                     color = content,
                     maxLines = labelMaxLines,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = labelModifier,
                 )
                 if (supportingText != null) {
                     Text(
