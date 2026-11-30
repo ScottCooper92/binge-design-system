@@ -30,6 +30,7 @@ import com.binge.designsystem.tv.focus.tvExitFocusGroup
  * background, a page an opaque one and a side sheet its scrim, so a sheet can show the board through. Focus is trapped in
  * it; Back is the page's own, and it closes through [closer], which lets focus go as the exit starts.
  * The page beneath takes focus back through its own hand-off ([TvHandBackHost]).
+ * The layer does not move focus into itself when it opens: its content must claim focus on arrival.
  *
  * Compose it after the [TvTopBarScaffold] in the same `Box`, so it draws over the bar, and pass the scaffold `overlayOpen = true`
  * while it is up so the bar's Back and focus rules rest.
@@ -39,13 +40,17 @@ import com.binge.designsystem.tv.focus.tvExitFocusGroup
  * @replaces a hand-built top layer over a TvTopBarScaffold
  */
 @Composable
-fun TvShellTopLayer(closer: TvOverlayCloser, content: @Composable (TvOverlayCloser) -> Unit) {
+fun TvShellTopLayer(
+    closer: TvOverlayCloser,
+    modifier: Modifier = Modifier,
+    content: @Composable (TvOverlayCloser) -> Unit,
+) {
     closer.ReportDisposal()
     CompositionLocalProvider(LocalTvTopInset provides Dp.Hairline, LocalTvHostedAsOverlay provides true) {
         TvHandBackHost(
             entry = remember { FocusRequester() },
             active = true,
-            modifier = Modifier.tvExitFocusGroup { closer.trapping },
+            modifier = modifier.tvExitFocusGroup { closer.trapping },
         ) { content(closer) }
     }
 }
@@ -62,6 +67,7 @@ fun TvShellTopLayer(closer: TvOverlayCloser, content: @Composable (TvOverlayClos
 fun TvShellSheet(
     overlayOpen: Boolean,
     closer: TvOverlayCloser,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     closer.ReportDisposal()
@@ -70,7 +76,7 @@ fun TvShellSheet(
         TvHandBackHost(
             entry = remember { FocusRequester() },
             active = true,
-            modifier = Modifier.tvExitFocusGroup { closer.trapping },
+            modifier = modifier.tvExitFocusGroup { closer.trapping },
             content = content,
         )
     }
@@ -134,8 +140,12 @@ fun TvHandBackHost(
  * @replaces a hand-built overlay host that turns the page's focus off
  */
 @Composable
-fun TvPageWithOverlay(overlay: (@Composable BoxScope.() -> Unit)?, page: @Composable () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize()) {
+fun TvPageWithOverlay(
+    overlay: (@Composable BoxScope.() -> Unit)?,
+    modifier: Modifier = Modifier,
+    page: @Composable () -> Unit,
+) {
+    Box(modifier = modifier.fillMaxSize()) {
         val pageModifier = if (overlay == null) Modifier else Modifier.focusProperties { canFocus = false }
         Box(modifier = Modifier.fillMaxSize().then(pageModifier)) { page() }
         overlay?.let { Box(modifier = Modifier.fillMaxSize().focusGroup(), content = it) }
