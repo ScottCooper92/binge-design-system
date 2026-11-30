@@ -139,7 +139,7 @@ internal fun TvHeaderRowsPage(
                             .height(dimensionResource(TvR.dimen.tv_expanding_row_height))
                             .padding(start = tvContentGutterStart(), end = dimensionResource(TvR.dimen.tv_overscan_horizontal)),
                     ) {
-                        TvMessagePlate(body = noRowsMessage, alignment = Alignment.CenterStart)
+                        TvMessagePlate(body = noRowsMessage, alignment = Alignment.TopStart)
                     }
                 }
             }
