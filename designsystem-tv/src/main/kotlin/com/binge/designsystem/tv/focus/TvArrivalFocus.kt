@@ -98,6 +98,12 @@ class TvUserMoves {
     fun note() {
         count++
     }
+
+    /** The count now, for [movedSince] to compare against later: take it when a request is owed. */
+    fun mark(): Int = count
+
+    /** Whether the user pressed a direction since [mark] was taken, which is when an owed request must not be paid. */
+    fun movedSince(mark: Int): Boolean = count != mark
 }
 
 /**
@@ -150,7 +156,7 @@ fun TvArrivalFocusEffect(
     arrivalKey: Any? = Unit,
 ) {
     val moves = LocalTvUserMoves.current
-    val movesAtArrival = remember(arrival, arrivalKey) { moves.count }
+    val movesAtArrival = remember(arrival, arrivalKey) { moves.mark() }
     LaunchedEffect(arrival, enabled, arrival.attached, arrivalKey) {
         if (arrival.keySeen != arrivalKey) {
             arrival.keySeen = arrivalKey
@@ -158,7 +164,7 @@ fun TvArrivalFocusEffect(
         }
         if (!enabled || !arrival.attached || arrival.spent) return@LaunchedEffect
         arrival.spent = true
-        if (moves.count == movesAtArrival && !arrival.hasFocus) arrival.requester.tryRequestFocus()
+        if (!moves.movedSince(movesAtArrival) && !arrival.hasFocus) arrival.requester.tryRequestFocus()
     }
 }
 
