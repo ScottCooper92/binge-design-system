@@ -27,6 +27,7 @@ import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.tv.component.TvCardGrid
 import com.binge.designsystem.tv.component.TvCastCard
 import com.binge.designsystem.tv.component.TvErrorPlate
+import com.binge.designsystem.tv.component.TvFailure
 import com.binge.designsystem.tv.component.TvMediaGridSkeleton
 import com.binge.designsystem.tv.focus.rememberTvRowEntry
 import com.binge.designsystem.tv.R as TvR
@@ -49,7 +50,10 @@ sealed interface TvAvatarGridState<out K : Any> {
         val onRetry: (() -> Unit)? = null,
         val title: String? = null,
         val message: String? = null,
-    ) : TvAvatarGridState<Nothing>
+    ) : TvAvatarGridState<Nothing> {
+        /** The same failure as the shared [TvFailure]. */
+        val failure: TvFailure get() = TvFailure(kind, title, message)
+    }
 
     /** Nothing to show, said in the caller's own words. */
     data class Empty(
@@ -102,10 +106,8 @@ fun <K : Any> TvAvatarGridPage(
         when (state) {
             TvAvatarGridState.Loading -> AvatarGridSkeleton()
             is TvAvatarGridState.Error -> TvErrorPlate(
-                kind = state.kind,
+                failure = state.failure,
                 onRetry = state.onRetry,
-                title = state.title,
-                message = state.message,
                 alignment = Alignment.Center,
                 retryInitiallyFocused = errorRetryFocused,
             )

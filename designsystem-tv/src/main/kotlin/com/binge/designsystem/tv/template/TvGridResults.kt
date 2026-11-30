@@ -1,6 +1,7 @@
 package com.binge.designsystem.tv.template
 
 import com.binge.designsystem.ErrorKind
+import com.binge.designsystem.tv.component.TvFailure
 
 /**
  * What a [TvGridPage] should show. **Deliberately Paging-free**, so all four states are screenshot-renderable: a
@@ -19,7 +20,10 @@ sealed interface TvGridResults<out T : Any> {
         val kind: ErrorKind,
         val title: String? = null,
         val message: String? = null,
-    ) : TvGridResults<Nothing>
+    ) : TvGridResults<Nothing> {
+        /** The same failure as the shared [TvFailure]. */
+        val failure: TvFailure get() = TvFailure(kind, title, message)
+    }
 
     data object Empty : TvGridResults<Nothing>
 
