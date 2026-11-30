@@ -102,7 +102,7 @@ startup hand-off is not a wait at all: it is the `TvShellArrival` claim above.
 Three more units carry focus across a change that removes the node holding it, each with a held node that is never removed
 and a hand-on once the incoming target reports it is placed: `TvRetryHandoff` (a retry that removes the plate), `TvPaneSwap`
 (the filter pane swapping between its category list and a category's values) and `TvSwapFocus` (a press that swaps the
-focused subtree). `TvFocusSink` is the inert target for a pane with nothing focusable yet, kept mounted while it holds focus. Under a top bar there is no such pane to hold focus for: an action-less `TvMessagePage` draws no sink there, so a closing top layer, a tab switch, a request for the page's content and Down from the bar all leave focus on the bar tab. Overlay and pre-shell pages, a loading page and a page with an action keep theirs.
+focused subtree). `TvFocusSink` is the inert target for a pane with nothing focusable yet, kept mounted while it holds focus. Under a top bar there is no such pane to hold focus for: an action-less `TvMessagePage` draws no sink there, so a closing top layer, a tab switch, a request for the page's content and Down from the bar all leave focus on the bar tab. Overlay and pre-shell pages and a loading page keep their sink, and a page with an action has its action.
 `TvRowEntry` is the remembered-entry-cell contract for rows and grids: return to the cell that last held focus, open a fresh
 one on its first. `tvExitFocusGroup` traps focus inside a surface (a sheet, a dialog) until it is disposed.
 `TvPageHosting` says whether a page is an overlay or a shell destination, which decides who places its first focus.

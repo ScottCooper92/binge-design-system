@@ -117,6 +117,7 @@ class TvTopBarScaffoldFocusTest {
     private val signedInNow = mutableStateOf(false)
     private val layerOpen = mutableStateOf(false)
     private val layer = FocusRequester()
+    private val pageLoading = mutableStateOf(false)
     private val contentRequester = FocusRequester()
 
     @Test
@@ -213,6 +214,26 @@ class TvTopBarScaffoldFocusTest {
         assertEquals(listOf<Any>(KEY_TV), selections)
         composeTestRule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertDoesNotExist()
         composeTestRule.onNodeWithContentDescription(SHOWS).assertIsFocused()
+    }
+
+    /**
+     * A loading page keeps its sink, so Down from a tab can land on it; when the load resolves to an empty page the sink goes,
+     * and focus must return to the bar's selected tab rather than be left to wander.
+     */
+    @Test
+    fun `a loading page under a top bar that resolves to empty leaves focus on the selected tab`() {
+        pageLoading.value = true
+        setBar(messagePage = true)
+        composeTestRule.onNodeWithContentDescription(MOVIES).requestFocus()
+        composeTestRule.waitForIdle()
+        press(Key.DirectionDown)
+        composeTestRule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertIsFocused()
+
+        pageLoading.value = false
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag(TV_FOCUS_SINK_TAG).assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription(MOVIES).assertIsFocused()
     }
 
     /** A shell first entered on an action-less message page has no sink to put focus on. */
@@ -770,7 +791,7 @@ class TvTopBarScaffoldFocusTest {
                         pageInset = LocalTvTopInset.current
                         if (messagePage) {
                             Box(Modifier.fillMaxSize()) {
-                                TvMessagePage(body = "Nothing here")
+                                TvMessagePage(body = "Nothing here", loading = pageLoading.value)
                                 // A top layer drawn over the page, as a host's sheet is.
                                 if (layerOpen.value) {
                                     Box(
