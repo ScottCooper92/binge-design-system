@@ -207,16 +207,20 @@ private fun SetupSide(
     }
 }
 
+/** The page's headline. [maxLines] holds a name to one line, ending in an ellipsis rather than breaking a long word. */
 @Composable
 private fun SetupHeadline(
     text: String,
     style: TextStyle,
     modifier: Modifier = Modifier,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
         text = text,
         style = style,
         color = MaterialTheme.colorScheme.onSurface,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
         modifier = modifier.semantics { heading() },
     )
 }
@@ -245,7 +249,8 @@ private fun IdentityHeadline(headline: String, identity: TvSetupIdentity) {
             )
         }
         Column(modifier = Modifier.weight(1f)) {
-            SetupHeadline(headline, MaterialTheme.typography.headlineMedium)
+            // A server's name, beside its plate: one line, so a long name ends in an ellipsis rather than breaking a word.
+            SetupHeadline(headline, MaterialTheme.typography.headlineMedium, maxLines = 1)
             Text(
                 text = identity.detail,
                 style = MaterialTheme.typography.bodyMedium,
