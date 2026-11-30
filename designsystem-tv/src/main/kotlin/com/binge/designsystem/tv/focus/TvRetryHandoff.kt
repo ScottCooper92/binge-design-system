@@ -1,8 +1,5 @@
 package com.binge.designsystem.tv.focus
 
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -13,9 +10,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.unit.Dp
 
 /**
  * Carries focus across a retry that removes the plate holding it. Pressing Try again takes its plate away at once, and
@@ -106,11 +100,5 @@ fun rememberTvRetryHandoff(
  */
 @Composable
 fun TvRetryHold(handoff: TvRetryHandoff, modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .size(Dp.Hairline)
-            .focusRequester(handoff.hold)
-            .focusProperties { canFocus = handoff.held }
-            .focusable(),
-    )
+    TvFocusHold(requester = handoff.hold, active = handoff.held, modifier = modifier)
 }
