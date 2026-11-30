@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +37,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.tv.material3.Icon
+import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.binge.designsystem.DISABLED_ALPHA
@@ -411,7 +413,12 @@ private fun TvPaneListRow(
         spacing = dimensionResource(TvR.dimen.tv_list_pane_row_icon_gap),
         trailing =
             if (hasTvRowStatus(row.badgeCount, row.badgeAlert, row.loading)) {
-                { TvRowStatus(badgeCount = row.badgeCount, badgeAlert = row.badgeAlert, loading = row.loading) }
+                {
+                    // The status takes its colour from LocalContentColor, which the row's content colour has to set.
+                    CompositionLocalProvider(LocalContentColor provides content) {
+                        TvRowStatus(badgeCount = row.badgeCount, badgeAlert = row.badgeAlert, loading = row.loading)
+                    }
+                }
             } else {
                 null
             },

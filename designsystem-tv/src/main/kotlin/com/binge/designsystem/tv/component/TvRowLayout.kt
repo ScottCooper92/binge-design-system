@@ -29,8 +29,8 @@ import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
 /**
- * The one row layout the TV rows draw ([TvSideSheetRow], [TvSideSheetReadout], [TvOptionRow], [TvCheckboxRow] and the filter
- * pane's rows): what leads, the label and its second line, then the trailing
+ * The one row layout the TV rows draw ([TvSideSheetRow], [TvSideSheetReadout], [TvOptionRow], [TvCheckboxRow], the list pane's rows and its
+ * board action, and the filter pane's rows): what leads, the label and its second line, then the trailing
  * slot, the tick or, while [saving], the spinner in its place, and, given a [chevronTint], the chevron of a row that opens a page.
  */
 @Composable
