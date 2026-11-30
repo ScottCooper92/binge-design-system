@@ -12,6 +12,8 @@ import com.binge.designsystem.tv.component.TvImageKind
  * @property progress how far into the title the viewer is, 0 to 1, drawn as a bar on the poster; null draws none.
  * @property posterKind what the poster stands in for in the See all card's fan when its image fails to load, which decides the glyph the
  *   plate draws. A row's own posters have no placeholder: they show the plain fill until their artwork arrives.
+ * @property tileLogoUrl a logo for a tile row ([TvHubRow.tiles]): drawn whole on the tile's plate in place of the backdrop and the name. Null
+ *   draws the name over [backdropUrl], or over a plain plate when that is missing too. A poster row does not read it.
  * @property failure a line shown in place of the meta line in the error colour, for a card whose action just failed; null shows the meta.
  */
 data class TvHubItem(
@@ -26,6 +28,7 @@ data class TvHubItem(
     val progress: Float? = null,
     val failure: String? = null,
     val posterKind: TvImageKind = TvImageKind.Movie,
+    val tileLogoUrl: String? = null,
     /** The caller's own item this was drawn from, handed back by the hub's callbacks; the hub never reads it. */
     internal val source: Any? = null,
     /** Set on the item a hero slide is loaded as, so its extras come from the hero's own loader. */
