@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package com.binge.designsystem.tv.template
 
 import androidx.compose.foundation.layout.Arrangement
@@ -85,6 +87,7 @@ private const val DEFAULT_COLUMNS = 6
  * @group tv
  * @replaces a hand-built LazyVerticalGrid over an image
  */
+@Deprecated("Pass a TvGridResults as results instead.")
 @Composable
 fun <T : Any> TvImmersiveGrid(
     heading: String,
@@ -340,6 +343,77 @@ fun <T : Any> TvImmersiveGrid(
             }
         }
     }
+}
+
+/**
+ * [TvImmersiveGrid] for a [TvGridResults]: the one results type a grid takes. Loading draws the [loading] slot, an
+ * [TvGridResults.Error] or [TvGridResults.Empty] draws [message] in the pane, and [TvGridResults.Items] draws the cells.
+ * Every other parameter is [TvImmersiveGrid]'s own.
+ *
+ * @need show a paged grid of posters over a backdrop on tv
+ * @group tv
+ * @replaces a hand-built LazyVerticalGrid over an image
+ */
+@Composable
+fun <T : Any> TvImmersiveGrid(
+    heading: String,
+    results: TvGridResults<T>,
+    onItemClick: (T) -> Unit,
+    artwork: @Composable (T) -> Unit,
+    copy: @Composable ColumnScope.(T) -> Unit,
+    modifier: Modifier = Modifier,
+    columns: Int = DEFAULT_COLUMNS,
+    hosting: TvPageHosting = currentTvPageHosting(),
+    copyLayout: TvImmersiveCopyLayout = TvImmersiveCopyLayout.Wide,
+    onItemTapped: (index: Int) -> Unit = {},
+    onVisitEnded: (deepestIndex: Int?) -> Unit = {},
+    band: (@Composable () -> Unit)? = null,
+    trailingAction: (@Composable () -> Unit)? = null,
+    onNavigateToEnd: (() -> Unit)? = null,
+    entryFocusRequester: FocusRequester? = null,
+    queryKey: Any? = null,
+    drawBackdrop: Boolean = true,
+    onBackdropItemChanged: ((T?) -> Unit)? = null,
+    messageEndInset: Dp = Dp.Hairline,
+    rememberedCellModifier: Modifier = Modifier,
+    initialFocusedIndex: Int? = null,
+    seededIndex: Int? = null,
+    loading: @Composable (contentPadding: PaddingValues) -> Unit = { TvImmersiveGridSkeleton(columns, it, seededIndex = seededIndex) },
+    message: @Composable BoxScope.() -> Unit = {},
+    pendingCell: @Composable () -> Unit = {},
+    inPlace: TvImmersiveGridInPlace<T>? = null,
+    cell: @Composable (item: T, isFocused: Boolean, onFocusChanged: (Boolean) -> Unit, onClick: () -> Unit, cellModifier: Modifier) -> Unit,
+) {
+    @Suppress("DEPRECATION")
+    TvImmersiveGrid(
+        heading = heading,
+        content = results.toGridContent(),
+        onItemClick = onItemClick,
+        artwork = artwork,
+        copy = copy,
+        modifier = modifier,
+        columns = columns,
+        hosting = hosting,
+        copyLayout = copyLayout,
+        onItemTapped = onItemTapped,
+        onVisitEnded = onVisitEnded,
+        band = band,
+        trailingAction = trailingAction,
+        onNavigateToEnd = onNavigateToEnd,
+        entryFocusRequester = entryFocusRequester,
+        queryKey = queryKey,
+        drawBackdrop = drawBackdrop,
+        onBackdropItemChanged = onBackdropItemChanged,
+        messageEndInset = messageEndInset,
+        rememberedCellModifier = rememberedCellModifier,
+        initialFocusedIndex = initialFocusedIndex,
+        seededIndex = seededIndex,
+        loading = loading,
+        message = message,
+        pendingCell = pendingCell,
+        inPlace = inPlace,
+        cell = cell,
+    )
 }
 
 /**

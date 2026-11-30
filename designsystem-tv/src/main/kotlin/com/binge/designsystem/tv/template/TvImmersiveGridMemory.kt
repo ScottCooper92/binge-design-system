@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package com.binge.designsystem.tv.template
 
 import androidx.compose.foundation.lazy.grid.LazyGridState
