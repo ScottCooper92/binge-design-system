@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -27,6 +28,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.tv.focus.tvClickable
+import com.binge.designsystem.tv.theme.BingeTvCorners
 import com.binge.designsystem.tv.theme.TvButtonColors
 import com.binge.designsystem.tv.theme.TvButtonStyle
 import com.binge.designsystem.tv.theme.tvButtonColors
@@ -55,6 +57,9 @@ import com.binge.designsystem.tv.R as TvR
  * content colour, so a glyph drawn with it inverts on focus as [leadingIcon] does. When both are given the content is drawn and
  * the icon is not. A slot that is only decoration adds nothing for a screen reader: [label] stays the button's name.
  *
+ * [shape] is the button's outline: the pill by default, or [TvButtonShape.Rounded] for a button that sits in a card or a
+ * dialog beside other squarer surfaces. It shapes the clip, the border and the focus fill alike.
+ *
  * [initiallyFocused] seeds the focus flag so a screenshot can show the focused state (a baseline runs no
  * coroutines, so no real focus event lands); production leaves it false. Reach for [TvButtonSurface] when
  * the caller owns the flag outright.
@@ -73,6 +78,7 @@ fun TvButton(
     enabled: Boolean = true,
     loading: Boolean = false,
     initiallyFocused: Boolean = false,
+    shape: TvButtonShape = TvButtonShape.Pill,
     leadingContent: (@Composable () -> Unit)? = null,
 ) {
     var focused by remember { mutableStateOf(initiallyFocused) }
@@ -83,6 +89,7 @@ fun TvButton(
         isFocused = focused,
         leadingIcon = leadingIcon,
         loading = loading,
+        shape = shape,
         leadingContent = leadingContent,
         modifier = modifier
             .tvClickable(
@@ -117,6 +124,7 @@ fun TvButtonSurface(
     modifier: Modifier = Modifier,
     leadingIcon: ImageVector? = null,
     loading: Boolean = false,
+    shape: TvButtonShape = TvButtonShape.Pill,
     leadingContent: (@Composable () -> Unit)? = null,
 ) {
     TvButtonSurface(
@@ -126,6 +134,7 @@ fun TvButtonSurface(
         modifier = modifier,
         leadingIcon = leadingIcon,
         loading = loading,
+        shape = shape,
         leadingContent = leadingContent,
     )
 }
@@ -150,16 +159,18 @@ fun TvButtonSurface(
     modifier: Modifier = Modifier,
     leadingIcon: ImageVector? = null,
     loading: Boolean = false,
+    shape: TvButtonShape = TvButtonShape.Pill,
     leadingContent: (@Composable () -> Unit)? = null,
 ) {
+    val outline = shape.outline
     TvButtonFrame(
         contentColor = palette.content,
         loading = loading,
         modifier = modifier
             .height(dimensionResource(TvR.dimen.tv_button_height))
-            .clip(BingeShapes.Pill)
+            .clip(outline)
             .background(palette.container)
-            .border(dimensionResource(TvR.dimen.tv_button_border_width), palette.border, BingeShapes.Pill)
+            .border(dimensionResource(TvR.dimen.tv_button_border_width), palette.border, outline)
             .padding(horizontal = dimensionResource(TvR.dimen.tv_button_padding_horizontal))
             .semantics { if (loading) progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
     ) {
@@ -187,3 +198,19 @@ fun TvButtonSurface(
         )
     }
 }
+
+/** The outline of a [TvButton]: its clip, its border and its focus fill. */
+enum class TvButtonShape {
+    /** Fully round ends, the default. */
+    Pill,
+
+    /** The small TV corner, [BingeTvCorners.Small], for a button in a card or a dialog. */
+    Rounded,
+}
+
+private val TvButtonShape.outline: Shape
+    get() =
+        when (this) {
+            TvButtonShape.Pill -> BingeShapes.Pill
+            TvButtonShape.Rounded -> BingeTvCorners.Small
+        }
