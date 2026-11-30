@@ -2,10 +2,13 @@
 
 package com.binge.designsystem.tv.catalog
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,7 +33,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.BrushPainter
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
@@ -48,7 +50,7 @@ import com.binge.designsystem.tv.component.TvFormNoteTone
 import com.binge.designsystem.tv.component.TvLinkCode
 import com.binge.designsystem.tv.component.TvMethodList
 import com.binge.designsystem.tv.component.TvMethodUi
-import com.binge.designsystem.tv.component.TvPreviewImage
+import com.binge.designsystem.tv.component.TvPreviewFrame
 import com.binge.designsystem.tv.component.TvQrCode
 import com.binge.designsystem.tv.component.TvSkeletonBlock
 import com.binge.designsystem.tv.component.TvSpinner
@@ -453,11 +455,7 @@ private fun CenteredLine(
 /** The demo's picture, what it is, and its Start button centred under them. The picture is drawn, so it holds no one's art. */
 @Composable
 private fun DemoBody() {
-    val scheme = MaterialTheme.colorScheme
-    TvPreviewImage(
-        painter = remember(scheme) { BrushPainter(Brush.linearGradient(listOf(scheme.primaryContainer, scheme.surfaceVariant))) },
-        contentDescription = "The demo's home screen",
-    )
+    TvPreviewFrame(contentDescription = "The demo's home screen") { DrawnScreen() }
     CenteredLine(
         "Browse and request on sample data. Nothing is sent anywhere, and you can connect a server later.",
         MaterialTheme.typography.bodyLarge,
@@ -467,13 +465,18 @@ private fun DemoBody() {
 
 /** A picture of where an action leads, at the setup card's inner width: a drawn stand-in for the demo's home. */
 @Composable
-fun TvPreviewImageSample() {
-    val scheme = MaterialTheme.colorScheme
-    TvPreviewImage(
-        painter = remember(scheme) { BrushPainter(Brush.linearGradient(listOf(scheme.primaryContainer, scheme.surfaceVariant))) },
+fun TvPreviewFrameSample() {
+    TvPreviewFrame(
         contentDescription = "The demo's home screen",
         modifier = Modifier.padding(dimensionResource(DesR.dimen.padding_l)).width(dimensionResource(TvR.dimen.tv_setup_side_width)),
-    )
+    ) { DrawnScreen() }
+}
+
+/** A drawn stand-in for a screen, so the samples hold no one's art. */
+@Composable
+private fun DrawnScreen() {
+    val scheme = MaterialTheme.colorScheme
+    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(scheme.primaryContainer, scheme.surfaceVariant))))
 }
 
 /** The field, its hint, and the opt-in that qualifies it, directly under it. */
@@ -486,24 +489,22 @@ private fun TypedAddressBody(
     entry: FocusRequester,
 ) {
     var address by remember { mutableStateOf("http://192.168.1.20:5055") }
-    // Above the field, for someone who doesn't know the address: where to find it, and this TV's own network to compare.
-    Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_xs))) {
-        TvFormNote(text = "It's the address you open the server at in a browser, usually ending in :5055.")
-        TvFormNote(text = "This TV is on 192.168.1.x")
+    Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s))) {
+        TvTextField(
+            value = address,
+            onValueChange = { address = it },
+            label = "Server address",
+            enabled = !checking,
+            // An empty field offers this TV's own network as a start, without typing it in.
+            placeholder = "http://192.168.1.",
+            keyboardType = KeyboardType.Uri,
+            autoCorrect = false,
+            fillWidth = true,
+            initiallyFocused = focused,
+            modifier = Modifier.focusRequester(entry),
+        )
+        TvFormNote(text = "The address you open the server at in a browser, with its port.")
     }
-    TvTextField(
-        value = address,
-        onValueChange = { address = it },
-        label = "Server address",
-        enabled = !checking,
-        // An empty field offers this TV's own network as a start, without typing it in.
-        placeholder = "http://192.168.1.",
-        keyboardType = KeyboardType.Uri,
-        autoCorrect = false,
-        fillWidth = true,
-        initiallyFocused = focused,
-        modifier = Modifier.focusRequester(entry),
-    )
     TvCheckboxRow(label = "Connect without encryption", checked = plain, onCheckedChange = onPlain, enabled = !checking)
 }
 

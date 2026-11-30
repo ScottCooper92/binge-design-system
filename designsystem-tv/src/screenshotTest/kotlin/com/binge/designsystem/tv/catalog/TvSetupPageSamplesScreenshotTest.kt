@@ -22,7 +22,7 @@ class TvSetupPageSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
-    fun previewImage() = Frame { TvPreviewImageSample() }
+    fun previewFrame() = Frame { TvPreviewFrameSample() }
 
     @PreviewTest
     @TvPreviews
