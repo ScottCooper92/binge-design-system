@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -18,9 +19,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import com.binge.designsystem.catalog.SelfDescribing
 import com.binge.designsystem.tv.component.TvButton
 import com.binge.designsystem.tv.focus.rememberTvOverlayCloser
+import com.binge.designsystem.tv.focus.tryRequestFocus
 import com.binge.designsystem.tv.nav.TvHandBackHost
 import com.binge.designsystem.tv.nav.TvNavItem
 import com.binge.designsystem.tv.nav.TvPageTakesFocusBack
@@ -80,15 +83,19 @@ fun TvShellLayersDemo() {
         if (pageOpen) {
             TvShellTopLayer(pageCloser) { closer ->
                 BackHandler(onBack = closer::close)
+                val arrival = remember { FocusRequester() }
+                LaunchedEffect(Unit) { arrival.tryRequestFocus() }
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    TvButton(label = "Close", onClick = closer::close)
+                    TvButton(label = "Close", onClick = closer::close, modifier = Modifier.focusRequester(arrival))
                 }
             }
         }
         if (sheetOpen) {
             TvShellSheet(overlayOpen = pageOpen, closer = sheetCloser) {
+                val arrival = remember { FocusRequester() }
+                LaunchedEffect(Unit) { arrival.tryRequestFocus() }
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    TvButton(label = "Close", onClick = sheetCloser::close)
+                    TvButton(label = "Close", onClick = sheetCloser::close, modifier = Modifier.focusRequester(arrival))
                 }
             }
         }
