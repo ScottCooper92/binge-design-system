@@ -39,6 +39,46 @@ class TvSetupPageSamplesScreenshotTest {
     @Composable
     fun setupReconnect() = Frame { TvSetupPageReconnectSample() }
 
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun setupAddressPreparing() = Frame { TvSetupPageAddressPreparingSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun setupAddressCodeError() = Frame { TvSetupPageAddressCodeErrorSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun setupTypedProblem() = Frame { TvSetupPageTypedAddressProblemSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun setupTypedChecking() = Frame { TvSetupPageTypedAddressCheckingSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun setupSignInError() = Frame { TvSetupPageSignInErrorSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun setupResetSent() = Frame { TvSetupPageSignInResetSentSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun setupConnecting() = Frame { TvSetupPageSignInConnectingSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun setupApiKeyError() = Frame { TvSetupPageApiKeyErrorSample() }
+
     @Composable
     private fun Frame(content: @Composable () -> Unit) {
         TvScreenshotTheme(modifier = Modifier.fillMaxSize()) {

@@ -79,7 +79,12 @@
     <!-- The setup page: the copy-and-methods side's width, the gap between it and the card, and the card's inset -->
     <dimen name="tv_setup_side_width">380dp</dimen>
     <dimen name="tv_setup_pane_gap">48dp</dimen>
-    <dimen name="tv_setup_card_padding">32dp</dimen>
+    <dimen name="tv_setup_card_padding">24dp</dimen>
+    <!-- The setup card's one height, on every method and step: room for the tallest content, a local account's form or a QR
+         code with its steps -->
+    <dimen name="tv_setup_card_height">480dp</dimen>
+    <!-- The room the setup card always keeps at its foot for messages: two notes of two bodyMedium lines and the gap between -->
+    <dimen name="tv_setup_message_area_height">88dp</dimen>
     <!-- The gaps down the setup side: under the eyebrow, under the headline block, and above the methods -->
     <dimen name="tv_setup_eyebrow_gap">8dp</dimen>
     <dimen name="tv_setup_body_gap">12dp</dimen>
@@ -89,6 +94,8 @@
     <dimen name="tv_setup_identity_icon">24dp</dimen>
     <!-- The QR code in the setup page samples' card, beside the steps to follow -->
     <dimen name="tv_setup_sample_qr_size">160dp</dimen>
+    <!-- The spinner in the setup page samples' card while a sign-in is in flight -->
+    <dimen name="tv_setup_sample_spinner">40dp</dimen>
     <dimen name="tv_step_band_spacing">30dp</dimen>
     <dimen name="tv_step_progress_gap">14dp</dimen>
     <dimen name="tv_step_dot_gap">7dp</dimen>

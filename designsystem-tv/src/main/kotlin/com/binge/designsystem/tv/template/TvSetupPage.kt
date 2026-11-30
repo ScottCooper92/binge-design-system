@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,6 +33,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.binge.designsystem.tv.component.TvButtonShape
+import com.binge.designsystem.tv.component.TvFormNote
 import com.binge.designsystem.tv.component.TvMethodList
 import com.binge.designsystem.tv.focus.TvStableFocusScroll
 import com.binge.designsystem.tv.theme.BingeTvCorners
@@ -63,11 +67,21 @@ enum class TvSetupTone {
  *
  * The left side reads top down: the [eyebrow] in the accent (or the error tone, by [tone]), the [headline], an optional
  * [identity] for the server the page is about, an optional [body] sentence, then [methods], usually a [TvMethodList].
- * [footer] sits at the bottom of the left side, for text actions that leave the step: change server, sign out. The
+ * [footer] sits at the bottom of the left side, for text actions that leave the step: change server, sign out. Put
+ * [TvCompactButton]s in a text style there: the row is pulled out by their inset, so their labels line up with the methods. The
  * left side scrolls if a large font makes it overflow, so a method is never starved to a sliver.
  *
- * [content] is drawn inside the card, on the surface colour: a QR code with steps, a form, a code to type elsewhere.
- * The card is centred in its pane and scrolls when its content is taller.
+ * The card on the right, on the surface colour, has one fixed size, so it stays put as the methods switch and as its
+ * content comes and goes. It has three regions:
+ * - [content], the body, from the card's top: the form or the code, with what belongs to them (a checkbox that qualifies
+ *   the field above it, a code's status line, a field's hints, a busy state in the form's place).
+ * - [actions], directly under the body: the commit and its neighbours, in [TvButtonShape.Rounded] to match the card.
+ * - [messages], at the card's foot: notes about the attempt, as [TvFormNote]s in their tones (an error, a reset email sent,
+ *   a warning). The area always reserves room for two notes of two lines, so a message that comes or goes never moves
+ *   the body or the actions. A longer message grows upward into the card's empty space, so give a note that can run long
+ *   a generous `maxLines`; text that would reach the actions ellipsizes there.
+ *
+ * The body and the actions scroll together if a large font makes them taller than the room above the messages.
  *
  * Focus is the caller's to wire, as on [TvTwoPanePage]: pass [entry] to the method list's `entryFocusRequester` so focus
  * enters on the selected method. Right from a method moves into the card, and left from the card comes back to the
@@ -91,6 +105,8 @@ fun TvSetupPage(
     arrivalEnabled: Boolean = true,
     arrivalKey: Any? = Unit,
     footer: (@Composable RowScope.() -> Unit)? = null,
+    actions: (@Composable RowScope.() -> Unit)? = null,
+    messages: (@Composable ColumnScope.() -> Unit)? = null,
     methods: @Composable ColumnScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -117,6 +133,8 @@ fun TvSetupPage(
                 modifier = Modifier.width(dimensionResource(TvR.dimen.tv_setup_side_width)).fillMaxHeight(),
             )
             SetupCard(
+                actions = actions,
+                messages = messages,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
                 content = content,
             )
@@ -174,8 +192,13 @@ private fun SetupSide(
             }
         }
         footer?.let {
+            // A compact text button carries its own inset, so the row starts that far out and the label lines up with the methods' edge.
             Row(
-                modifier = Modifier.fillMaxWidth().padding(top = dimensionResource(DesR.dimen.padding_s)),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = dimensionResource(DesR.dimen.padding_s))
+                        .offset(x = -dimensionResource(TvR.dimen.tv_compact_button_padding_horizontal)),
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_m)),
                 verticalAlignment = Alignment.CenterVertically,
                 content = it,
@@ -235,24 +258,59 @@ private fun IdentityHeadline(headline: String, identity: TvSetupIdentity) {
 }
 
 /**
- * The card on the right, centred in its pane. Its column scrolls rather than fits, so a tall form is never squeezed;
- * a short one sits in the middle of the pane.
+ * The card on the right: one size on every method and every step, centred in its pane, so switching methods never moves
+ * it. The body and the actions run from the top and never move for a message. The message area under them takes the rest
+ * of the card, at least [TvR.dimen.tv_setup_message_area_height], and stacks its notes from the bottom up, so a long one
+ * grows into the empty space and ellipsizes only where it would meet the actions.
  */
 @Composable
-private fun SetupCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+private fun SetupCard(
+    actions: (@Composable RowScope.() -> Unit)?,
+    messages: (@Composable ColumnScope.() -> Unit)?,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val gap = dimensionResource(DesR.dimen.padding_m)
+    val padding = dimensionResource(TvR.dimen.tv_setup_card_padding)
+    val cardHeight = dimensionResource(TvR.dimen.tv_setup_card_height)
+    val messageArea = dimensionResource(TvR.dimen.tv_setup_message_area_height)
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        TvStableFocusScroll {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(cardHeight)
+                    .clip(BingeTvCorners.Small)
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(padding),
+            verticalArrangement = Arrangement.spacedBy(gap),
+        ) {
+            TvStableFocusScroll {
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            // The message area's room is held back, so the body and actions scroll before they crowd it.
+                            .heightIn(max = cardHeight - padding * 2 - messageArea - gap)
+                            .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(gap),
+                ) {
+                    content()
+                    actions?.let {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_sm)),
+                            verticalAlignment = Alignment.CenterVertically,
+                            content = it,
+                        )
+                    }
+                }
+            }
             Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(BingeTvCorners.Small)
-                        .background(MaterialTheme.colorScheme.surface)
-                        .verticalScroll(rememberScrollState())
-                        .padding(dimensionResource(TvR.dimen.tv_setup_card_padding)),
-                verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_l)),
-                content = content,
-            )
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s), Alignment.Bottom),
+            ) {
+                messages?.invoke(this)
+            }
         }
     }
 }

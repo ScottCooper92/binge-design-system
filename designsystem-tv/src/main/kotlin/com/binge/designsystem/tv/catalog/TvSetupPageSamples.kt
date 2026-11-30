@@ -4,7 +4,9 @@ package com.binge.designsystem.tv.catalog
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,13 +35,17 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.binge.designsystem.catalog.CatalogGroup
 import com.binge.designsystem.tv.component.TvButton
+import com.binge.designsystem.tv.component.TvButtonShape
 import com.binge.designsystem.tv.component.TvCheckboxRow
+import com.binge.designsystem.tv.component.TvCompactButton
 import com.binge.designsystem.tv.component.TvFormNote
 import com.binge.designsystem.tv.component.TvFormNoteTone
 import com.binge.designsystem.tv.component.TvLinkCode
 import com.binge.designsystem.tv.component.TvMethodList
 import com.binge.designsystem.tv.component.TvMethodUi
 import com.binge.designsystem.tv.component.TvQrCode
+import com.binge.designsystem.tv.component.TvSkeletonBlock
+import com.binge.designsystem.tv.component.TvSpinner
 import com.binge.designsystem.tv.component.TvTextField
 import com.binge.designsystem.tv.template.TvPageHosting
 import com.binge.designsystem.tv.template.TvSetupIdentity
@@ -58,6 +64,12 @@ private const val CODE = "code"
 private const val LOCAL = "local"
 private const val API_KEY = "api-key"
 
+/** Lines a note that can run long may take, growing up into the card's empty space before it ellipsizes. */
+private const val LONG_NOTE_LINES = 8
+
+/** Lines a status under a code always takes, so a longer status never moves what is around it. */
+private const val STATUS_LINES = 2
+
 private val addressMethods =
     listOf(
         TvMethodUi(PHONE, "Send from your phone", Icons.Filled.Smartphone, "Scan the code. Your phone does the typing."),
@@ -75,6 +87,9 @@ private val signInMethods =
     )
 
 private val sampleServer = TvSetupIdentity(icon = Icons.Filled.Dns, detail = "Request server 2.7.2 · http://requests.lan:5055")
+
+/** What a sample's card shows beyond the method's resting state: the worst cases each region has to hold. */
+private enum class CardCase { Resting, Problem, LongError, ResetSent, Preparing, Busy }
 
 /** The three address methods alone, the first selected and focused, as a list sits beside the card it switches. */
 @Composable
@@ -95,16 +110,64 @@ fun TvSetupPageAddressSample() {
     AddressStep(initialKey = PHONE, methodsFocused = true)
 }
 
+/** The address step's phone method before its code arrives: a placeholder where the code will be, and why. */
+@Composable
+fun TvSetupPageAddressPreparingSample() {
+    AddressStep(initialKey = PHONE, methodsFocused = true, case = CardCase.Preparing)
+}
+
+/** The phone method with a hand-off that failed: the status line under the code in the error colour. */
+@Composable
+fun TvSetupPageAddressCodeErrorSample() {
+    AddressStep(initialKey = PHONE, methodsFocused = true, case = CardCase.Problem)
+}
+
 /** The address step with the typed method chosen and focus in the card, on a plain-HTTP address that needs consent. */
 @Composable
 fun TvSetupPageTypedAddressSample() {
     AddressStep(initialKey = TYPE, methodsFocused = false)
 }
 
+/** The most the typed address shows at once: the opt-in under the field, then its warning and a failed check below. */
+@Composable
+fun TvSetupPageTypedAddressProblemSample() {
+    AddressStep(initialKey = TYPE, methodsFocused = false, case = CardCase.Problem)
+}
+
+/** The typed address while it is checked: Continue reads Checking… and the card keeps its size. */
+@Composable
+fun TvSetupPageTypedAddressCheckingSample() {
+    AddressStep(initialKey = TYPE, methodsFocused = false, case = CardCase.Busy)
+}
+
 /** The sign-in step for a named server, with the local account chosen and focus in its form. */
 @Composable
 fun TvSetupPageSignInSample() {
     SignInStep(initialKey = LOCAL, methodsFocused = false)
+}
+
+/** A local account the server turned down, and a long error from the server growing up into the card's empty space. */
+@Composable
+fun TvSetupPageSignInErrorSample() {
+    SignInStep(initialKey = LOCAL, methodsFocused = false, case = CardCase.LongError)
+}
+
+/** A local account after Forgot password?: the reset email sent, in the message area. */
+@Composable
+fun TvSetupPageSignInResetSentSample() {
+    SignInStep(initialKey = LOCAL, methodsFocused = false, case = CardCase.ResetSent)
+}
+
+/** The local account's form replaced while it signs in: the card keeps its size. */
+@Composable
+fun TvSetupPageSignInConnectingSample() {
+    SignInStep(initialKey = LOCAL, methodsFocused = false, case = CardCase.Busy)
+}
+
+/** The API key with its two hints under the field, and an error in the message area. */
+@Composable
+fun TvSetupPageApiKeyErrorSample() {
+    SignInStep(initialKey = API_KEY, methodsFocused = false, case = CardCase.Problem)
 }
 
 /** The sign-in step with the code method selected and focused: a code to type in another app, and what happens next. */
@@ -120,9 +183,15 @@ fun TvSetupPageReconnectSample() {
 }
 
 @Composable
-private fun AddressStep(initialKey: String, methodsFocused: Boolean) {
+private fun AddressStep(
+    initialKey: String,
+    methodsFocused: Boolean,
+    case: CardCase = CardCase.Resting,
+) {
     var selected by remember { mutableStateOf(initialKey) }
+    var plain by remember { mutableStateOf(false) }
     val entry = remember { FocusRequester() }
+    val checking = case == CardCase.Busy && selected == TYPE
     TvSetupPage(
         eyebrow = "Set up · Step 1 of 2",
         headline = "Connect to your server",
@@ -138,23 +207,68 @@ private fun AddressStep(initialKey: String, methodsFocused: Boolean) {
                 entryFocusRequester = entry,
             )
         },
+        actions = addressActions(selected, plain, checking),
+        messages = addressMessages(selected, failed = case == CardCase.Problem),
     ) {
         when (selected) {
-            PHONE -> PhoneCard(payload = "http://192.168.1.53:41234/a/k7m2pqx4")
-            TYPE -> TypedAddressCard(focused = !methodsFocused)
-            else -> DemoCard()
+            PHONE -> PhoneBody(payload = "http://192.168.1.53:41234/a/k7m2pqx4", case = case)
+            TYPE -> TypedAddressBody(focused = !methodsFocused, plain = plain, onPlain = { plain = it }, checking = checking)
+            else -> CardHeading(
+                "Try the demo",
+                "Browse and request on sample data. Nothing is sent anywhere, and you can connect a server later.",
+            )
         }
     }
 }
+
+private fun addressActions(
+    selected: String,
+    plain: Boolean,
+    checking: Boolean,
+): (@Composable RowScope.() -> Unit)? =
+    when (selected) {
+        TYPE -> {
+            {
+                TvButton(
+                    label = if (checking) "Checking…" else "Continue",
+                    onClick = {},
+                    style = TvButtonStyle.Primary,
+                    enabled = plain && !checking,
+                    shape = TvButtonShape.Rounded,
+                )
+            }
+        }
+        DEMO -> {
+            { TvButton(label = "Start the demo", onClick = {}, style = TvButtonStyle.Primary, shape = TvButtonShape.Rounded) }
+        }
+        else -> null
+    }
+
+private fun addressMessages(selected: String, failed: Boolean): (@Composable ColumnScope.() -> Unit)? =
+    if (selected == TYPE) {
+        {
+            TvFormNote(
+                text = "This address is plain HTTP, so your sign-in would cross the network unencrypted.",
+                tone = TvFormNoteTone.Error,
+            )
+            if (failed) {
+                TvFormNote(text = "Nothing answered at that address. Check it, and that the server is on.", tone = TvFormNoteTone.Error)
+            }
+        }
+    } else {
+        null
+    }
 
 @Composable
 private fun SignInStep(
     initialKey: String,
     methodsFocused: Boolean,
     reconnect: Boolean = false,
+    case: CardCase = CardCase.Resting,
 ) {
     var selected by remember { mutableStateOf(initialKey) }
     val entry = remember { FocusRequester() }
+    val formCase = if (selected == initialKey) case else CardCase.Resting
     TvSetupPage(
         eyebrow = if (reconnect) "Reconnect needed" else "Sign in · Step 2 of 2",
         tone = if (reconnect) TvSetupTone.Attention else TvSetupTone.Step,
@@ -164,8 +278,13 @@ private fun SignInStep(
         hosting = TvPageHosting.PreShell,
         entry = entry,
         footer = {
-            TvButton(label = "Change server", onClick = {}, style = TvButtonStyle.Text, leadingIcon = Icons.AutoMirrored.Filled.ArrowBack)
-            if (reconnect) TvButton(label = "Sign out", onClick = {}, style = TvButtonStyle.TextDestructive)
+            TvCompactButton(
+                label = "Change server",
+                onClick = {},
+                style = TvButtonStyle.Text,
+                leadingIcon = Icons.AutoMirrored.Filled.ArrowBack,
+            )
+            if (reconnect) TvCompactButton(label = "Sign out", onClick = {}, style = TvButtonStyle.TextDestructive)
         },
         methods = {
             TvMethodList(
@@ -176,17 +295,59 @@ private fun SignInStep(
                 entryFocusRequester = entry,
             )
         },
+        actions = signInActions(selected, formCase),
+        messages = signInMessages(selected, formCase),
     ) {
         val method = signInMethods.first { it.key == selected }
-        when (selected) {
-            PHONE_SIGN_IN -> PhoneSignInCard()
-            CODE -> CodeCard()
-            LOCAL -> LocalAccountCard(focused = !methodsFocused)
-            API_KEY -> ApiKeyCard()
+        when {
+            formCase == CardCase.Busy -> Connecting(method.label)
+            selected == PHONE_SIGN_IN -> PhoneSignInBody()
+            selected == CODE -> CodeBody()
+            selected == LOCAL -> LocalAccountBody(focused = !methodsFocused)
+            selected == API_KEY -> ApiKeyBody(focused = !methodsFocused)
             else -> CardHeading(method.label, "Signs in with your account on that server.")
         }
     }
 }
+
+private fun signInActions(selected: String, case: CardCase): (@Composable RowScope.() -> Unit)? =
+    when {
+        case == CardCase.Busy -> null
+        selected == LOCAL -> {
+            {
+                TvButton(label = "Sign in", onClick = {}, style = TvButtonStyle.Primary, shape = TvButtonShape.Rounded)
+                TvButton(label = "Forgot password?", onClick = {}, shape = TvButtonShape.Rounded)
+            }
+        }
+        selected == API_KEY || selected == MEDIA_SERVER -> {
+            { TvButton(label = "Sign in", onClick = {}, style = TvButtonStyle.Primary, shape = TvButtonShape.Rounded) }
+        }
+        else -> null
+    }
+
+private fun signInMessages(selected: String, case: CardCase): (@Composable ColumnScope.() -> Unit)? =
+    when {
+        selected == LOCAL && case == CardCase.LongError -> {
+            {
+                TvFormNote(text = "That email and password didn't sign in.", tone = TvFormNoteTone.Error)
+                TvFormNote(
+                    text =
+                        "The server said: local sign-in is turned off for this account. An administrator turned it off, and it " +
+                            "stays off until they turn it on again in Users, under the account's settings. Sign in with the media " +
+                            "server instead, or ask an administrator to turn local sign-in back on for you.",
+                    tone = TvFormNoteTone.Error,
+                    maxLines = LONG_NOTE_LINES,
+                )
+            }
+        }
+        selected == LOCAL && case == CardCase.ResetSent -> {
+            { TvFormNote(text = "If that email has an account here, a reset link is on its way.") }
+        }
+        selected == API_KEY && case == CardCase.Problem -> {
+            { TvFormNote(text = "The server didn't accept that key.", tone = TvFormNoteTone.Error) }
+        }
+        else -> null
+    }
 
 @Composable
 private fun CardHeading(title: String, body: String) {
@@ -196,8 +357,9 @@ private fun CardHeading(title: String, body: String) {
     }
 }
 
+/** A code for the phone beside the steps to follow, with a status line that keeps its lines whatever it says. */
 @Composable
-private fun PhoneCard(payload: String) {
+private fun PhoneBody(payload: String, case: CardCase) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_l)),
         verticalAlignment = Alignment.CenterVertically,
@@ -206,20 +368,26 @@ private fun PhoneCard(payload: String) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
         ) {
-            TvQrCode(
-                content = payload,
-                contentDescription = "QR code. Scan it to send the address from your phone.",
-                modifier = Modifier.size(dimensionResource(TvR.dimen.tv_setup_sample_qr_size)),
-            )
-            TvLinkCode(code = "4821", label = "PIN")
+            val qrSize = Modifier.size(dimensionResource(TvR.dimen.tv_setup_sample_qr_size))
+            if (case == CardCase.Preparing) {
+                TvSkeletonBlock(modifier = qrSize)
+            } else {
+                TvQrCode(content = payload, contentDescription = "QR code. Scan it to send the address from your phone.", modifier = qrSize)
+            }
+            TvLinkCode(code = if (case == CardCase.Preparing) "····" else "4821", label = "PIN")
         }
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
         ) {
             Steps("Open the app on your phone, or its camera", "Scan the code", "Enter the PIN, then the address and sign-in")
-            TvFormNote(text = "No camera? On the same network, open $payload", maxLines = 3)
-            TvFormNote(text = "Waiting for your phone")
+            val (status, tone) =
+                when (case) {
+                    CardCase.Preparing -> "Getting a code ready…" to TvFormNoteTone.Neutral
+                    CardCase.Problem -> "Your phone couldn't reach this TV. Check both are on one network." to TvFormNoteTone.Error
+                    else -> "Waiting for your phone" to TvFormNoteTone.Neutral
+                }
+            TvFormNote(text = status, tone = tone, reservedLines = STATUS_LINES)
         }
     }
 }
@@ -234,15 +402,21 @@ private fun Steps(vararg steps: String) {
     }
 }
 
+/** The field, its hint, and the opt-in that qualifies it, directly under it. */
 @Composable
-private fun TypedAddressCard(focused: Boolean) {
+private fun TypedAddressBody(
+    focused: Boolean,
+    plain: Boolean,
+    onPlain: (Boolean) -> Unit,
+    checking: Boolean,
+) {
     var address by remember { mutableStateOf("http://192.168.1.20:5055") }
-    var plain by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s))) {
         TvTextField(
             value = address,
             onValueChange = { address = it },
             label = "Server address",
+            enabled = !checking,
             keyboardType = KeyboardType.Uri,
             autoCorrect = false,
             fillWidth = true,
@@ -250,58 +424,51 @@ private fun TypedAddressCard(focused: Boolean) {
         )
         TvFormNote(text = "The address you open the server at in a browser, with its port.")
     }
-    Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_xs))) {
-        TvFormNote(
-            text = "Not encrypted. This address is plain HTTP, so your sign-in would cross the network unencrypted.",
-            tone = TvFormNoteTone.Error,
-        )
-        TvCheckboxRow(label = "Connect without encryption", checked = plain, onCheckedChange = { plain = it })
-    }
-    TvButton(label = "Continue", onClick = {}, style = TvButtonStyle.Primary, enabled = plain)
+    TvCheckboxRow(label = "Connect without encryption", checked = plain, onCheckedChange = onPlain, enabled = !checking)
 }
 
 @Composable
-private fun DemoCard() {
-    CardHeading("Try the demo", "Browse and request on sample data. Nothing is sent anywhere, and you can connect a server later.")
-    TvButton(label = "Start the demo", onClick = {}, style = TvButtonStyle.Primary)
-}
-
-@Composable
-private fun PhoneSignInCard() {
+private fun PhoneSignInBody() {
+    CardHeading("Sign in on your phone", "Scan the code, enter the PIN and sign in there. Your phone seals the password first.")
     Row(
         horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_l)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
-        ) {
-            TvQrCode(
-                content = "http://192.168.1.53:41234/s/r8q2",
-                contentDescription = "QR code. Scan it to sign in on your phone.",
-                modifier = Modifier.size(dimensionResource(TvR.dimen.tv_setup_sample_qr_size)),
-            )
-            TvLinkCode(code = "4821", label = "PIN")
-        }
+        TvQrCode(
+            content = "http://192.168.1.53:41234/s/r8q2",
+            contentDescription = "QR code. Scan it to sign in on your phone.",
+            modifier = Modifier.size(dimensionResource(TvR.dimen.tv_setup_sample_qr_size)),
+        )
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
         ) {
-            CardHeading("Sign in on your phone", "Scan the code, enter the PIN and sign in there. Your phone seals the password first.")
-            TvFormNote(text = "Waiting for your phone")
+            TvLinkCode(code = "4821", label = "PIN")
+            TvFormNote(text = "Waiting for your phone", reservedLines = STATUS_LINES)
         }
     }
 }
 
 @Composable
-private fun CodeCard() {
+private fun CodeBody() {
     CardHeading("Sign in with a code", "In an app you're already signed into, open its sign-in with a code and enter this.")
     TvLinkCode(code = "R7K2QX", modifier = Modifier.fillMaxWidth())
-    TvFormNote(text = "Waiting for approval. Choosing another way cancels this code.")
+    TvFormNote(text = "Waiting for approval. Choosing another way cancels this code.", reservedLines = STATUS_LINES)
+}
+
+/** The form's place while a sign-in is in flight: what is happening, and nothing to press. */
+@Composable
+private fun Connecting(method: String) {
+    CardHeading(method, "Signing in to Living room server…")
+    TvSpinner(
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        diameter = dimensionResource(TvR.dimen.tv_setup_sample_spinner),
+        stroke = dimensionResource(TvR.dimen.tv_list_pane_row_spinner_stroke),
+    )
 }
 
 @Composable
-private fun LocalAccountCard(focused: Boolean) {
+private fun LocalAccountBody(focused: Boolean) {
     var email by remember { mutableStateOf("viewer@example.com") }
     var password by remember { mutableStateOf("password") }
     CardHeading("Local account", "The email and password you made on this server.")
@@ -322,16 +489,22 @@ private fun LocalAccountCard(focused: Boolean) {
         keyboardType = KeyboardType.Password,
         fillWidth = true,
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_sm))) {
-        TvButton(label = "Sign in", onClick = {}, style = TvButtonStyle.Primary)
-        TvButton(label = "Forgot password?", onClick = {})
-    }
 }
 
 @Composable
-private fun ApiKeyCard() {
-    var key by remember { mutableStateOf("") }
-    CardHeading("API key", "A key from the server's settings. It signs this TV in as the server's owner.")
-    TvTextField(value = key, onValueChange = { key = it }, label = "API key", autoCorrect = false, fillWidth = true)
-    TvButton(label = "Sign in", onClick = {}, style = TvButtonStyle.Primary, enabled = key.isNotBlank())
+private fun ApiKeyBody(focused: Boolean) {
+    var key by remember { mutableStateOf("c2VlcnI6c2FtcGxlLWtleQ") }
+    TvTextField(
+        value = key,
+        onValueChange = { key = it },
+        label = "API key",
+        secret = true,
+        keyboardType = KeyboardType.Password,
+        fillWidth = true,
+        initiallyFocused = focused,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_xs))) {
+        TvFormNote(text = "In the server's web page, open Settings, then General, and copy the API key.")
+        TvFormNote(text = "A key signs this TV in as the server's owner, with every permission they have.")
+    }
 }
