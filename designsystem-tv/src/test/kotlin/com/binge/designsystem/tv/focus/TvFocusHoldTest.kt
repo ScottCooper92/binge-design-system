@@ -51,7 +51,7 @@ class TvFocusHoldTest {
             Box(Modifier.testTag(OTHER).size(40.dp).focusable())
             TvFocusHold(
                 requester = hold,
-                active = active,
+                active = { active },
                 onFocusChanged = { focusChanges += it },
                 onKey = { event ->
                     if (event.type == KeyEventType.KeyDown) keys += event.key
@@ -70,6 +70,20 @@ class TvFocusHoldTest {
         val granted = composeTestRule.runOnUiThread { hold.tryRequestFocus() }
 
         assertFalse(granted)
+    }
+
+    @Test
+    fun `a hold turned on and asked for in the same step takes focus before any frame`() {
+        composeTestRule.setContent { Fixture() }
+        composeTestRule.onNodeWithTag(OTHER).requestFocus()
+        composeTestRule.waitForIdle()
+
+        val granted = composeTestRule.runOnUiThread {
+            active = true
+            hold.tryRequestFocus()
+        }
+
+        assertTrue(granted)
     }
 
     @Test

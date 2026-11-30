@@ -74,7 +74,7 @@ internal fun rememberTvPaneSwap(entry: FocusRequester): TvPaneSwap {
 internal fun TvPaneHold(swap: TvPaneSwap) {
     TvFocusHold(
         requester = swap.hold,
-        active = swap.swapping,
+        active = { swap.swapping },
         onFocusChanged = swap::noteHoldFocus,
         onKey = { event ->
             val pressed = event.type == KeyEventType.KeyDown && swap.swapping

@@ -100,5 +100,5 @@ fun rememberTvRetryHandoff(
  */
 @Composable
 fun TvRetryHold(handoff: TvRetryHandoff, modifier: Modifier = Modifier) {
-    TvFocusHold(requester = handoff.hold, active = handoff.held, modifier = modifier)
+    TvFocusHold(requester = handoff.hold, active = { handoff.held }, modifier = modifier)
 }
