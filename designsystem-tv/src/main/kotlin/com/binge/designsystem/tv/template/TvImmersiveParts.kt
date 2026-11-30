@@ -25,9 +25,13 @@ private const val SYNOPSIS_LINES = 2
  * @replaces a hand-built backdrop image with a flat fallback
  */
 @Composable
-fun TvBackdropArtwork(backdropUrl: String?, posterUrl: String?) {
+fun TvBackdropArtwork(
+    backdropUrl: String?,
+    posterUrl: String?,
+    modifier: Modifier = Modifier,
+) {
     val url = backdropUrl ?: posterUrl
-    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         if (url != null) {
             AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }

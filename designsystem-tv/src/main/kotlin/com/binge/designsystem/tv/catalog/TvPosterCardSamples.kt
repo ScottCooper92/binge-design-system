@@ -2,11 +2,14 @@
 
 package com.binge.designsystem.tv.catalog
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -18,12 +21,14 @@ import androidx.tv.material3.MaterialTheme
 import com.binge.designsystem.catalog.SelfDescribing
 import com.binge.designsystem.tv.component.TvPosterCard
 import com.binge.designsystem.tv.component.TvPosterIconChip
+import com.binge.designsystem.tv.template.TvBackdropArtwork
 import com.binge.designsystem.tv.template.TvBackdropCopy
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
 private val CARD_WIDTH = 120.dp
 private val BAND_HEIGHT = 140.dp
+private val ARTWORK_SIZE = 160.dp
 
 /** Two poster cards, one at rest and one focused with a state chip in its corner; with no artwork the card is a flat plate. */
 @Composable
@@ -70,6 +75,22 @@ fun TvBackdropCopySample() {
             status = "Available",
             statusColor = MaterialTheme.colorScheme.primary,
             synopsis = "A young chef returns home to run his family's sandwich shop, and the kitchen is a lot to take on.",
+        )
+    }
+}
+
+/** The backdrop with no artwork to draw: both URLs are null, so it is the flat plate, in a box of fixed size on a lighter surface. */
+@Composable
+fun TvBackdropArtworkSample() {
+    Box(
+        modifier = Modifier
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(dimensionResource(DesR.dimen.padding_l)),
+    ) {
+        TvBackdropArtwork(
+            backdropUrl = null,
+            posterUrl = null,
+            modifier = Modifier.size(ARTWORK_SIZE),
         )
     }
 }

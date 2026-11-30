@@ -19,6 +19,11 @@ class TvPosterCardSamplesScreenshotTest {
     @Composable
     fun backdropCopy() = Frame { TvBackdropCopySample() }
 
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun backdropArtwork() = Frame { TvBackdropArtworkSample() }
+
     @Composable
     private fun Frame(content: @Composable () -> Unit) {
         TvScreenshotTheme(modifier = Modifier.fillMaxSize()) {
