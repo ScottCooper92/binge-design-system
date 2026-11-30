@@ -29,7 +29,8 @@ import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
 /**
- * The one row layout the TV rows draw ([TvSideSheetRow], [TvSideSheetReadout] and the filter pane's rows): what leads, the label and its second line, then the trailing
+ * The one row layout the TV rows draw ([TvSideSheetRow], [TvSideSheetReadout], [TvOptionRow], [TvCheckboxRow] and the filter
+ * pane's rows): what leads, the label and its second line, then the trailing
  * slot, the tick or, while [saving], the spinner in its place, and, given a [chevronTint], the chevron of a row that opens a page.
  */
 @Composable
@@ -48,6 +49,7 @@ internal fun TvRowLayout(
     labelMaxLines: Int = 1,
     labelStyle: TextStyle = MaterialTheme.typography.titleMedium,
     supportingStyle: TextStyle = MaterialTheme.typography.bodyMedium,
+    supportingMaxLines: Int = 1,
     horizontalPadding: Dp = dimensionResource(DesR.dimen.padding_sm),
     trailingMaxWidth: Dp = dimensionResource(TvR.dimen.tv_side_sheet_trailing_max_width),
     trailing: (@Composable () -> Unit)? = null,
@@ -107,7 +109,7 @@ internal fun TvRowLayout(
                         text = supportingText,
                         style = supportingStyle,
                         color = supporting,
-                        maxLines = 1,
+                        maxLines = supportingMaxLines,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
