@@ -76,7 +76,9 @@ enum class TvSetupTone {
  * content comes and goes. It has three regions:
  * - [content], the body, from the card's top: the form or the code, with what belongs to them (a checkbox that qualifies
  *   the field above it, a code's status line, a field's hints, a busy state in the form's place).
- * - [actions], directly under the body: the commit and its neighbours, in [TvButtonShape.Rounded] to match the card.
+ * - [actions], directly under the body and end-aligned: the commit and its neighbours, in [TvButtonShape.Rounded] to match
+ *   the card, with the primary last so it sits at the end. Attach [actionsEntry] to the primary, so down from the fields
+ *   lands on it rather than on whichever button sits nearer the middle of the field above.
  * - [messages], at the card's foot: notes about the attempt, as [TvFormNote]s in their tones (an error, a reset email sent,
  *   a warning). The area always reserves room for two notes of two lines, so a message that comes or goes never moves
  *   the body or the actions. A longer message grows upward into the card's empty space, so give a note that can run long
@@ -111,6 +113,7 @@ fun TvSetupPage(
     arrivalEnabled: Boolean = true,
     arrivalKey: Any? = Unit,
     cardEntry: FocusRequester? = null,
+    actionsEntry: FocusRequester? = null,
     footer: (@Composable RowScope.() -> Unit)? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
     messages: (@Composable ColumnScope.() -> Unit)? = null,
@@ -142,6 +145,7 @@ fun TvSetupPage(
             )
             SetupCard(
                 entry = cardEntry,
+                actionsEntry = actionsEntry,
                 actions = actions,
                 messages = messages,
                 centered = centered,
@@ -281,6 +285,7 @@ private fun IdentityHeadline(headline: String, identity: TvSetupIdentity) {
 @Composable
 private fun SetupCard(
     entry: FocusRequester?,
+    actionsEntry: FocusRequester?,
     actions: (@Composable RowScope.() -> Unit)?,
     messages: (@Composable ColumnScope.() -> Unit)?,
     centered: Boolean,
@@ -324,7 +329,16 @@ private fun SetupCard(
                         content()
                         actions?.let {
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_sm)),
+                                // End-aligned under a form, so the commit sits where the eye ends; centred under a centred body.
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .then(actionsEntry?.let { entry -> Modifier.tvEntryFocusGroup(entry) } ?: Modifier),
+                                horizontalArrangement =
+                                    Arrangement.spacedBy(
+                                        dimensionResource(DesR.dimen.padding_sm),
+                                        if (centered) Alignment.CenterHorizontally else Alignment.End,
+                                    ),
                                 verticalAlignment = Alignment.CenterVertically,
                                 content = it,
                             )

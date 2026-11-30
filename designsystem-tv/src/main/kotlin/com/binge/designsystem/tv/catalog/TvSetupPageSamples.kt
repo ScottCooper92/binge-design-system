@@ -28,7 +28,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.BrushPainter
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
@@ -46,6 +48,7 @@ import com.binge.designsystem.tv.component.TvFormNoteTone
 import com.binge.designsystem.tv.component.TvLinkCode
 import com.binge.designsystem.tv.component.TvMethodList
 import com.binge.designsystem.tv.component.TvMethodUi
+import com.binge.designsystem.tv.component.TvPreviewImage
 import com.binge.designsystem.tv.component.TvQrCode
 import com.binge.designsystem.tv.component.TvSkeletonBlock
 import com.binge.designsystem.tv.component.TvSpinner
@@ -133,6 +136,12 @@ fun TvSetupPageAddressPreparingSample() {
 @Composable
 fun TvSetupPageAddressCodeErrorSample() {
     AddressStep(initialKey = PHONE, methodsFocused = true, case = CardCase.Problem)
+}
+
+/** The address step with the demo chosen: a picture of the demo's home, what it is, and Start the demo centred under it. */
+@Composable
+fun TvSetupPageDemoSample() {
+    AddressStep(initialKey = DEMO, methodsFocused = true)
 }
 
 /** The address step with the typed method chosen and focus in the card, on a plain-HTTP address that needs consent. */
@@ -223,16 +232,13 @@ private fun AddressStep(
             )
         },
         actions = addressActions(selected, plain, checking),
-        centered = selected == PHONE,
+        centered = selected == PHONE || selected == DEMO,
         messages = addressMessages(selected, failed = case == CardCase.Problem),
     ) {
         when (selected) {
             PHONE -> PhoneBody(payload = "http://192.168.1.53:41234/a/k7m2pqx4", case = case)
             TYPE -> TypedAddressBody(focused = !methodsFocused, plain = plain, onPlain = { plain = it }, checking = checking, cardEntry)
-            else -> CardHeading(
-                "Try the demo",
-                "Browse and request on sample data. Nothing is sent anywhere, and you can connect a server later.",
-            )
+            else -> DemoBody()
         }
     }
 }
@@ -285,6 +291,7 @@ private fun SignInStep(
     var selected by remember { mutableStateOf(initialKey) }
     val entry = remember { FocusRequester() }
     val cardEntry = remember { FocusRequester() }
+    val primary = remember { FocusRequester() }
     val formCase = if (selected == initialKey) case else CardCase.Resting
     TvSetupPage(
         eyebrow = if (reconnect) "Reconnect needed" else "Sign in · Step 2 of 2",
@@ -313,7 +320,8 @@ private fun SignInStep(
                 entryFocusRequester = entry,
             )
         },
-        actions = signInActions(selected, formCase),
+        actions = signInActions(selected, formCase, primary),
+        actionsEntry = primary,
         centered = selected == PHONE_SIGN_IN || selected == CODE,
         messages = signInMessages(selected, formCase),
     ) {
@@ -329,13 +337,23 @@ private fun SignInStep(
     }
 }
 
-private fun signInActions(selected: String, case: CardCase): (@Composable RowScope.() -> Unit)? =
+private fun signInActions(
+    selected: String,
+    case: CardCase,
+    primary: FocusRequester,
+): (@Composable RowScope.() -> Unit)? =
     when {
         case == CardCase.Busy -> null
         selected == LOCAL -> {
             {
-                TvButton(label = "Sign in", onClick = {}, style = TvButtonStyle.Primary, shape = TvButtonShape.Rounded)
                 TvButton(label = "Forgot password?", onClick = {}, shape = TvButtonShape.Rounded)
+                TvButton(
+                    label = "Sign in",
+                    onClick = {},
+                    style = TvButtonStyle.Primary,
+                    shape = TvButtonShape.Rounded,
+                    modifier = Modifier.focusRequester(primary),
+                )
             }
         }
         selected == API_KEY || selected == MEDIA_SERVER -> {
@@ -432,6 +450,32 @@ private fun CenteredLine(
     Text(text = text, style = style, color = color, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
 }
 
+/** The demo's picture, what it is, and its Start button centred under them. The picture is drawn, so it holds no one's art. */
+@Composable
+private fun DemoBody() {
+    val scheme = MaterialTheme.colorScheme
+    TvPreviewImage(
+        painter = remember(scheme) { BrushPainter(Brush.linearGradient(listOf(scheme.primaryContainer, scheme.surfaceVariant))) },
+        contentDescription = "The demo's home screen",
+    )
+    CenteredLine(
+        "Browse and request on sample data. Nothing is sent anywhere, and you can connect a server later.",
+        MaterialTheme.typography.bodyLarge,
+        MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** A picture of where an action leads, at the setup card's inner width: a drawn stand-in for the demo's home. */
+@Composable
+fun TvPreviewImageSample() {
+    val scheme = MaterialTheme.colorScheme
+    TvPreviewImage(
+        painter = remember(scheme) { BrushPainter(Brush.linearGradient(listOf(scheme.primaryContainer, scheme.surfaceVariant))) },
+        contentDescription = "The demo's home screen",
+        modifier = Modifier.padding(dimensionResource(DesR.dimen.padding_l)).width(dimensionResource(TvR.dimen.tv_setup_side_width)),
+    )
+}
+
 /** The field, its hint, and the opt-in that qualifies it, directly under it. */
 @Composable
 private fun TypedAddressBody(
@@ -442,20 +486,24 @@ private fun TypedAddressBody(
     entry: FocusRequester,
 ) {
     var address by remember { mutableStateOf("http://192.168.1.20:5055") }
-    Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s))) {
-        TvTextField(
-            value = address,
-            onValueChange = { address = it },
-            label = "Server address",
-            enabled = !checking,
-            keyboardType = KeyboardType.Uri,
-            autoCorrect = false,
-            fillWidth = true,
-            initiallyFocused = focused,
-            modifier = Modifier.focusRequester(entry),
-        )
-        TvFormNote(text = "The address you open the server at in a browser, with its port.")
+    // Above the field, for someone who doesn't know the address: where to find it, and this TV's own network to compare.
+    Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_xs))) {
+        TvFormNote(text = "It's the address you open the server at in a browser, usually ending in :5055.")
+        TvFormNote(text = "This TV is on 192.168.1.x")
     }
+    TvTextField(
+        value = address,
+        onValueChange = { address = it },
+        label = "Server address",
+        enabled = !checking,
+        // An empty field offers this TV's own network as a start, without typing it in.
+        placeholder = "http://192.168.1.",
+        keyboardType = KeyboardType.Uri,
+        autoCorrect = false,
+        fillWidth = true,
+        initiallyFocused = focused,
+        modifier = Modifier.focusRequester(entry),
+    )
     TvCheckboxRow(label = "Connect without encryption", checked = plain, onCheckedChange = onPlain, enabled = !checking)
 }
 
