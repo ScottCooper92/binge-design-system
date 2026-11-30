@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.tv.material3.MaterialTheme
@@ -191,6 +192,7 @@ private fun AddressStep(
     var selected by remember { mutableStateOf(initialKey) }
     var plain by remember { mutableStateOf(false) }
     val entry = remember { FocusRequester() }
+    val cardEntry = remember { FocusRequester() }
     val checking = case == CardCase.Busy && selected == TYPE
     TvSetupPage(
         eyebrow = "Set up · Step 1 of 2",
@@ -198,6 +200,7 @@ private fun AddressStep(
         body = "Pick how you want to give this TV the address.",
         hosting = TvPageHosting.PreShell,
         entry = entry,
+        cardEntry = cardEntry,
         methods = {
             TvMethodList(
                 methods = addressMethods,
@@ -212,7 +215,7 @@ private fun AddressStep(
     ) {
         when (selected) {
             PHONE -> PhoneBody(payload = "http://192.168.1.53:41234/a/k7m2pqx4", case = case)
-            TYPE -> TypedAddressBody(focused = !methodsFocused, plain = plain, onPlain = { plain = it }, checking = checking)
+            TYPE -> TypedAddressBody(focused = !methodsFocused, plain = plain, onPlain = { plain = it }, checking = checking, cardEntry)
             else -> CardHeading(
                 "Try the demo",
                 "Browse and request on sample data. Nothing is sent anywhere, and you can connect a server later.",
@@ -268,6 +271,7 @@ private fun SignInStep(
 ) {
     var selected by remember { mutableStateOf(initialKey) }
     val entry = remember { FocusRequester() }
+    val cardEntry = remember { FocusRequester() }
     val formCase = if (selected == initialKey) case else CardCase.Resting
     TvSetupPage(
         eyebrow = if (reconnect) "Reconnect needed" else "Sign in · Step 2 of 2",
@@ -277,6 +281,7 @@ private fun SignInStep(
         body = if (reconnect) "The server turned down the saved sign-in." else null,
         hosting = TvPageHosting.PreShell,
         entry = entry,
+        cardEntry = cardEntry,
         footer = {
             TvCompactButton(
                 label = "Change server",
@@ -303,8 +308,8 @@ private fun SignInStep(
             formCase == CardCase.Busy -> Connecting(method.label)
             selected == PHONE_SIGN_IN -> PhoneSignInBody()
             selected == CODE -> CodeBody()
-            selected == LOCAL -> LocalAccountBody(focused = !methodsFocused)
-            selected == API_KEY -> ApiKeyBody(focused = !methodsFocused)
+            selected == LOCAL -> LocalAccountBody(focused = !methodsFocused, cardEntry)
+            selected == API_KEY -> ApiKeyBody(focused = !methodsFocused, cardEntry)
             else -> CardHeading(method.label, "Signs in with your account on that server.")
         }
     }
@@ -409,6 +414,7 @@ private fun TypedAddressBody(
     plain: Boolean,
     onPlain: (Boolean) -> Unit,
     checking: Boolean,
+    entry: FocusRequester,
 ) {
     var address by remember { mutableStateOf("http://192.168.1.20:5055") }
     Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s))) {
@@ -421,6 +427,7 @@ private fun TypedAddressBody(
             autoCorrect = false,
             fillWidth = true,
             initiallyFocused = focused,
+            modifier = Modifier.focusRequester(entry),
         )
         TvFormNote(text = "The address you open the server at in a browser, with its port.")
     }
@@ -468,7 +475,7 @@ private fun Connecting(method: String) {
 }
 
 @Composable
-private fun LocalAccountBody(focused: Boolean) {
+private fun LocalAccountBody(focused: Boolean, entry: FocusRequester) {
     var email by remember { mutableStateOf("viewer@example.com") }
     var password by remember { mutableStateOf("password") }
     CardHeading("Local account", "The email and password you made on this server.")
@@ -480,6 +487,7 @@ private fun LocalAccountBody(focused: Boolean) {
         autoCorrect = false,
         fillWidth = true,
         initiallyFocused = focused,
+        modifier = Modifier.focusRequester(entry),
     )
     TvTextField(
         value = password,
@@ -492,7 +500,7 @@ private fun LocalAccountBody(focused: Boolean) {
 }
 
 @Composable
-private fun ApiKeyBody(focused: Boolean) {
+private fun ApiKeyBody(focused: Boolean, entry: FocusRequester) {
     var key by remember { mutableStateOf("c2VlcnI6c2FtcGxlLWtleQ") }
     TvTextField(
         value = key,
@@ -502,6 +510,7 @@ private fun ApiKeyBody(focused: Boolean) {
         keyboardType = KeyboardType.Password,
         fillWidth = true,
         initiallyFocused = focused,
+        modifier = Modifier.focusRequester(entry),
     )
     Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_xs))) {
         TvFormNote(text = "In the server's web page, open Settings, then General, and copy the API key.")

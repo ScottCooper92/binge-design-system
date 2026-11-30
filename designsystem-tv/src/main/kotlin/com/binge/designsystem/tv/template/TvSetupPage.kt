@@ -37,6 +37,7 @@ import com.binge.designsystem.tv.component.TvButtonShape
 import com.binge.designsystem.tv.component.TvFormNote
 import com.binge.designsystem.tv.component.TvMethodList
 import com.binge.designsystem.tv.focus.TvStableFocusScroll
+import com.binge.designsystem.tv.focus.tvEntryFocusGroup
 import com.binge.designsystem.tv.theme.BingeTvCorners
 import com.binge.designsystem.tv.theme.tvStyle
 import com.binge.designsystem.R as DesR
@@ -84,8 +85,9 @@ enum class TvSetupTone {
  * The body and the actions scroll together if a large font makes them taller than the room above the messages.
  *
  * Focus is the caller's to wire, as on [TvTwoPanePage]: pass [entry] to the method list's `entryFocusRequester` so focus
- * enters on the selected method. Right from a method moves into the card, and left from the card comes back to the
- * selected method, because the method list routes entry to it. See [TvBoard] for [hosting], [arrivalEnabled] and
+ * enters on the selected method. Attach [cardEntry] to the card's first control, so right from any method enters the card
+ * at its top rather than at whichever control sits level with the method. Left from the card comes back to the selected
+ * method, because the method list routes entry to it. See [TvBoard] for [hosting], [arrivalEnabled] and
  * [arrivalKey]; change [arrivalKey] when the page moves to its next step.
  *
  * @need lay out a tv setup or sign-in step: methods on the left, the chosen one in a card
@@ -104,6 +106,7 @@ fun TvSetupPage(
     entry: FocusRequester? = null,
     arrivalEnabled: Boolean = true,
     arrivalKey: Any? = Unit,
+    cardEntry: FocusRequester? = null,
     footer: (@Composable RowScope.() -> Unit)? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
     messages: (@Composable ColumnScope.() -> Unit)? = null,
@@ -133,6 +136,7 @@ fun TvSetupPage(
                 modifier = Modifier.width(dimensionResource(TvR.dimen.tv_setup_side_width)).fillMaxHeight(),
             )
             SetupCard(
+                entry = cardEntry,
                 actions = actions,
                 messages = messages,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -270,6 +274,7 @@ private fun IdentityHeadline(headline: String, identity: TvSetupIdentity) {
  */
 @Composable
 private fun SetupCard(
+    entry: FocusRequester?,
     actions: (@Composable RowScope.() -> Unit)?,
     messages: (@Composable ColumnScope.() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -287,6 +292,7 @@ private fun SetupCard(
                     .height(cardHeight)
                     .clip(BingeTvCorners.Small)
                     .background(MaterialTheme.colorScheme.surface)
+                    .then(entry?.let { Modifier.tvEntryFocusGroup(it) } ?: Modifier)
                     .padding(padding),
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
