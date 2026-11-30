@@ -75,12 +75,7 @@ import com.binge.designsystem.tv.R as TvR
  * @group tv
  * @replaces a hand-built Dialog panel on the end edge
  */
-@Deprecated(
-    message = "A single sheet is a stack of one page: use TvSideSheetStack with one root page and nav.row(key) on its rows.",
-    replaceWith = ReplaceWith(
-        "TvSideSheetStack(root = \"sheet\", onDismissRequest = onDismissRequest, modifier = modifier, toBottomEdge = toBottomEdge, closer = closer) { nav -> /* rows get nav.row(key) */ }",
-    ),
-)
+@Deprecated("A single sheet is a stack of one page: use TvSideSheetStack with one root page and nav.row(key) on its rows.")
 @Composable
 fun TvSideSheet(
     onDismissRequest: () -> Unit,
