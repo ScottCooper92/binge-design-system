@@ -3,6 +3,7 @@
 package com.binge.designsystem.tv.catalog
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
@@ -16,6 +17,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.tv.material3.MaterialTheme
 import com.binge.designsystem.catalog.SelfDescribing
 import com.binge.designsystem.component.HeroItem
+import com.binge.designsystem.preview.WithPreviewImage
 import com.binge.designsystem.tv.R
 import com.binge.designsystem.tv.component.TvExpandingMeta
 import com.binge.designsystem.tv.template.TvExpandingHeroCard
@@ -341,6 +343,110 @@ fun TvExpandingSingleRowSeeAllSample() {
             titleExtras = { Extras },
             onSeeAll = {},
             seeAllCount = SEE_ALL_COUNT,
+        )
+    }
+}
+
+private const val TILE_COUNT = 5
+private const val TILE_BACKDROP_WIDTH_PX = 1280
+private const val TILE_BACKDROP_HEIGHT_PX = 720
+private const val TILE_LOGO_WIDTH_PX = 400
+private const val TILE_LOGO_HEIGHT_PX = 160
+
+private val TileNames = listOf("Science Fiction", "Netflix", "Walt Disney Pictures", "Documentary", "Warner Bros.")
+
+private fun tileItem(
+    index: Int,
+    logo: Boolean,
+    backdrop: Boolean,
+) = TvHubItem(
+    key = "tile_$index",
+    title = TileNames[index % TileNames.size],
+    posterUrl = null,
+    rating = null,
+    backdropUrl = "https://preview.invalid/backdrop_$index.jpg".takeIf { backdrop },
+    tileLogoUrl = "https://preview.invalid/logo_$index.png".takeIf { logo },
+)
+
+@Composable
+private fun TileRow(
+    position: Int,
+    logo: Boolean,
+    backdrop: Boolean,
+    imageWidthPx: Int,
+    imageHeightPx: Int,
+) {
+    val items = List(TILE_COUNT) { tileItem(it, logo, backdrop) }
+    val titles = TvExpandingTitles(count = TILE_COUNT, at = { items.getOrNull(it) }, loops = false, tiles = true)
+    WithPreviewImage(imageWidthPx, imageHeightPx) {
+        TvExpandingRowBody(
+            title = "Browse by genre",
+            titles = titles,
+            position = position,
+            item = items[position],
+            extras = { null },
+            state = TvExpandingRowState(isFocused = true, expanded = true, arrival = { 1f }),
+            strip = rememberLazyListState(initialFirstVisibleItemIndex = position + 1),
+        )
+    }
+}
+
+/**
+ * A poster row that ends in See all, held open in the hub: the card sits one step past the last title, poster-sized, with the row's
+ * peek images fanned behind its label.
+ */
+@Composable
+fun TvExpandingHubSeeAllRowSample() {
+    SampleColumn {
+        TvExpandingRowsHub(
+            rows = listOf(
+                TvHubRow(
+                    key = "popular",
+                    title = "Popular movies",
+                    items = List(SEE_ALL_ROW_TITLES) { hubItem(it) },
+                    onSeeAll = {},
+                    seeAllLabel = "All $SEE_ALL_COUNT",
+                    seeAllPeek = List(
+                        SEE_ALL_PEEK_IMAGES,
+                    ) { { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.onSurfaceVariant)) } },
+                ),
+            ),
+            item = { it },
+            onItemClick = {},
+            onRowItemClick = { _, _ -> },
+        )
+    }
+}
+
+private const val SEE_ALL_PEEK_IMAGES = 3
+private const val SEE_ALL_ROW_TITLES = 1
+
+/** A tile row of logos: each name's logo drawn whole on a plate, landscape rather than cropped to a poster, in the open slot and the strip. */
+@Composable
+fun TvExpandingTileRowLogosSample() {
+    SampleColumn {
+        TileRow(position = 1, logo = true, backdrop = false, imageWidthPx = TILE_LOGO_WIDTH_PX, imageHeightPx = TILE_LOGO_HEIGHT_PX)
+    }
+}
+
+/** A tile row of backdrops: the name sits over the picture, at the bottom of a scrim, in the open slot and the strip. */
+@Composable
+fun TvExpandingTileRowBackdropsSample() {
+    SampleColumn {
+        TileRow(position = 1, logo = false, backdrop = true, imageWidthPx = TILE_BACKDROP_WIDTH_PX, imageHeightPx = TILE_BACKDROP_HEIGHT_PX)
+    }
+}
+
+/** A tile row with no image at all: the name alone on the plate, centred, so the row keeps its height and each tile still reads. */
+@Composable
+fun TvExpandingTileRowMissingImageSample() {
+    SampleColumn {
+        TileRow(
+            position = 1,
+            logo = false,
+            backdrop = false,
+            imageWidthPx = TILE_BACKDROP_WIDTH_PX,
+            imageHeightPx = TILE_BACKDROP_HEIGHT_PX,
         )
     }
 }
