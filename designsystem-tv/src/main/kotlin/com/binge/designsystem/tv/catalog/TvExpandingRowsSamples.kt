@@ -20,8 +20,8 @@ import com.binge.designsystem.component.ExternalScore
 import com.binge.designsystem.component.ExternalScoreKind
 import com.binge.designsystem.component.HeroItem
 import com.binge.designsystem.component.MediaCardStatus
-import com.binge.designsystem.theme.BingeSentiment
 import com.binge.designsystem.preview.WithPreviewImage
+import com.binge.designsystem.theme.BingeSentiment
 import com.binge.designsystem.tv.R
 import com.binge.designsystem.tv.component.TvExpandingMeta
 import com.binge.designsystem.tv.template.TvExpandingHeroCard
