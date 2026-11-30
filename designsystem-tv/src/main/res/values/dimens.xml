@@ -254,6 +254,10 @@
     <!-- TvSideSheetNote's leading glyph, sized to the bodyMedium line it leads. -->
     <dimen name="tv_side_sheet_note_icon_size">18dp</dimen>
     <dimen name="tv_poster_mark_size">24dp</dimen>
+    <!-- TvPosterIconChip: the round state chip in a poster card's corner, its glyph, and its inset from the card's edge. -->
+    <dimen name="tv_poster_chip_size">28dp</dimen>
+    <dimen name="tv_poster_chip_icon">18dp</dimen>
+    <dimen name="tv_poster_chip_inset">6dp</dimen>
     <dimen name="tv_poster_progress_height">4dp</dimen>
     <!-- How far a progress bar sits inside its card on the start, end and bottom. The focus ring (tv_focus_ring_width, 3dp) is drawn over the card's edge and
          follows the card's corner (20dp on a poster, 12dp on an episode card), so the bar clears the ring and its curve at both ends of the bar: 10dp is the ring's
