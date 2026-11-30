@@ -5,8 +5,8 @@ package com.binge.designsystem.tv.catalog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,12 +25,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.binge.designsystem.catalog.CatalogGroup
@@ -221,6 +223,7 @@ private fun AddressStep(
             )
         },
         actions = addressActions(selected, plain, checking),
+        centered = selected == PHONE,
         messages = addressMessages(selected, failed = case == CardCase.Problem),
     ) {
         when (selected) {
@@ -311,6 +314,7 @@ private fun SignInStep(
             )
         },
         actions = signInActions(selected, formCase),
+        centered = selected == PHONE_SIGN_IN || selected == CODE,
         messages = signInMessages(selected, formCase),
     ) {
         val method = signInMethods.first { it.key == selected }
@@ -372,49 +376,60 @@ private fun CardHeading(title: String, body: String) {
     }
 }
 
-/** A code for the phone beside the steps to follow, with a status line that keeps its lines whatever it says. */
+/**
+ * A code for the phone, centred in the card: one line on what to do, the QR code as large as the card allows, the PIN under
+ * it, the status in lines it always keeps, and the address for a phone without a camera.
+ */
 @Composable
 private fun PhoneBody(payload: String, case: CardCase) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_l)),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
-        ) {
-            val qrSize = Modifier.size(dimensionResource(TvR.dimen.tv_setup_sample_qr_size))
-            if (case == CardCase.Preparing) {
-                TvSkeletonBlock(modifier = qrSize)
-            } else {
-                TvQrCode(content = payload, contentDescription = "QR code. Scan it to send the address from your phone.", modifier = qrSize)
-            }
-            TvLinkCode(code = if (case == CardCase.Preparing) "····" else "4821", label = "PIN")
+    val (status, tone) =
+        when (case) {
+            CardCase.Preparing -> "Getting a code ready…" to TvFormNoteTone.Neutral
+            CardCase.Problem -> "Your phone couldn't reach this TV. Check both are on one network." to TvFormNoteTone.Error
+            else -> "Waiting for your phone" to TvFormNoteTone.Neutral
         }
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
-        ) {
-            Steps("Open the app on your phone, or its camera", "Scan the code", "Enter the PIN, then the address and sign-in")
-            val (status, tone) =
-                when (case) {
-                    CardCase.Preparing -> "Getting a code ready…" to TvFormNoteTone.Neutral
-                    CardCase.Problem -> "Your phone couldn't reach this TV. Check both are on one network." to TvFormNoteTone.Error
-                    else -> "Waiting for your phone" to TvFormNoteTone.Neutral
-                }
-            TvFormNote(text = status, tone = tone, reservedLines = STATUS_LINES)
-        }
-    }
+    PhoneCodeStack(
+        instruction = "Scan with your phone's camera or the app, then enter the PIN.",
+        payload = payload.takeUnless { case == CardCase.Preparing },
+        pin = if (case == CardCase.Preparing) null else "4821",
+        status = status,
+        tone = tone,
+        address = payload.takeUnless { case == CardCase.Preparing },
+    )
 }
 
 @Composable
-private fun Steps(vararg steps: String) {
-    steps.forEachIndexed { index, step ->
-        Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s))) {
-            Text(text = "${index + 1}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            Text(text = step, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-        }
+private fun PhoneCodeStack(
+    instruction: String,
+    payload: String?,
+    pin: String?,
+    status: String,
+    tone: TvFormNoteTone,
+    address: String?,
+) {
+    CenteredLine(instruction, MaterialTheme.typography.bodyLarge, MaterialTheme.colorScheme.onSurfaceVariant)
+    val qrSize = Modifier.size(dimensionResource(TvR.dimen.tv_setup_sample_qr_size))
+    if (payload == null) {
+        TvSkeletonBlock(modifier = qrSize)
+    } else {
+        TvQrCode(content = payload, contentDescription = "QR code. Scan it with your phone.", modifier = qrSize)
     }
+    TvLinkCode(code = pin?.let { "PIN $it" } ?: "PIN ····", codeDescription = pin?.let { "PIN $it" })
+    CenteredLine(
+        status,
+        MaterialTheme.typography.bodyMedium,
+        if (tone == TvFormNoteTone.Error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    address?.let { CenteredLine("No camera? Open $it", MaterialTheme.typography.labelMedium, MaterialTheme.colorScheme.onSurfaceVariant) }
+}
+
+@Composable
+private fun CenteredLine(
+    text: String,
+    style: TextStyle,
+    color: Color,
+) {
+    Text(text = text, style = style, color = color, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
 }
 
 /** The field, its hint, and the opt-in that qualifies it, directly under it. */
@@ -446,31 +461,30 @@ private fun TypedAddressBody(
 
 @Composable
 private fun PhoneSignInBody() {
-    CardHeading("Sign in on your phone", "Scan the code, enter the PIN and sign in there. Your phone seals the password first.")
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_l)),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TvQrCode(
-            content = "http://192.168.1.53:41234/s/r8q2",
-            contentDescription = "QR code. Scan it to sign in on your phone.",
-            modifier = Modifier.size(dimensionResource(TvR.dimen.tv_setup_sample_qr_size)),
-        )
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
-        ) {
-            TvLinkCode(code = "4821", label = "PIN")
-            TvFormNote(text = "Waiting for your phone", reservedLines = STATUS_LINES)
-        }
-    }
+    PhoneCodeStack(
+        instruction = "Scan the code, enter the PIN and sign in on your phone.",
+        payload = "http://192.168.1.53:41234/s/r8q2",
+        pin = "4821",
+        status = "Waiting for your phone",
+        tone = TvFormNoteTone.Neutral,
+        address = null,
+    )
 }
 
+/** A code to type in another app, centred in the card: what to do, the code on its panel, and the wait. */
 @Composable
 private fun CodeBody() {
-    CardHeading("Sign in with a code", "In an app you're already signed into, open its sign-in with a code and enter this.")
+    CenteredLine(
+        "In an app you're already signed into, open its sign-in with a code and enter this.",
+        MaterialTheme.typography.bodyLarge,
+        MaterialTheme.colorScheme.onSurfaceVariant,
+    )
     TvCodePanel(code = "R7K2QX")
-    TvFormNote(text = "Waiting for approval. Choosing another way cancels this code.", reservedLines = STATUS_LINES)
+    CenteredLine(
+        "Waiting for approval. Choosing another way cancels this code.",
+        MaterialTheme.typography.bodyMedium,
+        MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** The form's place while a sign-in is in flight: what is happening, and nothing to press. */

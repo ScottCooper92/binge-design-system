@@ -84,6 +84,10 @@ enum class TvSetupTone {
  *
  * The body and the actions scroll together if a large font makes them taller than the room above the messages.
  *
+ * [centered] is for a method whose card shows a code rather than a form (a QR code with its PIN, a code to type in
+ * another app): the body is centred across and down the card, so the code sits in its middle. With no [messages] it has
+ * the whole card, so a QR code can be as large as the card allows. A form stays top-aligned, as the default.
+ *
  * Focus is the caller's to wire, as on [TvTwoPanePage]: pass [entry] to the method list's `entryFocusRequester` so focus
  * enters on the selected method. Attach [cardEntry] to the card's first control, so right from any method enters the card
  * at its top rather than at whichever control sits level with the method. Left from the card comes back to the selected
@@ -110,6 +114,7 @@ fun TvSetupPage(
     footer: (@Composable RowScope.() -> Unit)? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
     messages: (@Composable ColumnScope.() -> Unit)? = null,
+    centered: Boolean = false,
     methods: @Composable ColumnScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -139,6 +144,7 @@ fun TvSetupPage(
                 entry = cardEntry,
                 actions = actions,
                 messages = messages,
+                centered = centered,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
                 content = content,
             )
@@ -277,6 +283,7 @@ private fun SetupCard(
     entry: FocusRequester?,
     actions: (@Composable RowScope.() -> Unit)?,
     messages: (@Composable ColumnScope.() -> Unit)?,
+    centered: Boolean,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -296,31 +303,42 @@ private fun SetupCard(
                     .padding(padding),
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
+            // The message area's room is held back, so the body and actions scroll before they crowd it. A centred body with no
+            // messages takes the whole card.
+            val inner = cardHeight - padding * 2
+            val bodyRoom = if (centered && messages == null) inner else inner - messageArea - gap
             TvStableFocusScroll {
                 Column(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            // The message area's room is held back, so the body and actions scroll before they crowd it.
-                            .heightIn(max = cardHeight - padding * 2 - messageArea - gap)
+                            .heightIn(max = bodyRoom)
                             .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(gap),
                 ) {
-                    content()
-                    actions?.let {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_sm)),
-                            verticalAlignment = Alignment.CenterVertically,
-                            content = it,
-                        )
+                    Column(
+                        // A centred body is at least the room it has, so the arrangement can centre it inside a scroll.
+                        modifier = Modifier.fillMaxWidth().then(if (centered) Modifier.heightIn(min = bodyRoom) else Modifier),
+                        verticalArrangement = Arrangement.spacedBy(gap, if (centered) Alignment.CenterVertically else Alignment.Top),
+                        horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
+                    ) {
+                        content()
+                        actions?.let {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_sm)),
+                                verticalAlignment = Alignment.CenterVertically,
+                                content = it,
+                            )
+                        }
                     }
                 }
             }
-            Column(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s), Alignment.Bottom),
-            ) {
-                messages?.invoke(this)
+            if (!centered || messages != null) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s), Alignment.Bottom),
+                ) {
+                    messages?.invoke(this)
+                }
             }
         }
     }

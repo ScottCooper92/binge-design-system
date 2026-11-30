@@ -94,8 +94,9 @@
     <!-- The server's plate beside the headline on a setup page that names a server, and the glyph in it -->
     <dimen name="tv_setup_identity_plate">44dp</dimen>
     <dimen name="tv_setup_identity_icon">24dp</dimen>
-    <!-- The QR code in the setup page samples' card, beside the steps to follow -->
-    <dimen name="tv_setup_sample_qr_size">160dp</dimen>
+    <!-- The QR code in the setup page samples' card: as large as the card allows with a line above it and the PIN, status and
+         address under it -->
+    <dimen name="tv_setup_sample_qr_size">232dp</dimen>
     <!-- The spinner in the setup page samples' card while a sign-in is in flight -->
     <dimen name="tv_setup_sample_spinner">40dp</dimen>
     <dimen name="tv_step_band_spacing">30dp</dimen>
