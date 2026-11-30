@@ -21,6 +21,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.dimensionResource
 import com.binge.designsystem.ErrorKind
+import com.binge.designsystem.tv.component.TvFailure
 import com.binge.designsystem.tv.component.TvPosterShape
 import com.binge.designsystem.tv.component.TvSearchField
 import com.binge.designsystem.tv.focus.tryRequestFocus
@@ -73,7 +74,10 @@ sealed interface TvSearchState {
         val onRetry: (() -> Unit)?,
         val title: String? = null,
         val message: String? = null,
-    ) : TvSearchState
+    ) : TvSearchState {
+        /** The same failure as the shared [TvFailure]. */
+        val failure: TvFailure get() = TvFailure(kind, title, message)
+    }
 }
 
 /**
