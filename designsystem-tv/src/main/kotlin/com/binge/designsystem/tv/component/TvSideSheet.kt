@@ -68,10 +68,14 @@ import com.binge.designsystem.tv.R as TvR
  * the sheet, with `rememberTvOverlayCloser`; pass the closer as [closer] so the sheet lets focus go as it closes and traps again once it is gone.
  * [toBottomEdge] is the panel's: see [TvSideSheetPanel].
  *
+ * Deprecated: a single sheet is a stack of one page, so this now forwards to [TvSideSheetStack] with one root page, and the
+ * same rows take `nav.row(key)` in place of the entry requester. It will be removed once the apps have moved.
+ *
  * @need open a side sheet of actions or choices on tv
  * @group tv
  * @replaces a hand-built Dialog panel on the end edge
  */
+@Deprecated("A single sheet is a stack of one page: use TvSideSheetStack with one root page and nav.row(key) on its rows.")
 @Composable
 fun TvSideSheet(
     onDismissRequest: () -> Unit,
@@ -79,7 +83,20 @@ fun TvSideSheet(
     toBottomEdge: Boolean = false,
     closer: TvOverlayCloser? = null,
     content: @Composable ColumnScope.(entryFocus: FocusRequester) -> Unit,
-) = TvSideSheetHost(onDismissRequest, modifier, toBottomEdge, closer, anchor = null, content)
+) = TvSideSheetStack(
+    root = SINGLE_SHEET_PAGE,
+    onDismissRequest = onDismissRequest,
+    modifier = modifier,
+    toBottomEdge = toBottomEdge,
+    closer = closer,
+) {
+    // The page keeps the entry requester the sheet always handed its content, for rows and steps that pin it themselves.
+    val entryFocus = remember { FocusRequester() }
+    content(entryFocus)
+}
+
+/** The one page a [TvSideSheet] forwards to [TvSideSheetStack] as. */
+private const val SINGLE_SHEET_PAGE = "sheet"
 
 /** [TvSideSheet] with the panel's [anchor], which a stack holds focus on while one page replaces another. */
 @Composable
