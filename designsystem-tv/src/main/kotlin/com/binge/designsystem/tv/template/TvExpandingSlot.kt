@@ -37,6 +37,7 @@ import com.binge.designsystem.theme.LocalReduceMotion
 import com.binge.designsystem.tv.component.TvExpandingMeta
 import com.binge.designsystem.tv.component.TvSkeletonMetaLine
 import com.binge.designsystem.tv.component.TvSkeletonParagraph
+import com.binge.designsystem.tv.component.TvStatusMark
 import com.binge.designsystem.tv.layout.tvLayoutAnchor
 import com.binge.designsystem.tv.nav.tvContentGutterStart
 import com.binge.designsystem.R as DesR
@@ -73,6 +74,7 @@ internal fun TvExpandingPoster(
             modifier = Modifier.fillMaxSize(),
         )
         item.progress?.let { TvExpandingProgress(it, Modifier.align(Alignment.BottomCenter)) }
+        item.status?.let { TvStatusMark(it, Modifier.align(Alignment.TopEnd)) }
     }
 }
 
@@ -122,6 +124,7 @@ internal fun TvExpandingSlot(
             label = "tvExpandingSlot",
         ) { shown -> if (shown != null) TvExpandingSlotFace(shown, extras(shown.key), width, height) }
         item?.progress?.let { TvExpandingProgress(it, Modifier.align(Alignment.BottomCenter)) }
+        item?.status?.let { TvStatusMark(it, Modifier.align(Alignment.TopEnd)) }
         if (isFocused) Box(Modifier.fillMaxSize().border(ring, MaterialTheme.colorScheme.onSurface, MaterialTheme.shapes.medium))
     }
 }

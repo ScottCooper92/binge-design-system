@@ -278,6 +278,9 @@
     <!-- TvSideSheetNote's leading glyph, sized to the bodyMedium line it leads. -->
     <dimen name="tv_side_sheet_note_icon_size">18dp</dimen>
     <dimen name="tv_poster_mark_size">24dp</dimen>
+    <dimen name="tv_status_dot_size">12dp</dimen>
+    <dimen name="tv_status_dot_halo_size">20dp</dimen>
+    <dimen name="tv_hero_score_icon_size">24dp</dimen>
     <!-- TvPosterIconChip: the round state chip in a poster card's corner, its glyph, and its inset from the card's edge. -->
     <dimen name="tv_poster_chip_size">28dp</dimen>
     <dimen name="tv_poster_chip_icon">18dp</dimen>

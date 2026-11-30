@@ -187,13 +187,18 @@ private fun TvExpandingHeroSlide(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
         ) {
             TvExpandingHeroTitle(hero, extras)
+            hero.tagline?.takeIf { it.isNotBlank() }?.let { TvExpandingHeroTagline(it) }
             TvExpandingHeroMeta(hero, extras)
+            val hasFacts = hero.status != null || hero.externalScores.isNotEmpty()
+            if (hasFacts) TvExpandingHeroFacts(hero.status, hero.externalScores)
+            // Each extra line takes one from the synopsis, so a hero with all of them is no taller than one with none.
+            val synopsisLines = (SYNOPSIS_LINES - listOf(hero.tagline.isNullOrBlank().not(), hasFacts).count { it }).coerceAtLeast(1)
             Text(
                 text = extras?.overview.orEmpty(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = BingeTheme.colors.onScrim,
-                minLines = SYNOPSIS_LINES,
-                maxLines = SYNOPSIS_LINES,
+                minLines = synopsisLines,
+                maxLines = synopsisLines,
                 overflow = TextOverflow.Ellipsis,
             )
         }

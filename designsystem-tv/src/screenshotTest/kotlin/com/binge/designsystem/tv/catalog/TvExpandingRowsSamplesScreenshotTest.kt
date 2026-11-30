@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import com.android.tools.screenshot.PreviewTest
 import com.binge.designsystem.tv.preview.TvPreviews
 import com.binge.designsystem.tv.preview.TvScreenshotTheme
+import com.binge.designsystem.tv.preview.TvWorstCaseFontPreviews
 
 /**
  * The expanding hub's rows and hero, a frame per state. A frame dispatches no keys, so focus is the parameter the stateless pieces
@@ -137,6 +138,50 @@ class TvExpandingRowsSamplesScreenshotTest {
     @TvPreviews
     @Composable
     fun singleRowSeeAll() = Frame { TvExpandingSingleRowSeeAllSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun rowStatusResting() = Frame { TvExpandingRowStatusRestingSample() }
+
+    /** The same frame at font scales 1.3 and 2.0. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun rowStatusRestingLargeText() = Frame { TvExpandingRowStatusRestingSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun rowStatusFocused() = Frame { TvExpandingRowStatusFocusedSample() }
+
+    /** The same frame at font scales 1.3 and 2.0. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun rowStatusFocusedLargeText() = Frame { TvExpandingRowStatusFocusedSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun heroStatusScores() = Frame { TvExpandingHeroStatusScoresSample() }
+
+    /** The same frame at font scales 1.3 and 2.0. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun heroStatusScoresLargeText() = Frame { TvExpandingHeroStatusScoresSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun heroStatusOnly() = Frame { TvExpandingHeroStatusOnlySample() }
+
+    /** The same frame at font scales 1.3 and 2.0. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun heroStatusOnlyLargeText() = Frame { TvExpandingHeroStatusOnlySample() }
 
     @Composable
     private fun Frame(content: @Composable () -> Unit) {
