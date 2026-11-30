@@ -35,6 +35,7 @@ import com.binge.designsystem.tv.focus.tvClickable
 import com.binge.designsystem.tv.focus.tvSelectionFocusGroup
 import com.binge.designsystem.tv.focus.tvSelectionTarget
 import com.binge.designsystem.tv.theme.BingeTvCorners
+import com.binge.designsystem.tv.theme.tvStyle
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
@@ -121,7 +122,7 @@ private fun TvMethod(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = dimensionResource(if (method.hint == null) TvR.dimen.tv_list_item_height else TvR.dimen.tv_list_item_two_line_height))
+                .heightIn(min = dimensionResource(method.minHeight))
                 .clip(BingeTvCorners.Small)
                 .background(emphasis.containerColor(resting = Color.Transparent))
                 .tvClickable(
@@ -140,7 +141,7 @@ private fun TvMethod(
         TvRowIcon(
             icon = method.icon,
             isFocused = emphasis == TvRowEmphasis.Focused,
-            tint = if (emphasis == TvRowEmphasis.Current) labelColor else MaterialTheme.tvStyleRowIcon(),
+            tint = if (emphasis == TvRowEmphasis.Current) labelColor else MaterialTheme.tvStyle.rowIcon,
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -162,3 +163,7 @@ private fun TvMethod(
         }
     }
 }
+
+/** The row's floor: one line, or two with a hint under the label. */
+private val TvMethodUi.minHeight: Int
+    get() = if (hint == null) TvR.dimen.tv_list_item_height else TvR.dimen.tv_list_item_two_line_height

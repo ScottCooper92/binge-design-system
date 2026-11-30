@@ -74,6 +74,8 @@
     <dimen name="tv_two_pane_board_gap">24dp</dimen>
     <dimen name="tv_two_pane_action_gap">20dp</dimen>
     <dimen name="tv_two_pane_fixed_pane_width">360dp</dimen>
+    <!-- A method list's rows: close enough to read as one list, apart enough that the focus fill of one never touches the next -->
+    <dimen name="tv_method_gap">4dp</dimen>
     <dimen name="tv_step_band_spacing">30dp</dimen>
     <dimen name="tv_step_progress_gap">14dp</dimen>
     <dimen name="tv_step_dot_gap">7dp</dimen>
