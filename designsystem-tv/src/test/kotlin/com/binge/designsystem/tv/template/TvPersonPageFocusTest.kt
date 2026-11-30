@@ -169,6 +169,19 @@ class TvPersonPageFocusTest {
         composeTestRule.onNodeWithTag(OPENER).assertIsFocused()
     }
 
+    @Test
+    fun `Back while the page loads closes it and returns focus to the card that opened it`() {
+        harness.setPage { closer ->
+            TvPersonPage(state = TvPersonPageState.Loading, closer = closer, onCreditClick = { _, _, _ -> })
+        }
+
+        harness.pressBack()
+
+        assertFalse(harness.open)
+        composeTestRule.onNodeWithTag(OPENER).assertIsFocused()
+        assertEquals(0, harness.systemBacks)
+    }
+
     private fun setPage(biography: String? = BIOGRAPHY, credits: List<TvHubRow<TvHubItem>> = listOf(MOVIES, SERIES)) {
         harness.setPage { closer ->
             TvPersonPage(

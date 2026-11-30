@@ -148,6 +148,19 @@ class TvCollectionPageFocusTest {
         composeTestRule.onNodeWithTag(OPENER).assertIsFocused()
     }
 
+    @Test
+    fun `Back while the page loads closes it and returns focus to the card that opened it`() {
+        harness.setPage { closer ->
+            TvCollectionPage(state = TvCollectionPageState.Loading, closer = closer, onPartClick = { _, _ -> })
+        }
+
+        harness.pressBack()
+
+        assertFalse(harness.open)
+        composeTestRule.onNodeWithTag(OPENER).assertIsFocused()
+        assertEquals(0, harness.systemBacks)
+    }
+
     private fun setPage(overview: String? = OVERVIEW, parts: Int = 3) {
         harness.setPage { closer ->
             TvCollectionPage(

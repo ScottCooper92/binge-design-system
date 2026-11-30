@@ -90,7 +90,7 @@ fun TvCollectionPage(
     initiallyReading: Boolean = false,
 ) {
     when (state) {
-        TvCollectionPageState.Loading -> TvDetailRowsSkeleton(modifier, description = loadingDescription)
+        TvCollectionPageState.Loading -> TvLoadingPage(loadingDescription, closer, modifier)
         is TvCollectionPageState.Failed -> TvFailedPage(state.failure, state.onRetry, closer, modifier, hosting)
         is TvCollectionPageState.Ready -> {
             val collection = state.collection

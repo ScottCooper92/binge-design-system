@@ -87,7 +87,7 @@ fun TvPersonPage(
     initiallyReading: Boolean = false,
 ) {
     when (state) {
-        TvPersonPageState.Loading -> TvDetailRowsSkeleton(modifier, description = loadingDescription)
+        TvPersonPageState.Loading -> TvLoadingPage(loadingDescription, closer, modifier)
         is TvPersonPageState.Failed -> TvFailedPage(state.failure, state.onRetry, closer, modifier, hosting)
         is TvPersonPageState.Ready -> {
             val profile = state.profile

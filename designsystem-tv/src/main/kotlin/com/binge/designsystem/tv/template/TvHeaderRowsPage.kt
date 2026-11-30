@@ -96,8 +96,8 @@ internal fun TvHeaderRowsPage(
     val firstFocusableKey = shown.firstOrNull { it.items.isNotEmpty() || it.failure != null }?.key
     val hasEntry = summary != null || firstFocusableKey != null
     closer.ReportDisposal()
-    BackHandler(enabled = reading) { reading = false }
-    BackHandler(enabled = !reading) { closer.close() }
+    BackHandler(enabled = reading && summary != null) { reading = false }
+    BackHandler(enabled = !(reading && summary != null)) { closer.close() }
     // The reader is composed over the page, so the page's summary lost focus when it took it; hand it back when the reader goes.
     var wasReading by remember { mutableStateOf(reading) }
     LaunchedEffect(reading) {
@@ -281,4 +281,19 @@ internal fun TvFailedPage(
         title = failure.title,
         message = failure.message,
     )
+}
+
+/**
+ * [TvDetailRowsSkeleton] as the whole page while it loads. Nothing in it takes focus, but Back still closes the page through the
+ * [closer], so a user who leaves before the data arrives lands back on the card that opened it.
+ */
+@Composable
+internal fun TvLoadingPage(
+    description: String?,
+    closer: TvOverlayCloser,
+    modifier: Modifier = Modifier,
+) {
+    closer.ReportDisposal()
+    BackHandler { closer.close() }
+    TvDetailRowsSkeleton(modifier, description = description)
 }
