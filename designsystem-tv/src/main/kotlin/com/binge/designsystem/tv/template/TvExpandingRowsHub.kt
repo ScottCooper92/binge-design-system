@@ -75,6 +75,7 @@ internal fun TvExpandingRowsHubContent(
     val hero = heroItems.takeIf { it.isNotEmpty() }
     val hasHeroSlot = hero != null || loading
     val extras = rememberTvTitleExtrasCache(titleExtras)
+    val seeAllDefault = stringResource(DesR.string.gallery_see_all)
     // A loading row keeps its slot, so a row arriving late cannot push in above the one focus already took.
     val candidateRows = hubVisibleRows(rows, loading)
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex(initialFocusedKey, candidateRows, hasHeroSlot))
@@ -155,6 +156,7 @@ internal fun TvExpandingRowsHubContent(
                                 onRowItemClick(row.key, item)
                             },
                             headingAnchor = TvExpandingAnchors.heading(rowIndex),
+                            seeAll = row.onSeeAll?.let { TvExpandingSeeAll(row.seeAllLabel ?: seeAllDefault, it, row.seeAllPeek) },
                             initiallyFocused = row.key == initialFocusedKey,
                             onEntryPlaced = focus::entryPlaced,
                         )
@@ -267,8 +269,10 @@ private fun HeroSlot(
  * @param overlayOpen true while a sheet the caller opened over the hub is up; when it goes, focus returns to the hub's entry.
  * @param initialFocusedKey seeds focus onto one row for a screenshot, which dispatches no focus events; null in production.
  *
- * A row's [TvHubRow.onSeeAll], [TvHubRow.seeAllLabel] and [TvHubRow.seeAllPeek] are not read here: this hub draws no See-all card.
- * For one, use [TvExpandingSingleRow].
+ * A row with [TvHubRow.onSeeAll] ends in a See-all card, one step right of its last title, saying [TvHubRow.seeAllLabel] ("See all"
+ * when the row has none) over the row's [TvHubRow.seeAllPeek]. It is a position of the row like a title: focus memory, scroll and
+ * the visit depth are the row's, so OK opens the caller's page and coming back lands on the card. A row that sets none of these
+ * draws as before. A row with [TvHubRow.tiles] draws its titles as tiles, at the row's own height.
  *
  * [onRowVisible] and [onItemTapped] report the hero as `binge:tv-expanding-hero`; an app's own row keys must not use it.
  *
@@ -341,6 +345,7 @@ private fun <T : Any, R : Any> TvHubRow<T>.mapItems(transform: (T) -> R): TvHubR
         loops = loops,
         seeAllPeek = seeAllPeek,
         seeAllLabel = seeAllLabel,
+        tiles = tiles,
     )
 
 /** The caller's item a [TvHubItem] was drawn from; the wrappers above are the only places one is made, so the cast always holds. */

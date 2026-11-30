@@ -26,6 +26,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.MaterialTheme
@@ -78,6 +79,78 @@ internal fun TvExpandingPoster(
     }
 }
 
+/** A cell of a row's strip: a poster, or a tile when the row's titles are tiles. */
+@Composable
+internal fun TvExpandingCell(
+    item: TvHubItem,
+    tile: Boolean,
+    width: Dp,
+    height: Dp,
+    modifier: Modifier = Modifier,
+) {
+    if (tile) {
+        TvExpandingTile(
+            item,
+            width,
+            height,
+            MaterialTheme.typography.titleMedium,
+            modifier,
+        )
+    } else {
+        TvExpandingPoster(item, width, height, modifier)
+    }
+}
+
+/**
+ * A tile of a tile row: the name over the backdrop, or the logo whole on a plate when the item has one. With neither image the plate
+ * carries the name alone, so a missing image leaves a tile that still reads and keeps the row's height.
+ */
+@Composable
+internal fun TvExpandingTile(
+    item: TvHubItem,
+    width: Dp,
+    height: Dp,
+    nameStyle: TextStyle,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .size(width, height)
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        val logo = item.tileLogoUrl
+        if (logo != null) {
+            AsyncImage(
+                model = logo,
+                contentDescription = item.title,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize().padding(dimensionResource(TvR.dimen.tv_expanding_tile_logo_inset)),
+            )
+        } else {
+            val backdrop = item.backdropUrl
+            if (backdrop != null) {
+                AsyncImage(model = backdrop, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(Brush.verticalGradient(SCRIM_START to Color.Transparent, 1f to Color.Black.copy(alpha = SCRIM_ALPHA))),
+                )
+            }
+            Text(
+                text = item.title,
+                style = nameStyle,
+                color = if (backdrop != null) BingeTheme.colors.onScrim else MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .align(if (backdrop != null) Alignment.BottomStart else Alignment.Center)
+                    .padding(dimensionResource(TvR.dimen.tv_expanding_tile_logo_inset)),
+            )
+        }
+    }
+}
+
 /**
  * How far into the title the user is, a pill along the bottom of a "Continue watching" poster or slot, inset clear of the
  * rounded corners. [progress] is clamped to 0..1, and reads as a progress bar to a screen reader, as the phone card's does.
@@ -110,6 +183,7 @@ internal fun TvExpandingSlot(
     width: Dp,
     height: Dp,
     modifier: Modifier = Modifier,
+    tile: Boolean = false,
 ) {
     val ring = dimensionResource(TvR.dimen.tv_focus_ring_width)
     Box(
@@ -122,7 +196,15 @@ internal fun TvExpandingSlot(
             targetState = item,
             animationSpec = if (LocalReduceMotion.current) snap() else tween(SLOT_CROSSFADE_MILLIS),
             label = "tvExpandingSlot",
-        ) { shown -> if (shown != null) TvExpandingSlotFace(shown, extras(shown.key), width, height) }
+        ) { shown ->
+            if (shown == null) {
+                Unit
+            } else if (tile) {
+                TvExpandingTile(shown, width, height, MaterialTheme.typography.headlineSmall)
+            } else {
+                TvExpandingSlotFace(shown, extras(shown.key), width, height)
+            }
+        }
         item?.progress?.let { TvExpandingProgress(it, Modifier.align(Alignment.BottomCenter)) }
         item?.status?.let { TvStatusMark(it, Modifier.align(Alignment.TopEnd)) }
         if (isFocused) Box(Modifier.fillMaxSize().border(ring, MaterialTheme.colorScheme.onSurface, MaterialTheme.shapes.medium))
