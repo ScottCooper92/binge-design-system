@@ -85,7 +85,8 @@ enum class TvTwoPaneStyle {
  * explicit commit stays reachable however long the pane gets: create, submit, or a step's Continue. Settings
  * take no pinned Save: they save as made, and a [TvSaveStatus] in the copy says how it went. [actionFirst]
  * mirrors the panes for a page whose choices lead (a grid of services, then why). [style] picks the form or
- * the board shape. Focus entry lands on [entry]; see [TvBoard] for [hosting].
+ * the board shape. Focus entry lands on [entry]; see [TvBoard] for [hosting] and for [arrivalKey], which re-places focus on
+ * [entry] when the page swaps what it shows, such as a form's next step.
  *
  * @need lay out a tv page as copy beside an action pane
  * @group tv
@@ -100,6 +101,7 @@ fun TvTwoPanePage(
     hosting: TvPageHosting = currentTvPageHosting(),
     entry: FocusRequester? = null,
     arrivalEnabled: Boolean = true,
+    arrivalKey: Any? = Unit,
     divider: Boolean = true,
     actionFirst: Boolean = false,
     actionScrolls: Boolean = true,
@@ -114,6 +116,7 @@ fun TvTwoPanePage(
         hosting = hosting,
         entry = entry,
         arrivalEnabled = arrivalEnabled,
+        arrivalKey = arrivalKey,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().weight(1f),

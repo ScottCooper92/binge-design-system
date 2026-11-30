@@ -186,6 +186,73 @@ class TvTemplateFocusTest {
     }
 
     @Test
+    fun `an overlay two-pane page moves focus to the new entry when its arrival key changes`() {
+        var step by mutableIntStateOf(0)
+        composeTestRule.setContent {
+            Hosted {
+                // One requester for both steps, so only the arrival key can tell the page that its content changed.
+                val entry = remember { FocusRequester() }
+                TvTwoPanePage(
+                    hosting = TvPageHosting.Overlay,
+                    entry = entry,
+                    arrivalKey = step,
+                    pinnedAction = { Box(Modifier.testTag(PINNED).size(40.dp).focusable()) },
+                    copy = { },
+                    action = {
+                        if (step == 0) {
+                            Target(ENTRY, entry)
+                        } else {
+                            Target(SECOND_ENTRY, entry)
+                        }
+                    },
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag(PINNED).requestFocus()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag(PINNED).assertIsFocused()
+
+        composeTestRule.runOnUiThread { step = 1 }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag(SECOND_ENTRY).assertIsFocused()
+    }
+
+    @Test
+    fun `an overlay two-pane page with the default arrival key leaves focus on an action that stays put`() {
+        var step by mutableIntStateOf(0)
+        composeTestRule.setContent {
+            Hosted {
+                // One requester for both steps, so only the arrival key can tell the page that its content changed.
+                val entry = remember { FocusRequester() }
+                TvTwoPanePage(
+                    hosting = TvPageHosting.Overlay,
+                    entry = entry,
+                    pinnedAction = { Box(Modifier.testTag(PINNED).size(40.dp).focusable()) },
+                    copy = { },
+                    action = {
+                        if (step == 0) {
+                            Target(ENTRY, entry)
+                        } else {
+                            Target(SECOND_ENTRY, entry)
+                        }
+                    },
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag(PINNED).requestFocus()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag(PINNED).assertIsFocused()
+
+        composeTestRule.runOnUiThread { step = 1 }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag(PINNED).assertIsFocused()
+    }
+
+    @Test
     fun `an overlay step flow moves focus off a footer action that stays put when the step changes`() {
         var step by mutableIntStateOf(0)
         composeTestRule.setContent {
