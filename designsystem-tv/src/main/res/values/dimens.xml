@@ -138,6 +138,7 @@
     <dimen name="tv_expanding_row_details_width">460dp</dimen>
     <dimen name="tv_expanding_hero_logo_height">96dp</dimen>
     <dimen name="tv_expanding_progress_inset">10dp</dimen>
+    <dimen name="tv_expanding_tile_logo_inset">16dp</dimen>
     <dimen name="tv_expanding_sample_slot_width">391dp</dimen>
     <dimen name="tv_sample_meta_wide">420dp</dimen>
     <dimen name="tv_sample_meta_medium">300dp</dimen>

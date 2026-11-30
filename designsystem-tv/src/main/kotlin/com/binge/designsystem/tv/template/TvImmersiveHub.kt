@@ -83,6 +83,12 @@ data class TvHubRow<T>(
      * one falls back to. A row has a tile only when [onSeeAll] is set and it has a label from one of the two.
      */
     val seeAllLabel: String? = null,
+    /**
+     * Whether this row's items are tiles (a genre, studio or network) rather than posters. The expanding hub draws each as a landscape
+     * tile, a name over its backdrop or a logo on a plate, at the row's own height, and leaves the rest of the row as it is: the same
+     * slot, entry, scroll and visit depth. The poster-card hubs do not read it.
+     */
+    val tiles: Boolean = false,
 )
 
 /** What a failed [TvHubRow] says, and the retry it offers. The caller owns the copy, as it does the row's title. */
