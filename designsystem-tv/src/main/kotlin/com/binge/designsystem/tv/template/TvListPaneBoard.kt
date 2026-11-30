@@ -1,10 +1,13 @@
 package com.binge.designsystem.tv.template
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -15,7 +18,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -29,26 +35,27 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
-import androidx.tv.material3.ListItem
-import androidx.tv.material3.ListItemDefaults
-import androidx.tv.material3.ListItemScale
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.binge.designsystem.DISABLED_ALPHA
 import com.binge.designsystem.SaveStatus
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.tv.component.TvRowEmphasis
+import com.binge.designsystem.tv.component.TvRowLayout
 import com.binge.designsystem.tv.component.TvRowStatus
+import com.binge.designsystem.tv.component.containerColor
+import com.binge.designsystem.tv.component.contentColor
 import com.binge.designsystem.tv.component.hasTvRowStatus
 import com.binge.designsystem.tv.component.tvRowEmphasis
-import com.binge.designsystem.tv.component.tvRowListItemColors
 import com.binge.designsystem.tv.focus.TvStableFocusScroll
 import com.binge.designsystem.tv.focus.tryRequestFocus
+import com.binge.designsystem.tv.focus.tvClickable
 import com.binge.designsystem.tv.focus.tvEndFocusDirection
+import com.binge.designsystem.tv.focus.tvFocusContentColor
 import com.binge.designsystem.tv.layout.TvLayoutAnchors
 import com.binge.designsystem.tv.layout.tvLayoutAnchor
+import com.binge.designsystem.tv.theme.tvStyle
 import com.binge.designsystem.uppercaseLocalised
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
@@ -328,10 +335,10 @@ private fun TvPaneGroupTitle(title: String, note: String?) {
 }
 
 /**
- * A tv-material `ListItem`: the row's icon, its name, its current detail under the name when it has one, and its status
- * at the end. The icon is plain, in the content colour, so it inverts with the focus fill. Focus is colour, never scale.
+ * One row of the list: the row's icon, its name, its current detail under the name when it has one, and its status at the
+ * end, drawn with the one TV row layout. The icon is plain, in the content colour, so it inverts with the focus fill. Focus is
+ * colour, never scale.
  */
-@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun TvPaneListRow(
     row: TvPaneRow,
@@ -341,83 +348,105 @@ private fun TvPaneListRow(
     modifier: Modifier = Modifier,
 ) {
     val loadingDescription = stringResource(DesR.string.cd_list_item_loading)
-    ListItem(
-        // The described row is marked by its emphasis, not by `selected`, which would give it a container of its own.
-        selected = false,
-        onClick = row.onClick ?: onFocused,
-        headlineContent = {
-            Text(
-                text = row.label,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.tvListPaneFirstRowLabelAnchor(isFirst),
-            )
-        },
-        supportingContent =
-            row.detail?.let {
-                { Text(text = it, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    val content = emphasis.contentColor(resting = MaterialTheme.colorScheme.onSurface)
+    val iconSize = dimensionResource(TvR.dimen.tv_list_pane_row_icon)
+    val iconSlot = dimensionResource(TvR.dimen.tv_list_pane_row_icon_slot)
+    // The row keeps the heights the board's skeleton reserves, in the same order: a detail line, then an icon, then neither.
+    val minHeight =
+        dimensionResource(
+            when {
+                row.detail != null -> TvR.dimen.tv_list_item_two_line_height
+                row.iconPainter != null || row.icon != null -> TvR.dimen.tv_list_item_icon_height
+                else -> TvR.dimen.tv_list_item_height
             },
-        leadingContent =
+        )
+    TvRowLayout(
+        label = row.label,
+        content = content,
+        // A marked row's second line takes its fill's content colour; a resting one is muted, as on every row.
+        supporting = if (emphasis == TvRowEmphasis.Resting) MaterialTheme.colorScheme.onSurfaceVariant else content,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .heightIn(min = minHeight)
+                .clip(BingeShapes.TvListItem)
+                // The described row is marked by its emphasis, not by `selected`, which would give it a container of its own.
+                .background(emphasis.containerColor(resting = Color.Transparent))
+                .tvClickable(onFocusChanged = { if (it) onFocused() }, onClick = row.onClick ?: onFocused)
+                .semantics { if (row.loading) stateDescription = loadingDescription },
+        icon = null,
+        iconTint = content,
+        isFocused = false,
+        selected = false,
+        supportingText = row.detail,
+        leading =
             row.iconPainter?.let { painter ->
                 {
-                    Icon(
-                        painter = painter(),
-                        contentDescription = null,
-                        modifier = Modifier.size(dimensionResource(TvR.dimen.tv_list_pane_row_icon)).tvListPaneFirstRowIconAnchor(isFirst),
-                    )
+                    // The icon sits centred in the slot the skeleton reserves for it.
+                    Box(Modifier.size(iconSlot), contentAlignment = Alignment.Center) {
+                        Icon(
+                            painter = painter(),
+                            contentDescription = null,
+                            tint = content,
+                            modifier = Modifier.size(iconSize).tvListPaneFirstRowIconAnchor(isFirst),
+                        )
+                    }
                 }
             } ?: row.icon?.let { icon ->
                 {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(dimensionResource(TvR.dimen.tv_list_pane_row_icon)).tvListPaneFirstRowIconAnchor(isFirst),
-                    )
+                    // The icon sits centred in the slot the skeleton reserves for it.
+                    Box(Modifier.size(iconSlot), contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = content,
+                            modifier = Modifier.size(iconSize).tvListPaneFirstRowIconAnchor(isFirst),
+                        )
+                    }
                 }
             },
-        trailingContent =
+        reserveSupportingLine = false,
+        horizontalPadding = dimensionResource(TvR.dimen.tv_list_pane_row_padding_horizontal),
+        labelModifier = Modifier.tvListPaneFirstRowLabelAnchor(isFirst),
+        spacing = dimensionResource(TvR.dimen.tv_list_pane_row_icon_gap),
+        trailing =
             if (hasTvRowStatus(row.badgeCount, row.badgeAlert, row.loading)) {
                 { TvRowStatus(badgeCount = row.badgeCount, badgeAlert = row.badgeAlert, loading = row.loading) }
             } else {
                 null
             },
-        shape = ListItemDefaults.shape(shape = BingeShapes.TvListItem),
-        colors =
-            tvRowListItemColors(
-                emphasis = emphasis,
-                restingContainer = Color.Transparent,
-                restingContent = MaterialTheme.colorScheme.onSurface,
-            ),
-        scale = ListItemScale.None,
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .onFocusChanged { if (it.isFocused) onFocused() }
-                .semantics { if (row.loading) stateDescription = loadingDescription },
     )
 }
 
-/** The board-wide action under the list: a row in the list's own shape, which never describes anything. */
-@OptIn(ExperimentalTvMaterial3Api::class)
+/**
+ * The board-wide action under the list: a row in the list's own shape, which never describes anything. Disabled, it is dimmed
+ * and stays in the focus order, so Down is not a dead end.
+ */
 @Composable
 private fun TvPaneListAction(action: TvPaneAction, modifier: Modifier = Modifier) {
-    ListItem(
+    var focused by remember { mutableStateOf(false) }
+    val scheme = MaterialTheme.colorScheme
+    val content = tvFocusContentColor(isFocused = focused, resting = scheme.primary)
+    TvRowLayout(
+        label = action.label,
+        content = content,
+        supporting = content,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .heightIn(min = dimensionResource(TvR.dimen.tv_list_item_height))
+                .alpha(if (action.enabled) 1f else DISABLED_ALPHA)
+                .clip(BingeShapes.TvListItem)
+                .background(if (focused) MaterialTheme.tvStyle.focusContainer else Color.Transparent)
+                .tvClickable(enabled = action.enabled, role = Role.Button, onFocusChanged = { focused = it }, onClick = action.onClick),
+        icon = null,
+        iconTint = content,
+        isFocused = focused,
         selected = false,
-        onClick = action.onClick,
-        enabled = action.enabled,
-        headlineContent = {
-            Text(text = action.label, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        },
-        shape = ListItemDefaults.shape(shape = BingeShapes.TvListItem),
-        colors =
-            tvRowListItemColors(
-                emphasis = TvRowEmphasis.Resting,
-                restingContainer = Color.Transparent,
-                restingContent = MaterialTheme.colorScheme.primary,
-            ),
-        scale = ListItemScale.None,
-        modifier = modifier.fillMaxWidth().semantics { role = Role.Button },
+        supportingText = null,
+        leading = null,
+        reserveSupportingLine = false,
+        horizontalPadding = dimensionResource(TvR.dimen.tv_list_pane_row_padding_horizontal),
     )
 }
 
