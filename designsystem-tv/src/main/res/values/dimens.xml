@@ -96,6 +96,8 @@
     <dimen name="tv_setup_sample_qr_size">160dp</dimen>
     <!-- The spinner in the setup page samples' card while a sign-in is in flight -->
     <dimen name="tv_setup_sample_spinner">40dp</dimen>
+    <!-- The raised panel behind the setup sample's sign-in code: its inset above and below the code -->
+    <dimen name="tv_setup_sample_code_panel_padding">24dp</dimen>
     <dimen name="tv_step_band_spacing">30dp</dimen>
     <dimen name="tv_step_progress_gap">14dp</dimen>
     <dimen name="tv_step_dot_gap">7dp</dimen>
