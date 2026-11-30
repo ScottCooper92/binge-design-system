@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -30,16 +29,20 @@ import com.binge.designsystem.tv.component.TvFilterValue
 import com.binge.designsystem.tv.component.TvSwitch
 import com.binge.designsystem.tv.focus.tryRequestFocus
 import com.binge.designsystem.tv.focus.tvPaneEntry
+import com.binge.designsystem.tv.focus.tvStartDirectionKey
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
-/** ← goes back to the list from anything that has nothing further left, as Back does. */
-internal fun Modifier.tvFilterLeftGoesBack(onBack: () -> Unit): Modifier =
-    onPreviewKeyEvent { event ->
-        val left = event.key == Key.DirectionLeft && event.type == KeyEventType.KeyDown
-        if (left) onBack()
-        left
+/** The key toward the start edge (← under LTR, → under RTL) goes back to the list from anything with nothing further that way, as Back does. */
+@Composable
+internal fun Modifier.tvFilterLeftGoesBack(onBack: () -> Unit): Modifier {
+    val startKey = tvStartDirectionKey()
+    return onPreviewKeyEvent { event ->
+        val toStart = event.key == startKey && event.type == KeyEventType.KeyDown
+        if (toStart) onBack()
+        toStart
     }
+}
 
 /**
  * One category's values, under a row naming it that leads back to the list: for a multi-select, a "2 selected … Clear" row

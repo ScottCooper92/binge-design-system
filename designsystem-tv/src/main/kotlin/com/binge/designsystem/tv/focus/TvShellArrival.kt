@@ -153,7 +153,7 @@ private class TvShellArrivalNode(
             return
         }
         coroutineScope.launch {
-            val granted = runCatching { requester.requestFocus() }.getOrDefault(false)
+            val granted = requester.tryRequestFocus()
             if (!granted) arrival.miss("the destination's first focusable did not take focus")
         }
     }
