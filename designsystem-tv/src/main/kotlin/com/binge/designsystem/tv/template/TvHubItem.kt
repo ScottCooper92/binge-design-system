@@ -1,6 +1,7 @@
 package com.binge.designsystem.tv.template
 
 import com.binge.designsystem.component.HeroItem
+import com.binge.designsystem.component.MediaCardStatus
 import com.binge.designsystem.tv.component.TvImageKind
 
 /**
@@ -14,6 +15,8 @@ import com.binge.designsystem.tv.component.TvImageKind
  *   plate draws. A row's own posters have no placeholder: they show the plain fill until their artwork arrives.
  * @property tileLogoUrl a logo for a tile row ([TvHubRow.tiles]): drawn whole on the tile's plate in place of the backdrop and the name. Null
  *   draws the name over [backdropUrl], or over a plain plate when that is missing too. A poster row does not read it.
+ * @property status where a request for the title stands (requested, pending, available), drawn as a dot at the poster's top-end corner
+ *   and on the open slot, and announced as its label; null draws none.
  * @property failure a line shown in place of the meta line in the error colour, for a card whose action just failed; null shows the meta.
  */
 data class TvHubItem(
@@ -29,6 +32,7 @@ data class TvHubItem(
     val failure: String? = null,
     val posterKind: TvImageKind = TvImageKind.Movie,
     val tileLogoUrl: String? = null,
+    val status: MediaCardStatus? = null,
     /** The caller's own item this was drawn from, handed back by the hub's callbacks; the hub never reads it. */
     internal val source: Any? = null,
     /** Set on the item a hero slide is loaded as, so its extras come from the hero's own loader. */

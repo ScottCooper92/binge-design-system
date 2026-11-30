@@ -16,8 +16,12 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.tv.material3.MaterialTheme
 import com.binge.designsystem.catalog.SelfDescribing
+import com.binge.designsystem.component.ExternalScore
+import com.binge.designsystem.component.ExternalScoreKind
 import com.binge.designsystem.component.HeroItem
+import com.binge.designsystem.component.MediaCardStatus
 import com.binge.designsystem.preview.WithPreviewImage
+import com.binge.designsystem.theme.BingeSentiment
 import com.binge.designsystem.tv.R
 import com.binge.designsystem.tv.component.TvExpandingMeta
 import com.binge.designsystem.tv.template.TvExpandingHeroCard
@@ -448,5 +452,65 @@ fun TvExpandingTileRowMissingImageSample() {
             imageWidthPx = TILE_BACKDROP_WIDTH_PX,
             imageHeightPx = TILE_BACKDROP_HEIGHT_PX,
         )
+    }
+}
+
+private val StatusCycle = listOf(
+    MediaCardStatus("Requested", BingeSentiment.Info),
+    MediaCardStatus("Pending approval", BingeSentiment.Caution),
+    MediaCardStatus("Available", BingeSentiment.Positive),
+    MediaCardStatus("Partially available", BingeSentiment.Neutral),
+)
+
+private val HeroScores = listOf(
+    ExternalScore(ExternalScoreKind.CriticsFresh, "92%", "Critics 92 percent"),
+    ExternalScore(ExternalScoreKind.Audience, "88%", "Audience 88 percent"),
+    ExternalScore(ExternalScoreKind.Imdb, "8.1", "IMDb 8.1"),
+)
+
+@Composable
+private fun StatusRow(position: Int, focused: Boolean) {
+    val items = List(StatusCycle.size + 1) { index -> hubItem(index).copy(status = StatusCycle.getOrNull(index)) }
+    val titles = TvExpandingTitles(count = items.size, at = { items.getOrNull(it) }, loops = false)
+    TvExpandingRowBody(
+        title = "Requests",
+        titles = titles,
+        position = position,
+        item = items[position],
+        extras = { Extras },
+        state = TvExpandingRowState(isFocused = focused, expanded = focused, arrival = { 1f }),
+        strip = rememberLazyListState(initialFirstVisibleItemIndex = if (focused) position + 1 else position),
+    )
+}
+
+/** A row at rest with a status on each poster: requested, pending approval, available, partially available, and one with none. */
+@Composable
+fun TvExpandingRowStatusRestingSample() {
+    SampleColumn { StatusRow(position = 0, focused = false) }
+}
+
+/** A row focused on a pending title: the dot is on the open slot, and the posters beside it keep theirs. */
+@Composable
+fun TvExpandingRowStatusFocusedSample() {
+    SampleColumn { StatusRow(position = 1, focused = true) }
+}
+
+/** The hero with every new field: the tagline under the logo, then the status and the review scores on a line of their own. */
+@Composable
+fun TvExpandingHeroStatusScoresSample() {
+    SampleColumn {
+        TvExpandingHeroCard(
+            hero = Hero.copy(tagline = "One last job.", status = StatusCycle[2], externalScores = HeroScores),
+            extras = { Extras.copy(runtimeMinutes = 131) },
+            isFocused = false,
+        )
+    }
+}
+
+/** The hero with only a status: one extra line, and the synopsis gives up a line for it so the card does not grow. */
+@Composable
+fun TvExpandingHeroStatusOnlySample() {
+    SampleColumn {
+        TvExpandingHeroCard(hero = Hero.copy(status = StatusCycle[0]), extras = { Extras.copy(runtimeMinutes = 131) }, isFocused = true)
     }
 }

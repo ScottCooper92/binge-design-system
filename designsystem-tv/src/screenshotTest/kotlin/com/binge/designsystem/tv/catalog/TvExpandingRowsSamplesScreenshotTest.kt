@@ -183,6 +183,50 @@ class TvExpandingRowsSamplesScreenshotTest {
     @Composable
     fun tileRowMissingImageLargeText() = Frame { TvExpandingTileRowMissingImageSample() }
 
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun rowStatusResting() = Frame { TvExpandingRowStatusRestingSample() }
+
+    /** The same frame at font scales 1.3 and 2.0. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun rowStatusRestingLargeText() = Frame { TvExpandingRowStatusRestingSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun rowStatusFocused() = Frame { TvExpandingRowStatusFocusedSample() }
+
+    /** The same frame at font scales 1.3 and 2.0. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun rowStatusFocusedLargeText() = Frame { TvExpandingRowStatusFocusedSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun heroStatusScores() = Frame { TvExpandingHeroStatusScoresSample() }
+
+    /** The same frame at font scales 1.3 and 2.0. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun heroStatusScoresLargeText() = Frame { TvExpandingHeroStatusScoresSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun heroStatusOnly() = Frame { TvExpandingHeroStatusOnlySample() }
+
+    /** The same frame at font scales 1.3 and 2.0. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun heroStatusOnlyLargeText() = Frame { TvExpandingHeroStatusOnlySample() }
+
     @Composable
     private fun Frame(content: @Composable () -> Unit) {
         TvScreenshotTheme(modifier = Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize()) { content() } }
