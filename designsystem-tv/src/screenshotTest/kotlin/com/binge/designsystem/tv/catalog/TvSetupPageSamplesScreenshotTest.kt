@@ -17,6 +17,11 @@ class TvSetupPageSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun codePanel() = Frame { TvCodePanelSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun setupAddress() = Frame { TvSetupPageAddressSample() }
 
     @PreviewTest

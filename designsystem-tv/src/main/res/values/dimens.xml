@@ -85,6 +85,8 @@
     <dimen name="tv_setup_card_height">480dp</dimen>
     <!-- The room the setup card always keeps at its foot for messages: two notes of two bodyMedium lines and the gap between -->
     <dimen name="tv_setup_message_area_height">88dp</dimen>
+    <!-- TvCodePanel: the inset above and below its code -->
+    <dimen name="tv_code_panel_padding">24dp</dimen>
     <!-- The gaps down the setup side: under the eyebrow, under the headline block, and above the methods -->
     <dimen name="tv_setup_eyebrow_gap">8dp</dimen>
     <dimen name="tv_setup_body_gap">12dp</dimen>
@@ -96,8 +98,6 @@
     <dimen name="tv_setup_sample_qr_size">160dp</dimen>
     <!-- The spinner in the setup page samples' card while a sign-in is in flight -->
     <dimen name="tv_setup_sample_spinner">40dp</dimen>
-    <!-- The raised panel behind the setup sample's sign-in code: its inset above and below the code -->
-    <dimen name="tv_setup_sample_code_panel_padding">24dp</dimen>
     <dimen name="tv_step_band_spacing">30dp</dimen>
     <dimen name="tv_step_progress_gap">14dp</dimen>
     <dimen name="tv_step_dot_gap">7dp</dimen>

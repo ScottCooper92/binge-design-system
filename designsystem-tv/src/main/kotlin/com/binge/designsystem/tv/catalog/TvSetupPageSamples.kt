@@ -2,14 +2,11 @@
 
 package com.binge.designsystem.tv.catalog
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,11 +27,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -42,6 +37,7 @@ import com.binge.designsystem.catalog.CatalogGroup
 import com.binge.designsystem.tv.component.TvButton
 import com.binge.designsystem.tv.component.TvButtonShape
 import com.binge.designsystem.tv.component.TvCheckboxRow
+import com.binge.designsystem.tv.component.TvCodePanel
 import com.binge.designsystem.tv.component.TvCompactButton
 import com.binge.designsystem.tv.component.TvFormNote
 import com.binge.designsystem.tv.component.TvFormNoteTone
@@ -56,7 +52,6 @@ import com.binge.designsystem.tv.template.TvPageHosting
 import com.binge.designsystem.tv.template.TvSetupIdentity
 import com.binge.designsystem.tv.template.TvSetupPage
 import com.binge.designsystem.tv.template.TvSetupTone
-import com.binge.designsystem.tv.theme.BingeTvCorners
 import com.binge.designsystem.tv.theme.TvButtonStyle
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
@@ -106,6 +101,16 @@ fun TvMethodListSample() {
         selectedKey = selected,
         onSelect = { selected = it },
         initiallyFocused = true,
+        modifier = Modifier.padding(dimensionResource(DesR.dimen.padding_l)).width(dimensionResource(TvR.dimen.tv_setup_side_width)),
+    )
+}
+
+/** A sign-in code on its raised panel, at the setup card's inner width. */
+@Composable
+fun TvCodePanelSample() {
+    TvCodePanel(
+        code = "R7K2QX",
+        codeDescription = "Code R 7 K 2 Q X",
         modifier = Modifier.padding(dimensionResource(DesR.dimen.padding_l)).width(dimensionResource(TvR.dimen.tv_setup_side_width)),
     )
 }
@@ -464,23 +469,7 @@ private fun PhoneSignInBody() {
 @Composable
 private fun CodeBody() {
     CardHeading("Sign in with a code", "In an app you're already signed into, open its sign-in with a code and enter this.")
-    // The code on a raised panel, large and monospace, so every character reads from across the room.
-    Box(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(BingeTvCorners.Small)
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(vertical = dimensionResource(TvR.dimen.tv_setup_sample_code_panel_padding)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = "R7K2QX",
-            style = MaterialTheme.typography.displayLarge,
-            fontFamily = FontFamily.Monospace,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-    }
+    TvCodePanel(code = "R7K2QX")
     TvFormNote(text = "Waiting for approval. Choosing another way cancels this code.", reservedLines = STATUS_LINES)
 }
 
