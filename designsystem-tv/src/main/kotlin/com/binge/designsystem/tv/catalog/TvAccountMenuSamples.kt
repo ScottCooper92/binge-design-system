@@ -27,9 +27,9 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.binge.designsystem.catalog.SelfDescribing
 import com.binge.designsystem.tv.component.TvIconButton
+import com.binge.designsystem.tv.nav.TvAccountMenu
 import com.binge.designsystem.tv.nav.TvAccountMenuAnchor
 import com.binge.designsystem.tv.nav.TvAccountMenuConfirm
-import com.binge.designsystem.tv.nav.TvAccountMenuContent
 import com.binge.designsystem.tv.nav.TvAccountMenuRow
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
@@ -93,6 +93,12 @@ fun TvAccountMenuFocusedDestructiveSample() {
     AccountMenuBar(initiallyOpen = true, focusedRowKey = "signout")
 }
 
+/** The open menu with Sign out's confirm over it and Cancel focused: the question a destructive row asks first, drawn without a window. */
+@Composable
+fun TvAccountMenuConfirmingSample() {
+    AccountMenuBar(initiallyOpen = true, confirmingRowKey = "signout")
+}
+
 /**
  * The real menu on a live bar. Focus the avatar to open it, Down to enter its rows, Up to return. BACK closes it onto the
  * avatar and it stays closed until focus leaves and comes back. Sign out asks first, then closes the menu.
@@ -107,6 +113,7 @@ private fun AccountMenuBar(
     initiallyOpen: Boolean,
     selected: Boolean = false,
     focusedRowKey: Any? = null,
+    confirmingRowKey: Any? = null,
 ) {
     val down = remember { FocusRequester() }
     var lastAction by remember { mutableStateOf("") }
@@ -134,7 +141,14 @@ private fun AccountMenuBar(
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AccountMenu(down, initiallyOpen, TvAccountMenuAnchor.End, selected = selected, focusedRowKey = focusedRowKey) { action ->
+            AccountMenu(
+                down,
+                initiallyOpen,
+                TvAccountMenuAnchor.End,
+                selected = selected,
+                focusedRowKey = focusedRowKey,
+                confirmingRowKey = confirmingRowKey,
+            ) { action ->
                 lastAction = action
             }
             // Stays a circle on focus, as in the bar: nothing in this slot may change size.
@@ -151,9 +165,10 @@ private fun AccountMenu(
     modifier: Modifier = Modifier,
     selected: Boolean = false,
     focusedRowKey: Any? = null,
+    confirmingRowKey: Any? = null,
     onAction: (String) -> Unit,
 ) {
-    TvAccountMenuContent(
+    TvAccountMenu(
         modifier = modifier,
         avatarLabel = "Account",
         name = "Alexander Hamilton",
@@ -161,7 +176,8 @@ private fun AccountMenu(
         down = down,
         initiallyOpen = initiallyOpen,
         selected = selected,
-        focusedRowKey = focusedRowKey,
+        initiallyFocusedRowKey = focusedRowKey,
+        initiallyConfirmingRowKey = confirmingRowKey,
         anchor = anchor,
         extraContent = {
             Text(

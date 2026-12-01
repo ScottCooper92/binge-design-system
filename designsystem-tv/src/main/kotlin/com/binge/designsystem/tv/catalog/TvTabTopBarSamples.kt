@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Person
@@ -34,6 +35,7 @@ import com.binge.designsystem.catalog.SelfDescribing
 import com.binge.designsystem.tv.R
 import com.binge.designsystem.tv.component.TvButton
 import com.binge.designsystem.tv.nav.LocalTvTopInset
+import com.binge.designsystem.tv.nav.TvAccountMenuConfirm
 import com.binge.designsystem.tv.nav.TvAccountMenuRow
 import com.binge.designsystem.tv.nav.TvNavItem
 import com.binge.designsystem.tv.nav.TvTopBarAvatarSurface
@@ -115,6 +117,37 @@ fun TvTopBarScaffoldAccountMenuSample() {
         accountTag = "Demo",
         accountExtraContent = { Text(text = "12 of 20 requests used", style = MaterialTheme.typography.bodyMedium) },
         accountInitiallyOpen = true,
+        iconOnlyKeys = setOf(SEARCH),
+    ) {
+        Box(Modifier.fillMaxSize())
+    }
+}
+
+/** The scaffold with the avatar's menu open and its Sign out confirm over it, seeded through the scaffold's `accountInitially…` inputs. */
+@Composable
+fun TvTopBarScaffoldAccountConfirmSample() {
+    val content = remember { FocusRequester() }
+    TvTopBarScaffold(
+        slots = ScaffoldSlots,
+        selectedKey = MOVIES,
+        homeKey = MOVIES,
+        onSelect = {},
+        contentDepth = 0,
+        onGoHome = {},
+        overlayOpen = false,
+        contentFocusRequester = content,
+        accountRows = listOf(
+            TvAccountMenuRow(key = "account", label = "Account", icon = Icons.Filled.Person, onClick = {}),
+            TvAccountMenuRow(
+                key = "signout",
+                label = "Sign out",
+                icon = Icons.AutoMirrored.Filled.ExitToApp,
+                onClick = {},
+                confirm = TvAccountMenuConfirm("Sign out?", "You will need to sign in again.", "Sign out"),
+            ),
+        ),
+        accountInitiallyOpen = true,
+        accountInitiallyConfirmingRowKey = "signout",
         iconOnlyKeys = setOf(SEARCH),
     ) {
         Box(Modifier.fillMaxSize())

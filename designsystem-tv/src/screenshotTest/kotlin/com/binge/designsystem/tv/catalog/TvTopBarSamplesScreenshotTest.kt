@@ -10,6 +10,17 @@ import com.binge.designsystem.tv.preview.TvWorstCaseFontPreviews
 
 /** Screenshot coverage for the TV account menu in a top-end avatar and gear row, and for the tab top bar scaffold: at rest, behind the bar, with pending tabs and crowded tabs. */
 class TvTopBarSamplesScreenshotTest {
+    /** The open menu with Sign out's confirm over it, and the scaffold's own seeds doing the same: both draw the question without a window. */
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun accountMenuConfirming() = Frame { TvAccountMenuConfirmingSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun tabScaffoldAccountConfirm() = Frame { TvTopBarScaffoldAccountConfirmSample() }
+
     /** The account menu closed in the trailing slot: the avatar and the gear. */
     @PreviewTest
     @TvPreviews
