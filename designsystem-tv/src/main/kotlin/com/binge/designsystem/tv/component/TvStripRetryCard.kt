@@ -26,7 +26,8 @@ import com.binge.designsystem.tv.focus.tvFocusIndicator
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
-private const val MESSAGE_LINES = 2
+private const val MESSAGE_LINES = 3
+private const val ACTION_LINES = 2
 
 /**
  * The retry card that ends a strip whose next page failed to load, as the last cell of a row that is the one focus target: [message]
@@ -75,7 +76,7 @@ internal fun TvStripRetryCard(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
+                maxLines = ACTION_LINES,
                 overflow = TextOverflow.Ellipsis,
             )
         }
