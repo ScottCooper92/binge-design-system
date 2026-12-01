@@ -7,12 +7,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -48,10 +46,9 @@ class TvSideSheetTest {
         var dismissed = 0
         composeTestRule.setContent {
             BingeTvTheme {
-                TvSideSheet(onDismissRequest = { dismissed++ }) { entry ->
-                    TvSideSheetRow(label = "Approve", onClick = {}, modifier = Modifier.focusRequester(entry))
-                    TvSideSheetRow(label = "Decline", onClick = {})
-                    TvSideSheetStepFocus(entry)
+                TvSideSheetStack(root = "sheet", onDismissRequest = { dismissed++ }) { nav ->
+                    TvSideSheetRow(label = "Approve", onClick = {}, modifier = nav.row("approve"))
+                    TvSideSheetRow(label = "Decline", onClick = {}, modifier = nav.row("decline"))
                 }
             }
         }
@@ -68,14 +65,13 @@ class TvSideSheetTest {
         var value by mutableStateOf(5)
         composeTestRule.setContent {
             BingeTvTheme {
-                TvSideSheet(onDismissRequest = { dismissed++ }) { entry ->
+                TvSideSheetStack(root = "sheet", onDismissRequest = { dismissed++ }) { nav ->
                     TvRatingStepper(
                         value = value,
                         onValueChange = { value = it },
                         valueLabel = "$value / 10",
-                        modifier = Modifier.focusRequester(entry),
+                        modifier = nav.row("rating"),
                     )
-                    TvSideSheetStepFocus(entry)
                 }
             }
         }
@@ -92,24 +88,29 @@ class TvSideSheetTest {
     fun `the confirm step lands on Cancel, and Cancel brings the rows back focused`() {
         composeTestRule.setContent {
             BingeTvTheme {
-                var confirming by remember { mutableStateOf(true) }
-                TvSideSheet(onDismissRequest = {}) { entry ->
-                    if (confirming) {
+                TvSideSheetStack(root = "rows", onDismissRequest = {}) { nav ->
+                    if (nav.page == "confirm") {
                         TvSideSheetConfirm(
                             title = "Delete this request?",
                             message = "It is removed for everyone.",
                             confirmLabel = "Delete",
                             onConfirm = {},
-                            onCancel = { confirming = false },
-                            entryFocus = entry,
+                            onCancel = nav::pop,
+                            cancelModifier = nav.row("cancel"),
                         )
+                        nav.arriveAt("cancel")
                     } else {
-                        TvSideSheetRow(label = "Delete request", onClick = {}, modifier = Modifier.focusRequester(entry))
-                        TvSideSheetStepFocus(entry)
+                        TvSideSheetRow(
+                            label = "Delete request",
+                            onClick = { nav.push("confirm", openedBy = "delete") },
+                            modifier = nav.row("delete"),
+                        )
                     }
                 }
             }
         }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Delete request").assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText("Cancel").assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
@@ -123,14 +124,14 @@ class TvSideSheetTest {
         var confirmed = 0
         composeTestRule.setContent {
             BingeTvTheme {
-                TvSideSheet(onDismissRequest = {}) { entry ->
+                TvSideSheetStack(root = "confirm", onDismissRequest = {}) { nav ->
                     TvSideSheetConfirm(
                         title = "Cancel this request?",
                         message = "It is withdrawn.",
                         confirmLabel = "Cancel request",
                         onConfirm = { confirmed++ },
                         onCancel = {},
-                        entryFocus = entry,
+                        cancelModifier = nav.row("cancel"),
                         dismissLabel = "Keep",
                     )
                 }
@@ -228,10 +229,9 @@ class TvSideSheetTest {
                     focusManager = LocalFocusManager.current
                     Box {
                         if (behind) Box(Modifier.size(48.dp).testTag(BEHIND).focusable())
-                        TvSideSheet(onDismissRequest = onDismissRequest) { entry ->
-                            TvSideSheetRow(label = FIRST, onClick = {}, modifier = Modifier.focusRequester(entry))
-                            TvSideSheetRow(label = SECOND, onClick = {})
-                            TvSideSheetStepFocus(entry)
+                        TvSideSheetStack(root = "sheet", onDismissRequest = onDismissRequest) { nav ->
+                            TvSideSheetRow(label = FIRST, onClick = {}, modifier = nav.row("first"))
+                            TvSideSheetRow(label = SECOND, onClick = {}, modifier = nav.row("second"))
                         }
                     }
                 }

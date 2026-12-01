@@ -78,7 +78,7 @@ fun tvSideSheetWashBrush(tint: Color, endY: Float): Brush =
 /**
  * Draws the side-sheet wash behind this node: [tint] across its full width, from its top down [depth] pixels (how far the
  * header reaches) and then a fade of `tv_side_sheet_wash_fade` into the panel below. Nothing is drawn while [tint] is null.
- * Both are read as it draws, so a change redraws without recomposing. [TvSideSheet] draws its own panel this way, and a
+ * Both are read as it draws, so a change redraws without recomposing. [TvSideSheetStack] draws its own panel this way, and a
  * sheet of another kind can call it to match.
  */
 @Composable

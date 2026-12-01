@@ -40,7 +40,7 @@ A screen that appears while the user is somewhere else must not take focus, beca
 `focusGroup()` — so the redirect happens only when focus genuinely arrives. That is what the
 `tv*FocusGroup` units here are for, and why a component in this module never fires a requester it
 was handed, with one exception: a component that collapses to a message and a button
-(`TvGridCollapsedMessage`, the error state of `TvFilterResults`, `TvSideSheet` and `TvSideSheetConfirm`) is the only focusable
+(`TvGridCollapsedMessage`, the error state of `TvFilterResults`, `TvSideSheetStack` and `TvSideSheetConfirm`) is the only focusable
 content its destination has, so it takes focus there, once, with `TvOverlayArrivalFocusEffect`. Moving focus to the button of a
 failure or empty state is the rule for those states, not a destination asking for focus.
 
