@@ -323,11 +323,15 @@ internal fun TvExpandingDetailsPlate(metaWidth: Dp) {
 }
 
 /**
- * A row whose titles are still loading: its heading over placeholder posters at the row's resting height, holding its place.
+ * A row whose titles are still loading: its heading over placeholder posters (or tiles, for a row of [tiles]) at the row's resting height, holding its place.
  * A blank [title] is a row that has no name yet, drawn as the heading plate the skeleton uses at [rowIndex].
  */
 @Composable
-internal fun TvExpandingPendingRow(title: String, rowIndex: Int = 0) {
+internal fun TvExpandingPendingRow(
+    title: String,
+    rowIndex: Int = 0,
+    tiles: Boolean = false,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_media_row_header_gap))) {
         if (title.isBlank()) {
             RowHeadingPlate(MaterialTheme.typography.titleLarge, rowIndex)
@@ -341,6 +345,6 @@ internal fun TvExpandingPendingRow(title: String, rowIndex: Int = 0) {
                     .tvLayoutAnchor(TvExpandingAnchors.heading(rowIndex)),
             )
         }
-        TvExpandingPosterStrip()
+        TvExpandingPosterStrip(tiles = tiles)
     }
 }

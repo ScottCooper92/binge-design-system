@@ -175,7 +175,7 @@ internal fun TvHeaderRowsPage(
                             entryRequester = entryRequester,
                             onFocused = reach,
                         )
-                        else -> TvExpandingPendingRow(row.title, index)
+                        else -> TvExpandingPendingRow(row.title, index, tiles = row.tiles)
                     }
                 }
             }
