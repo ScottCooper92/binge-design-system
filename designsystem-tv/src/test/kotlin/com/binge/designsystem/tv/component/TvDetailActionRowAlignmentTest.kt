@@ -40,7 +40,7 @@ private const val NARROW_WIDTH = 420
 private const val TOLERANCE = 0.5f
 
 /**
- * [TvDetailActionRow] starts at the row's start edge, level with the hero's copy above it, and a wrapped line starts there too. Read from
+ * [TvDetailActionRow] starts at the row's start edge, and a wrapped line starts there too. Read from
  * each action's bounds in the root against the row's own: nothing about the row is centred.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -130,8 +130,9 @@ class TvDetailActionRowAlignmentTest {
     fun `the first action starts at the row's left edge at 2x`() = assertEveryLineStartsAtTheRow(2f, width = null)
 
     @Test
-    fun `a wrapped line starts at the row's left edge too, at 1x and at 2x`() {
+    fun `a wrapped line starts at the row's left edge at 1x`() {
         assertEveryLineStartsAtTheRow(1f, width = NARROW_WIDTH)
+        assertTrue("the row did not wrap, so the test shows nothing about a second line", lineStarts().size > 1)
     }
 
     @Test
