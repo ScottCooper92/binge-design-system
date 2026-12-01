@@ -68,6 +68,8 @@ internal fun TvExpandingRowsHubContent(
     onRowItemClick: (rowKey: String, item: TvHubItem) -> Unit = { _, _ -> },
     // True while a sheet the hub's caller opened over it is up: the hero stops advancing, and when it goes, focus returns to the hub's entry.
     overlayOpen: Boolean = false,
+    // Holds the hero's auto-advance, with none of overlayOpen's focus return: for a caller that puts its own focus back after a sheet or menu.
+    heroPaused: Boolean = false,
     // Seeds focus onto one row for a screenshot, which runs no coroutines and so dispatches no focus events. Production passes null.
     initialFocusedKey: String? = null,
 ) {
@@ -117,7 +119,7 @@ internal fun TvExpandingRowsHubContent(
                         onRowVisible,
                         onItemClick,
                         onItemTapped,
-                        autoAdvancePaused = overlayOpen,
+                        autoAdvancePaused = overlayOpen || heroPaused,
                     ) { depth.reach(0) }
                 }
             }
@@ -271,6 +273,8 @@ private fun HeroSlot(
  * @param backdropModel maps the hero's backdrop URL to what the image loader is given, for an app that wants a larger size.
  * @param overlayOpen true while a sheet the caller opened over the hub is up; when it goes, focus returns to the hub's entry. The hero's
  * auto-advance holds while it is up and starts a fresh interval when it goes.
+ * @param heroPaused true to hold the hero's auto-advance with no focus return, for a caller that puts focus back itself after a sheet or
+ * menu. It composes with [overlayOpen]: the hero holds while either is set, and starts a fresh interval once neither is.
  * @param initialFocusedKey seeds focus onto one row for a screenshot, which dispatches no focus events; null in production.
  *
  * A row with [TvHubRow.onSeeAll] ends in a See-all card, one step right of its last title, saying [TvHubRow.seeAllLabel] ("See all"
@@ -304,6 +308,7 @@ fun <T : Any> TvExpandingRowsHub(
     loading: Boolean = false,
     takeFocusOnEntry: Boolean = false,
     overlayOpen: Boolean = false,
+    heroPaused: Boolean = false,
     initialFocusedKey: String? = null,
 ) {
     val shown = remember(rows, item) { rows.map { row -> row.mapItems { item(it).copy(source = it) } } }
@@ -334,6 +339,7 @@ fun <T : Any> TvExpandingRowsHub(
         takeFocusOnEntry = takeFocusOnEntry,
         onRowItemClick = { key, shownItem -> onRowItemClick(key, shownItem.sourceAs()) },
         overlayOpen = overlayOpen,
+        heroPaused = heroPaused,
         initialFocusedKey = initialFocusedKey,
     )
 }
