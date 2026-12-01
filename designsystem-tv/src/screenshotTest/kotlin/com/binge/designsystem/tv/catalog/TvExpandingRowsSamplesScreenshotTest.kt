@@ -122,6 +122,11 @@ class TvExpandingRowsSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun hubHeroSeeded() = Frame { TvExpandingHubHeroSeededSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun hubRowsOnly() = Frame { TvExpandingHubRowsOnlySample() }
 
     @PreviewTest

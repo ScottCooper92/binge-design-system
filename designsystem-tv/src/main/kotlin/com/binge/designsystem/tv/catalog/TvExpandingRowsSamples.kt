@@ -309,6 +309,21 @@ fun TvExpandingHubWithHeroSample() {
     }
 }
 
+/** The hub with the hero's copy seeded through `initialExtras`: a frame runs no effect, so this is how one shows the hero's title and synopsis. */
+@Composable
+fun TvExpandingHubHeroSeededSample() {
+    SampleColumn {
+        TvExpandingRowsHub(
+            rows = PopularThenPending,
+            item = { it },
+            onItemClick = {},
+            onRowItemClick = { _, _ -> },
+            heroItems = listOf(Hero),
+            initialExtras = mapOf("hero_${Hero.id}" to Extras.copy(logoUrl = null)),
+        )
+    }
+}
+
 /** Without a hero the rows lead: a populated row, then one still loading that holds its slot. */
 @Composable
 fun TvExpandingHubRowsOnlySample() {

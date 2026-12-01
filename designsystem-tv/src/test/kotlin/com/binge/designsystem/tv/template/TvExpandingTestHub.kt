@@ -26,6 +26,7 @@ fun TvExpandingRowsHub(
     overlayOpen: Boolean = false,
     heroPaused: Boolean = false,
     initialFocusedKey: String? = null,
+    initialExtras: Map<String, TvTitleExtras> = emptyMap(),
 ) {
     TvExpandingRowsHub(
         rows = rows,
@@ -45,5 +46,6 @@ fun TvExpandingRowsHub(
         overlayOpen = overlayOpen,
         heroPaused = heroPaused,
         initialFocusedKey = initialFocusedKey,
+        initialExtras = initialExtras,
     )
 }
