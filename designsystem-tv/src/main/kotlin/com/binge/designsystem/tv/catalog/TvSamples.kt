@@ -22,12 +22,10 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.dimensionResource
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
@@ -470,7 +468,6 @@ fun TvSideSheetDisabledFocusedSample() {
 /** The confirm step: what is about to happen, then Cancel, first and focused, and the destructive confirm last. */
 @Composable
 fun TvSideSheetConfirmSample() {
-    val entry = remember { FocusRequester() }
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
         TvSideSheetPanel {
             TvSideSheetConfirm(
@@ -479,7 +476,6 @@ fun TvSideSheetConfirmSample() {
                 confirmLabel = "Delete",
                 onConfirm = {},
                 onCancel = {},
-                entryFocus = entry,
                 cancelInitiallyFocused = true,
             )
         }
@@ -489,7 +485,6 @@ fun TvSideSheetConfirmSample() {
 /** The confirm step for an action that asks first but destroys nothing: the confirm row is not in the error colour. */
 @Composable
 fun TvSideSheetConfirmNeutralSample() {
-    val entry = remember { FocusRequester() }
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
         TvSideSheetPanel {
             TvSideSheetConfirm(
@@ -498,7 +493,6 @@ fun TvSideSheetConfirmNeutralSample() {
                 confirmLabel = "Retry",
                 onConfirm = {},
                 onCancel = {},
-                entryFocus = entry,
                 cancelInitiallyFocused = true,
                 destructive = false,
             )
@@ -509,7 +503,6 @@ fun TvSideSheetConfirmNeutralSample() {
 /** The confirm step with a safe answer that is not "Cancel": withdrawing a request offers "Keep" first. */
 @Composable
 fun TvSideSheetConfirmKeepSample() {
-    val entry = remember { FocusRequester() }
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
         TvSideSheetPanel {
             TvSideSheetConfirm(
@@ -518,7 +511,6 @@ fun TvSideSheetConfirmKeepSample() {
                 confirmLabel = "Cancel request",
                 onConfirm = {},
                 onCancel = {},
-                entryFocus = entry,
                 cancelInitiallyFocused = true,
                 dismissLabel = "Keep",
             )

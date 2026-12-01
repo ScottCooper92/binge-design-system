@@ -40,7 +40,6 @@ class TvSideSheetStackTest {
                                 confirmLabel = "Remove",
                                 onConfirm = {},
                                 onCancel = nav::pop,
-                                entryFocus = null,
                                 cancelModifier = nav.row("cancel"),
                             ).also { nav.arriveAt("cancel") }
                         else -> {
