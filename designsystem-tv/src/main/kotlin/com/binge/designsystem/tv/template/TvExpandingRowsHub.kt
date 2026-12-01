@@ -135,7 +135,7 @@ internal fun TvExpandingRowsHubContent(
                             depth.reachRow(rows, row.key, hasHero = hasHeroSlot)
                         }
                     } else if (row.items.isEmpty() && !entryPlate) {
-                        TvExpandingPendingRow(row.title, rowIndex)
+                        TvExpandingPendingRow(row.title, rowIndex, tiles = row.tiles)
                     } else {
                         TvExpandingRow(
                             pages = rowPages(row.key),

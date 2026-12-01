@@ -82,6 +82,11 @@ class TvExpandingRowsSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun pendingTileRow() = Frame { TvExpandingPendingTileRowSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun metaLineWidths() = Frame { TvExpandingMetaLineWidthsSample() }
 
     @PreviewTest

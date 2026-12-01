@@ -221,6 +221,12 @@ fun TvExpandingPendingRowSample() {
     SampleColumn { TvExpandingPendingRow(title = "On your services") }
 }
 
+/** A tile row that is still loading holds tile-shaped plates, the width its tiles arrive at, in place of posters. */
+@Composable
+fun TvExpandingPendingTileRowSample() {
+    SampleColumn { TvExpandingPendingRow(title = "Browse by genre", tiles = true) }
+}
+
 /** The meta line held to a width: the rating and certification always show, and genres drop from the end until the line fits. */
 @Composable
 fun TvExpandingMetaLineWidthsSample() {
