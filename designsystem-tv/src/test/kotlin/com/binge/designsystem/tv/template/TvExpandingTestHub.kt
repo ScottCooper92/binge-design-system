@@ -25,6 +25,7 @@ fun TvExpandingRowsHub(
     onRowItemClick: (rowKey: String, item: TvHubItem) -> Unit = { _, item -> onItemClick(item.key.removePrefix("movie_").toInt()) },
     overlayOpen: Boolean = false,
     initialFocusedKey: String? = null,
+    initialExtras: Map<String, TvTitleExtras> = emptyMap(),
 ) {
     TvExpandingRowsHub(
         rows = rows,
@@ -43,5 +44,6 @@ fun TvExpandingRowsHub(
         takeFocusOnEntry = takeFocusOnEntry,
         overlayOpen = overlayOpen,
         initialFocusedKey = initialFocusedKey,
+        initialExtras = initialExtras,
     )
 }

@@ -13,9 +13,11 @@ import androidx.compose.runtime.rememberUpdatedState
  */
 @Stable
 internal class TvTitleExtrasCache(
+    initial: Map<String, TvTitleExtras> = emptyMap(),
     private val load: suspend (TvHubItem) -> TvTitleExtras?,
 ) {
-    private val loaded = mutableStateMapOf<String, TvTitleExtras>()
+    // Seeded extras count as loaded, so [ensure] never asks for them and a first frame can draw them.
+    private val loaded = mutableStateMapOf<String, TvTitleExtras>().apply { putAll(initial) }
 
     operator fun get(key: String): TvTitleExtras? = loaded[key]
 
@@ -26,10 +28,13 @@ internal class TvTitleExtrasCache(
 
 /**
  * A cache that lives as long as the hub and calls whichever [load] the hub was last given. The hub rebuilds its loader on
- * every recomposition, so a cache that kept the first one would never use a loader that changed. Extras already loaded stay.
+ * every recomposition, so a cache that kept the first one would never use a loader that changed. Extras already loaded stay. [initial] seeds the cache once, when the hub is first composed.
  */
 @Composable
-internal fun rememberTvTitleExtrasCache(load: suspend (TvHubItem) -> TvTitleExtras?): TvTitleExtrasCache {
+internal fun rememberTvTitleExtrasCache(
+    load: suspend (TvHubItem) -> TvTitleExtras?,
+    initial: Map<String, TvTitleExtras> = emptyMap(),
+): TvTitleExtrasCache {
     val latest by rememberUpdatedState(load)
-    return remember { TvTitleExtrasCache { latest(it) } }
+    return remember { TvTitleExtrasCache(initial) { latest(it) } }
 }

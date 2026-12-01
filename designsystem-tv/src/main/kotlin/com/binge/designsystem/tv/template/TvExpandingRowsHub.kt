@@ -70,11 +70,13 @@ internal fun TvExpandingRowsHubContent(
     overlayOpen: Boolean = false,
     // Seeds focus onto one row for a screenshot, which runs no coroutines and so dispatches no focus events. Production passes null.
     initialFocusedKey: String? = null,
+    // Extras the cache starts with, by item key and the hero's key, for a screenshot: a frame renders once and runs no effect that loads them.
+    initialExtras: Map<String, TvTitleExtras> = emptyMap(),
 ) {
     val depth = rememberTvVisitDepth(onVisitEnded)
     val hero = heroItems.takeIf { it.isNotEmpty() }
     val hasHeroSlot = hero != null || loading
-    val extras = rememberTvTitleExtrasCache(titleExtras)
+    val extras = rememberTvTitleExtrasCache(titleExtras, initialExtras)
     val seeAllDefault = stringResource(DesR.string.gallery_see_all)
     // A loading row keeps its slot, so a row arriving late cannot push in above the one focus already took.
     val candidateRows = hubVisibleRows(rows, loading)
@@ -272,6 +274,8 @@ private fun HeroSlot(
  * @param overlayOpen true while a sheet the caller opened over the hub is up; when it goes, focus returns to the hub's entry. The hero's
  * auto-advance holds while it is up and starts a fresh interval when it goes.
  * @param initialFocusedKey seeds focus onto one row for a screenshot, which dispatches no focus events; null in production.
+ * @param initialExtras extras the hub starts with, by [TvHubItem.key] and the hero's [heroKey], so a screenshot can show a title's logo or
+ * the hero's copy: a frame renders once and runs no effect that loads them. A seeded title is never loaded; empty in production.
  *
  * A row with [TvHubRow.onSeeAll] ends in a See-all card, one step right of its last title, saying [TvHubRow.seeAllLabel] ("See all"
  * when the row has none) over the row's [TvHubRow.seeAllPeek]. It is a position of the row like a title: focus memory, scroll and
@@ -305,6 +309,7 @@ fun <T : Any> TvExpandingRowsHub(
     takeFocusOnEntry: Boolean = false,
     overlayOpen: Boolean = false,
     initialFocusedKey: String? = null,
+    initialExtras: Map<String, TvTitleExtras> = emptyMap(),
 ) {
     val shown = remember(rows, item) { rows.map { row -> row.mapItems { item(it).copy(source = it) } } }
     TvExpandingRowsHubContent(
@@ -335,6 +340,7 @@ fun <T : Any> TvExpandingRowsHub(
         onRowItemClick = { key, shownItem -> onRowItemClick(key, shownItem.sourceAs()) },
         overlayOpen = overlayOpen,
         initialFocusedKey = initialFocusedKey,
+        initialExtras = initialExtras,
     )
 }
 
