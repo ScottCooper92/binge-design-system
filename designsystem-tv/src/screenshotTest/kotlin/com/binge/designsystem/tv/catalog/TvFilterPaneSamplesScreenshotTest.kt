@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import com.android.tools.screenshot.PreviewTest
 import com.binge.designsystem.tv.preview.TvPreviews
 import com.binge.designsystem.tv.preview.TvScreenshotTheme
+import com.binge.designsystem.tv.preview.TvWorstCaseFontPreviews
 
 /**
  * The filter pane's views: the category list with and without filters, a multi-select's values (none chosen, chosen and ruled out,
@@ -34,6 +35,18 @@ class TvFilterPaneSamplesScreenshotTest {
     @TvPreviews
     @Composable
     fun categoryFocused() = Frame { TvFilterPaneCategoryFocusedSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun scrolledNothingSet() = Frame { TvFilterPaneScrolledNothingSetSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun scrolledFilterSet() = Frame { TvFilterPaneScrolledFilterSetSample() }
 
     @PreviewTest
     @TvPreviews
