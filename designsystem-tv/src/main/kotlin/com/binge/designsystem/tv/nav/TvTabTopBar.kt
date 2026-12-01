@@ -48,7 +48,7 @@ private const val CURRENT_TAB_ALPHA = 0.2f
 
 /**
  * The signed-in avatar's menu: its [rows], and [onOpenChange] to tell the scaffold when it opens or closes. [detail], [tag] and
- * [extraContent] are the menu's own, and [initiallyOpen] opens it for a frame.
+ * [extraContent] are the menu's own, and [initiallyOpen], [initiallyFocusedRowKey] and [initiallyConfirmingRowKey] seed it for a frame.
  */
 internal class TvTopBarAccount(
     val rows: List<TvAccountMenuRow>,
@@ -57,6 +57,8 @@ internal class TvTopBarAccount(
     val tag: String? = null,
     val extraContent: (@Composable ColumnScope.() -> Unit)? = null,
     val initiallyOpen: Boolean = false,
+    val initiallyFocusedRowKey: Any? = null,
+    val initiallyConfirmingRowKey: Any? = null,
 )
 
 /**
@@ -127,6 +129,8 @@ internal fun TvTabTopBar(
                 tag = account.tag,
                 extraContent = account.extraContent,
                 initiallyOpen = account.initiallyOpen,
+                initiallyFocusedRowKey = account.initiallyFocusedRowKey,
+                initiallyConfirmingRowKey = account.initiallyConfirmingRowKey,
                 down = down,
                 anchor = TvAccountMenuAnchor.Start,
                 avatarFocusRequester = requesters.getValue(header.key),
