@@ -35,6 +35,10 @@ private const val CHIP_SCRIM_ALPHA = 0.7f
  * description for a screen reader, [isFocused] and [onFocusChanged] let the host draw the ring and learn which card holds focus,
  * and [badge] draws over the poster, as [TvPosterIconChip] does for a state.
  *
+ * [aspect] is the card's width over its height, a poster's 2:3 by default. [art] draws in place of the [posterUrl] image when a caller
+ * needs its own fallback for a missing one. [ringInside] draws the white ring inside the art, as [TvPosterGrid] does, instead of the
+ * indicator outside it: a grid's top row sits at its clip edge, where an outside ring would be cut off.
+ *
  * @need draw a poster card for an immersive hub row or grid on tv
  * @group tv
  * @replaces a hand-built focusable poster with a focus ring
@@ -49,21 +53,29 @@ fun TvPosterCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     badge: (@Composable BoxScope.() -> Unit)? = null,
+    aspect: Float = POSTER_ASPECT_RATIO,
+    art: (@Composable BoxScope.() -> Unit)? = null,
+    ringInside: Boolean = false,
 ) {
     Box(
         modifier =
             modifier
-                .aspectRatio(POSTER_ASPECT_RATIO)
-                .tvFocusIndicator(isFocused = isFocused, shape = BingeShapes.MediaCard)
+                .aspectRatio(aspect)
+                .then(if (ringInside) Modifier else Modifier.tvFocusIndicator(isFocused = isFocused, shape = BingeShapes.MediaCard))
                 .clip(BingeShapes.MediaCard)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .semantics { contentDescription = title }
                 .tvClickable(onFocusChanged = onFocusChanged, enabled = enabled, onClick = onClick),
     ) {
-        posterUrl?.let {
-            AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        if (art != null) {
+            art()
+        } else {
+            posterUrl?.let {
+                AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            }
         }
         badge?.invoke(this)
+        if (ringInside && isFocused) PosterFocusRing()
     }
 }
 

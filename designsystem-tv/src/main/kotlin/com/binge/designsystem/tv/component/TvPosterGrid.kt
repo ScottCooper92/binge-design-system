@@ -44,7 +44,6 @@ import coil3.compose.SubcomposeAsyncImage
 import com.binge.designsystem.CARD_ASPECT_RATIO
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.tv.focus.TvStableFocusScroll
-import com.binge.designsystem.tv.focus.tvClickable
 import kotlinx.coroutines.launch
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
@@ -266,51 +265,60 @@ private fun TvPosterGridCell(
     LaunchedEffect(hasPoster) { if (focusablePlate && focused && hasPoster) reportFocused() }
     // The caption sits beside the plate in a column that is always there, so a plate keeps its node (and focus) when a poster arrives.
     Column {
-        TvPosterPlate(
-            modifier = modifier,
+        // The card is the one poster; the grid keeps the caption, the marks and a ring inside the art (the top row sits at the clip edge).
+        TvPosterCard(
+            title = poster.cardName(),
+            posterUrl = null,
+            isFocused = focused,
+            onFocusChanged = {
+                focused = it
+                if (it) onFocused() else onBlurred()
+            },
+            enabled = true,
+            onClick = { poster?.onClick?.invoke() },
+            modifier = modifier.fillMaxWidth(),
             aspect = poster?.shape?.aspect ?: CARD_ASPECT_RATIO,
-            interaction = Modifier.posterName(poster).tvClickable(
-                onFocusChanged = {
-                    focused = it
-                    if (it) onFocused() else onBlurred()
-                },
-                onClick = { poster?.onClick?.invoke() },
-            ),
-        ) {
-            if (poster != null) {
-                SubcomposeAsyncImage(
-                    model = poster.imageUrl,
-                    contentDescription = poster.title.takeIf { poster.subtitle == null },
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                    loading = { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant)) },
-                    // No poster: the name stands in, so a title without art is still something to pick. A caption already names it.
-                    error = {
-                        Box(Modifier.fillMaxSize().padding(dimensionResource(DesR.dimen.padding_s)), contentAlignment = Alignment.Center) {
-                            if (poster.subtitle == null) {
-                                Text(
-                                    text = poster.title,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
-                        }
-                    },
-                )
-            }
-            if (poster != null) TvPosterMarks(poster)
-            if (focused) PosterFocusRing()
-        }
+            ringInside = true,
+            badge = poster?.let { { TvPosterMarks(it) } },
+            art = poster?.let { { PosterArt(it) } },
+        )
         poster?.subtitle?.let { TvPosterCaption(title = poster.title, subtitle = it) }
     }
 }
 
 /**
- * A captioned poster is named on the plate itself, title then subtitle, because the visible caption is hidden from a screen reader
- * so it is not heard twice. A poster without a caption is named by its image, or by its title when it has no art.
+ * A captioned poster is named on the card itself, title then subtitle, because the visible caption is hidden from a screen reader
+ * so it is not heard twice. A poster without a caption is named by its image, or by its title when it has no art. A plate has no name.
  */
-private fun Modifier.posterName(poster: TvPosterCell?): Modifier =
-    if (poster?.subtitle == null) this else semantics { contentDescription = "${poster.title}, ${poster.subtitle}" }
+private fun TvPosterCell?.cardName(): String =
+    when {
+        this == null -> ""
+        subtitle == null -> title
+        else -> "$title, $subtitle"
+    }
+
+/** A resolved cell's art: the image, or the name standing in for it when there is none (a caption already names it). */
+@Composable
+private fun PosterArt(poster: TvPosterCell) {
+    SubcomposeAsyncImage(
+        model = poster.imageUrl,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize(),
+        loading = { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant)) },
+        error = {
+            Box(Modifier.fillMaxSize().padding(dimensionResource(DesR.dimen.padding_s)), contentAlignment = Alignment.Center) {
+                if (poster.subtitle == null) {
+                    Text(
+                        text = poster.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+        },
+    )
+}
 
 /** The caption under a poster: its title, then the [subtitle] in the quieter colour, each held to one line. Its words are on the poster's own description. */
 @Composable

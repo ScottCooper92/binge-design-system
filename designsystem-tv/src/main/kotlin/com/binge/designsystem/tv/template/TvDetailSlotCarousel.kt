@@ -102,6 +102,9 @@ fun <T : Any> TvDetailSlotCarousel(
     val shown = if (atSeeAll) items.lastIndex else current
     val item = items[shown]
     var focused by remember { mutableStateOf(initialFocused) }
+    // A seed is a frame's stand-in for focus the row has not yet been given. The row reports `false` when it attaches, before any
+    // focus, which would wipe the seed; so a `false` is ignored until the first real `true`. Unseeded, this changes nothing.
+    var seedHeld by remember { mutableStateOf(initialFocused) }
     val gap = dimensionResource(TvR.dimen.tv_media_row_card_gap)
     // Starts one past the slot's item, so nothing shows twice.
     val strip = rememberLazyListState(initialFirstVisibleItemIndex = shown + 1)
@@ -123,8 +126,9 @@ fun <T : Any> TvDetailSlotCarousel(
                     canStepRight = current < lastPosition,
                     canStepLeft = current > 0,
                     onStep = { delta -> position = current + delta },
-                ).tvClickable(role = Role.Button, onFocusChanged = {
-                    focused = it
+                ).tvClickable(role = Role.Button, onFocusChanged = { isFocused ->
+                    if (isFocused) seedHeld = false
+                    if (isFocused || !seedHeld) focused = isFocused
                 }, onClick = { if (atSeeAll) seeAll?.onClick?.invoke() else onClick(current) })
                 // On the card the carousel reads as it, not as the last item the slot keeps.
                 .readAs(seeAll?.label.takeIf { atSeeAll }),
