@@ -66,7 +66,7 @@ internal fun TvExpandingRowsHubContent(
     loading: Boolean = false,
     takeFocusOnEntry: Boolean = false,
     onRowItemClick: (rowKey: String, item: TvHubItem) -> Unit = { _, _ -> },
-    // True while a sheet the hub's caller opened over it is up; when it goes, focus returns to the hub's entry.
+    // True while a sheet the hub's caller opened over it is up: the hero stops advancing, and when it goes, focus returns to the hub's entry.
     overlayOpen: Boolean = false,
     // Seeds focus onto one row for a screenshot, which runs no coroutines and so dispatches no focus events. Production passes null.
     initialFocusedKey: String? = null,
@@ -117,6 +117,7 @@ internal fun TvExpandingRowsHubContent(
                         onRowVisible,
                         onItemClick,
                         onItemTapped,
+                        autoAdvancePaused = overlayOpen,
                     ) { depth.reach(0) }
                 }
             }
@@ -218,6 +219,7 @@ private fun HeroSlot(
     onRowVisible: (key: String) -> Unit,
     onItemClick: (Int) -> Unit,
     onItemTapped: (key: String, index: Int) -> Unit,
+    autoAdvancePaused: Boolean,
     onReached: () -> Unit,
 ) {
     var heroHasFocus by remember { mutableStateOf(false) }
@@ -247,6 +249,7 @@ private fun HeroSlot(
             extras = extras,
             onItemClick = onItemClick,
             onItemTapped = { index -> onItemTapped(TV_EXPANDING_HERO_KEY, index) },
+            autoAdvancePaused = autoAdvancePaused,
         )
     }
 }
@@ -266,7 +269,8 @@ private fun HeroSlot(
  * @param heroExtras the same for a hero slide, which has no row item behind it.
  * @param heroKey the [TvHubItem.key] a hero slide shares with a row title, so the two share one extras load.
  * @param backdropModel maps the hero's backdrop URL to what the image loader is given, for an app that wants a larger size.
- * @param overlayOpen true while a sheet the caller opened over the hub is up; when it goes, focus returns to the hub's entry.
+ * @param overlayOpen true while a sheet the caller opened over the hub is up; when it goes, focus returns to the hub's entry. The hero's
+ * auto-advance holds while it is up and starts a fresh interval when it goes.
  * @param initialFocusedKey seeds focus onto one row for a screenshot, which dispatches no focus events; null in production.
  *
  * A row with [TvHubRow.onSeeAll] ends in a See-all card, one step right of its last title, saying [TvHubRow.seeAllLabel] ("See all"

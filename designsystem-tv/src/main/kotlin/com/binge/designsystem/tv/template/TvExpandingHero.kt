@@ -66,6 +66,8 @@ private const val EXTRAS_AHEAD = 1
  * The hub's hero as Netflix draws it: a rounded backdrop card, its copy bottom-left over a fade from the start edge, the trending
  * pill bottom-right. ←/→ step through [items] and wrap at both ends, since with no side rail there is nothing else for them to
  * reach; it advances on a timer only while it is not focused.
+ * While [autoAdvancePaused] the timer does not run, so a sheet or menu over the hub does not see the slide change behind it; the
+ * slide stays where it is, and on resume the full interval counts again from that slide. Focus and ←/→ are unaffected.
  *
  * With no [items] it is the plate the hero arrives in: the same focusable card, so focus placed on it stays put when the slides
  * arrive, and OK does nothing until they do.
@@ -79,13 +81,15 @@ internal fun TvExpandingHero(
     onItemTapped: (index: Int) -> Unit,
     modifier: Modifier = Modifier,
     backdropModel: (String?) -> String? = { it },
+    autoAdvancePaused: Boolean = false,
 ) {
     var index by rememberSaveable { mutableIntStateOf(0) }
     val current = index.coerceIn(0, maxOf(items.lastIndex, 0))
     var focused by remember { mutableStateOf(false) }
     val reduceMotion = LocalReduceMotion.current
-    LaunchedEffect(current, focused, items.size) {
-        if (focused || items.size <= 1 || reduceMotion) return@LaunchedEffect
+    // Keyed on the pause, so pausing cancels the pending delay and resuming starts a fresh one: no stale tick fires after a resume.
+    LaunchedEffect(current, focused, items.size, autoAdvancePaused) {
+        if (focused || items.size <= 1 || reduceMotion || autoAdvancePaused) return@LaunchedEffect
         delay(SLIDE_MILLIS)
         index = (current + 1) % items.size
     }
