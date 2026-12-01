@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
@@ -29,6 +30,9 @@ import com.binge.designsystem.tv.R as TvR
 private const val MESSAGE_LINES = 3
 private const val ACTION_LINES = 2
 
+// Above this the card is too short for the icon and both strings whole, so the icon goes and both strings step down a size.
+private const val ICON_MAX_FONT_SCALE = 1.5f
+
 /**
  * The retry card that ends a strip whose next page failed to load, as the last cell of a row that is the one focus target: [message]
  * says what happened and [actionLabel] what the press does, over a Refresh icon. The cell is [width] by [height] like the cards it
@@ -43,6 +47,7 @@ internal fun TvStripRetryCard(
     width: Dp,
     height: Dp,
 ) {
+    val compact = LocalDensity.current.fontScale > ICON_MAX_FONT_SCALE
     val ring = dimensionResource(TvR.dimen.tv_focus_ring_offset) + dimensionResource(TvR.dimen.tv_focus_ring_width)
     Box(Modifier.size(width, height).clearAndSetSemantics {}.padding(ring)) {
         Column(
@@ -57,15 +62,17 @@ internal fun TvStripRetryCard(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s), Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(
-                imageVector = Icons.Filled.Refresh,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(dimensionResource(TvR.dimen.tv_see_all_icon)),
-            )
+            if (!compact) {
+                Icon(
+                    imageVector = Icons.Filled.Refresh,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(dimensionResource(TvR.dimen.tv_see_all_icon)),
+                )
+            }
             Text(
                 text = message,
-                style = MaterialTheme.typography.bodyMedium,
+                style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 maxLines = MESSAGE_LINES,
@@ -73,7 +80,7 @@ internal fun TvStripRetryCard(
             )
             Text(
                 text = actionLabel,
-                style = MaterialTheme.typography.titleMedium,
+                style = if (compact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
                 maxLines = ACTION_LINES,
