@@ -127,6 +127,16 @@ class TvExpandingRowsSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun retryCardFocused() = Frame { TvExpandingRetryCardSample() }
+
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun retryCardFocusedLargeFont() = Frame { TvExpandingRetryCardSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun hubRowsOnly() = Frame { TvExpandingHubRowsOnlySample() }
 
     @PreviewTest

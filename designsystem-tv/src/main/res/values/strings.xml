@@ -10,6 +10,7 @@
     <!-- A list row's uncounted attention badge, read in place of the "!" it shows -->
     <string name="tv_pane_row_badge_alert">Needs attention</string>
     <string name="tv_see_all_count">All %1$d</string>
+    <string name="tv_row_load_more_failed">Couldn\'t load more</string>
     <!-- What a screen reader says for a secret field that holds something, in place of the value or its length. -->
     <string name="tv_text_field_hidden">Hidden</string>
     <!-- What a screen reader says for a gallery image that has no description of its own: its place among the title's images. -->

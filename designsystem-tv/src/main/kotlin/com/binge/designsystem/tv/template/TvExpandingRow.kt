@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.util.lerp
@@ -48,6 +49,7 @@ import com.binge.designsystem.tv.focus.tvShellArrivalTarget
 import com.binge.designsystem.tv.layout.tvLayoutAnchor
 import com.binge.designsystem.tv.nav.tvContentGutterStart
 import com.binge.designsystem.tv.template.TvHubRow
+import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
 internal const val EXPANDING_POSTER_ASPECT = 2f / 3f
@@ -96,6 +98,8 @@ internal class TvExpandingTitles(
      * one that took its place (the previous title when it was the last). Unchanged while [key] is still there or not yet known.
      */
     fun follow(position: Int, key: String?): Int {
+        // A trailing card that has gone (a retry that was answered) leaves the position one past the last title: back onto it.
+        if (!trailing && !loops && count > 0 && position >= count) return count - 1
         if (key == null || count == 0 || isSeeAll(position)) return position
         val at = at(index(position)) ?: return position
         if (at.key == key) return position
@@ -115,6 +119,12 @@ internal class TvExpandingSeeAll(
     val onClick: () -> Unit,
     /** The images the card fans behind its label; empty falls back to the row's own first posters. */
     val peek: List<@Composable BoxScope.() -> Unit> = emptyList(),
+)
+
+/** What the retry card says: the [message] of what failed and the [actionLabel] of the press. */
+internal class TvExpandingRetry(
+    val message: String,
+    val actionLabel: String,
 )
 
 /** [row]'s titles, from [pages] once their first page is in, else the hub's own first page. */
@@ -161,7 +171,15 @@ internal fun TvExpandingRow(
     var savedPosition by rememberSaveable(row.key) { mutableIntStateOf(0) }
     // The title at the position, so the position follows it when titles leave or re-sort; an index alone would land on another.
     var positionKey by rememberSaveable(row.key) { mutableStateOf<String?>(null) }
-    val titles = tvExpandingTitles(row, pages, trailing = seeAll != null)
+    // A failed next page ends the row in a retry card where the See-all card would go; it only applies once a first page is in.
+    val failure = pages?.takeIf { it.count > 0 }?.failure
+    val retry = failure?.let {
+        TvExpandingRetry(
+            message = it.message ?: stringResource(TvR.string.tv_row_load_more_failed),
+            actionLabel = stringResource(DesR.string.error_kind_retry),
+        )
+    }
+    val titles = tvExpandingTitles(row, pages, trailing = seeAll != null || failure != null)
     val position = titles.follow(savedPosition, positionKey)
     val index = titles.index(position)
     val item = titles.at(index) ?: row.items.firstOrNull()
@@ -199,7 +217,11 @@ internal fun TvExpandingRow(
                 if (it && loaded) onRowFocused()
             },
             onClick = {
-                if (seeAll != null && titles.isSeeAll(position)) seeAll.onClick() else item?.let { onItemClick(index, it) }
+                when {
+                    failure != null && titles.isSeeAll(position) -> failure.onRetry()
+                    seeAll != null && titles.isSeeAll(position) -> seeAll.onClick()
+                    else -> item?.let { onItemClick(index, it) }
+                }
             },
         )
     // The open state's settle, drawn only: arriving from above the slot grows the last few percent and the details fade in;
@@ -221,6 +243,7 @@ internal fun TvExpandingRow(
         headingAnchor = headingAnchor,
         seeAllLabel = seeAll?.label,
         seeAllPeek = seeAll?.peek.orEmpty(),
+        retry = retry,
     )
 }
 
@@ -270,8 +293,11 @@ internal fun TvExpandingRowBody(
     headingAnchor: String? = null,
     seeAllLabel: String? = null,
     seeAllPeek: List<@Composable BoxScope.() -> Unit> = emptyList(),
+    retry: TvExpandingRetry? = null,
 ) {
-    val atSeeAll = seeAllLabel != null && titles.isSeeAll(position)
+    // The card at the row's end is the retry card while a page has failed, else the See-all card: the row reads as it either way.
+    val trailingLabel = retry?.let { "${it.message}. ${it.actionLabel}" } ?: seeAllLabel
+    val atSeeAll = trailingLabel != null && titles.isSeeAll(position)
     val shown = titles.shownPosition(position)
     val height = tvExpandingRowHeight(state.expanded, state.openHeight)
     val posterWidth = height * titles.cellAspect
@@ -302,7 +328,7 @@ internal fun TvExpandingRowBody(
                 .height(height)
                 .then(interaction)
                 // On the card the row reads as it, not as the last title the slot keeps; the card's own node is cleared.
-                .readAs(seeAllLabel.takeIf { atSeeAll }),
+                .readAs(trailingLabel.takeIf { atSeeAll }),
         ) {
             TvExpandingStrip(
                 titles = titles,
@@ -314,6 +340,7 @@ internal fun TvExpandingRowBody(
                 seeAllFocused = state.isFocused && atSeeAll,
                 seeAllLabel = seeAllLabel,
                 seeAllPeek = seeAllPeek,
+                retry = retry,
             )
             if (state.expanded) {
                 (shown - 1).takeIf { it >= 0 }?.let { titles.at(it % titles.count) }?.let { previous ->

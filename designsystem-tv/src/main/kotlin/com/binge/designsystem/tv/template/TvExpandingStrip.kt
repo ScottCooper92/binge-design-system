@@ -30,6 +30,7 @@ import coil3.compose.SubcomposeAsyncImage
 import com.binge.designsystem.theme.LocalReduceMotion
 import com.binge.designsystem.tv.component.TvImageKind
 import com.binge.designsystem.tv.component.TvImagePlaceholder
+import com.binge.designsystem.tv.component.TvStripRetryCard
 import com.binge.designsystem.tv.component.TvStripSeeAllCard
 import com.binge.designsystem.tv.layout.tvLayoutAnchor
 import com.binge.designsystem.tv.nav.tvContentGutterStart
@@ -40,6 +41,8 @@ private const val STRIP_SLIDE_MILLIS = 250
 private const val ROW_TAIL_KEY = "tv-expanding-row-tail"
 
 private const val ROW_SEE_ALL_KEY = "tv-expanding-row-see-all"
+
+private const val ROW_RETRY_KEY = "tv-expanding-row-retry"
 
 /** How many of the row's first titles are looked through for the card's fan: more than it shows, so a missing poster has a stand-in. */
 private const val SEE_ALL_PEEK_WINDOW = 8
@@ -61,6 +64,7 @@ internal fun TvExpandingStrip(
     seeAllLabel: String? = null,
     seeAllFocused: Boolean = false,
     seeAllPeek: List<@Composable BoxScope.() -> Unit> = emptyList(),
+    retry: TvExpandingRetry? = null,
 ) {
     val gap = dimensionResource(TvR.dimen.tv_media_row_card_gap)
     val gutter = tvContentGutterStart()
@@ -94,7 +98,17 @@ internal fun TvExpandingStrip(
             items(titles.count) { i ->
                 titles.at(i)?.let { TvExpandingCell(it, titles.tiles, posterWidth, height, openPosterAnchor(i, anchoredIndex)) }
             }
-            if (seeAllLabel != null) {
+            if (retry != null) {
+                item(key = ROW_RETRY_KEY) {
+                    TvStripRetryCard(
+                        message = retry.message,
+                        actionLabel = retry.actionLabel,
+                        isFocused = seeAllFocused,
+                        width = posterWidth,
+                        height = height,
+                    )
+                }
+            } else if (seeAllLabel != null) {
                 item(key = ROW_SEE_ALL_KEY) {
                     TvStripSeeAllCard(
                         label = seeAllLabel,
