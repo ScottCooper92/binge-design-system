@@ -62,12 +62,6 @@ class TvExpandingHeroAutoAdvanceTest {
 
     private fun advance(millis: Long) = composeTestRule.mainClock.advanceTimeBy(millis)
 
-    // The state write reaches the composition on the next frame; step one before the clock jumps, or a long advance outruns it.
-    private fun setPaused(value: Boolean) {
-        paused.value = value
-        composeTestRule.mainClock.advanceTimeByFrame()
-    }
-
     @Test
     fun `it advances after an interval when nothing pauses it`() {
         setHero()
