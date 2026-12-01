@@ -36,6 +36,8 @@ import coil3.compose.SubcomposeAsyncImage
 import com.binge.designsystem.BACKDROP_ASPECT_RATIO
 import com.binge.designsystem.CARD_ASPECT_RATIO
 import com.binge.designsystem.theme.BingeShapes
+import com.binge.designsystem.tv.component.TvImageKind
+import com.binge.designsystem.tv.component.TvImagePlaceholder
 import com.binge.designsystem.tv.focus.TvOverlayArrivalFocusEffect
 import com.binge.designsystem.tv.focus.tvEndDirectionKey
 import com.binge.designsystem.tv.focus.tvFocusTarget
@@ -63,7 +65,8 @@ private const val OVERVIEW_SCROLL_STEP = 240f
  * Back, the caller's `BackHandler` dismisses it.
  *
  * [artwork] is the full-bleed layer behind the scrim and defaults to a flat plate, since this module knows
- * no image source. [posterUrl] is the left still when the caller has one, [backdropUrl] otherwise.
+ * no image source. [posterUrl] is the left still when the caller has one, [backdropUrl] otherwise. With neither, the still is a
+ * portrait plate with the glyph of [stillKind], so a page that drew a placeholder for its missing image keeps it in the reader.
  * Supplying [onPrevious] or [onNext] turns it into a reader over a list and claims both horizontal keys, so
  * only BACK dismisses; [footer] is where the key hint goes.
  *
@@ -79,6 +82,7 @@ fun TvOverviewScreen(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     posterUrl: String? = null,
+    stillKind: TvImageKind = TvImageKind.Photo,
     subtitle: String? = null,
     scrollState: ScrollState = rememberScrollState(),
     onPrevious: (() -> Unit)? = null,
@@ -148,7 +152,7 @@ fun TvOverviewScreen(
                 ),
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_l)),
         ) {
-            TvOverviewArtwork(posterUrl = posterUrl, backdropUrl = backdropUrl)
+            TvOverviewArtwork(posterUrl = posterUrl, backdropUrl = backdropUrl, stillKind = stillKind)
             TvOverviewCopy(title = title, subtitle = subtitle, overview = overview)
         }
         // Outside the scroll and bottom-aligned, so a key hint or a position read-out stays put while the
@@ -175,10 +179,14 @@ private fun TvOverviewPlate() {
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
 }
 
-/** The leading still: the caller's portrait when it has one, the 16:9 backdrop otherwise. */
+/** The leading still: the caller's portrait when it has one, the 16:9 backdrop otherwise, a portrait placeholder with neither. */
 @Composable
-private fun TvOverviewArtwork(posterUrl: String?, backdropUrl: String?) {
-    val portrait = posterUrl != null
+private fun TvOverviewArtwork(
+    posterUrl: String?,
+    backdropUrl: String?,
+    stillKind: TvImageKind,
+) {
+    val portrait = posterUrl != null || backdropUrl == null
     Box(
         modifier = Modifier
             .width(
@@ -189,14 +197,18 @@ private fun TvOverviewArtwork(posterUrl: String?, backdropUrl: String?) {
             .clip(BingeShapes.MediaCard)
             .background(MaterialTheme.colorScheme.surfaceVariant),
     ) {
-        SubcomposeAsyncImage(
-            model = posterUrl ?: backdropUrl,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-            loading = {},
-            error = {},
-        )
+        if (posterUrl == null && backdropUrl == null) {
+            TvImagePlaceholder(kind = stillKind, title = null)
+        } else {
+            SubcomposeAsyncImage(
+                model = posterUrl ?: backdropUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+                loading = {},
+                error = {},
+            )
+        }
     }
 }
 

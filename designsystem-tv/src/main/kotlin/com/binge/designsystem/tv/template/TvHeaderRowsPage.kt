@@ -33,6 +33,7 @@ import com.binge.designsystem.tv.component.TvDetailHero
 import com.binge.designsystem.tv.component.TvDetailHeroItem
 import com.binge.designsystem.tv.component.TvFailure
 import com.binge.designsystem.tv.component.TvHeroOverview
+import com.binge.designsystem.tv.component.TvImageKind
 import com.binge.designsystem.tv.component.TvMessagePlate
 import com.binge.designsystem.tv.component.TvSkeletonBlock
 import com.binge.designsystem.tv.component.TvSkeletonParagraph
@@ -60,6 +61,7 @@ internal class TvHeaderRowsHeader(
     val poster: @Composable () -> Unit,
     val readerPosterUrl: String?,
     val readerBackdropUrl: String?,
+    val readerStillKind: TvImageKind = TvImageKind.Photo,
 )
 
 /**
@@ -184,6 +186,7 @@ internal fun TvHeaderRowsPage(
                 overview = summary,
                 backdropUrl = header.readerBackdropUrl,
                 posterUrl = header.readerPosterUrl,
+                stillKind = header.readerStillKind,
                 subtitle = header.overline,
                 onDismiss = { reading = false },
             )

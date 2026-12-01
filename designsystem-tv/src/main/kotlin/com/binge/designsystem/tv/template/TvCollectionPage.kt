@@ -123,6 +123,7 @@ fun TvCollectionPage(
                     },
                     readerPosterUrl = collection.posterUrl,
                     readerBackdropUrl = collection.backdropUrl,
+                    readerStillKind = TvImageKind.Movie,
                 ),
                 rows = listOf(TvHubRow(key = PARTS_KEY, title = collection.partsHeading, items = collection.parts, loops = false)),
                 noRowsMessage = state.noPartsMessage,
