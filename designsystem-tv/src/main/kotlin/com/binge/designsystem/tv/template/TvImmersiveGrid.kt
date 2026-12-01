@@ -1,5 +1,3 @@
-@file:Suppress("DEPRECATION")
-
 package com.binge.designsystem.tv.template
 
 import androidx.compose.foundation.layout.Arrangement
@@ -59,7 +57,8 @@ private const val DEFAULT_COLUMNS = 6
  * inset viewport, the rows above it are clipped away so the backdrop shows through, and [copy] describes the focused
  * item. The shape every "see all" destination of a hub takes.
  *
- * @param content the cells, or the loading or message state that stands in for them.
+ * @param results the cells, or the loading, error or empty state that stands in for them. [TvGridResults.Error] and
+ * [TvGridResults.Empty] draw [message] in the pane.
  * @param onItemClick a cell's click; [onItemTapped] gets its index alongside, for impressions.
  * @param onVisitEnded the deepest index focus reached, once as the grid leaves composition.
  * @param band controls sharing the heading's row, given the room the heading leaves.
@@ -87,11 +86,10 @@ private const val DEFAULT_COLUMNS = 6
  * @group tv
  * @replaces a hand-built LazyVerticalGrid over an image
  */
-@Deprecated("Pass a TvGridResults as results instead.")
 @Composable
 fun <T : Any> TvImmersiveGrid(
     heading: String,
-    content: TvImmersiveGridContent<T>,
+    results: TvGridResults<T>,
     onItemClick: (T) -> Unit,
     artwork: @Composable (T) -> Unit,
     copy: @Composable ColumnScope.(T) -> Unit,
@@ -119,8 +117,8 @@ fun <T : Any> TvImmersiveGrid(
     cell: @Composable (item: T, isFocused: Boolean, onFocusChanged: (Boolean) -> Unit, onClick: () -> Unit, cellModifier: Modifier) -> Unit,
 ) {
     // A message is never drawn in place: it takes the pane, as it does without [inPlace].
-    val inPlaceBody = inPlace?.takeUnless { content is TvImmersiveGridContent.Message }
-    val items = content as? TvImmersiveGridContent.Items
+    val inPlaceBody = inPlace?.takeUnless { results.isMessage() }
+    val items = results as? TvGridResults.Items
     // A visit is the screen, not the query, so this is deliberately not keyed on queryKey.
     val depth = rememberTvVisitDepth(onVisitEnded)
     var memory by rememberSaveable(queryKey, stateSaver = TvGridMemorySaver) {
@@ -128,13 +126,13 @@ fun <T : Any> TvImmersiveGrid(
     }
     var ringIndex by remember(queryKey) { mutableStateOf(initialFocusedIndex) }
     val shownRing = ringIndex ?: seededIndex
-    val remembered = memory.resolveIn(content)
+    val remembered = memory.resolveIn(results)
     val gridState =
         rememberSaveable(queryKey, saver = LazyGridState.Saver) {
             LazyGridState(firstVisibleItemIndex = anchorOf(initialFocusedIndex ?: 0, columns))
         }
     val reduceMotion = LocalReduceMotion.current
-    ResetScrollWhenStale(memory.isStaleIn(content), gridState, reduceMotion)
+    ResetScrollWhenStale(memory.isStaleIn(results), gridState, reduceMotion)
 
     // In place, loading keeps the cell focus was last on, which `remembered` cannot name once the items are
     // gone; the body keeps that cell composed, so it holds even past the plate rows.
@@ -147,9 +145,9 @@ fun <T : Any> TvImmersiveGrid(
         }
     val anchor = anchorOf(entryIndex, columns)
     val keepBodyFocused = rememberBodyFocusKeeper(
-        content.bodyKind(),
+        results.bodyKind(),
         entryFocusRequester.takeIf { inPlaceBody == null },
-        waitsForCells = content is TvImmersiveGridContent.Items,
+        waitsForCells = results is TvGridResults.Items,
     )
     val reportBodyFocus =
         rememberAnchorKeeper(entryIndex, alsoReport = keepBodyFocused::onFocusChanged) {
@@ -213,7 +211,7 @@ fun <T : Any> TvImmersiveGrid(
                 Modifier
                     .fillMaxSize()
                     .then(
-                        if (content is TvImmersiveGridContent.Message) {
+                        if (results.isMessage()) {
                             Modifier.padding(start = LocalTvContentInset.current, end = messageEndInset)
                         } else {
                             // The ring's bleed goes into the cells' own padding, so the first row's ring is inside the viewport.
@@ -234,7 +232,7 @@ fun <T : Any> TvImmersiveGrid(
                                 val edge =
                                     when {
                                         items != null -> remembered?.let { atEndEdge(it, columns, items.count) } == true
-                                        inPlaceBody != null && content == TvImmersiveGridContent.Loading ->
+                                        inPlaceBody != null && results == TvGridResults.Loading ->
                                             atEndEdge(ringIndex ?: 0, columns, tvGridPlateCells(columns))
                                         else -> true
                                     }
@@ -245,7 +243,7 @@ fun <T : Any> TvImmersiveGrid(
                         },
                     ),
         ) {
-            val itemCell: @Composable (Int, T, TvImmersiveGridContent.Items<T>) -> Unit = { index, item, source ->
+            val itemCell: @Composable (Int, T, TvGridResults.Items<T>) -> Unit = { index, item, source ->
                 // The anchor rides a wrapper, so it does not displace a tag the cell sets on itself.
                 Box(
                     modifier = if (index == 0) Modifier.tvLayoutAnchor(TvLayoutAnchors.GRID_FIRST_CELL) else Modifier,
@@ -280,7 +278,7 @@ fun <T : Any> TvImmersiveGrid(
             }
             if (inPlaceBody != null) {
                 TvImmersiveGridBody(
-                    content = content,
+                    results = results,
                     inPlace = inPlaceBody,
                     columns = columns,
                     gridState = gridState,
@@ -311,10 +309,10 @@ fun <T : Any> TvImmersiveGrid(
                     },
                 )
             } else {
-                when (content) {
-                    TvImmersiveGridContent.Loading -> loading(cellPadding)
-                    is TvImmersiveGridContent.Message -> message()
-                    is TvImmersiveGridContent.Items ->
+                when (results) {
+                    TvGridResults.Loading -> loading(cellPadding)
+                    is TvGridResults.Error, TvGridResults.Empty -> message()
+                    is TvGridResults.Items ->
                         TvStableFocusScroll {
                             LazyVerticalGrid(
                                 columns = GridCells.Fixed(columns),
@@ -328,13 +326,13 @@ fun <T : Any> TvImmersiveGrid(
                                 verticalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_media_grid_row_gap)),
                                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_media_row_card_gap)),
                             ) {
-                                items(count = content.count, key = content.key) { index ->
+                                items(count = results.count, key = results.key) { index ->
                                     // Reading the item is what pages the next chunk in.
-                                    val item = content.at(index)
+                                    val item = results.at(index)
                                     if (item == null) {
                                         pendingCell()
                                     } else {
-                                        itemCell(index, item, content)
+                                        itemCell(index, item, results)
                                     }
                                 }
                             }
@@ -343,77 +341,6 @@ fun <T : Any> TvImmersiveGrid(
             }
         }
     }
-}
-
-/**
- * [TvImmersiveGrid] for a [TvGridResults]: the one results type a grid takes. Loading draws the [loading] slot, an
- * [TvGridResults.Error] or [TvGridResults.Empty] draws [message] in the pane, and [TvGridResults.Items] draws the cells.
- * Every other parameter is [TvImmersiveGrid]'s own.
- *
- * @need show a paged grid of posters over a backdrop on tv
- * @group tv
- * @replaces a hand-built LazyVerticalGrid over an image
- */
-@Composable
-fun <T : Any> TvImmersiveGrid(
-    heading: String,
-    results: TvGridResults<T>,
-    onItemClick: (T) -> Unit,
-    artwork: @Composable (T) -> Unit,
-    copy: @Composable ColumnScope.(T) -> Unit,
-    modifier: Modifier = Modifier,
-    columns: Int = DEFAULT_COLUMNS,
-    hosting: TvPageHosting = currentTvPageHosting(),
-    copyLayout: TvImmersiveCopyLayout = TvImmersiveCopyLayout.Wide,
-    onItemTapped: (index: Int) -> Unit = {},
-    onVisitEnded: (deepestIndex: Int?) -> Unit = {},
-    band: (@Composable () -> Unit)? = null,
-    trailingAction: (@Composable () -> Unit)? = null,
-    onNavigateToEnd: (() -> Unit)? = null,
-    entryFocusRequester: FocusRequester? = null,
-    queryKey: Any? = null,
-    drawBackdrop: Boolean = true,
-    onBackdropItemChanged: ((T?) -> Unit)? = null,
-    messageEndInset: Dp = Dp.Hairline,
-    rememberedCellModifier: Modifier = Modifier,
-    initialFocusedIndex: Int? = null,
-    seededIndex: Int? = null,
-    loading: @Composable (contentPadding: PaddingValues) -> Unit = { TvImmersiveGridSkeleton(columns, it, seededIndex = seededIndex) },
-    message: @Composable BoxScope.() -> Unit = {},
-    pendingCell: @Composable () -> Unit = {},
-    inPlace: TvImmersiveGridInPlace<T>? = null,
-    cell: @Composable (item: T, isFocused: Boolean, onFocusChanged: (Boolean) -> Unit, onClick: () -> Unit, cellModifier: Modifier) -> Unit,
-) {
-    @Suppress("DEPRECATION")
-    TvImmersiveGrid(
-        heading = heading,
-        content = results.toGridContent(),
-        onItemClick = onItemClick,
-        artwork = artwork,
-        copy = copy,
-        modifier = modifier,
-        columns = columns,
-        hosting = hosting,
-        copyLayout = copyLayout,
-        onItemTapped = onItemTapped,
-        onVisitEnded = onVisitEnded,
-        band = band,
-        trailingAction = trailingAction,
-        onNavigateToEnd = onNavigateToEnd,
-        entryFocusRequester = entryFocusRequester,
-        queryKey = queryKey,
-        drawBackdrop = drawBackdrop,
-        onBackdropItemChanged = onBackdropItemChanged,
-        messageEndInset = messageEndInset,
-        rememberedCellModifier = rememberedCellModifier,
-        initialFocusedIndex = initialFocusedIndex,
-        seededIndex = seededIndex,
-        loading = loading,
-        message = message,
-        pendingCell = pendingCell,
-        inPlace = inPlace,
-        cell = cell,
-    )
 }
 
 /**
@@ -441,7 +368,7 @@ fun <T : Any> TvImmersiveGrid(
 ) {
     TvImmersiveGrid(
         heading = heading,
-        content = TvImmersiveGridContent.Items(count = count, key = itemKey, at = itemAt),
+        results = TvGridResults.Items(count = count, key = itemKey, at = itemAt),
         onItemClick = {},
         artwork = artwork,
         copy = copy,

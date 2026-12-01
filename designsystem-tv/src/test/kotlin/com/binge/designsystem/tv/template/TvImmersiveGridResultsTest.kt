@@ -25,7 +25,7 @@ private const val MESSAGE = "message"
 
 /**
  * The [TvGridResults] overload of [TvImmersiveGrid]: items draw cells, and a failure or an empty result takes the pane with
- * the `message` slot, as [TvImmersiveGridContent.Message] did.
+ * the `message` slot, as the old message state did.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class, qualifiers = "w960dp-h540dp-television-xhdpi")
