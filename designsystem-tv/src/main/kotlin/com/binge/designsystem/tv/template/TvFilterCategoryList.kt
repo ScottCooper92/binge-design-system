@@ -5,9 +5,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import com.binge.designsystem.tv.component.TvFilterCategory
@@ -44,7 +53,29 @@ internal fun TvFilterCategoryList(
     // The header sits above the list, not in it, so scrolling the categories never hides the count and Clear.
     Column(modifier) {
         TvFilterHeader(filterCount, copy, onClear, initiallyFocused = seed.header)
+        val listState =
+            rememberLazyListState(initialFirstVisibleItemIndex = if (seed.scrolledToEnd) categories.lastIndex.coerceAtLeast(0) else 0)
+        val fadeHeight = with(LocalDensity.current) { dimensionResource(TvR.dimen.tv_filter_list_fade).toPx() }
+        // A row that has scrolled up to the header would be cut flat against it, so the list fades out over its top edge once it
+        // has scrolled. At rest the first row is whole and drawn as it always was.
         LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    if (listState.canScrollBackward) {
+                        drawRect(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(Color.Transparent, Color.Black),
+                                startY = 0f,
+                                endY = fadeHeight,
+                            ),
+                            size = size.copy(height = fadeHeight),
+                            blendMode = BlendMode.DstIn,
+                        )
+                    }
+                },
             verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_xs)),
             contentPadding = PaddingValues(bottom = dimensionResource(TvR.dimen.tv_overscan_vertical)),
         ) {
