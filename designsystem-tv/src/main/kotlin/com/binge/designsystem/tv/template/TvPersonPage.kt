@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import com.binge.designsystem.tv.component.TvCastCardAvatar
 import com.binge.designsystem.tv.component.TvFailure
+import com.binge.designsystem.tv.component.TvImageKind
 import com.binge.designsystem.tv.focus.TvOverlayCloser
 
 /**
@@ -100,6 +101,7 @@ fun TvPersonPage(
                     poster = { TvCastCardAvatar(profile.portraitUrl) },
                     readerPosterUrl = profile.portraitUrl,
                     readerBackdropUrl = null,
+                    readerStillKind = TvImageKind.Person,
                 ),
                 rows = state.credits,
                 noRowsMessage = state.noCreditsMessage,
