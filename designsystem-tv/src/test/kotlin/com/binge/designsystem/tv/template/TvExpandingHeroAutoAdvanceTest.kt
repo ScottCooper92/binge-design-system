@@ -1,9 +1,8 @@
 package com.binge.designsystem.tv.template
 
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.test.onNodeWithText
 import com.binge.designsystem.component.HeroItem
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
@@ -54,6 +53,13 @@ class TvExpandingHeroAutoAdvanceTest {
         composeTestRule.mainClock.advanceTimeBy(100)
     }
 
+    // The clock is manual here, so tell the composition about the write and let it recompose before time moves on.
+    private fun setPaused(value: Boolean) {
+        paused.value = value
+        Snapshot.sendApplyNotifications()
+        composeTestRule.mainClock.advanceTimeByFrame()
+    }
+
     private fun advance(millis: Long) = composeTestRule.mainClock.advanceTimeBy(millis)
 
     @Test
@@ -67,12 +73,12 @@ class TvExpandingHeroAutoAdvanceTest {
     @Test
     fun `a pause holds the slide across more than one interval, and resume advances again`() {
         setHero()
-        paused.value = true
+        setPaused(true)
         advance(20_000)
         composeTestRule.onNodeWithText("Shows First").assertExists()
         composeTestRule.onNodeWithText("Shows Second").assertDoesNotExist()
 
-        paused.value = false
+        setPaused(false)
         advance(7_000)
         // A whole interval counts from the resume, not from the slide's start: no stale tick fires early.
         composeTestRule.onNodeWithText("Shows Second").assertDoesNotExist()
@@ -84,7 +90,7 @@ class TvExpandingHeroAutoAdvanceTest {
     fun `pausing partway through an interval drops the pending tick`() {
         setHero()
         advance(7_000)
-        paused.value = true
+        setPaused(true)
         advance(2_000)
         composeTestRule.onNodeWithText("Shows Second").assertDoesNotExist()
     }
