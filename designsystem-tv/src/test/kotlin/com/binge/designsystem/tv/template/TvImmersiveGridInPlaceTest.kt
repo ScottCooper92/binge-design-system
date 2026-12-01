@@ -52,7 +52,7 @@ class TvImmersiveGridInPlaceTest {
     @get:Rule(order = 1)
     val composeTestRule = createTakeDownKeyboardComposeRule()
 
-    private var content by mutableStateOf<TvImmersiveGridContent<Int>>(TvImmersiveGridContent.Loading)
+    private var results by mutableStateOf<TvGridResults<Int>>(TvGridResults.Loading)
     private var clicks = 0
     private var leftGrid = 0
 
@@ -62,7 +62,7 @@ class TvImmersiveGridInPlaceTest {
         enterFromOutside()
         val plate = focusedId()
 
-        content = TvImmersiveGridContent.Items(count = COUNT, key = { it }, at = { it })
+        results = TvGridResults.Items(count = COUNT, key = { it }, at = { it })
         composeTestRule.waitForIdle()
 
         assertEquals(plate, focusedId())
@@ -88,7 +88,7 @@ class TvImmersiveGridInPlaceTest {
         composeTestRule.pressFocused(Key.DirectionRight)
         val plate = focusedId()
 
-        content = TvImmersiveGridContent.Items(count = COUNT, key = { it }, at = { it })
+        results = TvGridResults.Items(count = COUNT, key = { it }, at = { it })
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag(OUTSIDE).requestFocus()
         composeTestRule.waitForIdle()
@@ -105,7 +105,7 @@ class TvImmersiveGridInPlaceTest {
         composeTestRule.pressFocused(Key.DirectionRight)
         composeTestRule.pressFocused(Key.DirectionRight)
 
-        content = TvImmersiveGridContent.Items(count = FEW, key = { it }, at = { it })
+        results = TvGridResults.Items(count = FEW, key = { it }, at = { it })
         composeTestRule.waitForIdle()
 
         assertTrue(composeTestRule.onAllNodes(isFocused()).fetchSemanticsNodes().isNotEmpty())
@@ -113,11 +113,11 @@ class TvImmersiveGridInPlaceTest {
 
     @Test
     fun `a message takes the pane instead of the cells`() {
-        content = TvImmersiveGridContent.Items(count = COUNT, key = { it }, at = { it })
+        results = TvGridResults.Items(count = COUNT, key = { it }, at = { it })
         setGrid()
         composeTestRule.onNodeWithTag("cell-0").assertExists()
 
-        content = TvImmersiveGridContent.Message()
+        results = TvGridResults.Empty
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag("cell-0").assertDoesNotExist()
@@ -126,12 +126,12 @@ class TvImmersiveGridInPlaceTest {
 
     @Test
     fun `swapping cells for a message keeps focus in the body when a requester is given`() {
-        content = TvImmersiveGridContent.Items(count = COUNT, key = { it }, at = { it })
+        results = TvGridResults.Items(count = COUNT, key = { it }, at = { it })
         setGrid(withEntryRequester = true)
         enterFromOutside()
         composeTestRule.onNode(isFocused()).assertExists()
 
-        content = TvImmersiveGridContent.Message()
+        results = TvGridResults.Empty
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag("message").assertIsFocused()
@@ -164,7 +164,7 @@ class TvImmersiveGridInPlaceTest {
                     Box(Modifier.size(48.dp).testTag(OUTSIDE).focusable())
                     TvImmersiveGrid(
                         heading = "Heading",
-                        content = content,
+                        results = results,
                         onItemClick = { clicks++ },
                         artwork = {},
                         copy = {},

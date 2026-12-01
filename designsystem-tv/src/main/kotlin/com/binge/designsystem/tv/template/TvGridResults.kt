@@ -39,12 +39,5 @@ sealed interface TvGridResults<out T : Any> {
     ) : TvGridResults<T>
 }
 
-/** The grid body's own state for these results; a failure and an empty result are both a message, told apart by key. */
-@Suppress("DEPRECATION")
-internal fun <T : Any> TvGridResults<T>.toGridContent(): TvImmersiveGridContent<T> =
-    when (this) {
-        TvGridResults.Loading -> TvImmersiveGridContent.Loading
-        is TvGridResults.Error -> TvImmersiveGridContent.Message(key = TvGridResults.Error::class)
-        TvGridResults.Empty -> TvImmersiveGridContent.Message(key = TvGridResults.Empty)
-        is TvGridResults.Items -> TvImmersiveGridContent.Items(count = count, key = key, at = at)
-    }
+/** A failure and an empty result both take the pane as a message, rather than drawing cells. */
+internal fun TvGridResults<*>.isMessage(): Boolean = this is TvGridResults.Error || this == TvGridResults.Empty

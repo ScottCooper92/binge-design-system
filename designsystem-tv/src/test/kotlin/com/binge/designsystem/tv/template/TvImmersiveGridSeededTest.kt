@@ -46,7 +46,7 @@ class TvImmersiveGridSeededTest {
     @get:Rule(order = 1)
     val composeTestRule = createTakeDownKeyboardComposeRule()
 
-    private var content by mutableStateOf<TvImmersiveGridContent<Int>>(TvImmersiveGridContent.Loading)
+    private var results by mutableStateOf<TvGridResults<Int>>(TvGridResults.Loading)
     private var seeded by mutableStateOf<Int?>(SEEDED)
 
     @Test
@@ -69,7 +69,7 @@ class TvImmersiveGridSeededTest {
     fun `the cell a seeded plate becomes is drawn focused`() {
         setGrid()
 
-        content = TvImmersiveGridContent.Items(count = COUNT, key = { it }, at = { it })
+        results = TvGridResults.Items(count = COUNT, key = { it }, at = { it })
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag("cell-$SEEDED").assertIsSelected()
@@ -93,7 +93,7 @@ class TvImmersiveGridSeededTest {
                 Row {
                     TvImmersiveGrid(
                         heading = "Heading",
-                        content = content,
+                        results = results,
                         onItemClick = {},
                         artwork = {},
                         copy = {},
