@@ -56,7 +56,8 @@ private const val COPY_LINES = 3
 
 /**
  * The episodes as one strip, the focused one pinned at its start as the hub rows pin theirs, with [shown]'s title, synopsis and meta
- * beneath. [onFocused] reports focus arriving anywhere in the strip.
+ * beneath, in [copyModifier]'s share of the height: the copy takes what the page has left, and gives up synopsis lines before it gives up
+ * the rating and facts. [onFocused] reports focus arriving anywhere in the strip.
  */
 @Composable
 internal fun TvDetailEpisodeStrip(
@@ -66,6 +67,7 @@ internal fun TvDetailEpisodeStrip(
     shown: TvDetailEpisode?,
     onEpisodeFocused: (TvDetailEpisode) -> Unit,
     onEpisodeClick: (TvDetailEpisode) -> Unit,
+    copyModifier: Modifier = Modifier,
     onFocused: () -> Unit,
 ) {
     var focusedKey by remember { mutableStateOf<String?>(null) }
@@ -110,7 +112,7 @@ internal fun TvDetailEpisodeStrip(
             item(key = TAIL_KEY) { Spacer(Modifier.fillParentMaxWidth().height(cardHeight)) }
         }
     }
-    TvDetailEpisodeCopy(shown)
+    TvDetailEpisodeCopy(shown, copyModifier)
 }
 
 /** An episode's still under its badge: the bare number at rest, the season and episode while [isFocused], which also rings it. */
@@ -160,11 +162,15 @@ internal fun TvDetailEpisodeCard(
     }
 }
 
-/** The episode in view, held to one line, three of synopsis and a meta row at a capped width, so the copy never moves between episodes. */
+/**
+ * The episode in view, held to one line, three of synopsis and a meta row at a capped width, so the copy never moves between episodes.
+ * Under a large font the page may leave it less height than that: the title and the meta row are measured first and keep theirs, and
+ * the synopsis takes what is left, so it is the synopsis that loses its last lines, never the rating and facts.
+ */
 @Composable
-internal fun TvDetailEpisodeCopy(episode: TvDetailEpisode?) {
+internal fun TvDetailEpisodeCopy(episode: TvDetailEpisode?, modifier: Modifier = Modifier) {
     Column(
-        modifier = Modifier.width(dimensionResource(TvR.dimen.tv_detail_episode_copy_width)),
+        modifier = modifier.width(dimensionResource(TvR.dimen.tv_detail_episode_copy_width)),
         verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_xs)),
     ) {
         Text(
@@ -181,6 +187,7 @@ internal fun TvDetailEpisodeCopy(episode: TvDetailEpisode?) {
             minLines = COPY_LINES,
             maxLines = COPY_LINES,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
         )
         Row(
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_detail_meta_gap)),

@@ -169,6 +169,7 @@ fun TvDetailEpisodes(
                 if (episode.seasonKey != currentSeason) onSeasonChange(episode.seasonKey)
             },
             onEpisodeClick = onEpisodeClick,
+            copyModifier = Modifier.weight(1f, fill = false),
         ) { lastInEpisodes = true }
     }
 }

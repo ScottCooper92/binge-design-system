@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import com.android.tools.screenshot.PreviewTest
 import com.binge.designsystem.tv.preview.TvPreviews
 import com.binge.designsystem.tv.preview.TvScreenshotTheme
+import com.binge.designsystem.tv.preview.TvWorstCaseFontPreviews
 
 /** The Episodes tab's pieces. A frame dispatches no keys, so the pill and the card take `isFocused`; the walk across seasons is covered by `TvDetailEpisodesFocusTest`. */
 class TvDetailEpisodesSamplesScreenshotTest {
@@ -29,6 +30,12 @@ class TvDetailEpisodesSamplesScreenshotTest {
     @TvPreviews
     @Composable
     fun tabAcrossSeasons() = Frame { TvDetailEpisodesSample() }
+
+    /** At the worst-case font the focused episode's rating and facts row is still drawn: the synopsis gives up its lines first. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun tabAcrossSeasonsWorstCase() = Frame { TvDetailEpisodesSample() }
 
     @PreviewTest
     @TvPreviews
