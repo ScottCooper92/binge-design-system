@@ -107,7 +107,7 @@ class TvOverlayCloser internal constructor(
 
     /**
      * False from [close] until the overlay's panel has been disposed, so the trap stays open for the whole exit transition. Read by
-     * the panel's `tvExitFocusGroup`; pass the closer to `TvSideSheet`, which wires it.
+     * the panel's `tvExitFocusGroup`; pass the closer to `TvSideSheetStack`, which wires it.
      */
     val trapping: Boolean get() = !released
 

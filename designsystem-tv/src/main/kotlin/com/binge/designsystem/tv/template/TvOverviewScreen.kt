@@ -61,7 +61,7 @@ private const val OVERVIEW_SCROLL_STEP = 240f
 
 /**
  * A full-screen reader for long text: dimmed artwork, a still on the left, and the title with the **full**,
- * D-pad-scrollable text beside it. An overlay, not a route: unlike `TvSideSheet`, which registers its own
+ * D-pad-scrollable text beside it. An overlay, not a route: unlike `TvSideSheetStack`, which registers its own
  * Back, the caller's `BackHandler` dismisses it.
  *
  * [artwork] is the full-bleed layer behind the scrim and defaults to a flat plate, since this module knows
