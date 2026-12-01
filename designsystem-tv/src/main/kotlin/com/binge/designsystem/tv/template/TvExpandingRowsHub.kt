@@ -281,7 +281,9 @@ private fun HeroSlot(
  * @param initialExtras extras the hub starts with, by [TvHubItem.key] and the hero's [heroKey], so a screenshot can show a title's logo or
  * the hero's copy: a frame renders once and runs no effect that loads them. A seeded title is never loaded; empty in production.
  *
- * A row with [TvHubRow.onSeeAll] ends in a See-all card, one step right of its last title, saying [TvHubRow.seeAllLabel] ("See all"
+ * A row whose [TvRowPages] has a [TvRowPages.failure] ends in a focusable "Try again" card instead, one step right of its last loaded
+ * title, in place: OK calls [TvRowPagesFailure.onRetry], and once the caller passes pages with no failure the row carries on from where it
+ * was. A row with [TvHubRow.onSeeAll] ends in a See-all card, one step right of its last title, saying [TvHubRow.seeAllLabel] ("See all"
  * when the row has none) over the row's [TvHubRow.seeAllPeek]. It is a position of the row like a title: focus memory, scroll and
  * the visit depth are the row's, so OK opens the caller's page and coming back lands on the card. A row that sets none of these
  * draws as before. A row with [TvHubRow.tiles] draws its titles as tiles, at the row's own height.
@@ -329,7 +331,7 @@ fun <T : Any> TvExpandingRowsHub(
         },
         rowPages = { key ->
             rowPages(key)?.let { pages ->
-                TvRowPages(pages.count, pages.endReached) { index ->
+                TvRowPages(pages.count, pages.endReached, pages.failure) { index ->
                     pages.at(index)?.let {
                         item(it).copy(source = it)
                     }

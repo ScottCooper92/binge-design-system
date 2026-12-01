@@ -27,6 +27,7 @@ import com.binge.designsystem.tv.component.TvExpandingMeta
 import com.binge.designsystem.tv.template.TvExpandingHeroCard
 import com.binge.designsystem.tv.template.TvExpandingHubLoadingSkeleton
 import com.binge.designsystem.tv.template.TvExpandingPendingRow
+import com.binge.designsystem.tv.template.TvExpandingRetry
 import com.binge.designsystem.tv.template.TvExpandingRowBody
 import com.binge.designsystem.tv.template.TvExpandingRowState
 import com.binge.designsystem.tv.template.TvExpandingRowsHub
@@ -334,6 +335,28 @@ fun TvExpandingHubRowsOnlySample() {
 @Composable
 fun TvExpandingSeeAllLastTitleSample() {
     SampleColumn { SeeAllRow(position = LONG_COUNT - 1) }
+}
+
+/**
+ * A row whose next page failed to load, on its retry card: the last title stays in the slot, unringed, and the card beside it, in place
+ * of See all, says what happened and what OK does, with the ring on it.
+ */
+@Composable
+fun TvExpandingRetryCardSample() {
+    SampleColumn {
+        val items = List(LONG_COUNT) { hubItem(it) }
+        val titles = TvExpandingTitles(count = LONG_COUNT, at = { items.getOrNull(it) }, loops = false, trailing = true)
+        TvExpandingRowBody(
+            title = "",
+            titles = titles,
+            position = LONG_COUNT,
+            item = items[titles.index(LONG_COUNT)],
+            extras = { Extras },
+            state = TvExpandingRowState(isFocused = true, expanded = true, arrival = { 1f }),
+            strip = rememberLazyListState(initialFirstVisibleItemIndex = titles.shownPosition(LONG_COUNT) + 1),
+            retry = TvExpandingRetry(message = "Couldn't load more", actionLabel = "Try again"),
+        )
+    }
 }
 
 /** One step right: the slot keeps the last title, unringed, and the ring and scale go to the card beside it. */
