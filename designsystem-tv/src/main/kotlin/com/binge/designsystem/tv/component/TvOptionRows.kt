@@ -30,8 +30,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
-import androidx.tv.material3.ListItemColors
-import androidx.tv.material3.ListItemDefaults
 import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -229,35 +227,6 @@ fun TvCheckboxRow(
             }
         },
         reserveSupportingLine = false,
-    )
-}
-
-/**
- * A `ListItem`'s colours for a row at [emphasis], handed over as its **resting** pair so a hoisted emphasis paints
- * even though the row owns no focus flag. The focused pair is the full focus fill whatever the emphasis.
- *
- * Selection takes the same colours as its unselected counterpart. A row passes its selection to `ListItem` so a
- * screen reader hears it, and selection is marked by [TvSelectedTick], never by a container of its own.
- */
-@Composable
-fun tvRowListItemColors(
-    emphasis: TvRowEmphasis,
-    restingContainer: Color,
-    restingContent: Color,
-): ListItemColors {
-    val container = emphasis.containerColor(resting = restingContainer)
-    val content = emphasis.contentColor(resting = restingContent)
-    val focusedContainer = MaterialTheme.tvStyle.focusContainer
-    val focusedContent = MaterialTheme.tvStyle.onFocusContainer
-    return ListItemDefaults.colors(
-        containerColor = container,
-        contentColor = content,
-        focusedContainerColor = focusedContainer,
-        focusedContentColor = focusedContent,
-        selectedContainerColor = container,
-        selectedContentColor = content,
-        focusedSelectedContainerColor = focusedContainer,
-        focusedSelectedContentColor = focusedContent,
     )
 }
 
