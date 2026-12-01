@@ -24,12 +24,10 @@ private const val CURRENT_ALPHA = 0.2f
  * and initials made from the "Account" label would mislead). [selected] wears the same faint pill the current tab does, as a
  * ring and a fill; [isFocused] swaps the ring for a solid one. The caller supplies the click, focus and semantics in [modifier].
  *
- * @need draw a tv top bar's account avatar, signed in or out
- * @group tv
- * @sample TvTopBarAvatarSample
+ * Internal: the bar draws it, and no app does. The account menu's own avatar is [TvAvatarButton].
  */
 @Composable
-fun TvTopBarAvatarSurface(
+internal fun TvTopBarAvatarSurface(
     entry: TvNavItem,
     selected: Boolean,
     isFocused: Boolean,
