@@ -20,7 +20,7 @@ import com.binge.designsystem.tv.component.TvLinkCode
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
-/** A hint, an error, a long note that ellipsizes, and an empty note that holds two lines of height, each under a caption. */
+/** A hint, an error, a success, a centred success, a long note that ellipsizes, and an empty note that holds two lines of height, each under a caption. */
 @Composable
 fun TvFormNoteSample() {
     Column(
@@ -31,6 +31,10 @@ fun TvFormNoteSample() {
         TvFormNote(text = "Use the address you type in a browser, with the port.")
         Caption("An error")
         TvFormNote(text = "That address did not answer. Check it and try again.", tone = TvFormNoteTone.Error)
+        Caption("A success")
+        TvFormNote(text = "Connected. You can carry on.", tone = TvFormNoteTone.Success)
+        Caption("Centred, one field wide")
+        TvFormNote(text = "Connected. You can carry on.", tone = TvFormNoteTone.Success, centered = true)
         Caption("Longer than two lines")
         TvFormNote(text = LONG_NOTE)
         Caption("Empty, holding two lines")
