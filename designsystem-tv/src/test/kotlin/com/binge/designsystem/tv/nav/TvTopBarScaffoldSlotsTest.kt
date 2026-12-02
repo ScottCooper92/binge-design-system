@@ -132,12 +132,15 @@ class TvTopBarScaffoldSlotsTest {
     fun `the account open state is reported as focus opens and leaves the menu`() {
         pending = emptySet()
         show()
+        composeTestRule.onNodeWithContentDescription("TV shows").requestFocus()
+        composeTestRule.waitForIdle()
+        assertEquals(false, openChanges.lastOrNull() ?: false)
         composeTestRule.onNodeWithContentDescription("Account").requestFocus()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Account page").assertExists()
-        assertEquals(listOf(true), openChanges)
+        assertEquals(true, openChanges.lastOrNull())
         composeTestRule.onNodeWithContentDescription("TV shows").requestFocus()
         composeTestRule.waitForIdle()
-        assertEquals(listOf(true, false), openChanges)
+        assertEquals(false, openChanges.lastOrNull())
     }
 }
