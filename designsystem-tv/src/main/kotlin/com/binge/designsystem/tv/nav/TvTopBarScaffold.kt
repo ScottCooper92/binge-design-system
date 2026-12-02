@@ -110,7 +110,8 @@ class TvTopBarSlots(
  * The avatar's menu is [accountRows], built by the app (the menu's rows are the app's own words and destinations); a signed-out
  * header, with no display name, is a plain tab. [accountDetail] is a line under the name, [accountTag] a label beside it (a demo
  * account's "Demo"), [accountExtraContent] a slot under the header (a quota line) and [accountInitiallyOpen] opens the menu for a
- * frame, with [accountInitiallyFocusedRowKey] drawing one row focused and [accountInitiallyConfirmingRowKey] drawing one row's confirm over it. [pendingKeys] are tabs the host has not yet resolved (which the account gets, from a server): hidden and unfocusable, with the
+ * frame, with [accountInitiallyFocusedRowKey] drawing one row focused and [accountInitiallyConfirmingRowKey] drawing one row's confirm over it. [onAccountOpenChange] is called with the menu's real open state each time it opens or closes, not for a menu seeded by [accountInitiallyOpen] (open while its confirm is up, closed
+ * if it leaves the composition while open), so a host need not infer it from [accountExtraContent]. [pendingKeys] are tabs the host has not yet resolved (which the account gets, from a server): hidden and unfocusable, with the
  * selection kept. All of these default to the behaviour without them. [iconOnlyKeys] are the tabs drawn as an icon alone. [rootModifier] is applied to
  * the scaffold's root after the shell's own key handling, for an app's debug hook. [gearReturnEpoch] moving puts focus on the end
  * button once, for the sheet it opened closing.
@@ -144,6 +145,7 @@ fun TvTopBarScaffold(
     accountInitiallyOpen: Boolean = false,
     accountInitiallyFocusedRowKey: Any? = null,
     accountInitiallyConfirmingRowKey: Any? = null,
+    onAccountOpenChange: (Boolean) -> Unit = {},
     iconOnlyKeys: Set<Any> = emptySet(),
     pendingKeys: Set<Any> = emptySet(),
     rootModifier: Modifier = Modifier,
@@ -175,9 +177,13 @@ fun TvTopBarScaffold(
     GearReturnEffect(gearReturnEpoch, slots.footer.key) { barEntryOverride = it }
     BarEntryEffect(barEntryOverride, requesters, barHasFocus = { barHasFocus }) { barEntryOverride = null }
 
+    val currentOnAccountOpenChange by rememberUpdatedState(onAccountOpenChange)
     val account = TvTopBarAccount(
         rows = accountRows,
-        onOpenChange = { menuOpen = it },
+        onOpenChange = {
+            menuOpen = it
+            currentOnAccountOpenChange(it)
+        },
         detail = accountDetail,
         tag = accountTag,
         extraContent = accountExtraContent,
