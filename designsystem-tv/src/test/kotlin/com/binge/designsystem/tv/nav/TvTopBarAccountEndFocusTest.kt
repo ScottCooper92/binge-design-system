@@ -47,8 +47,7 @@ class TvTopBarAccountEndFocusTest {
     @Test
     fun `right runs tabs then avatar then gear, and left runs back`() {
         setBar()
-        composeTestRule.onNodeWithContentDescription("TV shows").requestFocus()
-        composeTestRule.waitForIdle()
+        focusInBar("TV shows")
 
         press(Key.DirectionRight)
         avatar().assertIsFocused()
@@ -74,8 +73,7 @@ class TvTopBarAccountEndFocusTest {
     @Test
     fun `the menu opens anchored to the avatar's right edge`() {
         setBar()
-        composeTestRule.onNodeWithContentDescription("Account").requestFocus()
-        composeTestRule.waitForIdle()
+        focusInBar("Account")
 
         val avatar = avatar().getBoundsInRoot()
         val gear = composeTestRule.onNodeWithContentDescription("Settings").getBoundsInRoot()
@@ -86,6 +84,14 @@ class TvTopBarAccountEndFocusTest {
 
     /** The focusable avatar: with its menu open, the panel's header carries the account's name too, so match the focus stop. */
     private fun avatar() = composeTestRule.onNode(hasContentDescription("Account") and isFocusable())
+
+    /** Entering the bar from outside lands on the selected tab, so the first request enters it and the second picks the stop. */
+    private fun focusInBar(description: String) {
+        repeat(2) {
+            composeTestRule.onNode(hasContentDescription(description) and isFocusable()).requestFocus()
+            composeTestRule.waitForIdle()
+        }
+    }
 
     private fun press(key: Key) {
         composeTestRule.onRoot().performKeyInput { pressKey(key) }
