@@ -102,6 +102,25 @@ class TvSaveStatusTest {
     }
 
     @Test
+    fun `a failure with Retry turned off shows its heading and no Retry, and takes no focus`() {
+        composeTestRule.setContent {
+            BingeTvTheme {
+                TvSaveStatus(
+                    status = SaveStatus.Failed,
+                    onRetry = {},
+                    failedText = "Couldn't send the report",
+                    showRetry = false,
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Couldn't send the report").assertExists()
+        composeTestRule.onNodeWithText("Couldn't save your change").assertDoesNotExist()
+        composeTestRule.onNodeWithText(RETRY).assertDoesNotExist()
+        composeTestRule.onAllNodes(isFocusable()).assertCountEquals(0)
+    }
+
+    @Test
     fun `OK on Retry after a failure calls back`() {
         var retries = 0
         composeTestRule.setContent { BingeTvTheme { TvSaveStatus(status = SaveStatus.Failed, onRetry = { retries++ }) } }

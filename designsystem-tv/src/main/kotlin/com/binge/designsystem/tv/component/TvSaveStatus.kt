@@ -39,10 +39,16 @@ import com.binge.designsystem.tv.R as TvR
  * leaving the line when the status moves on does not send focus to the top of the page. The line is a polite live region, so each change of state is announced.
  * In a narrow panel the failure's words wrap before Retry gives up its width.
  *
+ * A page that sends rather than saves as it goes, such as a report form whose pinned Send row is the retry, passes
+ * [failedText] for its own heading and sets [showRetry] to false. The failure is then the heading alone, in the error tone,
+ * and the line has nothing to focus. The defaults keep the save-as-made wording and the Retry button.
+ *
  * A [SaveStatus.Refused] change was put back by the page, and asking again would be refused again, so the line is the
  * reason in the error tone with no Retry. The TV has no snackbar and no timed message, so the reason stays in place until
  * the page moves the status on, which is when the row is next changed or the page is left. The reason wraps in a narrow panel.
  *
+ * @param failedText the failure's heading; the default is the save-as-made "Couldn't save your change".
+ * @param showRetry whether a failure carries the Retry button; false when the page's own action is the retry.
  * @need show saving, saved and failed status on a page that saves as you go
  * @group tv
  * @replaces a hand-built Row of status text and retry button
@@ -52,6 +58,8 @@ fun TvSaveStatus(
     status: SaveStatus,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    failedText: String = stringResource(DesR.string.save_status_failed),
+    showRetry: Boolean = true,
 ) {
     if (status == SaveStatus.Idle) return
     Row(
@@ -76,10 +84,11 @@ fun TvSaveStatus(
                 StatusGlyph(Icons.Filled.ErrorOutline, MaterialTheme.colorScheme.error)
                 // The words give way before Retry, so a narrow panel wraps them rather than squeezing the button to dots.
                 StatusText(
-                    stringResource(DesR.string.save_status_failed),
+                    failedText,
                     MaterialTheme.colorScheme.error,
                     Modifier.weight(1f, fill = false),
                 )
+                if (!showRetry) return@Row
                 val focusManager = LocalFocusManager.current
                 TvCompactButton(
                     label = stringResource(DesR.string.save_status_retry),
