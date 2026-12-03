@@ -104,6 +104,20 @@ class TvTopBarSamplesScreenshotTest {
     @Composable
     fun tabScaffoldAccountMenu() = Frame { TvTopBarScaffoldAccountMenuSample() }
 
+    /** The avatar at the end of the bar, beside the gear, at 1x and at 2x font. */
+    @PreviewTest
+    @TvPreviews
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun tabScaffoldAccountEnd() = Frame { TvTopBarScaffoldAccountEndSample() }
+
+    /** The end-placed avatar's menu open, anchored to the right, at 1x and at 2x font. */
+    @PreviewTest
+    @TvPreviews
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun tabScaffoldAccountEndMenu() = Frame { TvTopBarScaffoldAccountEndMenuSample() }
+
     /** Tabs the server has not resolved yet are hidden, and the selected tab is kept. */
     @PreviewTest
     @TvPreviews

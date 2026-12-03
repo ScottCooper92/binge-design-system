@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -64,7 +65,7 @@ internal class TvTopBarAccount(
 /**
  * The tab bar across the top of a TV shell: [slots] with the account avatar at the start, the tabs centred and a button at the end.
  * A tab commits on click, not on focus. Entering the bar returns to the tab focus last left, [entryOverride] naming another
- * once. [holdOpen] keeps the tabs at full size and the bar above the page while the avatar's menu is open. Every key in
+ * once. [accountAnchor] puts the avatar at the end, beside the gear, with Left and Right running tabs, avatar, gear. [holdOpen] keeps the tabs at full size and the bar above the page while the avatar's menu is open. Every key in
  * [iconOnlyKeys] draws its icon without a label. Down from any item lands on [down]. A signed-in header needs at least one
  * shown item, since Right out of the avatar goes to the first. A key in [pendingKeys] is a tab the host has not yet resolved:
  * it is neither drawn nor focusable, and the selection is not changed meanwhile.
@@ -82,7 +83,9 @@ internal fun TvTabTopBar(
     account: TvTopBarAccount?,
     iconOnlyKeys: Set<Any> = emptySet(),
     pendingKeys: Set<Any> = emptySet(),
+    accountAnchor: TvAccountMenuAnchor = TvAccountMenuAnchor.Start,
 ) {
+    val avatarAtEnd = accountAnchor == TvAccountMenuAnchor.End
     // The tabs not yet known to be the account's are neither drawn nor focusable, and the selected one is kept while they are.
     val shownItems = slots.items.filter { it.key !in pendingKeys }
     var barFocused by remember { mutableStateOf(false) }
@@ -119,38 +122,50 @@ internal fun TvTabTopBar(
             ),
     ) {
         val header = slots.header
-        if (header.displayName != null && account != null) {
-            TvAccountMenu(
-                avatarLabel = header.label,
-                name = header.displayName.orEmpty(),
-                avatarUrl = header.avatarUrl,
-                rows = account.rows,
-                detail = account.detail,
-                tag = account.tag,
-                extraContent = account.extraContent,
-                initiallyOpen = account.initiallyOpen,
-                initiallyFocusedRowKey = account.initiallyFocusedRowKey,
-                initiallyConfirmingRowKey = account.initiallyConfirmingRowKey,
-                down = down,
-                anchor = TvAccountMenuAnchor.Start,
-                avatarFocusRequester = requesters.getValue(header.key),
-                onOpenChange = account.onOpenChange,
-                selected = header.key == selectedKey,
-                modifier = Modifier
-                    .layoutId(TvTopBarSlot.Start)
-                    .reportingSize(dimensionResource(TvR.dimen.tv_top_bar_avatar_size))
-                    .onFocusChanged { if (it.hasFocus) lastFocusedKey = header.key }
-                    // Right out of the menu goes to the first tab, from the avatar and from every row alike.
-                    .focusProperties { right = requesters.getValue(shownItems.first().key) },
-            )
-        } else {
-            TopBarAvatar(
-                entry = header,
-                selected = header.key == selectedKey,
-                onClick = { onSelect(header.key) },
-                modifier = item(header).layoutId(TvTopBarSlot.Start),
-            )
+        // At the start the avatar is the bar's start slot; at the end it joins the gear in the end slot's row.
+        val avatarSlot = if (avatarAtEnd) Modifier else Modifier.layoutId(TvTopBarSlot.Start)
+        val avatar: @Composable () -> Unit = {
+            if (header.displayName != null && account != null) {
+                TvAccountMenu(
+                    avatarLabel = header.label,
+                    name = header.displayName.orEmpty(),
+                    avatarUrl = header.avatarUrl,
+                    rows = account.rows,
+                    detail = account.detail,
+                    tag = account.tag,
+                    extraContent = account.extraContent,
+                    initiallyOpen = account.initiallyOpen,
+                    initiallyFocusedRowKey = account.initiallyFocusedRowKey,
+                    initiallyConfirmingRowKey = account.initiallyConfirmingRowKey,
+                    down = down,
+                    anchor = accountAnchor,
+                    avatarFocusRequester = requesters.getValue(header.key),
+                    onOpenChange = account.onOpenChange,
+                    selected = header.key == selectedKey,
+                    modifier = avatarSlot
+                        .reportingSize(dimensionResource(TvR.dimen.tv_top_bar_avatar_size))
+                        .onFocusChanged { if (it.hasFocus) lastFocusedKey = header.key }
+                        // Right out of the menu goes to the first tab (the gear, at the end), from the avatar and from every
+                        // row alike; Left out of an end avatar goes to the last tab.
+                        .focusProperties {
+                            if (avatarAtEnd) {
+                                right = requesters.getValue(slots.footer.key)
+                                left = requesters.getValue(shownItems.last().key)
+                            } else {
+                                right = requesters.getValue(shownItems.first().key)
+                            }
+                        },
+                )
+            } else {
+                TopBarAvatar(
+                    entry = header,
+                    selected = header.key == selectedKey,
+                    onClick = { onSelect(header.key) },
+                    modifier = item(header).then(avatarSlot),
+                )
+            }
         }
+        if (!avatarAtEnd) avatar()
         TvTopBarTabs(
             spacing = dimensionResource(DesR.dimen.padding_s),
             modifier = Modifier.layoutId(TvTopBarSlot.Tabs).graphicsLayer {
@@ -169,13 +184,27 @@ internal fun TvTabTopBar(
             }
         }
         // The gear opens the Settings sheet and selects no destination, so it stays a button.
-        TopBarItem(
-            entry = slots.footer,
-            selected = null,
-            onClick = { onSelect(slots.footer.key) },
-            modifier = item(slots.footer).layoutId(TvTopBarSlot.End),
-            iconOnly = true,
-        )
+        val gear: @Composable (Modifier) -> Unit = { gearModifier ->
+            TopBarItem(
+                entry = slots.footer,
+                selected = null,
+                onClick = { onSelect(slots.footer.key) },
+                modifier = gearModifier,
+                iconOnly = true,
+            )
+        }
+        if (avatarAtEnd) {
+            Row(
+                modifier = Modifier.layoutId(TvTopBarSlot.End),
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                avatar()
+                gear(item(slots.footer).focusProperties { left = requesters.getValue(header.key) })
+            }
+        } else {
+            gear(item(slots.footer).layoutId(TvTopBarSlot.End))
+        }
     }
 }
 

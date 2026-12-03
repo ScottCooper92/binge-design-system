@@ -121,6 +121,10 @@ class TvTopBarSlots(
  * top overscan so a page's own focusable content clears the bar. Focus is as without it: Down from the bar enters the page,
  * Up reaches the bar, and Back climbs as before. Off by default, which draws the page below the bar.
  *
+ * [accountAnchor] is where the avatar sits: [TvAccountMenuAnchor.Start] (the default, as before) at the start of the bar, or
+ * [TvAccountMenuAnchor.End] on the right beside the gear, which makes Left and Right run tabs, avatar, gear and opens the menu
+ * anchored to its right edge. A signed-out header, a plain tab, moves the same way.
+ *
  * Every destination under it claims the focus the shell owes it with [com.binge.designsystem.tv.focus.tvShellArrivalTarget].
  *
  * @need frame a tv screen under a top bar with tabs, with its focus and Back rules
@@ -151,6 +155,7 @@ fun TvTopBarScaffold(
     rootModifier: Modifier = Modifier,
     gearReturnEpoch: Int = 0,
     contentBehindBar: Boolean = false,
+    accountAnchor: TvAccountMenuAnchor = TvAccountMenuAnchor.Start,
     content: @Composable () -> Unit,
 ) {
     val requesters = rememberRequesters(slots)
@@ -205,6 +210,7 @@ fun TvTopBarScaffold(
             account = account,
             iconOnlyKeys = iconOnlyKeys,
             pendingKeys = pendingKeys,
+            accountAnchor = accountAnchor,
         )
     }
     val contentModifier = Modifier
