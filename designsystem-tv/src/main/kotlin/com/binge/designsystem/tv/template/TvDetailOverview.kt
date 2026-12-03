@@ -121,16 +121,19 @@ fun TvDetailOverview(
 @Composable
 private fun TvDetailInfoColumns(infoGroups: List<TvInfoGroup>, seededIndex: Int?) {
     val shown = infoGroups.filter { it.value.isNotBlank() }
-    shown.chunked(INFO_COLUMNS).forEachIndexed { lineIndex, line ->
-        Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_detail_column_gap))) {
-            line.forEachIndexed { column, group ->
-                TvInfoGroupCell(
-                    group,
-                    Modifier.weight(1f),
-                    seeded = seededIndex != null && lineIndex * INFO_COLUMNS + column == seededIndex,
-                )
+    // The gap is twice the vertical bleed of a linked group's fill, so a focused fill never reaches the line above.
+    Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_m))) {
+        shown.chunked(INFO_COLUMNS).forEachIndexed { lineIndex, line ->
+            Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_detail_column_gap))) {
+                line.forEachIndexed { column, group ->
+                    TvInfoGroupCell(
+                        group,
+                        Modifier.weight(1f),
+                        seeded = seededIndex != null && lineIndex * INFO_COLUMNS + column == seededIndex,
+                    )
+                }
+                repeat(INFO_COLUMNS - line.size) { Spacer(Modifier.weight(1f)) }
             }
-            repeat(INFO_COLUMNS - line.size) { Spacer(Modifier.weight(1f)) }
         }
     }
 }
