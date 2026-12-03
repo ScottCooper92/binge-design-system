@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -35,6 +36,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -73,6 +75,7 @@ fun TvDetailOverview(
 ) {
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
+    val focusManager = LocalFocusManager.current
     val step = with(LocalDensity.current) { dimensionResource(TvR.dimen.tv_detail_scroll_step).toPx() }
     // Only the tab's own stop scrolls on ↑/↓: once focus is on a group, the arrows move focus between groups instead.
     var selfFocused by remember { mutableStateOf(false) }
@@ -82,7 +85,15 @@ fun TvDetailOverview(
             .onPreviewKeyEvent { event ->
                 if (!selfFocused || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (event.key) {
-                    Key.DirectionDown -> scroll.canScrollForward.also { if (it) scope.launch { scroll.animateScrollBy(step) } }
+                    Key.DirectionDown ->
+                        if (scroll.canScrollForward) {
+                            scope.launch { scroll.animateScrollBy(step) }
+                            true
+                        } else {
+                            // A 2D search from a focused parent does not enter its own children, so step into the first linked
+                            // group explicitly; with none, nothing takes focus and ↓ passes on as before.
+                            focusManager.moveFocus(FocusDirection.Enter)
+                        }
                     Key.DirectionUp -> scroll.canScrollBackward.also { if (it) scope.launch { scroll.animateScrollBy(-step) } }
                     else -> false
                 }
