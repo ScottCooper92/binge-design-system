@@ -61,5 +61,14 @@ fun TvSaveStatusRefusedNarrowSample() {
     }
 }
 
+/** A failed send on a page whose own Send row is the retry: its own heading and no Retry button. */
+@Composable
+fun TvSaveStatusSendSample() {
+    Column(modifier = Modifier.padding(dimensionResource(DesR.dimen.padding_l))) {
+        TvSaveStatus(status = SaveStatus.Failed, onRetry = {}, failedText = SEND_FAILED, showRetry = false)
+    }
+}
+
+private const val SEND_FAILED = "Couldn't send the report"
 private const val REFUSAL_REASON = "The server refused that change"
 private const val LONG_REFUSAL_REASON = "The server refused that change because this setting is managed by an administrator"
