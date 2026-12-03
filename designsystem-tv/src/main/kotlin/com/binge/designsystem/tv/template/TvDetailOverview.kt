@@ -33,8 +33,11 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -50,15 +53,12 @@ import com.binge.designsystem.tv.R as TvR
 
 private const val INFO_COLUMNS = 5
 
-/** [TvDetailOverview]'s `initialFocusedGroup` default: no group is drawn focused. */
-const val NO_GROUP: Int = -1
-
 /**
  * The Details tab: the logo, meta and full synopsis, then the [infoGroups] in columns across the width. It is one focus stop with
  * no ring: ↓ scrolls it while there is more below, and ↑ at the top passes on, back to the tabs. A group given an
  * [TvInfoGroup.onClick] is its own focus stop below that one, reached in reading order once the tab can scroll no further,
  * filled when focused and closed by a chevron; groups without one stay out of the focus order. [initialFocusedGroup] is the
- * index, among the groups shown, of one to draw focused for a screenshot; production leaves it at [NO_GROUP].
+ * index, among the groups shown, of one to draw focused for a screenshot; production leaves it null.
  *
  * @need show a detail page's full synopsis and info fields in one scrolling focus stop
  * @group tv
@@ -69,7 +69,7 @@ fun TvDetailOverview(
     title: TvDetailTitle,
     infoGroups: List<TvInfoGroup>,
     modifier: Modifier = Modifier,
-    initialFocusedGroup: Int = NO_GROUP,
+    initialFocusedGroup: Int? = null,
 ) {
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
@@ -108,12 +108,16 @@ fun TvDetailOverview(
 
 /** The fields across the full width, a fixed number to a line, so a long value wraps in its own column. */
 @Composable
-private fun TvDetailInfoColumns(infoGroups: List<TvInfoGroup>, seededIndex: Int) {
+private fun TvDetailInfoColumns(infoGroups: List<TvInfoGroup>, seededIndex: Int?) {
     val shown = infoGroups.filter { it.value.isNotBlank() }
     shown.chunked(INFO_COLUMNS).forEachIndexed { lineIndex, line ->
         Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_detail_column_gap))) {
             line.forEachIndexed { column, group ->
-                TvInfoGroupCell(group, Modifier.weight(1f), seeded = lineIndex * INFO_COLUMNS + column == seededIndex)
+                TvInfoGroupCell(
+                    group,
+                    Modifier.weight(1f),
+                    seeded = seededIndex != null && lineIndex * INFO_COLUMNS + column == seededIndex,
+                )
             }
             repeat(INFO_COLUMNS - line.size) { Spacer(Modifier.weight(1f)) }
         }
@@ -143,12 +147,17 @@ private fun TvInfoGroupCell(
         text(modifier)
         return
     }
+    val padH = dimensionResource(DesR.dimen.padding_sm)
+    val padV = dimensionResource(DesR.dimen.padding_s)
     Row(
         modifier = modifier
+            // The fill bleeds past the cell by its own padding, so the text keeps the column's origin and lines up with
+            // the plain groups beside it; the cell still reports the size of its text.
+            .bleed(padH, padV)
             .clip(BingeShapes.TvListItem)
             .tvFocusFill(isFocused = focused, shape = BingeShapes.TvListItem)
             .clickable(interactionSource = source, indication = null, onClick = onClick)
-            .padding(horizontal = dimensionResource(DesR.dimen.padding_sm), vertical = dimensionResource(DesR.dimen.padding_s)),
+            .padding(horizontal = padH, vertical = padV),
         horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -161,3 +170,18 @@ private fun TvInfoGroupCell(
         )
     }
 }
+
+/** Lets the content grow by [horizontal] and [vertical] on every side while reporting the size it would have without them. */
+private fun Modifier.bleed(horizontal: Dp, vertical: Dp): Modifier =
+    layout { measurable, constraints ->
+        val h = horizontal.roundToPx()
+        val v = vertical.roundToPx()
+        val grown = Constraints(
+            minWidth = if (constraints.hasBoundedWidth) constraints.minWidth + 2 * h else constraints.minWidth,
+            maxWidth = if (constraints.hasBoundedWidth) constraints.maxWidth + 2 * h else constraints.maxWidth,
+            minHeight = 0,
+            maxHeight = if (constraints.hasBoundedHeight) constraints.maxHeight + 2 * v else constraints.maxHeight,
+        )
+        val placeable = measurable.measure(grown)
+        layout((placeable.width - 2 * h).coerceAtLeast(0), (placeable.height - 2 * v).coerceAtLeast(0)) { placeable.place(-h, -v) }
+    }

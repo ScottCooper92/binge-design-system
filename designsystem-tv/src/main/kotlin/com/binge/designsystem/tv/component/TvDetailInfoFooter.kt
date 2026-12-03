@@ -32,7 +32,8 @@ import com.binge.designsystem.tv.R as TvR
  * With a null [onClick] (the default) the group is text only and takes no focus. Given one, [TvDetailOverview] draws the
  * group as one focusable item with a trailing chevron, after the tab's own stop and in reading order, and Select runs it:
  * a studio or keyword that opens its filtered grid, say. It is one click per group: a group whose values each need their
- * own target is split into one group per value. [TvDetailInfoFooter] is a single focus stop and ignores [onClick].
+ * own target is split into one group per value. A group holds a lambda, so two built with fresh lambdas are never equal: remember
+ * the list, or the lambdas, to let [TvDetailOverview] skip recomposition. [TvDetailInfoFooter] is a single focus stop and ignores [onClick].
  */
 data class TvInfoGroup(
     val label: String,

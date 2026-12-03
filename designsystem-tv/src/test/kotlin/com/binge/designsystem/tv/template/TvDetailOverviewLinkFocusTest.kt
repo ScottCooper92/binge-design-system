@@ -34,6 +34,10 @@ class TvDetailOverviewLinkFocusTest {
     @get:Rule(order = 1)
     val composeTestRule = createTakeDownKeyboardComposeRule()
 
+    private companion object {
+        const val MAX_DOWN_PRESSES = 6
+    }
+
     private val clicks = mutableListOf<String>()
 
     @Test
@@ -42,6 +46,22 @@ class TvDetailOverviewLinkFocusTest {
 
         composeTestRule.onNode(hasText("Long Way Pictures")).requestFocus()
         composeTestRule.waitForIdle()
+        composeTestRule.onNode(isFocused() and hasText("Long Way Pictures")).assertExists()
+        press(Key.DirectionCenter)
+
+        assertEquals(listOf("studio"), clicks)
+    }
+
+    @Test
+    fun `down from the tab's own stop reaches the first linked group`() {
+        setTab()
+        composeTestRule.onAllNodes(isFocusable())[0].requestFocus()
+        composeTestRule.waitForIdle()
+
+        // The tab scrolls on Down while it can; once it cannot, Down moves on to the first linked group.
+        repeat(MAX_DOWN_PRESSES) {
+            press(Key.DirectionDown)
+        }
         composeTestRule.onNode(isFocused() and hasText("Long Way Pictures")).assertExists()
         press(Key.DirectionCenter)
 
