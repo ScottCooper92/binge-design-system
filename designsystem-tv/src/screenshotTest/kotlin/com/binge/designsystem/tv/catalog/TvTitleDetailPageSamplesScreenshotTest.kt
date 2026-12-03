@@ -71,6 +71,11 @@ class TvTitleDetailPageSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun overviewLinkedSecondLineFocused() = Frame { TvDetailOverviewLinkedSecondLineFocusedSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun castUnfocused() = Frame { TvDetailCastSample() }
 
     @PreviewTest

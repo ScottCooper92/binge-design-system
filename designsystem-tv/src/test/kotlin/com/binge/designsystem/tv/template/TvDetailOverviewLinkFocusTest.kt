@@ -2,6 +2,7 @@ package com.binge.designsystem.tv.template
 
 import android.app.Application
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocusable
 import androidx.compose.ui.test.isFocused
@@ -66,6 +67,19 @@ class TvDetailOverviewLinkFocusTest {
         press(Key.DirectionCenter)
 
         assertEquals(listOf("studio"), clicks)
+    }
+
+    @Test
+    fun `up from the first line of linked groups returns to the tab's own stop`() {
+        setTab()
+        composeTestRule.onNode(hasText("Long Way Pictures")).requestFocus()
+        composeTestRule.waitForIdle()
+
+        press(Key.DirectionUp)
+
+        composeTestRule.onNode(isFocused() and hasText("Long Way Pictures")).assertDoesNotExist()
+        composeTestRule.onNode(isFocused() and hasText("Road trip")).assertDoesNotExist()
+        composeTestRule.onAllNodes(isFocusable())[0].assertIsFocused()
     }
 
     @Test

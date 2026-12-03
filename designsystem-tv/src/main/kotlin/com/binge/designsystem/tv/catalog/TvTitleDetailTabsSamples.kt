@@ -63,6 +63,14 @@ fun TvDetailOverviewLinkedFocusedSample() {
     TvDetailOverview(title = DetailSampleTitle, infoGroups = LinkedInfo, initialFocusedGroup = 2)
 }
 
+private val TwoLineInfo = Info + TvInfoGroup("Keywords", "Road trip", onClick = {})
+
+/** Seven groups wrap onto a second line, the focused one among them: its fill stays clear of the line above. */
+@Composable
+fun TvDetailOverviewLinkedSecondLineFocusedSample() {
+    TvDetailOverview(title = DetailSampleTitle, infoGroups = TwoLineInfo, initialFocusedGroup = 6)
+}
+
 /** The Cast tab at rest: the first person large in the slot, the rest along the strip, and no ring until the tab is focused. */
 @Composable
 fun TvDetailCastSample() {
