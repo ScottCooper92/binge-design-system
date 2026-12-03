@@ -43,6 +43,26 @@ fun TvDetailOverviewSample() {
     TvDetailOverview(title = DetailSampleTitle, infoGroups = Info)
 }
 
+private val LinkedInfo = listOf(
+    TvInfoGroup("Status", "Released"),
+    TvInfoGroup("Original language", "English"),
+    TvInfoGroup("Studio", "Long Way Pictures", onClick = {}),
+    TvInfoGroup("Tags", "Road trip", onClick = {}),
+    TvInfoGroup("Collection", "The Long Way series"),
+)
+
+/** The Details tab with two groups that open something: each is a row with a chevron, and the plain groups beside them are unchanged. */
+@Composable
+fun TvDetailOverviewLinkedSample() {
+    TvDetailOverview(title = DetailSampleTitle, infoGroups = LinkedInfo)
+}
+
+/** The same tab with the studio group focused: the row is filled and its text and chevron take the fill's content colour. */
+@Composable
+fun TvDetailOverviewLinkedFocusedSample() {
+    TvDetailOverview(title = DetailSampleTitle, infoGroups = LinkedInfo, initialFocusedGroup = 2)
+}
+
 /** The Cast tab at rest: the first person large in the slot, the rest along the strip, and no ring until the tab is focused. */
 @Composable
 fun TvDetailCastSample() {
