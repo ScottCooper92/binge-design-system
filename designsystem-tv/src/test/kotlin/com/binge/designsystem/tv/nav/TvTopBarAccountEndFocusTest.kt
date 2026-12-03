@@ -15,6 +15,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.isFocusable
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -49,11 +51,11 @@ class TvTopBarAccountEndFocusTest {
         composeTestRule.waitForIdle()
 
         press(Key.DirectionRight)
-        composeTestRule.onNodeWithContentDescription("Account").assertIsFocused()
+        avatar().assertIsFocused()
         press(Key.DirectionRight)
         composeTestRule.onNodeWithContentDescription("Settings").assertIsFocused()
         press(Key.DirectionLeft)
-        composeTestRule.onNodeWithContentDescription("Account").assertIsFocused()
+        avatar().assertIsFocused()
         press(Key.DirectionLeft)
         composeTestRule.onNodeWithContentDescription("TV shows").assertIsFocused()
     }
@@ -75,12 +77,15 @@ class TvTopBarAccountEndFocusTest {
         composeTestRule.onNodeWithContentDescription("Account").requestFocus()
         composeTestRule.waitForIdle()
 
-        val avatar = composeTestRule.onNodeWithContentDescription("Account").getBoundsInRoot()
+        val avatar = avatar().getBoundsInRoot()
         val gear = composeTestRule.onNodeWithContentDescription("Settings").getBoundsInRoot()
         val panel = composeTestRule.onNodeWithText("Glurt").getBoundsInRoot()
         assertTrue("the panel grows to the left of the avatar: ${panel.left} vs ${avatar.left}", panel.left < avatar.left)
         assertTrue("the panel stays inside the bar's end: ${panel.right} vs ${gear.right}", panel.right <= gear.right)
     }
+
+    /** The focusable avatar: with its menu open, the panel's header carries the account's name too, so match the focus stop. */
+    private fun avatar() = composeTestRule.onNode(hasContentDescription("Account") and isFocusable())
 
     private fun press(key: Key) {
         composeTestRule.onRoot().performKeyInput { pressKey(key) }
