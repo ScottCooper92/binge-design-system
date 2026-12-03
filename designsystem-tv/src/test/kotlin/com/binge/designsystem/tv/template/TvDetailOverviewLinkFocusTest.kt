@@ -2,7 +2,6 @@ package com.binge.designsystem.tv.template
 
 import android.app.Application
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocusable
 import androidx.compose.ui.test.isFocused
@@ -43,7 +42,7 @@ class TvDetailOverviewLinkFocusTest {
 
         composeTestRule.onNode(hasText("Long Way Pictures")).requestFocus()
         composeTestRule.waitForIdle()
-        composeTestRule.onNode(isFocused() and hasAnyDescendant(hasText("Long Way Pictures"))).assertExists()
+        composeTestRule.onNode(isFocused() and hasText("Long Way Pictures")).assertExists()
         press(Key.DirectionCenter)
 
         assertEquals(listOf("studio"), clicks)
@@ -56,7 +55,7 @@ class TvDetailOverviewLinkFocusTest {
         composeTestRule.waitForIdle()
 
         press(Key.DirectionRight)
-        composeTestRule.onNode(isFocused() and hasAnyDescendant(hasText("Road trip"))).assertExists()
+        composeTestRule.onNode(isFocused() and hasText("Road trip")).assertExists()
         press(Key.DirectionCenter)
 
         assertEquals(listOf("keywords"), clicks)
