@@ -35,6 +35,7 @@ import com.binge.designsystem.catalog.SelfDescribing
 import com.binge.designsystem.tv.R
 import com.binge.designsystem.tv.component.TvButton
 import com.binge.designsystem.tv.nav.LocalTvTopInset
+import com.binge.designsystem.tv.nav.TvAccountMenuAnchor
 import com.binge.designsystem.tv.nav.TvAccountMenuConfirm
 import com.binge.designsystem.tv.nav.TvAccountMenuRow
 import com.binge.designsystem.tv.nav.TvNavItem
@@ -149,6 +150,52 @@ fun TvTopBarScaffoldAccountConfirmSample() {
         accountInitiallyOpen = true,
         accountInitiallyConfirmingRowKey = "signout",
         iconOnlyKeys = setOf(SEARCH),
+    ) {
+        Box(Modifier.fillMaxSize())
+    }
+}
+
+/** The scaffold with the avatar at the end, beside the gear: Left and Right run the tabs, the avatar, then the gear. */
+@Composable
+fun TvTopBarScaffoldAccountEndSample() {
+    val content = remember { FocusRequester() }
+    TvTopBarScaffold(
+        slots = ScaffoldSlots,
+        selectedKey = MOVIES,
+        homeKey = MOVIES,
+        onSelect = {},
+        contentDepth = 0,
+        onGoHome = {},
+        overlayOpen = false,
+        contentFocusRequester = content,
+        accountRows = listOf(TvAccountMenuRow(key = "account", label = "Account", icon = Icons.Filled.Person, onClick = {})),
+        iconOnlyKeys = setOf(SEARCH),
+        accountAnchor = TvAccountMenuAnchor.End,
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            TvButton(label = "Page content", onClick = {}, modifier = Modifier.focusRequester(content))
+        }
+    }
+}
+
+/** The end-placed avatar with its menu open: the panel's right edge lines up with the avatar's, over the page. */
+@Composable
+fun TvTopBarScaffoldAccountEndMenuSample() {
+    val content = remember { FocusRequester() }
+    TvTopBarScaffold(
+        slots = ScaffoldSlots,
+        selectedKey = MOVIES,
+        homeKey = MOVIES,
+        onSelect = {},
+        contentDepth = 0,
+        onGoHome = {},
+        overlayOpen = false,
+        contentFocusRequester = content,
+        accountRows = listOf(TvAccountMenuRow(key = "account", label = "Account", icon = Icons.Filled.Person, onClick = {})),
+        accountDetail = "Server: home.example",
+        accountInitiallyOpen = true,
+        iconOnlyKeys = setOf(SEARCH),
+        accountAnchor = TvAccountMenuAnchor.End,
     ) {
         Box(Modifier.fillMaxSize())
     }
