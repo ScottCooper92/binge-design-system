@@ -37,8 +37,14 @@ class SystemFontTypographyTest {
 
     @Test
     fun systemFontKeepsSizesWeightsLineHeightsAndLetterSpacing() {
-        val outfit = typographyUnder { content -> BingeExpressiveTheme(systemFont = false, content = content) }.roles()
-        val system = typographyUnder { content -> BingeExpressiveTheme(systemFont = true, content = content) }.roles()
+        // One composition for both: a compose rule takes one setContent per test.
+        var outfit: List<Pair<String, TextStyle>> = emptyList()
+        var system: List<Pair<String, TextStyle>> = emptyList()
+        composeTestRule.setContent {
+            BingeExpressiveTheme(systemFont = false) { outfit = MaterialTheme.typography.roles() }
+            BingeExpressiveTheme(systemFont = true) { system = MaterialTheme.typography.roles() }
+        }
+        composeTestRule.waitForIdle()
         outfit.zip(system).forEach { (o, s) ->
             assertEquals(o.first, o.second.copy(fontFamily = null), s.second.copy(fontFamily = null))
         }
