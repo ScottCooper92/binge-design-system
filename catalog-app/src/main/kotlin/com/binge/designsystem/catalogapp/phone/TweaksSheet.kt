@@ -43,6 +43,7 @@ fun TweaksSheet(
     onLocaleChange: (SampleLocale) -> Unit,
     onDismissRequest: () -> Unit,
     onMotionChange: (Boolean) -> Unit = {},
+    onSystemFontChange: (Boolean) -> Unit = {},
     variants: List<CatalogEntry> = emptyList(),
     selected: CatalogEntry? = null,
     onVariantChange: (CatalogEntry) -> Unit = {},
@@ -55,6 +56,7 @@ fun TweaksSheet(
             onRtlChange,
             onLocaleChange,
             onMotionChange,
+            onSystemFontChange,
             variants,
             selected,
             onVariantChange,
@@ -75,6 +77,7 @@ private fun TweakControls(
     onRtlChange: (Boolean) -> Unit,
     onLocaleChange: (SampleLocale) -> Unit,
     onMotionChange: (Boolean) -> Unit,
+    onSystemFontChange: (Boolean) -> Unit,
     variants: List<CatalogEntry>,
     selected: CatalogEntry?,
     onVariantChange: (CatalogEntry) -> Unit,
@@ -114,6 +117,11 @@ private fun TweakControls(
                 label = stringResource(R.string.control_motion),
                 selected = overrides.motion,
                 onClick = { onMotionChange(!overrides.motion) },
+            )
+            BingeFilterChip(
+                label = stringResource(R.string.control_system_font),
+                selected = overrides.systemFont,
+                onClick = { onSystemFontChange(!overrides.systemFont) },
             )
         }
         TweakSection(stringResource(R.string.control_font_scale)) {

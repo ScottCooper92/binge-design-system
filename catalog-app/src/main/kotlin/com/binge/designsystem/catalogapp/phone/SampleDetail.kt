@@ -75,6 +75,7 @@ fun SampleDetail(
     onLocaleChange: (SampleLocale) -> Unit,
     onBack: (() -> Unit)?,
     onMotionChange: (Boolean) -> Unit = {},
+    onSystemFontChange: (Boolean) -> Unit = {},
 ) {
     var showTweaks by rememberSaveable { mutableStateOf(false) }
     val tweaked = overrides != SampleOverrides(dark = isSystemInDarkTheme(), fontScale = LocalDensity.current.fontScale, rtl = false)
@@ -118,6 +119,7 @@ fun SampleDetail(
             onRtlChange = onRtlChange,
             onLocaleChange = onLocaleChange,
             onMotionChange = onMotionChange,
+            onSystemFontChange = onSystemFontChange,
             onDismissRequest = { showTweaks = false },
             variants = if (onePerScreen && variants.size > 1) variants else emptyList(),
             selected = entry,
@@ -153,7 +155,7 @@ private fun SampleStage(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    BingeExpressiveTheme(darkTheme = overrides.dark, dynamicColor = false) {
+    BingeExpressiveTheme(darkTheme = overrides.dark, dynamicColor = false, systemFont = overrides.systemFont) {
         Surface(modifier, color = MaterialTheme.colorScheme.background) { content() }
     }
 }

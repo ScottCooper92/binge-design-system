@@ -77,6 +77,8 @@ fun BingeExpressiveTheme(
     // (the app root passes the user's choice).
     dynamicColor: Boolean = false,
     reduceMotion: Boolean = systemReduceMotion(),
+    // Phone only. True draws every screen in the device's own font rather than Outfit; the scale is otherwise the same.
+    systemFont: Boolean = false,
     brand: BingeBrand = BingeBrand.Binge,
     assistiveTechnology: Boolean = systemAssistiveTechnology(),
     content: @Composable () -> Unit,
@@ -104,7 +106,7 @@ fun BingeExpressiveTheme(
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = BingeTypography,
+            typography = if (systemFont) BingeSystemTypography else BingeTypography,
             shapes = BingeShapes.Material3,
             content = content,
         )

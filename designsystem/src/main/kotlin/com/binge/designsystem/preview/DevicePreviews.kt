@@ -88,6 +88,16 @@ annotation class FontScalePreviews
 annotation class WorstCaseFontPreviews
 
 /**
+ * The system-font cells, for a frame that shows the theme drawn in the device font instead of Outfit: normal size and
+ * the largest (2.0), dark, at the standard phone width. The renderer's default font is Roboto, so these show Roboto
+ * widths, not any one phone's. Stack on a representative component, not every one.
+ */
+@PreviewWrapper(SystemFontScreenshotThemeWrapper::class)
+@Preview(name = "sysfont10", widthDp = STANDARD_PHONE_WIDTH_DP, fontScale = 1.0f, uiMode = UI_MODE_NIGHT_YES, locale = SOURCE_LOCALE)
+@Preview(name = "sysfont20", widthDp = STANDARD_PHONE_WIDTH_DP, fontScale = 2.0f, uiMode = UI_MODE_NIGHT_YES, locale = SOURCE_LOCALE)
+annotation class SystemFontPreviews
+
+/**
  * The largest system font size, 2.0, dark, at the standard phone width: one cell for a component that sizes
  * a container around its text, where the largest scale is what clips.
  */
