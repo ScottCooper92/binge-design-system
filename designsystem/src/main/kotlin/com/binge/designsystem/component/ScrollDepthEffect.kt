@@ -97,8 +97,9 @@ fun ScrollDepthEffect(gridState: LazyGridState, onVisitEnded: (deepestIndex: Int
     }
 }
 
+/** [ScrollDepthEffect] on any source of the last visible index, for a surface whose lazy state comes and goes inside one visit. */
 @Composable
-private fun ScrollDepthEffect(onVisitEnded: (Int?) -> Unit, lastVisibleIndex: () -> Int?) {
+internal fun ScrollDepthEffect(onVisitEnded: (Int?) -> Unit, lastVisibleIndex: () -> Int?) {
     val activity = LocalActivity.current
     ScrollDepthEffect(onVisitEnded, lastVisibleIndex) { activity?.isChangingConfigurations == true }
 }
