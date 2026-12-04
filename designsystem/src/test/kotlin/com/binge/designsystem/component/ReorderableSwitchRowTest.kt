@@ -33,7 +33,6 @@ import org.robolectric.annotation.GraphicsMode
 
 /** [ReorderableSwitchRow] gives the tap to the row or to the switch, and keeps the handle row's Move actions. */
 @RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], application = android.app.Application::class)
 // The caption wraps, and legacy graphics measures text at one pixel per character and never wraps it.
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
