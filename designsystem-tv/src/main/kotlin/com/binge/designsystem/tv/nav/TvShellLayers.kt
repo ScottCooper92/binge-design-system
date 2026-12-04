@@ -156,7 +156,9 @@ fun TvPageWithOverlay(
  * Puts focus back on the page, or on the overlay over it, once a layer has closed: a title's page ([topLayerUp]) or a see-all page ([overlayUp]).
  * The bar is composed before the page, so focus a closing layer parks lands on the bar, and the page, entered through [contentRequester],
  * lands the card that opened the layer by its own memory. Asked after the layer has left the composition, so the request is not made into a
- * layer still there.
+ * layer still there. When the parked focus has already landed in the page ([pageHasFocus]), as it does when nothing focusable sits at the
+ * bar's start (the avatar at the end), the page's own entry routing has already placed it, and a request into a group that holds focus would
+ * skip that routing and re-enter by geometry, on the first row, so none is made.
  *
  * @need return focus to the page once a title page or see-all page above it has closed
  * @group tv
@@ -167,12 +169,13 @@ fun TvPageTakesFocusBack(
     topLayerUp: Boolean,
     overlayUp: Boolean,
     contentRequester: FocusRequester,
+    pageHasFocus: () -> Boolean = { false },
 ) {
     var topWasUp by remember { mutableStateOf(topLayerUp) }
     var overlayWasUp by remember { mutableStateOf(overlayUp) }
     LaunchedEffect(topLayerUp, overlayUp) {
         val closed = (topWasUp && !topLayerUp) || (overlayWasUp && !overlayUp)
-        if (closed) contentRequester.tryRequestFocus()
+        if (closed && !pageHasFocus()) contentRequester.tryRequestFocus()
         topWasUp = topLayerUp
         overlayWasUp = overlayUp
     }
