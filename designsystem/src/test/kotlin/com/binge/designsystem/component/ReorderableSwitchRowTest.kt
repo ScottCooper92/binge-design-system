@@ -33,6 +33,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /** [ReorderableSwitchRow] gives the tap to the row or to the switch, and keeps the handle row's Move actions. */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], application = android.app.Application::class)
 // The caption wraps, and legacy graphics measures text at one pixel per character and never wraps it.
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -136,7 +137,7 @@ class ReorderableSwitchRowTest {
 
     /** The caption's laid-out bounds, after checking nothing clips them and that they end inside their row. */
     private fun captionBounds(tag: String, fontScale: Float): DpRect {
-        val caption = rule.onNodeWithText("$tag:", substring = true)
+        val caption = rule.onNodeWithText("$tag:", substring = true, useUnmergedTree = true)
         val visible = caption.getBoundsInRoot()
         val laidOut = caption.getUnclippedBoundsInRoot()
         val row = rule.onNodeWithTag(tag).getUnclippedBoundsInRoot()
