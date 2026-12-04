@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import com.binge.designsystem.preview.LocalSampleSystemFont
 import com.binge.designsystem.catalog.BingeChoiceWorstCaseSample
 import com.binge.designsystem.catalog.BingeConfirmDialogShortActionsWorstCaseSample
 import com.binge.designsystem.catalog.BingeConfirmDialogSwitchWorstCaseSample
@@ -23,6 +22,7 @@ import com.binge.designsystem.catalog.LabelledIconButtonSpanishRowSample
 import com.binge.designsystem.catalog.ListRowWorstCaseSample
 import com.binge.designsystem.catalog.MediaCardWorstCaseSample
 import com.binge.designsystem.catalog.PersonCardWorstCaseSample
+import com.binge.designsystem.preview.LocalSampleSystemFont
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test

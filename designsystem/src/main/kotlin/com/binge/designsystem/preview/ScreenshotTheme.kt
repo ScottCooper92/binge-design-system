@@ -3,6 +3,7 @@ package com.binge.designsystem.preview
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import com.binge.designsystem.theme.BingeBrand
@@ -54,9 +55,18 @@ fun ScreenshotTheme(
     systemFont: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    BingeExpressiveTheme(dynamicColor = false, reduceMotion = LocalSampleReduceMotion.current, brand = brand, systemFont = systemFont || LocalSampleSystemFont.current) {
-        Surface(modifier = modifier, color = MaterialTheme.colorScheme.background) {
-            content()
+    // Provided as well as applied, so a sample that wraps itself in ScreenshotTheme inside the wrapper stays in the device font.
+    val deviceFont = systemFont || LocalSampleSystemFont.current
+    CompositionLocalProvider(LocalSampleSystemFont provides deviceFont) {
+        BingeExpressiveTheme(
+            dynamicColor = false,
+            reduceMotion = LocalSampleReduceMotion.current,
+            brand = brand,
+            systemFont = deviceFont,
+        ) {
+            Surface(modifier = modifier, color = MaterialTheme.colorScheme.background) {
+                content()
+            }
         }
     }
 }
