@@ -20,9 +20,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +53,7 @@ import com.binge.designsystem.theme.BingeTheme
 import com.binge.designsystem.tv.component.TvInfoGroup
 import com.binge.designsystem.tv.focus.tvFocusContentColor
 import com.binge.designsystem.tv.focus.tvFocusFill
+import com.binge.designsystem.tv.focus.tvLateEntryFocusGroup
 import com.binge.designsystem.tv.nav.tvContentGutterStart
 import kotlinx.coroutines.launch
 import com.binge.designsystem.R as DesR
@@ -61,9 +64,11 @@ private const val INFO_COLUMNS = 5
 /**
  * The Details tab: the logo, meta and full synopsis, then the [infoGroups] in columns across the width. It is one focus stop with
  * no ring: ↓ scrolls it while there is more below, and ↑ at the top passes on, back to the tabs. A group given an
- * [TvInfoGroup.onClick] is its own focus stop below that one, reached in reading order once the tab can scroll no further,
- * filled when focused and closed by a chevron; groups without one stay out of the focus order. ↑ from the first line of linked groups returns to the tab's own stop, which scrolls
- * back up before the tab is left. [initialFocusedGroup] is the
+ * [TvInfoGroup.onClick] is its own focus stop below that one, filled when focused and closed by a chevron, and the D-pad moves
+ * between linked groups in reading order; groups without one stay out of the focus order. Focus entering the tab from outside (↓
+ * from the tabs, or a return from a page a group opened) lands on the linked group that last held focus, the first at first, and
+ * scrolls it into view; with no linked group it lands on the tab's own stop, which scrolls as before. ↑ from the first line of
+ * linked groups returns to the tab's own stop, which scrolls back up before the tab is left. [initialFocusedGroup] is the
  * index, among the groups shown, of one to draw focused for a screenshot; production leaves it null.
  *
  * @need show a detail page's full synopsis and info fields in one scrolling focus stop
@@ -85,8 +90,16 @@ fun TvDetailOverview(
     var selfFocused by remember { mutableStateOf(false) }
     // ↑ from the first line of linked groups returns here, so the synopsis scrolls back before the tab is left.
     val selfRequester = remember { FocusRequester() }
+    val shown = infoGroups.filter { it.value.isNotBlank() }
+    val linkCount = shown.count { it.onClick != null }
+    val linkRequesters = remember(linkCount) { List(linkCount) { FocusRequester() } }
+    // Saved, so a return to a page that was disposed under the one a group opened still lands on that group.
+    var lastLink by rememberSaveable { mutableIntStateOf(0) }
     Column(
         modifier = modifier
+            // An entry from outside goes to the last linked group rather than to the tab's own stop, which would need ↓ to scroll
+            // the synopsis before reaching it; with no linked group the entry is left to the search, which finds the tab's stop.
+            .tvLateEntryFocusGroup { linkRequesters.getOrNull(lastLink) ?: linkRequesters.firstOrNull() }
             .fillMaxSize()
             .onPreviewKeyEvent { event ->
                 if (!selfFocused || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -120,27 +133,34 @@ fun TvDetailOverview(
             modifier = Modifier.width(dimensionResource(TvR.dimen.tv_overview_text_max_width)),
         )
         Spacer(Modifier.height(dimensionResource(DesR.dimen.padding_s)))
-        TvDetailInfoColumns(infoGroups, initialFocusedGroup, selfRequester)
+        TvDetailInfoColumns(shown, initialFocusedGroup, selfRequester, linkRequesters) { lastLink = it }
     }
 }
 
 /** The fields across the full width, a fixed number to a line, so a long value wraps in its own column. */
 @Composable
 private fun TvDetailInfoColumns(
-    infoGroups: List<TvInfoGroup>,
+    shown: List<TvInfoGroup>,
     seededIndex: Int?,
     tabStop: FocusRequester,
+    linkRequesters: List<FocusRequester>,
+    onLinkFocused: (Int) -> Unit,
 ) {
-    val shown = infoGroups.filter { it.value.isNotBlank() }
     val firstLinkedLine = shown.indexOfFirst { it.onClick != null } / INFO_COLUMNS
+    // Each group's place among the linked ones, so the tab can route an entry back to the one that last held focus.
+    val linkIndex = shown.runningFold(0) { count, group -> if (group.onClick != null) count + 1 else count }
     shown.chunked(INFO_COLUMNS).forEachIndexed { lineIndex, line ->
         Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_detail_column_gap))) {
             line.forEachIndexed { column, group ->
+                val index = lineIndex * INFO_COLUMNS + column
+                val link = linkIndex[index]
                 TvInfoGroupCell(
                     group,
                     Modifier.weight(1f),
-                    seeded = seededIndex != null && lineIndex * INFO_COLUMNS + column == seededIndex,
+                    seeded = seededIndex != null && index == seededIndex,
                     upTo = if (lineIndex == firstLinkedLine) tabStop else null,
+                    requester = linkRequesters.getOrNull(link),
+                    onFocused = { onLinkFocused(link) },
                 )
             }
             repeat(INFO_COLUMNS - line.size) { Spacer(Modifier.weight(1f)) }
@@ -155,6 +175,8 @@ private fun TvInfoGroupCell(
     modifier: Modifier = Modifier,
     seeded: Boolean = false,
     upTo: FocusRequester? = null,
+    requester: FocusRequester? = null,
+    onFocused: () -> Unit = {},
 ) {
     val onClick = group.onClick
     val source = remember { MutableInteractionSource() }
@@ -180,6 +202,8 @@ private fun TvInfoGroupCell(
             // the plain groups beside it; the cell still reports the size of its text.
             .bleed(padH, padV)
             .then(if (upTo != null) Modifier.focusProperties { up = upTo } else Modifier)
+            .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
+            .onFocusChanged { if (it.isFocused) onFocused() }
             .clip(BingeShapes.TvListItem)
             .tvFocusFill(isFocused = focused, shape = BingeShapes.TvListItem)
             .clickable(interactionSource = source, indication = null, onClick = onClick)
