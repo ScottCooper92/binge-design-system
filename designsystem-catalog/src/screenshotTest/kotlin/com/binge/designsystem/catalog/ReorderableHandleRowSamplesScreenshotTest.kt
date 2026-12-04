@@ -3,6 +3,7 @@ package com.binge.designsystem.catalog
 import androidx.compose.runtime.Composable
 import com.android.tools.screenshot.PreviewTest
 import com.binge.designsystem.preview.ComponentPreviews
+import com.binge.designsystem.preview.WorstCaseFontPreviews
 
 /**
  * Screenshot coverage for the [ReorderableHandleRow][com.binge.designsystem.component.ReorderableHandleRow]
@@ -28,5 +29,19 @@ class ReorderableHandleRowSamplesScreenshotTest {
     @Composable
     fun switchRows() {
         ReorderableSwitchRowSample()
+    }
+
+    @PreviewTest
+    @ComponentPreviews
+    @Composable
+    fun switchRowLongCaption() {
+        ReorderableSwitchRowLongCaptionSample()
+    }
+
+    @PreviewTest
+    @WorstCaseFontPreviews
+    @Composable
+    fun switchRowLongCaptionLargeFont() {
+        ReorderableSwitchRowLongCaptionSample()
     }
 }
