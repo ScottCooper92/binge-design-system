@@ -29,10 +29,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** [ReorderableSwitchRow] gives the tap to the row or to the switch, and keeps the handle row's Move actions. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class)
+// The caption wraps, and legacy graphics measures text at one pixel per character and never wraps it.
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ReorderableSwitchRowTest {
     @get:Rule
     val rule = createTakeDownComposeRule()
