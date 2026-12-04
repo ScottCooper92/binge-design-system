@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsFocused
@@ -36,6 +37,7 @@ import androidx.navigationevent.OnBackCompletedFallback
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
 import com.binge.designsystem.tv.focus.rememberTvOverlayCloser
+import com.binge.designsystem.tv.focus.tvEntryFocusGroup
 import com.binge.designsystem.tv.testing.pressOnRoot
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
@@ -75,6 +77,9 @@ class TvShellLayersTest {
     private var pageOpen by mutableStateOf(false)
     private var seeAllOpen by mutableStateOf(false)
     private var sheetOpen by mutableStateOf(false)
+    private var accountAnchor = TvAccountMenuAnchor.Start
+    private val lowerEntry = FocusRequester()
+    private var pageEntersLower = false
     private var boardInset = Dp.Unspecified
     private var pageInset = Dp.Unspecified
 
@@ -148,6 +153,27 @@ class TvShellLayersTest {
         composeTestRule.onNodeWithTag(CARD).assertIsFocused()
     }
 
+    /**
+     * With the avatar at the end nothing focusable sits at the bar's start, so the see-all's focus, parked as it leaves, lands in the page by
+     * the page's own entry. The hand-back must keep it there: a request into the page, which then holds focus, would skip that entry and
+     * land on the page's first item by geometry.
+     */
+    @Test
+    fun `closing a see-all page keeps focus where the page's own entry parked it, with the avatar at the end`() {
+        accountAnchor = TvAccountMenuAnchor.End
+        pageEntersLower = true
+        setShell()
+        composeTestRule.onNodeWithTag(LOWER_CARD).requestFocus()
+        seeAllOpen = true
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag(GRID_CELL).assertIsFocused()
+
+        seeAllOpen = false
+        settleHandOff()
+
+        composeTestRule.onNodeWithTag(LOWER_CARD).assertIsFocused()
+    }
+
     private fun pressBack() {
         composeTestRule.runOnUiThread {
             backInput.backStarted(NavigationEvent(touchX = 0f, touchY = 0f, progress = 0f, swipeEdge = NavigationEvent.EDGE_NONE))
@@ -180,7 +206,8 @@ class TvShellLayersTest {
         val content = remember { FocusRequester() }
         val pageCloser = rememberTvOverlayCloser(restoreTo = null, onClose = { pageOpen = false })
         val sheetCloser = rememberTvOverlayCloser(restoreTo = null, onClose = { sheetOpen = false })
-        TvPageTakesFocusBack(topLayerUp = pageOpen, overlayUp = seeAllOpen, contentRequester = content)
+        var pageHasFocus by remember { mutableStateOf(false) }
+        TvPageTakesFocusBack(topLayerUp = pageOpen, overlayUp = seeAllOpen, contentRequester = content, pageHasFocus = { pageHasFocus })
         Box(Modifier.fillMaxSize()) {
             TvTopBarScaffold(
                 slots = Slots,
@@ -192,19 +219,21 @@ class TvShellLayersTest {
                 overlayOpen = pageOpen || sheetOpen || seeAllOpen,
                 contentFocusRequester = content,
                 contentBehindBar = true,
+                accountAnchor = accountAnchor,
             ) {
                 TvHandBackHost(
                     entry = remember { FocusRequester() },
                     active = !sheetOpen,
                     covered = pageOpen || seeAllOpen,
                     sinkOnlyWhileCovered = true,
+                    modifier = Modifier.onFocusChanged { pageHasFocus = it.hasFocus },
                 ) {
                     TvPageWithOverlay(overlay = if (seeAllOpen) ({ Focusable(GRID_CELL, focusOnArrival = true) }) else null) {
                         boardInset = LocalTvTopInset.current
-                        Column {
+                        Column(if (pageEntersLower) Modifier.tvEntryFocusGroup(lowerEntry) else Modifier) {
                             Focusable(CARD)
                             // Below the page's own item, so a move Down out of the page has somewhere beneath it to land.
-                            Box(Modifier.padding(top = 360.dp)) { Focusable(LOWER_CARD) }
+                            Box(Modifier.padding(top = 360.dp)) { Focusable(LOWER_CARD, requester = lowerEntry) }
                         }
                     }
                 }
@@ -231,8 +260,11 @@ private val Slots = TvTopBarSlots(
 )
 
 @Composable
-private fun Focusable(tag: String, focusOnArrival: Boolean = false) {
-    val requester = remember { FocusRequester() }
+private fun Focusable(
+    tag: String,
+    focusOnArrival: Boolean = false,
+    requester: FocusRequester = remember { FocusRequester() },
+) {
     Box(
         Modifier
             .size(48.dp)
