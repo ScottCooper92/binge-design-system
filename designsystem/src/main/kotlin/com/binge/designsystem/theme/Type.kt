@@ -55,48 +55,58 @@ private fun Typography.withFontFamily(family: FontFamily): Typography =
         labelSmall = labelSmall.copy(fontFamily = family),
     )
 
-private val outfitBase = Typography().withFontFamily(BingeFontFamily)
+/** The one scale, in [family]. [BingeTypography] and [BingeSystemTypography] differ only in the family they pass. */
+private fun bingeScale(family: FontFamily): Typography {
+    val outfitBase = Typography().withFontFamily(family)
+    return outfitBase.copy(
+        displayLarge = outfitBase.displayLarge.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-1.2).sp,
+        ),
+        displayMedium = outfitBase.displayMedium.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-1.2).sp,
+        ),
+        displaySmall = outfitBase.displaySmall.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-1.2).sp,
+        ),
+        headlineLarge = outfitBase.headlineLarge.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-1.0).sp,
+        ),
+        headlineMedium = outfitBase.headlineMedium.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.5).sp,
+        ),
+        headlineSmall = outfitBase.headlineSmall.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.5).sp,
+        ),
+        titleLarge = outfitBase.titleLarge.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.3).sp,
+        ),
+        titleMedium = outfitBase.titleMedium.copy(
+            fontWeight = FontWeight.SemiBold,
+        ),
+        labelLarge = outfitBase.labelLarge.copy(
+            fontWeight = FontWeight.SemiBold,
+        ),
+        labelSmall = outfitBase.labelSmall.copy(
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 0.5.sp,
+        ),
+    )
+}
 
-internal val BingeTypography = outfitBase.copy(
-    displayLarge = outfitBase.displayLarge.copy(
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (-1.2).sp,
-    ),
-    displayMedium = outfitBase.displayMedium.copy(
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (-1.2).sp,
-    ),
-    displaySmall = outfitBase.displaySmall.copy(
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (-1.2).sp,
-    ),
-    headlineLarge = outfitBase.headlineLarge.copy(
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (-1.0).sp,
-    ),
-    headlineMedium = outfitBase.headlineMedium.copy(
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (-0.5).sp,
-    ),
-    headlineSmall = outfitBase.headlineSmall.copy(
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (-0.5).sp,
-    ),
-    titleLarge = outfitBase.titleLarge.copy(
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (-0.3).sp,
-    ),
-    titleMedium = outfitBase.titleMedium.copy(
-        fontWeight = FontWeight.SemiBold,
-    ),
-    labelLarge = outfitBase.labelLarge.copy(
-        fontWeight = FontWeight.SemiBold,
-    ),
-    labelSmall = outfitBase.labelSmall.copy(
-        fontWeight = FontWeight.Medium,
-        letterSpacing = 0.5.sp,
-    ),
-)
+internal val BingeTypography = bingeScale(BingeFontFamily)
+
+/**
+ * The same scale as [BingeTypography], in the device's own font ([FontFamily.Default]). Sizes, weights, line heights and
+ * letter spacing are identical; only the family differs. Chosen by `BingeExpressiveTheme(systemFont = true)`.
+ */
+internal val BingeSystemTypography = bingeScale(FontFamily.Default)
 
 /**
  * Emphasis variants of the type scale — the same slot one weight heavier — for the recurring

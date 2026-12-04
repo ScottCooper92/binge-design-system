@@ -23,10 +23,18 @@ open class ScreenshotThemeWrapper : PreviewWrapperProvider {
     /** The brand every cell renders in. Binge's by default. */
     open val brand: BingeBrand get() = BingeBrand.Binge
 
+    /** Whether every cell draws in the device font rather than Outfit. False by default. */
+    open val systemFont: Boolean get() = false
+
     @Composable
     override fun Wrap(content: @Composable () -> Unit) {
-        ScreenshotTheme(brand = brand) {
+        ScreenshotTheme(brand = brand, systemFont = systemFont) {
             content()
         }
     }
+}
+
+/** [ScreenshotThemeWrapper] with the system font on: what `SystemFontPreviews` binds. */
+open class SystemFontScreenshotThemeWrapper : ScreenshotThemeWrapper() {
+    override val systemFont: Boolean get() = true
 }
