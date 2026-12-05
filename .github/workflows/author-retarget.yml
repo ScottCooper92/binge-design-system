@@ -37,6 +37,7 @@ jobs:
       (!github.event.workflow_run || github.event.workflow_run.head_repository.full_name == github.repository)
     uses: ScottCooper92/binge-ci/.github/workflows/author-retarget.yml@a1d7b8a4b905cd5a74464d065316347f66225ae8 # v1.0.61
     with:
+      runner: ${{ ((github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) || (github.event.workflow_run && github.event.workflow_run.head_repository.full_name != github.repository)) && '["ubuntu-latest"]' || vars.LIGHT_RUNNER || '["ubuntu-latest"]' }}
       author_bot_id: ${{ vars.AUTHOR_BOT_ID }}
     secrets:
       AUTHOR_APP_ID: ${{ secrets.AUTHOR_APP_ID }}
