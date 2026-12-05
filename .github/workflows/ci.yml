@@ -46,14 +46,39 @@ permissions:
   contents: read
 
 jobs:
+  runner:
+    # Picks own or hosted for `check`, which builds.
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    uses: ScottCooper92/binge-ci/.github/workflows/pick-runner.yml@d959c1883b21f60852cf42b75a808e8e4c1775c5 # v1.0.62
+    with:
+      own: ${{ ((github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) || (github.event.workflow_run && github.event.workflow_run.head_repository.full_name != github.repository)) && '["ubuntu-latest"]' || vars.OWN_RUNNER || '["ubuntu-latest"]' }}
+      pick_on: ${{ ((github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) || (github.event.workflow_run && github.event.workflow_run.head_repository.full_name != github.repository)) && '["ubuntu-latest"]' || vars.LIGHT_RUNNER || '["ubuntu-latest"]' }}
+      included_minutes: ${{ fromJSON(vars.ACTIONS_INCLUDED_MINUTES || '0') }}
+    secrets:
+      router_token: ${{ secrets.RUNNER_ROUTER_TOKEN }}
+
+  runner-screenshots:
+    # Screenshot frames are compared against baselines recorded on our own runners, so the
+    # shards are always pinned to them: hosted machines render differently.
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    uses: ScottCooper92/binge-ci/.github/workflows/pick-runner.yml@d959c1883b21f60852cf42b75a808e8e4c1775c5 # v1.0.62
+    with:
+      own: ${{ ((github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) || (github.event.workflow_run && github.event.workflow_run.head_repository.full_name != github.repository)) && '["ubuntu-latest"]' || vars.OWN_RUNNER || '["ubuntu-latest"]' }}
+      pick_on: ${{ ((github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) || (github.event.workflow_run && github.event.workflow_run.head_repository.full_name != github.repository)) && '["ubuntu-latest"]' || vars.LIGHT_RUNNER || '["ubuntu-latest"]' }}
+      pin_own: true
+      included_minutes: ${{ fromJSON(vars.ACTIONS_INCLUDED_MINUTES || '0') }}
+    secrets:
+      router_token: ${{ secrets.RUNNER_ROUTER_TOKEN }}
+
   # Compile, unit tests, ktlint and Android lint. Everything but the screenshot comparison.
   check:
+    needs: runner
     # Skip while a PR is a draft, so a stack can be opened as drafts and promoted one
     # at a time without each queued run preempting the last. Push events to main always
     # run — `pull_request` is null there. A draft therefore reports conclusion
     # "skipped", which author-ci-fix and bot-review both already treat as "not green".
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(needs.runner.outputs.runner) }}
     # Generous against a build that currently takes a couple of minutes, so it catches
     # a hang rather than a slow day. The Android SDK is preinstalled on the runner
     # image; nothing here installs one.
@@ -144,8 +169,9 @@ jobs:
   # update, so each class is compared exactly once. `fail-fast: false` lets every shard finish
   # and report its own diffs, because a repair attempt needs all of them, not the first.
   screenshots:
+    needs: runner-screenshots
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(needs.runner-screenshots.outputs.runner) }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -207,7 +233,7 @@ jobs:
   build:
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
     needs: [check, screenshots]
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(((github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) || (github.event.workflow_run && github.event.workflow_run.head_repository.full_name != github.repository)) && '["ubuntu-latest"]' || vars.LIGHT_RUNNER || '["ubuntu-latest"]') }}
     timeout-minutes: 5
     steps:
       - name: Require every part to have succeeded
@@ -241,7 +267,7 @@ jobs:
   # workflow, so the callers' permissions are still proved by running them.
   actionlint:
     if: github.event_name != 'schedule' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(((github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) || (github.event.workflow_run && github.event.workflow_run.head_repository.full_name != github.repository)) && '["ubuntu-latest"]' || vars.LIGHT_RUNNER || '["ubuntu-latest"]') }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -258,7 +284,7 @@ jobs:
   nightly-report:
     if: ${{ always() && github.event_name == 'schedule' }}
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(((github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) || (github.event.workflow_run && github.event.workflow_run.head_repository.full_name != github.repository)) && '["ubuntu-latest"]' || vars.LIGHT_RUNNER || '["ubuntu-latest"]') }}
     timeout-minutes: 5
     permissions:
       issues: write

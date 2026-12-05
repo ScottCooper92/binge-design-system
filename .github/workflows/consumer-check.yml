@@ -60,9 +60,21 @@ permissions:
   contents: read
 
 jobs:
+  runner:
+    # One routing call for the three compiles, which render nothing.
+    uses: ScottCooper92/binge-ci/.github/workflows/pick-runner.yml@d959c1883b21f60852cf42b75a808e8e4c1775c5 # v1.0.62
+    with:
+      own: ${{ ((github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) || (github.event.workflow_run && github.event.workflow_run.head_repository.full_name != github.repository)) && '["ubuntu-latest"]' || vars.OWN_RUNNER || '["ubuntu-latest"]' }}
+      pick_on: ${{ ((github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) || (github.event.workflow_run && github.event.workflow_run.head_repository.full_name != github.repository)) && '["ubuntu-latest"]' || vars.LIGHT_RUNNER || '["ubuntu-latest"]' }}
+      included_minutes: ${{ fromJSON(vars.ACTIONS_INCLUDED_MINUTES || '0') }}
+    secrets:
+      router_token: ${{ secrets.RUNNER_ROUTER_TOKEN }}
+
   seerr:
+    needs: runner
     uses: ScottCooper92/binge-ci/.github/workflows/consumer-check.yml@a1d7b8a4b905cd5a74464d065316347f66225ae8 # v1.0.61
     with:
+      runner: ${{ needs.runner.outputs.runner }}
       consumer: ScottCooper92/binge-seerr
       tasks: ':app:compileDebugKotlin :app:compileDebugUnitTestKotlin'
       private_consumer: true
@@ -71,14 +83,18 @@ jobs:
       REVIEWER_APP_PRIVATE_KEY: ${{ secrets.REVIEWER_APP_PRIVATE_KEY }}
 
   archive:
+    needs: runner
     uses: ScottCooper92/binge-ci/.github/workflows/consumer-check.yml@a1d7b8a4b905cd5a74464d065316347f66225ae8 # v1.0.61
     with:
+      runner: ${{ needs.runner.outputs.runner }}
       consumer: ScottCooper92/binge-archive
       tasks: ':app:compileDebugKotlin :app:compileDebugUnitTestKotlin'
 
   jellyfin:
+    needs: runner
     uses: ScottCooper92/binge-ci/.github/workflows/consumer-check.yml@a1d7b8a4b905cd5a74464d065316347f66225ae8 # v1.0.61
     with:
+      runner: ${{ needs.runner.outputs.runner }}
       consumer: ScottCooper92/ephyra
       tasks: ':app:compileDebugKotlin :app:compileDebugUnitTestKotlin'
       private_consumer: true
