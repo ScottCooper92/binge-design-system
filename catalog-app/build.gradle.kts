@@ -30,7 +30,9 @@ plugins {
  */
 android {
     namespace = "com.binge.designsystem.catalogapp"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.binge.designsystem.catalog"

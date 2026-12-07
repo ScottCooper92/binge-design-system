@@ -21,7 +21,9 @@ group = "com.binge"
 
 android {
     namespace = "com.binge.designsystem.tv"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 26
