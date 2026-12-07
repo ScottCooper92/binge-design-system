@@ -223,6 +223,18 @@ fun TvFilterPaneRangeCustomScaleSample() {
     SamplePane(FilterFixture(certGte = "PG", certLte = "R"), openKey = CATEGORY_CERT)
 }
 
+/** The list scrolled to its end with nothing set: rows fade out under "No filters" instead of being cut against it. */
+@Composable
+fun TvFilterPaneScrolledNothingSetSample() {
+    SamplePane(FilterFixture(localeRows = true, longList = true), seed = TvFilterSeed(scrolledToEnd = true))
+}
+
+/** The list scrolled to its end with one filter set: the same fade under "1 filter" and Clear, which stays in the header's own band. */
+@Composable
+fun TvFilterPaneScrolledFilterSetSample() {
+    SamplePane(FilterFixture(localeRows = true, longList = true, ratingFrom = 6f), seed = TvFilterSeed(scrolledToEnd = true))
+}
+
 /** The pane before the page has a state: plates for the header and the category rows, laid out as the real rows are. */
 @Composable
 fun TvFilterPaneSkeletonSample() {

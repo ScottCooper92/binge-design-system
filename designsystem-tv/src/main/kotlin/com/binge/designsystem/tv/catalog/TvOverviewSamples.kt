@@ -52,6 +52,18 @@ fun TvOverviewScreenSample() {
     )
 }
 
+/** A reader with no poster and no backdrop: a portrait plate with a glyph holds the still's place, and the text keeps its measure. */
+@Composable
+fun TvOverviewScreenNoImageSample() {
+    TvOverviewScreen(
+        title = SHORT_TITLE,
+        overview = SYNOPSIS,
+        backdropUrl = null,
+        onDismiss = {},
+        artwork = { SampleWash() },
+    )
+}
+
 /** A title long enough to wrap to three lines: it still clears the panel's top edge at rest. */
 @Composable
 fun TvOverviewScreenLongTitleSample() {

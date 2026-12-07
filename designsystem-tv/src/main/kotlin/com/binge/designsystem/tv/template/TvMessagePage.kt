@@ -43,9 +43,10 @@ internal fun TvCompactActionButton(
  *
  * Focus arrives on [primary] as [hosting] places it. With no action there is nothing to land on, so the page
  * holds a [TvFocusSink] and focus cannot fall through to whatever was behind it. Under a top bar ([TvPageHosting.Destination])
- * a page with no [primary] that is not [loading] settles the shell's arrival with [TvShellArrivalNone] instead and offers the sink to nothing: Down from the bar still
- * reaches the sink and Up returns, but a tab switch or a closing top layer leaves focus on the bar. A loading page leaves the arrival
- * pending for the content that replaces it. [loading] shows the body
+ * the bar owns focus instead: a page with no [primary] that is not [loading] has no sink at all and settles the shell's arrival
+ * with [TvShellArrivalNone], so a tab switch, a closing top layer, a request for the page's content and Down from the bar all
+ * leave focus on the bar tab. A loading page keeps its sink and leaves the arrival pending for the content that replaces it.
+ * [loading] shows the body
  * alone with no actions. The plate is centred and reserves nothing, so when the real message replaces it, an
  * icon, a headline or an action row that arrives moves the copy. A page that resolves to its own content, not
  * to a message, never sees that.
@@ -77,9 +78,9 @@ fun TvMessagePage(
     val entry = remember { FocusRequester() }
     val sinkEntry = remember { FocusRequester() }
     val hasAction = !loading && primary != null
-    // Under a top bar an action-less page owes the shell's arrival to no one: the sink is reached by Down from the bar, and is
-    // not where a closing top layer or a tab switch should send focus. A loading page is not that: it is on the way to content
-    // that will claim the arrival, so it leaves it pending.
+    // Under a top bar an action-less page has nowhere useful to put focus: the bar owns it. It owes the shell's arrival to no one
+    // and draws no sink, so nothing is there for a closing top layer's request, a tab switch or Down from the bar to land on. A
+    // loading page is not that: it is on the way to content that will claim the arrival, so it keeps its sink and the arrival.
     val shellOwesNothing = !loading && primary == null && hosting == TvPageHosting.Destination
     if (shellOwesNothing) TvShellArrivalNone()
     val arrival =
@@ -103,7 +104,9 @@ fun TvMessagePage(
                 .then(arrival)
                 .padding(tvPagePadding(hosting)),
     ) {
-        if (!hasAction) Box(Modifier.focusRequester(sinkEntry)) { TvFocusSink(releaseUp = hosting == TvPageHosting.Destination) }
+        if (!hasAction && !shellOwesNothing) {
+            Box(Modifier.focusRequester(sinkEntry)) { TvFocusSink(releaseUp = hosting == TvPageHosting.Destination) }
+        }
         TvMessagePlate(
             body = body,
             headline = headline,

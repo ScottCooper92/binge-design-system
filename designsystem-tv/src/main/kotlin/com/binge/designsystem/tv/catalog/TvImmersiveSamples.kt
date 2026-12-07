@@ -40,11 +40,11 @@ import com.binge.designsystem.tv.focus.tvFocusIndicator
 import com.binge.designsystem.tv.nav.LocalTvContentInset
 import com.binge.designsystem.tv.nav.LocalTvHostedAsOverlay
 import com.binge.designsystem.tv.nav.tvContentGutterStart
+import com.binge.designsystem.tv.template.TvGridResults
 import com.binge.designsystem.tv.template.TvHubRow
 import com.binge.designsystem.tv.template.TvHubRowFailure
 import com.binge.designsystem.tv.template.TvImmersiveCopyLayout
 import com.binge.designsystem.tv.template.TvImmersiveGrid
-import com.binge.designsystem.tv.template.TvImmersiveGridContent
 import com.binge.designsystem.tv.template.TvImmersiveGridInPlace
 import com.binge.designsystem.tv.template.TvImmersiveHub
 import com.binge.designsystem.tv.theme.TvButtonStyle
@@ -358,10 +358,10 @@ fun TvImmersiveGridFocusedSample() {
     SampleGrid(initialFocusedIndex = GRID_FOCUSED_INDEX)
 }
 
-/** A grid of [content], hosted as a shell destination, with the sample cells and the given heading controls and message. */
+/** A grid of [results], hosted as a shell destination, with the sample cells and the given heading controls and message. */
 @Composable
 private fun SampleStateGrid(
-    content: TvImmersiveGridContent<SampleTitle>,
+    results: TvGridResults<SampleTitle>,
     band: (@Composable () -> Unit)? = null,
     trailingAction: (@Composable () -> Unit)? = null,
     message: @Composable BoxScope.() -> Unit = {},
@@ -370,7 +370,7 @@ private fun SampleStateGrid(
     InsetHosted {
         TvImmersiveGrid(
             heading = "All titles",
-            content = content,
+            results = results,
             onItemClick = {},
             artwork = { title -> SampleArtwork(title) },
             copy = { title -> SampleCopy(title) },
@@ -387,20 +387,20 @@ private fun SampleStateGrid(
 /** The first page still loading: two rows of poster blocks where the cells will land, and no backdrop yet. */
 @Composable
 fun TvImmersiveGridLoadingSample() {
-    SampleStateGrid(content = TvImmersiveGridContent.Loading)
+    SampleStateGrid(results = TvGridResults.Loading)
 }
 
 /** The loading blocks with the first one ringed, as a retry hold in front of the grid shows focus while the cells load. */
 @Composable
 fun TvImmersiveGridSeededLoadingSample() {
-    SampleStateGrid(content = TvImmersiveGridContent.Loading, seededIndex = 0)
+    SampleStateGrid(results = TvGridResults.Loading, seededIndex = 0)
 }
 
 /** Nothing to show as cells: the caller's message is centred in the pane, with the one action that resolves it. */
 @Composable
 fun TvImmersiveGridMessageSample() {
     SampleStateGrid(
-        content = TvImmersiveGridContent.Message(),
+        results = TvGridResults.Empty,
         message = {
             TvMessagePlate(
                 body = "Nothing matches these filters.",
@@ -411,17 +411,17 @@ fun TvImmersiveGridMessageSample() {
     )
 }
 
-/** A grid of [content] that loads in place: its plates are the cells the titles arrive in. */
+/** A grid of [results] that loads in place: its plates are the cells the titles arrive in. */
 @Composable
 private fun SampleInPlaceGrid(
-    content: TvImmersiveGridContent<SampleTitle>,
+    results: TvGridResults<SampleTitle>,
     focusedIndex: Int?,
     seededIndex: Int? = null,
 ) {
     InsetHosted {
         TvImmersiveGrid(
             heading = "All titles",
-            content = content,
+            results = results,
             onItemClick = {},
             artwork = { title -> SampleArtwork(title) },
             copy = { title -> SampleCopy(title) },
@@ -461,20 +461,20 @@ private fun SampleInPlaceCell(
 /** An in-place grid still loading, with focus already on its first plate: the plate takes focus, and the cell it becomes keeps it. */
 @Composable
 fun TvImmersiveGridInPlaceLoadingSample() {
-    SampleInPlaceGrid(content = TvImmersiveGridContent.Loading, focusedIndex = 0)
+    SampleInPlaceGrid(results = TvGridResults.Loading, focusedIndex = 0)
 }
 
 /** An in-place grid still loading with its second plate ringed by a seed, before any cell holds focus. */
 @Composable
 fun TvImmersiveGridInPlaceSeededSample() {
-    SampleInPlaceGrid(content = TvImmersiveGridContent.Loading, focusedIndex = null, seededIndex = 1)
+    SampleInPlaceGrid(results = TvGridResults.Loading, focusedIndex = null, seededIndex = 1)
 }
 
 /** Controls sharing the heading's row: a band of filters after the heading, and an action pinned to the end. */
 @Composable
 fun TvImmersiveGridHeadingControlsSample() {
     SampleStateGrid(
-        content = TvImmersiveGridContent.Items(
+        results = TvGridResults.Items(
             count = SampleGridTitles.size,
             key = { SampleGridTitles[it].id },
             at = SampleGridTitles::getOrNull,

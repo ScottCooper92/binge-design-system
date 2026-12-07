@@ -40,7 +40,7 @@ A screen that appears while the user is somewhere else must not take focus, beca
 `focusGroup()` — so the redirect happens only when focus genuinely arrives. That is what the
 `tv*FocusGroup` units here are for, and why a component in this module never fires a requester it
 was handed, with one exception: a component that collapses to a message and a button
-(`TvGridCollapsedMessage`, the error state of `TvFilterResults`, `TvSideSheet` and `TvSideSheetConfirm`) is the only focusable
+(`TvGridCollapsedMessage`, the error state of `TvFilterResults`, `TvSideSheetStack` and `TvSideSheetConfirm`) is the only focusable
 content its destination has, so it takes focus there, once, with `TvOverlayArrivalFocusEffect`. Moving focus to the button of a
 failure or empty state is the rule for those states, not a destination asking for focus.
 
@@ -102,7 +102,7 @@ startup hand-off is not a wait at all: it is the `TvShellArrival` claim above.
 Three more units carry focus across a change that removes the node holding it, each with a held node that is never removed
 and a hand-on once the incoming target reports it is placed: `TvRetryHandoff` (a retry that removes the plate), `TvPaneSwap`
 (the filter pane swapping between its category list and a category's values) and `TvSwapFocus` (a press that swaps the
-focused subtree). `TvFocusSink` is the inert target for a pane with nothing focusable yet, kept mounted while it holds focus.
+focused subtree). `TvFocusSink` is the inert target for a pane with nothing focusable yet, kept mounted while it holds focus. Under a top bar there is no such pane to hold focus for: an action-less `TvMessagePage` draws no sink there, so a closing top layer, a tab switch, a request for the page's content and Down from the bar all leave focus on the bar tab. Overlay and pre-shell pages and a loading page keep their sink, and a page with an action has its action.
 `TvRowEntry` is the remembered-entry-cell contract for rows and grids: return to the cell that last held focus, open a fresh
 one on its first. `tvExitFocusGroup` traps focus inside a surface (a sheet, a dialog) until it is disposed.
 `TvPageHosting` says whether a page is an overlay or a shell destination, which decides who places its first focus.

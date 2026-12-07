@@ -7,6 +7,7 @@
     <dimen name="tv_overscan_vertical">27dp</dimen>
     <!-- The filter pane on a filter page: wide enough for a category and the line under it, narrow enough to leave the results most of the screen. -->
     <dimen name="tv_filter_pane_width">260dp</dimen>
+    <dimen name="tv_filter_list_fade">48dp</dimen>
     <dimen name="tv_content_gutter_start">24dp</dimen>
     <!-- Top navigation bar -->
     <dimen name="tv_tab_top_bar_item_padding_horizontal">14dp</dimen>
@@ -74,6 +75,30 @@
     <dimen name="tv_two_pane_board_gap">24dp</dimen>
     <dimen name="tv_two_pane_action_gap">20dp</dimen>
     <dimen name="tv_two_pane_fixed_pane_width">360dp</dimen>
+    <!-- A method list's rows: close enough to read as one list, apart enough that the focus fill of one never touches the next -->
+    <dimen name="tv_method_gap">4dp</dimen>
+    <!-- The setup page: the copy-and-methods side's width, the gap between it and the card, and the card's inset -->
+    <dimen name="tv_setup_side_width">380dp</dimen>
+    <dimen name="tv_setup_pane_gap">48dp</dimen>
+    <dimen name="tv_setup_card_padding">24dp</dimen>
+    <!-- The setup card's one height, on every method and step: room for the tallest content, a local account's form or a QR
+         code with its steps -->
+    <dimen name="tv_setup_card_height">480dp</dimen>
+    <!-- The room the setup card always keeps at its foot for messages: two notes of two bodyMedium lines and the gap between -->
+    <dimen name="tv_setup_message_area_height">88dp</dimen>
+    <!-- TvCodePanel: the inset above and below its code -->
+    <dimen name="tv_code_panel_padding">24dp</dimen>
+    <!-- The gaps down the setup side: under the eyebrow, under the headline block, and above the methods -->
+    <dimen name="tv_setup_eyebrow_gap">8dp</dimen>
+    <dimen name="tv_setup_body_gap">12dp</dimen>
+    <dimen name="tv_setup_methods_gap">16dp</dimen>
+    <!-- Between the methods' label and the list it names: twice the gap between methods, so the list starts as its own group -->
+    <dimen name="tv_setup_methods_label_gap">8dp</dimen>
+    <!-- The QR code in the setup page samples' card: as large as the card allows with a line above it and the PIN, status and
+         address under it -->
+    <dimen name="tv_setup_sample_qr_size">232dp</dimen>
+    <!-- The spinner in the setup page samples' card while a sign-in is in flight -->
+    <dimen name="tv_setup_sample_spinner">40dp</dimen>
     <dimen name="tv_step_band_spacing">30dp</dimen>
     <dimen name="tv_step_progress_gap">14dp</dimen>
     <dimen name="tv_step_dot_gap">7dp</dimen>
@@ -114,6 +139,7 @@
     <dimen name="tv_expanding_row_details_width">460dp</dimen>
     <dimen name="tv_expanding_hero_logo_height">96dp</dimen>
     <dimen name="tv_expanding_progress_inset">10dp</dimen>
+    <dimen name="tv_expanding_tile_logo_inset">16dp</dimen>
     <dimen name="tv_expanding_sample_slot_width">391dp</dimen>
     <dimen name="tv_sample_meta_wide">420dp</dimen>
     <dimen name="tv_sample_meta_medium">300dp</dimen>
@@ -176,7 +202,7 @@
     <dimen name="tv_switch_outline_width">2dp</dimen>
     <dimen name="tv_switch_thumb_inset">4dp</dimen>
     <dimen name="tv_switch_thumb">16dp</dimen>
-    <!-- TvSideSheet: the end-edge panel's width -->
+    <!-- TvSideSheetStack: the end-edge panel's width -->
     <dimen name="tv_side_sheet_width">420dp</dimen>
     <!-- How far below a washed header the sheet's wash keeps fading before it reaches the panel's own colour. -->
     <dimen name="tv_side_sheet_wash_fade">32dp</dimen>
@@ -254,6 +280,13 @@
     <!-- TvSideSheetNote's leading glyph, sized to the bodyMedium line it leads. -->
     <dimen name="tv_side_sheet_note_icon_size">18dp</dimen>
     <dimen name="tv_poster_mark_size">24dp</dimen>
+    <dimen name="tv_status_dot_size">12dp</dimen>
+    <dimen name="tv_status_dot_halo_size">20dp</dimen>
+    <dimen name="tv_hero_score_icon_size">24dp</dimen>
+    <!-- TvPosterIconChip: the round state chip in a poster card's corner, its glyph, and its inset from the card's edge. -->
+    <dimen name="tv_poster_chip_size">28dp</dimen>
+    <dimen name="tv_poster_chip_icon">18dp</dimen>
+    <dimen name="tv_poster_chip_inset">6dp</dimen>
     <dimen name="tv_poster_progress_height">4dp</dimen>
     <!-- How far a progress bar sits inside its card on the start, end and bottom. The focus ring (tv_focus_ring_width, 3dp) is drawn over the card's edge and
          follows the card's corner (20dp on a poster, 12dp on an episode card), so the bar clears the ring and its curve at both ends of the bar: 10dp is the ring's

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.Composable
@@ -28,11 +29,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.MaterialTheme
@@ -41,7 +44,6 @@ import coil3.compose.SubcomposeAsyncImage
 import com.binge.designsystem.CARD_ASPECT_RATIO
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.tv.focus.TvStableFocusScroll
-import com.binge.designsystem.tv.focus.tvClickable
 import kotlinx.coroutines.launch
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
@@ -85,6 +87,9 @@ class TvPosterCell(
  * is each cell's key (default: its index). [entryIndex] is the cell that takes [entry]; [listKey] resets the scroll.
  * With [stablePlates] a plate takes focus (ring, OK does nothing) and a cell keeps its node as its poster arrives, so a grid
  * that loads in place keeps focus where it was, even if the results end before the focused plate; plates and posters are then positional, never keyed by [keyOf].
+ * [headings] puts a full-width heading above the cell at each key (a cell index): the run that follows it starts in column 0, and the grid's
+ * entry, pin and focus indices stay **cell** indices, mapped to grid items inside. Headings are ignored while [loading]. Empty by default,
+ * and a grid with none draws exactly as it always has.
  * [seededIndex] draws that cell's ring before it holds focus, on a skeleton plate too, so focus is visible while a hold in
  * front of the grid has it.
  *
@@ -112,6 +117,7 @@ fun TvPosterGrid(
     seededIndex: Int? = null,
     cellModifier: (Int) -> Modifier = { Modifier },
     stablePlates: Boolean = false,
+    headings: Map<Int, String> = emptyMap(),
 ) {
     // Saved, so the grid comes back where it was when the screen is disposed under a page and restored (the retained entry).
     val state = rememberSaveable(listKey, saver = LazyGridState.Saver) { LazyGridState() }
@@ -122,6 +128,10 @@ fun TvPosterGrid(
     var focusedIndex by remember(listKey) { mutableIntStateOf(TV_GRID_NO_CELL) }
     val drawn = if (stablePlates) tvGridCellsDrawn(cells, focusedIndex) else cells
     val entryCell = entryIndex.coerceIn(0, (cells - 1).coerceAtLeast(0))
+    val headingsShown = if (loading) emptyMap() else headings
+    val layout = remember(headingsShown.keys, drawn) { TvPosterGridItems(headingsShown.keys, drawn) }
+    // Only a grid with headings needs to name a cell: the search finds none past the end of a part-filled row, so ↑ and ↓ are routed.
+    val requesters = remember(layout) { if (headingsShown.isEmpty()) emptyList() else List(drawn) { FocusRequester() } }
     TvStableFocusScroll {
         LazyVerticalGrid(
             columns = GridCells.Fixed(TV_POSTER_GRID_COLUMNS),
@@ -135,7 +145,19 @@ fun TvPosterGrid(
             verticalArrangement = Arrangement.spacedBy(gap),
             modifier = modifier.fillMaxSize(),
         ) {
-            items(drawn, key = cellKeys(stablePlates, loading, keyOf)) { index ->
+            val cellKey = cellKeys(stablePlates, loading, keyOf)
+            items(
+                count = layout.itemCount,
+                key = { item ->
+                    layout.cellAt(item)?.let { cell -> cellKey?.invoke(cell) ?: cell } ?: "$HEADING_KEY_PREFIX${layout.headingCellAt(item)}"
+                },
+                span = { item -> if (layout.isHeading(item)) GridItemSpan(maxLineSpan) else GridItemSpan(1) },
+            ) { item ->
+                val index = layout.cellAt(item)
+                if (index == null) {
+                    TvPosterGridHeading(headingsShown.getValue(layout.headingCellAt(item)))
+                    return@items
+                }
                 val poster = if (loading || index >= count) null else posterAt(index)
                 TvPosterGridCell(
                     poster = poster,
@@ -145,13 +167,46 @@ fun TvPosterGrid(
                     onFocused = {
                         focusedIndex = index
                         if (reportsFocus(poster != null, stablePlates)) onCellFocused(index)
-                        scope.launch { state.animateScrollToItem(index / TV_POSTER_GRID_COLUMNS * TV_POSTER_GRID_COLUMNS) }
+                        scope.launch { state.animateScrollToItem(layout.pinItem(index)) }
                     },
-                    modifier = cellModifier(index).then(entryModifier(entry, index == entryCell && (stablePlates || !loading))),
+                    modifier = cellModifier(index)
+                        .then(entryModifier(entry, index == entryCell && (stablePlates || !loading)))
+                        .then(verticalRouting(layout, requesters, index)),
                 )
             }
         }
     }
+}
+
+/** Routes ↑ and ↓ from [index] to the last cell of a part-filled row they would otherwise miss; nothing for a grid without headings. */
+private fun verticalRouting(
+    layout: TvPosterGridItems,
+    requesters: List<FocusRequester>,
+    index: Int,
+): Modifier {
+    if (requesters.isEmpty()) return Modifier
+    val up = layout.verticalTarget(index, -1)
+    val down = layout.verticalTarget(index, 1)
+    return Modifier.focusRequester(requesters[index]).focusProperties {
+        up?.let { this.up = requesters[it] }
+        down?.let { this.down = requesters[it] }
+    }
+}
+
+/** The reserved key prefix of a heading item: an app's cell keys are its own and must not collide with it. */
+private const val HEADING_KEY_PREFIX = "binge:tv-poster-grid-heading:"
+
+/** A section heading over a run of cells: one line, full width, not a focus stop. */
+@Composable
+private fun TvPosterGridHeading(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.fillMaxWidth().semantics { heading() },
+    )
 }
 
 /** Keyed cells keep their node across a refresh; plates and the stable-plate grid are positional, so a poster arriving is the same node. */
@@ -210,51 +265,60 @@ private fun TvPosterGridCell(
     LaunchedEffect(hasPoster) { if (focusablePlate && focused && hasPoster) reportFocused() }
     // The caption sits beside the plate in a column that is always there, so a plate keeps its node (and focus) when a poster arrives.
     Column {
-        TvPosterPlate(
-            modifier = modifier,
+        // The card is the one poster; the grid keeps the caption, the marks and a ring inside the art (the top row sits at the clip edge).
+        TvPosterCard(
+            title = poster.cardName(),
+            posterUrl = null,
+            isFocused = focused,
+            onFocusChanged = {
+                focused = it
+                if (it) onFocused() else onBlurred()
+            },
+            enabled = true,
+            onClick = { poster?.onClick?.invoke() },
+            modifier = modifier.fillMaxWidth(),
             aspect = poster?.shape?.aspect ?: CARD_ASPECT_RATIO,
-            interaction = Modifier.posterName(poster).tvClickable(
-                onFocusChanged = {
-                    focused = it
-                    if (it) onFocused() else onBlurred()
-                },
-                onClick = { poster?.onClick?.invoke() },
-            ),
-        ) {
-            if (poster != null) {
-                SubcomposeAsyncImage(
-                    model = poster.imageUrl,
-                    contentDescription = poster.title.takeIf { poster.subtitle == null },
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                    loading = { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant)) },
-                    // No poster: the name stands in, so a title without art is still something to pick. A caption already names it.
-                    error = {
-                        Box(Modifier.fillMaxSize().padding(dimensionResource(DesR.dimen.padding_s)), contentAlignment = Alignment.Center) {
-                            if (poster.subtitle == null) {
-                                Text(
-                                    text = poster.title,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
-                        }
-                    },
-                )
-            }
-            if (poster != null) TvPosterMarks(poster)
-            if (focused) PosterFocusRing()
-        }
+            ringInside = true,
+            badge = poster?.let { { TvPosterMarks(it) } },
+            art = poster?.let { { PosterArt(it) } },
+        )
         poster?.subtitle?.let { TvPosterCaption(title = poster.title, subtitle = it) }
     }
 }
 
 /**
- * A captioned poster is named on the plate itself, title then subtitle, because the visible caption is hidden from a screen reader
- * so it is not heard twice. A poster without a caption is named by its image, or by its title when it has no art.
+ * A captioned poster is named on the card itself, title then subtitle, because the visible caption is hidden from a screen reader
+ * so it is not heard twice. A poster without a caption is named by its image, or by its title when it has no art. A plate has no name.
  */
-private fun Modifier.posterName(poster: TvPosterCell?): Modifier =
-    if (poster?.subtitle == null) this else semantics { contentDescription = "${poster.title}, ${poster.subtitle}" }
+private fun TvPosterCell?.cardName(): String =
+    when {
+        this == null -> ""
+        subtitle == null -> title
+        else -> "$title, $subtitle"
+    }
+
+/** A resolved cell's art: the image, or the name standing in for it when there is none (a caption already names it). */
+@Composable
+private fun PosterArt(poster: TvPosterCell) {
+    SubcomposeAsyncImage(
+        model = poster.imageUrl,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize(),
+        loading = { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant)) },
+        error = {
+            Box(Modifier.fillMaxSize().padding(dimensionResource(DesR.dimen.padding_s)), contentAlignment = Alignment.Center) {
+                if (poster.subtitle == null) {
+                    Text(
+                        text = poster.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+        },
+    )
+}
 
 /** The caption under a poster: its title, then the [subtitle] in the quieter colour, each held to one line. Its words are on the poster's own description. */
 @Composable

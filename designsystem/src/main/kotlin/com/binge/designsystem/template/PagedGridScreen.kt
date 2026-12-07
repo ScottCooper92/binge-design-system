@@ -46,6 +46,7 @@ import com.binge.designsystem.component.MediaCard
 import com.binge.designsystem.component.MediaCardSkeleton
 import com.binge.designsystem.component.MediaCardStatus
 import com.binge.designsystem.component.QuickClearTone
+import com.binge.designsystem.component.ScrollDepthEffect
 import com.binge.designsystem.component.ScrollToTopOnTabReselect
 import com.binge.designsystem.component.rememberPaneTopBarScrollBehavior
 import com.binge.designsystem.layout.LayoutAnchors
@@ -184,6 +185,9 @@ fun showsGridFooter(ready: PagedGridState.Ready): Boolean = ready.appending || r
  *   screen with a subtitle.
  * @param fastScrollbar draws a [com.binge.designsystem.component.BingeFastScrollbar] over the grid, at the end edge and inside the bar's and the
  *   navigation bar's room, with the options' bubble text. Null, the default, draws none.
+ * @param onVisitEnded how far down the grid the visit got, as the index of the deepest cell laid out, once as the screen leaves
+ *   composition (see [ScrollDepthEffect]). One visit spans the screen, so a grid that reloads through [PagedGridState.Loading] does not
+ *   end it, and a visit that never showed a grid reports null. Null, the default, tracks nothing.
  *
  * @need list posters in a paged grid with filters, load more, empty and failed states
  * @group screens
@@ -211,8 +215,20 @@ fun PagedGridScreen(
     fastScrollbar: FastScrollbarOptions? = null,
     bar: ScreenBar = ScreenBar.Large,
     overlays: @Composable () -> Unit = {},
+    onVisitEnded: ((deepestIndex: Int?) -> Unit)? = null,
 ) {
     val small = bar == ScreenBar.Small
+    // The grid's state lives only while it is Ready; the visit spans the whole screen, so the depth reads whichever grid is up.
+    var readyGrid by remember { mutableStateOf<LazyGridState?>(null) }
+    if (onVisitEnded != null) {
+        ScrollDepthEffect(onVisitEnded) {
+            readyGrid
+                ?.layoutInfo
+                ?.visibleItemsInfo
+                ?.lastOrNull()
+                ?.index
+        }
+    }
     // A small bar's scrim ramps with the drag; a grid that is already part way down, as when it is restored, has no drag to ramp it.
     var pastFirstRow by remember { mutableStateOf(state is PagedGridState.Ready && firstVisibleIndex > 0) }
     val paneBehavior = rememberPaneTopBarScrollBehavior()
@@ -313,6 +329,7 @@ fun PagedGridScreen(
                         reselectKey = reselectKey,
                         firstVisibleIndex = firstVisibleIndex,
                         onPastFirstRow = { pastFirstRow = it },
+                        onGridState = { readyGrid = it },
                         moreFailedLabel = moreFailedLabel,
                         fastScrollbar = fastScrollbar,
                     )
@@ -382,6 +399,7 @@ private fun ReadyGrid(
     reselectKey: Any?,
     firstVisibleIndex: Int,
     onPastFirstRow: (Boolean) -> Unit,
+    onGridState: (LazyGridState?) -> Unit,
     moreFailedLabel: String,
     fastScrollbar: FastScrollbarOptions?,
 ) {
@@ -389,6 +407,11 @@ private fun ReadyGrid(
     val latestOnPast by rememberUpdatedState(onPastFirstRow)
     LaunchedEffect(gridState) { snapshotFlow { gridState.firstVisibleItemIndex > 0 }.collect { latestOnPast(it) } }
     DisposableEffect(gridState) { onDispose { latestOnPast(false) } }
+    val latestOnGridState by rememberUpdatedState(onGridState)
+    DisposableEffect(gridState) {
+        latestOnGridState(gridState)
+        onDispose { latestOnGridState(null) }
+    }
     if (reselectKey != null) ScrollToTopOnTabReselect(reselectKey, gridState)
     LoadMoreEffect(
         key = gridState,

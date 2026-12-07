@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import com.android.tools.screenshot.PreviewTest
 import com.binge.designsystem.tv.preview.TvPreviews
 import com.binge.designsystem.tv.preview.TvScreenshotTheme
+import com.binge.designsystem.tv.preview.TvWorstCaseFontPreviews
 
 /** The title detail page: at rest, expanded onto a tab, and while its title loads. A frame dispatches no keys, so the page takes its state as parameters. */
 class TvTitleDetailPageSamplesScreenshotTest {
@@ -54,6 +55,23 @@ class TvTitleDetailPageSamplesScreenshotTest {
     @TvPreviews
     @Composable
     fun overview() = Frame { TvDetailOverviewSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun overviewLinked() = Frame { TvDetailOverviewLinkedSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun overviewLinkedFocused() = Frame { TvDetailOverviewLinkedFocusedSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun overviewLinkedSecondLineFocused() = Frame { TvDetailOverviewLinkedSecondLineFocusedSample() }
 
     @PreviewTest
     @TvPreviews

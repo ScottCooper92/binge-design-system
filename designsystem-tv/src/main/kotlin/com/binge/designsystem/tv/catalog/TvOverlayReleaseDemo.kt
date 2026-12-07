@@ -15,9 +15,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import com.binge.designsystem.tv.component.TvButton
-import com.binge.designsystem.tv.component.TvSideSheet
 import com.binge.designsystem.tv.component.TvSideSheetRow
 import com.binge.designsystem.tv.component.TvSideSheetRows
+import com.binge.designsystem.tv.component.TvSideSheetStack
 import com.binge.designsystem.tv.component.TvSideSheetTitle
 import com.binge.designsystem.tv.focus.rememberTvOverlayCloser
 import com.binge.designsystem.tv.focus.tryRequestFocus
@@ -48,10 +48,10 @@ fun TvOverlayReleaseDemo() {
         TvButton(label = "Focus lands here", onClick = {}, modifier = Modifier.focusRequester(handOff))
     }
     if (open) {
-        TvSideSheet(onDismissRequest = closer::close, closer = closer) { entryFocus ->
+        TvSideSheetStack(root = "release", onDismissRequest = closer::close, closer = closer) { nav ->
             TvSideSheetTitle("Close without restoring")
             TvSideSheetRows {
-                TvSideSheetRow(label = "Close", onClick = closer::close, modifier = Modifier.focusRequester(entryFocus))
+                TvSideSheetRow(label = "Close", onClick = closer::close, modifier = nav.row("close"))
             }
         }
     }

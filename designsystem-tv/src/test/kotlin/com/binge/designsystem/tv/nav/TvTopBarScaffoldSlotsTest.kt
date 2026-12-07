@@ -30,6 +30,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.tv.material3.Text
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
 import com.binge.designsystem.tv.theme.BingeTvTheme
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -63,6 +64,8 @@ class TvTopBarScaffoldSlotsTest {
         footer = TvNavItem(KEY_SETTINGS, "Settings", Icons.Filled.Settings),
     )
 
+    private val openChanges = mutableListOf<Boolean>()
+
     private fun show(accountOpen: Boolean = false) {
         composeTestRule.setContent {
             BingeTvTheme {
@@ -81,6 +84,7 @@ class TvTopBarScaffoldSlotsTest {
                     accountTag = DEMO_TAG,
                     accountExtraContent = { Text(QUOTA) },
                     accountInitiallyOpen = accountOpen,
+                    onAccountOpenChange = { openChanges += it },
                     pendingKeys = pending,
                 ) {
                     Box(Modifier.fillMaxSize().focusRequester(content).focusable())
@@ -122,5 +126,21 @@ class TvTopBarScaffoldSlotsTest {
         composeTestRule.onNodeWithText(ACCOUNT_DETAIL).assertExists()
         composeTestRule.onNodeWithText(DEMO_TAG).assertExists()
         composeTestRule.onNodeWithText(QUOTA).assertExists()
+    }
+
+    @Test
+    fun `the account open state is reported as focus opens and leaves the menu`() {
+        pending = emptySet()
+        show()
+        composeTestRule.onNodeWithContentDescription("TV shows").requestFocus()
+        composeTestRule.waitForIdle()
+        assertEquals(false, openChanges.lastOrNull() ?: false)
+        composeTestRule.onNodeWithContentDescription("Account").requestFocus()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Account page").assertExists()
+        assertEquals(true, openChanges.lastOrNull())
+        composeTestRule.onNodeWithContentDescription("TV shows").requestFocus()
+        composeTestRule.waitForIdle()
+        assertEquals(false, openChanges.lastOrNull())
     }
 }

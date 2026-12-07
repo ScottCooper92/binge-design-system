@@ -51,10 +51,8 @@ internal fun BoxScope.TvGridCollapsedMessage(
     TvOverlayArrivalFocusEffect(focus)
     when (results) {
         is TvGridResults.Error -> TvErrorPlate(
-            kind = results.kind,
+            failure = results.failure,
             onRetry = onRetry,
-            title = results.title,
-            message = results.message,
             alignment = Alignment.Center,
             retryFocusRequester = focus,
         )

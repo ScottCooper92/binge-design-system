@@ -42,6 +42,11 @@ class TvSearchPageSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun resultsHeaded() = Frame { TvSearchPageHeadedResultsSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun resultFocusedInSecondRow() = Frame { TvSearchPageResultFocusedSample() }
 
     @PreviewTest

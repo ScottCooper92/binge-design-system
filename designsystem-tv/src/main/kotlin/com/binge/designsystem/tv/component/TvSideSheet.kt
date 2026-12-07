@@ -45,7 +45,6 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.binge.designsystem.DISABLED_ALPHA
 import com.binge.designsystem.theme.BingeShapes
-import com.binge.designsystem.tv.focus.TvOverlayArrivalFocusEffect
 import com.binge.designsystem.tv.focus.TvOverlayCloser
 import com.binge.designsystem.tv.focus.tvClickable
 import com.binge.designsystem.tv.focus.tvExitFocusGroup
@@ -58,30 +57,10 @@ import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
 /**
- * An end-edge, focus-trapped sheet over a scrim, at [TV_OVERLAY_SCRIM_ALPHA]: the ten-foot counterpart of a phone's bottom sheet, for a
- * row's actions or a choice. Back, and the key pointing away from the panel, both call [onDismissRequest].
- * The key is read as the event bubbles up, so a control inside that uses it itself, a stepper that lowers a value
- * or a text field moving its cursor, consumes it first and the sheet stays open.
- *
- * [content] gets the entry requester. Each step it shows pins the requester to its first row and pulls it
- * there with [TvSideSheetStepFocus]. The caller owns the visibility flag, and returns focus to what opened
- * the sheet, with `rememberTvOverlayCloser`; pass the closer as [closer] so the sheet lets focus go as it closes and traps again once it is gone.
- * [toBottomEdge] is the panel's: see [TvSideSheetPanel].
- *
- * @need open a side sheet of actions or choices on tv
- * @group tv
- * @replaces a hand-built Dialog panel on the end edge
+ * The stack's end-edge, focus-trapped sheet over a scrim, at [TV_OVERLAY_SCRIM_ALPHA], with the panel's [anchor], which the stack holds
+ * focus on while one page replaces another. Back, and the key pointing away from the panel, both call [onDismissRequest]. The key is
+ * read as the event bubbles up, so a control inside that uses it itself consumes it first and the sheet stays open.
  */
-@Composable
-fun TvSideSheet(
-    onDismissRequest: () -> Unit,
-    modifier: Modifier = Modifier,
-    toBottomEdge: Boolean = false,
-    closer: TvOverlayCloser? = null,
-    content: @Composable ColumnScope.(entryFocus: FocusRequester) -> Unit,
-) = TvSideSheetHost(onDismissRequest, modifier, toBottomEdge, closer, anchor = null, content)
-
-/** [TvSideSheet] with the panel's [anchor], which a stack holds focus on while one page replaces another. */
 @Composable
 internal fun TvSideSheetHost(
     onDismissRequest: () -> Unit,
@@ -89,9 +68,8 @@ internal fun TvSideSheetHost(
     toBottomEdge: Boolean,
     closer: TvOverlayCloser?,
     anchor: FocusRequester?,
-    content: @Composable ColumnScope.(entryFocus: FocusRequester) -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
-    val entryFocus = remember { FocusRequester() }
     val dismissKey = tvStartDirectionKey()
     BackHandler(onBack = onDismissRequest)
     Box(
@@ -113,27 +91,13 @@ internal fun TvSideSheetHost(
             toBottomEdge = toBottomEdge,
             closer = closer,
             anchor = anchor,
-        ) { content(entryFocus) }
+        ) { content() }
     }
 }
 
 /**
- * Pulls the sheet's entry focus to the step that has just come into composition: the rows when the sheet
- * opens, and again when Cancel on a confirm step brings them back. It runs from the step, not the sheet,
- * because swapping a step recomposes the rows without the sheet itself re-entering.
- *
- * @need move focus to a side sheet step that just appeared
- * @group tv
- */
-@Composable
-fun TvSideSheetStepFocus(entryFocus: FocusRequester) {
-    TvOverlayArrivalFocusEffect(entryFocus)
-}
-
-/**
- * The sheet's visible panel, with no scrim and no focus request of its own, so a frame can render it. A step
- * placed inside brings its own request: [TvSideSheetConfirm] calls [TvSideSheetStepFocus] when given an `entryFocus`,
- * so it pulls focus to Cancel wherever it composes; on a stack page the stack does that. The panel is flush to the screen's end, top and bottom edges, so its content keeps
+ * The sheet's visible panel, with no scrim and no focus request of its own, so a frame can render it. On a
+ * [TvSideSheetStack] page the stack pulls focus to the page's first row, or to the row [TvSideSheetNav.arriveAt] names. The panel is flush to the screen's end, top and bottom edges, so its content keeps
  * the overscan margin from them. [toBottomEdge] drops the bottom margin, for content that scrolls: it runs to the screen's
  * edge, and [TvSideSheetRows] carries the bottom overscan inside its scroll, so its last row can still scroll clear of the edge.
  * Given the [closer] that closes it, the panel stops trapping focus as the close starts and traps again once it is disposed.
@@ -413,10 +377,8 @@ fun TvSideSheetReadout(
  * The confirm row rests in the error colour; pass `destructive = false` for a step that asks first but destroys nothing.
  * [dismissLabel] is for a step whose safe answer is not "Cancel" ("Keep", for a request someone might withdraw).
  *
- * On a [TvSideSheetStack] page pass a null [entryFocus], `nav.row("cancel")` as [cancelModifier] and call `nav.arriveAt("cancel")`.
- *
- * @param entryFocus the request [TvSideSheet] hands its content. Null only on a [TvSideSheetStack] page: anywhere else
- * a null leaves the step taking no focus.
+ * On a [TvSideSheetStack] page pass `nav.row("cancel")` as [cancelModifier] and call `nav.arriveAt("cancel")`, so focus lands on the
+ * safe answer.
  *
  * @need ask to confirm a destructive action in a side sheet
  * @group tv
@@ -429,7 +391,6 @@ fun ColumnScope.TvSideSheetConfirm(
     confirmLabel: String,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
-    entryFocus: FocusRequester?,
     cancelInitiallyFocused: Boolean = false,
     destructive: Boolean = true,
     cancelModifier: Modifier = Modifier,
@@ -442,9 +403,8 @@ fun ColumnScope.TvSideSheetConfirm(
             label = dismissLabel,
             onClick = onCancel,
             initiallyFocused = cancelInitiallyFocused,
-            modifier = (if (entryFocus != null) Modifier.focusRequester(entryFocus) else Modifier).then(cancelModifier),
+            modifier = cancelModifier,
         )
         TvSideSheetRow(label = confirmLabel, onClick = onConfirm, destructive = destructive)
     }
-    if (entryFocus != null) TvSideSheetStepFocus(entryFocus)
 }

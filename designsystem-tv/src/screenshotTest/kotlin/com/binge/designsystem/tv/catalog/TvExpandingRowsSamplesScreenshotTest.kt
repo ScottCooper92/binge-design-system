@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import com.android.tools.screenshot.PreviewTest
 import com.binge.designsystem.tv.preview.TvPreviews
 import com.binge.designsystem.tv.preview.TvScreenshotTheme
+import com.binge.designsystem.tv.preview.TvWorstCaseFontPreviews
 
 /**
  * The expanding hub's rows and hero, a frame per state. A frame dispatches no keys, so focus is the parameter the stateless pieces
@@ -81,6 +82,11 @@ class TvExpandingRowsSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun pendingTileRow() = Frame { TvExpandingPendingTileRowSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun metaLineWidths() = Frame { TvExpandingMetaLineWidthsSample() }
 
     @PreviewTest
@@ -116,6 +122,21 @@ class TvExpandingRowsSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun hubHeroSeeded() = Frame { TvExpandingHubHeroSeededSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun retryCardFocused() = Frame { TvExpandingRetryCardSample() }
+
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun retryCardFocusedLargeFont() = Frame { TvExpandingRetryCardSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun hubRowsOnly() = Frame { TvExpandingHubRowsOnlySample() }
 
     @PreviewTest
@@ -137,6 +158,94 @@ class TvExpandingRowsSamplesScreenshotTest {
     @TvPreviews
     @Composable
     fun singleRowSeeAll() = Frame { TvExpandingSingleRowSeeAllSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun hubSeeAllRow() = Frame { TvExpandingHubSeeAllRowSample() }
+
+    /** The same frame at font scales 1.3 and 2.0. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun hubSeeAllRowLargeText() = Frame { TvExpandingHubSeeAllRowSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun tileRowLogos() = Frame { TvExpandingTileRowLogosSample() }
+
+    /** The same frame at font scales 1.3 and 2.0. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun tileRowLogosLargeText() = Frame { TvExpandingTileRowLogosSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun tileRowBackdrops() = Frame { TvExpandingTileRowBackdropsSample() }
+
+    /** The same frame at font scales 1.3 and 2.0. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun tileRowBackdropsLargeText() = Frame { TvExpandingTileRowBackdropsSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun tileRowMissingImage() = Frame { TvExpandingTileRowMissingImageSample() }
+
+    /** The same frame at font scales 1.3 and 2.0. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun tileRowMissingImageLargeText() = Frame { TvExpandingTileRowMissingImageSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun rowStatusResting() = Frame { TvExpandingRowStatusRestingSample() }
+
+    /** The same frame at font scales 1.3 and 2.0. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun rowStatusRestingLargeText() = Frame { TvExpandingRowStatusRestingSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun rowStatusFocused() = Frame { TvExpandingRowStatusFocusedSample() }
+
+    /** The same frame at font scales 1.3 and 2.0. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun rowStatusFocusedLargeText() = Frame { TvExpandingRowStatusFocusedSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun heroStatusScores() = Frame { TvExpandingHeroStatusScoresSample() }
+
+    /** The same frame at font scales 1.3 and 2.0. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun heroStatusScoresLargeText() = Frame { TvExpandingHeroStatusScoresSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun heroStatusOnly() = Frame { TvExpandingHeroStatusOnlySample() }
+
+    /** The same frame at font scales 1.3 and 2.0. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun heroStatusOnlyLargeText() = Frame { TvExpandingHeroStatusOnlySample() }
 
     @Composable
     private fun Frame(content: @Composable () -> Unit) {

@@ -21,6 +21,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.dimensionResource
 import com.binge.designsystem.ErrorKind
+import com.binge.designsystem.tv.component.TvFailure
 import com.binge.designsystem.tv.component.TvPosterShape
 import com.binge.designsystem.tv.component.TvSearchField
 import com.binge.designsystem.tv.focus.tryRequestFocus
@@ -42,6 +43,11 @@ class TvSearchCell(
     val subtitle: String? = null,
     /** The footprint of the art: a poster by default, [TvPosterShape.Square] for a logo or other square art. */
     val shape: TvPosterShape = TvPosterShape.Poster,
+    /**
+     * A heading above this cell, opening a run of results (for example Movies, Shows, People) that lasts until the next cell with one.
+     * Null draws none; a page whose cells all have none is laid out as it always was. Not set on a recommendation's cells.
+     */
+    val heading: String? = null,
 )
 
 /** What the results pane is showing, which is also what the page's focus and plates follow. */
@@ -73,7 +79,10 @@ sealed interface TvSearchState {
         val onRetry: (() -> Unit)?,
         val title: String? = null,
         val message: String? = null,
-    ) : TvSearchState
+    ) : TvSearchState {
+        /** The same failure as the shared [TvFailure]. */
+        val failure: TvFailure get() = TvFailure(kind, title, message)
+    }
 }
 
 /**

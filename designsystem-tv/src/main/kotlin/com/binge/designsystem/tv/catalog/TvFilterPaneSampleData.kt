@@ -100,6 +100,8 @@ internal data class FilterFixture(
     val localeRows: Boolean = false,
     val languages: Set<String> = emptySet(),
     val countries: Set<String> = emptySet(),
+    /** Two more categories (runtime, vote count), so the list is long enough to scroll at the default text size. */
+    val longList: Boolean = false,
 ) {
     /** The categories with something set, not counting Content and Sort by, which always hold a choice. */
     val filterCount: Int
@@ -154,6 +156,10 @@ internal data class FilterFixture(
                         multiSelect = true,
                     ),
                 )
+            }
+            if (longList) {
+                add(TvFilterCategory("runtime", "Runtime", values = emptyList()))
+                add(TvFilterCategory("vote_count", "Vote count", values = emptyList()))
             }
             if (companies.isNotEmpty()) {
                 add(

@@ -43,7 +43,7 @@ class TvImmersiveGridInPlace<T : Any>(
 /** The one grid for loading and cells. Cells are keyed by position, so the plate focus is on is the cell the item arrives in. */
 @Composable
 internal fun <T : Any> TvImmersiveGridBody(
-    content: TvImmersiveGridContent<T>,
+    results: TvGridResults<T>,
     inPlace: TvImmersiveGridInPlace<T>,
     columns: Int,
     gridState: LazyGridState,
@@ -55,7 +55,7 @@ internal fun <T : Any> TvImmersiveGridBody(
     onCellFocused: (index: Int, focused: Boolean) -> Unit,
     onCellClick: (index: Int, item: T) -> Unit,
 ) {
-    val items = content as? TvImmersiveGridContent.Items
+    val items = results as? TvGridResults.Items
     Box(Modifier.fillMaxSize()) {
         TvStableFocusScroll {
             LazyVerticalGrid(

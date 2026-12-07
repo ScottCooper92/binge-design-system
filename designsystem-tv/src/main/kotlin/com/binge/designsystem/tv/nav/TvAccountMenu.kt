@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -46,6 +47,7 @@ import androidx.tv.material3.Text
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.tv.component.BingeTvInitialsAvatar
 import com.binge.designsystem.tv.component.TvConfirmDialog
+import com.binge.designsystem.tv.component.TvConfirmDialogContent
 import com.binge.designsystem.tv.focus.tryRequestFocus
 import com.binge.designsystem.tv.focus.tvClickable
 import com.binge.designsystem.tv.theme.BingeTvCorners
@@ -97,7 +99,10 @@ enum class TvAccountMenuAnchor { Start, End }
  * header still naming an account that has just been removed; the hold lifts when the header changes or focus leaves the avatar.
  *
  * [initiallyOpen] draws the menu open until focus first reaches it, for a frame, which fires no focus events; production passes
- * false.
+ * false. [initiallyFocusedRowKey] draws the row with that key focused, and [initiallyConfirmingRowKey] draws that row's confirm over the
+ * open menu, both for a frame and both until focus first reaches the menu; production passes null. A frame has no window, so the seeded
+ * confirm is drawn inline, over the menu's panel, where a real one is a dialog. A key that names no row, or a row with no confirm,
+ * seeds nothing.
  *
  * [selected] marks the avatar as the bar's current destination, for a host whose Account page is the one showing: the avatar's
  * ring is drawn faintly while focus is elsewhere (and on the header's avatar while the menu is open), where a selected tab in the top bar keeps a faint tile, and a screen
@@ -127,6 +132,8 @@ fun TvAccountMenu(
     avatarFocusRequester: FocusRequester? = null,
     onOpenChange: (Boolean) -> Unit = {},
     selected: Boolean = false,
+    initiallyFocusedRowKey: Any? = null,
+    initiallyConfirmingRowKey: Any? = null,
 ) {
     TvAccountMenuContent(
         avatarLabel = avatarLabel,
@@ -143,13 +150,12 @@ fun TvAccountMenu(
         avatarFocusRequester = avatarFocusRequester,
         onOpenChange = onOpenChange,
         selected = selected,
+        initiallyFocusedRowKey = initiallyFocusedRowKey,
+        initiallyConfirmingRowKey = initiallyConfirmingRowKey,
     )
 }
 
-/**
- * [TvAccountMenu]'s body. [focusedRowKey], for a frame, draws the row with that key focused without a focus request: a frame
- * fires no focus events, so it could not show a focused row otherwise. Production passes null.
- */
+/** [TvAccountMenu]'s body: the seeds are the same as its own, for a frame, which fires no focus events. */
 @Composable
 internal fun TvAccountMenuContent(
     avatarLabel: String,
@@ -166,7 +172,8 @@ internal fun TvAccountMenuContent(
     avatarFocusRequester: FocusRequester? = null,
     onOpenChange: (Boolean) -> Unit = {},
     selected: Boolean = false,
-    focusedRowKey: Any? = null,
+    initiallyFocusedRowKey: Any? = null,
+    initiallyConfirmingRowKey: Any? = null,
 ) {
     var avatarFocused by remember { mutableStateOf(false) }
     var menuFocused by remember { mutableStateOf(false) }
@@ -174,6 +181,9 @@ internal fun TvAccountMenuContent(
     var refocusRow by remember { mutableStateOf<Any?>(null) }
     var heldClosed by remember { mutableStateOf(false) }
     var seededOpen by remember { mutableStateOf(initiallyOpen) }
+    var seededConfirming by remember {
+        mutableStateOf(rows.firstOrNull { it.key == initiallyConfirmingRowKey && it.confirm != null })
+    }
     val ownAvatarRequester = remember { FocusRequester() }
     val avatarRequester = avatarFocusRequester ?: ownAvatarRequester
     val rowRequesters = remember { mutableMapOf<Any, FocusRequester>() }
@@ -183,7 +193,7 @@ internal fun TvAccountMenuContent(
     }
     val panelWidthDp = dimensionResource(TvR.dimen.tv_account_menu_width)
     val panelGapDp = dimensionResource(DesR.dimen.padding_s)
-    val open = !heldClosed && (avatarFocused || menuFocused || confirming != null || seededOpen)
+    val open = !heldClosed && (avatarFocused || menuFocused || confirming != null || seededOpen || seededConfirming != null)
 
     val reportOpenChange by rememberUpdatedState(onOpenChange)
     var reportedOpen by remember { mutableStateOf(open) }
@@ -199,7 +209,12 @@ internal fun TvAccountMenuContent(
     LaunchedEffect(avatarFocused, menuFocused, confirming) {
         if (!avatarFocused && !menuFocused && confirming == null) heldClosed = false
     }
-    LaunchedEffect(avatarFocused, menuFocused) { if (avatarFocused || menuFocused) seededOpen = false }
+    LaunchedEffect(avatarFocused, menuFocused) {
+        if (avatarFocused || menuFocused) {
+            seededOpen = false
+            seededConfirming = null
+        }
+    }
     LaunchedEffect(name, avatarUrl) { heldClosed = false }
     LaunchedEffect(refocusRow) {
         refocusRow?.let { rowRequesters[it]?.tryRequestFocus() }
@@ -236,7 +251,7 @@ internal fun TvAccountMenuContent(
                     rows = ordered,
                     requesterFor = { key -> rowRequesters.getOrPut(key) { FocusRequester() } },
                     avatarRequester = avatarRequester,
-                    focusedRowKey = focusedRowKey,
+                    focusedRowKey = initiallyFocusedRowKey,
                     extraContent = extraContent,
                     onRow = { row ->
                         if (row.confirm != null) confirming = row else row.onClick()
@@ -244,6 +259,28 @@ internal fun TvAccountMenuContent(
                     modifier = Modifier
                         .layoutId(AccountSlot.Panel)
                         .onFocusChanged { menuFocused = it.hasFocus },
+                )
+            }
+            seededConfirming?.let { row ->
+                val confirm = row.confirm ?: return@let
+                TvConfirmDialogContent(
+                    title = confirm.title,
+                    message = confirm.message,
+                    confirmLabel = confirm.confirmLabel,
+                    dismissLabel = stringResource(DesR.string.action_cancel),
+                    destructive = true,
+                    initiallyDismissFocused = true,
+                    onConfirm = {
+                        seededConfirming = null
+                        heldClosed = true
+                        row.onClick()
+                        avatarRequester.tryRequestFocus()
+                    },
+                    onDismissRequest = {
+                        seededConfirming = null
+                        refocusRow = row.key
+                    },
+                    modifier = Modifier.layoutId(AccountSlot.Confirm).zIndex(1f),
                 )
             }
         },
@@ -255,6 +292,7 @@ internal fun TvAccountMenuContent(
         val panel = measurables
             .firstOrNull { it.layoutId == AccountSlot.Panel }
             ?.measure(Constraints(minWidth = panelWidth, maxWidth = panelWidth, maxHeight = Constraints.Infinity))
+        val confirmCard = measurables.firstOrNull { it.layoutId == AccountSlot.Confirm }?.measure(loose)
         layout(anchorPlaceable.width, anchorPlaceable.height) {
             anchorPlaceable.placeRelative(0, 0)
             // Below the anchor, with a small gap, level with its end (or its start): the menu drops down over the page and leaves
@@ -262,6 +300,11 @@ internal fun TvAccountMenuContent(
             panel?.placeRelative(
                 x = if (anchor == TvAccountMenuAnchor.End) anchorPlaceable.width - panel.width else 0,
                 y = anchorPlaceable.height + panelGap,
+            )
+            // A seeded confirm sits over the panel, a third of the way down it, level with the panel's own end.
+            confirmCard?.placeRelative(
+                x = if (anchor == TvAccountMenuAnchor.End) anchorPlaceable.width - confirmCard.width else 0,
+                y = anchorPlaceable.height + panelGap + (panel?.height ?: 0) / CONFIRM_DROP_DIVISOR,
             )
         }
     }
@@ -287,7 +330,10 @@ internal fun TvAccountMenuContent(
     }
 }
 
-private enum class AccountSlot { Anchor, Panel }
+private enum class AccountSlot { Anchor, Panel, Confirm }
+
+/** A seeded confirm card sits this fraction (one over) of the way down the panel. */
+private const val CONFIRM_DROP_DIVISOR = 3
 
 /** The selected avatar's ring: the bar's faint tile alpha would not read on a ring this thin, so it is stronger. */
 private const val SELECTED_RING_ALPHA = 0.5f

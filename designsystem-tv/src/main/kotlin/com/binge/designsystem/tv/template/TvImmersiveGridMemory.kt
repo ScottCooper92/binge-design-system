@@ -30,24 +30,24 @@ internal val TvGridMemorySaver: Saver<TvGridMemory?, Any> =
     )
 
 /**
- * The remembered index if [content] can honour it, else null. A cell that is not loaded yet still honours it, so a
+ * The remembered index if [results] can honour it, else null. A cell that is not loaded yet still honours it, so a
  * page in flight keeps the memory; only a loaded cell with a different key retires it.
  */
-internal fun <T : Any> TvGridMemory?.resolveIn(content: TvImmersiveGridContent<T>): Int? {
+internal fun <T : Any> TvGridMemory?.resolveIn(results: TvGridResults<T>): Int? {
     val memory = this ?: return null
-    val items = content as? TvImmersiveGridContent.Items ?: return null
+    val items = results as? TvGridResults.Items ?: return null
     if (memory.index !in 0 until items.count) return null
-    return memory.index.takeUnless { isStaleIn(content) }
+    return memory.index.takeUnless { isStaleIn(results) }
 }
 
 /**
  * Whether the memory is provably retired: a loaded cell sits at its index under a different key. Narrower than
  * [resolveIn] returning null on purpose, because only this case may send the grid back to the top.
  */
-internal fun <T : Any> TvGridMemory?.isStaleIn(content: TvImmersiveGridContent<T>): Boolean {
+internal fun <T : Any> TvGridMemory?.isStaleIn(results: TvGridResults<T>): Boolean {
     val memory = this ?: return false
     val remembered = memory.key ?: return false
-    val items = content as? TvImmersiveGridContent.Items ?: return false
+    val items = results as? TvGridResults.Items ?: return false
     if (memory.index !in 0 until items.count || items.at(memory.index) == null) return false
     return items.key(memory.index) != remembered
 }
@@ -121,9 +121,10 @@ internal fun rememberBodyFocusKeeper(
 }
 
 /** The body's identity for [rememberBodyFocusKeeper]: a swap between kinds, or between two messages, is a new body. */
-internal fun TvImmersiveGridContent<*>.bodyKind(): Any =
+internal fun TvGridResults<*>.bodyKind(): Any =
     when (this) {
-        TvImmersiveGridContent.Loading -> TvImmersiveGridContent.Loading
-        is TvImmersiveGridContent.Message -> this
-        is TvImmersiveGridContent.Items -> TvImmersiveGridContent.Items::class
+        TvGridResults.Loading -> TvGridResults.Loading
+        is TvGridResults.Error -> TvGridResults.Error::class
+        TvGridResults.Empty -> TvGridResults.Empty
+        is TvGridResults.Items -> TvGridResults.Items::class
     }

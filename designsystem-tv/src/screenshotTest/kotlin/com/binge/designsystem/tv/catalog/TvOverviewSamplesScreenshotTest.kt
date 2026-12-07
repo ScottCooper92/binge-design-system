@@ -22,6 +22,11 @@ class TvOverviewSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun overviewNoImage() = Frame { TvOverviewScreenNoImageSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun overviewLongTitle() = Frame { TvOverviewScreenLongTitleSample() }
 
     @PreviewTest

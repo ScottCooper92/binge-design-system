@@ -63,3 +63,33 @@ fun TvErrorPlate(
             },
     )
 }
+
+/**
+ * A [TvFailure] as a [TvMessagePlate]: [TvErrorPlate] with the failure's kind, title and message in one value.
+ *
+ * @need show a failure with Try again on a TV screen
+ * @group tv
+ * @replaces a hand-built TV error message with a retry button
+ */
+@Composable
+fun TvErrorPlate(
+    failure: TvFailure,
+    onRetry: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    alignment: Alignment = Alignment.TopStart,
+    retryFocusRequester: FocusRequester? = null,
+    retryInitiallyFocused: Boolean = false,
+    extraActions: @Composable (() -> Unit)? = null,
+) {
+    TvErrorPlate(
+        kind = failure.kind,
+        onRetry = onRetry,
+        modifier = modifier,
+        message = failure.message,
+        title = failure.title,
+        alignment = alignment,
+        retryFocusRequester = retryFocusRequester,
+        retryInitiallyFocused = retryInitiallyFocused,
+        extraActions = extraActions,
+    )
+}

@@ -5,6 +5,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.util.lerp
@@ -47,10 +49,14 @@ import com.binge.designsystem.tv.focus.tvShellArrivalTarget
 import com.binge.designsystem.tv.layout.tvLayoutAnchor
 import com.binge.designsystem.tv.nav.tvContentGutterStart
 import com.binge.designsystem.tv.template.TvHubRow
+import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
 internal const val EXPANDING_POSTER_ASPECT = 2f / 3f
 internal const val EXPANDING_BACKDROP_ASPECT = 16f / 9f
+
+/** A tile row's cell: as wide as the slot is, so the tile that steps into the slot keeps its shape. */
+internal const val EXPANDING_TILE_ASPECT = EXPANDING_BACKDROP_ASPECT
 private const val ARRIVAL_MILLIS = 180
 private const val ARRIVAL_START_SCALE = 0.92f
 
@@ -69,7 +75,12 @@ internal class TvExpandingTitles(
     val at: (Int) -> TvHubItem?,
     val loops: Boolean,
     val trailing: Boolean = false,
+    /** Whether the row's titles are tiles, which are wider than posters and have no extras to load. */
+    val tiles: Boolean = false,
 ) {
+    /** The width of a cell in the strip over its height. */
+    val cellAspect: Float get() = if (tiles) EXPANDING_TILE_ASPECT else EXPANDING_POSTER_ASPECT
+
     /** The title [position] steps in to: modulo [count] for a looping row, else held within it. */
     fun index(position: Int): Int =
         if (count == 0) {
@@ -87,6 +98,8 @@ internal class TvExpandingTitles(
      * one that took its place (the previous title when it was the last). Unchanged while [key] is still there or not yet known.
      */
     fun follow(position: Int, key: String?): Int {
+        // A trailing card that has gone (a retry that was answered) leaves the position one past the last title: back onto it.
+        if (!trailing && !loops && count > 0 && position >= count) return count - 1
         if (key == null || count == 0 || isSeeAll(position)) return position
         val at = at(index(position)) ?: return position
         if (at.key == key) return position
@@ -104,6 +117,14 @@ internal class TvExpandingTitles(
 internal class TvExpandingSeeAll(
     val label: String,
     val onClick: () -> Unit,
+    /** The images the card fans behind its label; empty falls back to the row's own first posters. */
+    val peek: List<@Composable BoxScope.() -> Unit> = emptyList(),
+)
+
+/** What the retry card says: the [message] of what failed and the [actionLabel] of the press. */
+internal class TvExpandingRetry(
+    val message: String,
+    val actionLabel: String,
 )
 
 /** [row]'s titles, from [pages] once their first page is in, else the hub's own first page. */
@@ -115,7 +136,7 @@ internal fun tvExpandingTitles(
     val paged = pages?.takeIf { it.count > 0 }
     val count = paged?.count ?: row.items.size
     val loops = !trailing && row.loops && (paged == null || paged.endReached) && count >= LOOP_MIN_ITEMS
-    return TvExpandingTitles(count, paged?.at ?: { index -> row.items.getOrNull(index) }, loops, trailing)
+    return TvExpandingTitles(count, paged?.at ?: { index -> row.items.getOrNull(index) }, loops, trailing, row.tiles)
 }
 
 /**
@@ -150,7 +171,15 @@ internal fun TvExpandingRow(
     var savedPosition by rememberSaveable(row.key) { mutableIntStateOf(0) }
     // The title at the position, so the position follows it when titles leave or re-sort; an index alone would land on another.
     var positionKey by rememberSaveable(row.key) { mutableStateOf<String?>(null) }
-    val titles = tvExpandingTitles(row, pages, trailing = seeAll != null)
+    // A failed next page ends the row in a retry card where the See-all card would go; it only applies once a first page is in.
+    val failure = pages?.takeIf { it.count > 0 }?.failure
+    val retry = failure?.let {
+        TvExpandingRetry(
+            message = it.message ?: stringResource(TvR.string.tv_row_load_more_failed),
+            actionLabel = stringResource(DesR.string.error_kind_retry),
+        )
+    }
+    val titles = tvExpandingTitles(row, pages, trailing = seeAll != null || failure != null)
     val position = titles.follow(savedPosition, positionKey)
     val index = titles.index(position)
     val item = titles.at(index) ?: row.items.firstOrNull()
@@ -167,7 +196,7 @@ internal fun TvExpandingRow(
     // At the See-all card the slot keeps the last title and the strip starts at the card, so both read the title's position.
     val shown = titles.shownPosition(position)
     val strip = rememberLazyListState(initialFirstVisibleItemIndex = if (expanded) shown + 1 else shown)
-    TvExpandingStripSync(strip, expanded, focused, shown, openHeight)
+    TvExpandingStripSync(strip, expanded, focused, shown, openHeight, titles.cellAspect)
     val interaction = Modifier
         .then(entryRequester?.let { Modifier.tvShellArrivalTarget(it).onGloballyPositioned { onEntryPlaced() } } ?: Modifier)
         .focusProperties { canFocus = focusable }
@@ -188,7 +217,11 @@ internal fun TvExpandingRow(
                 if (it && loaded) onRowFocused()
             },
             onClick = {
-                if (seeAll != null && titles.isSeeAll(position)) seeAll.onClick() else item?.let { onItemClick(index, it) }
+                when {
+                    failure != null && titles.isSeeAll(position) -> failure.onRetry()
+                    seeAll != null && titles.isSeeAll(position) -> seeAll.onClick()
+                    else -> item?.let { onItemClick(index, it) }
+                }
             },
         )
     // The open state's settle, drawn only: arriving from above the slot grows the last few percent and the details fade in;
@@ -209,6 +242,8 @@ internal fun TvExpandingRow(
         interaction = interaction,
         headingAnchor = headingAnchor,
         seeAllLabel = seeAll?.label,
+        seeAllPeek = seeAll?.peek.orEmpty(),
+        retry = retry,
     )
 }
 
@@ -224,7 +259,8 @@ private fun TvExpandingExtrasPrefetch(
     expanded: Boolean,
 ) {
     LaunchedEffect(position, expanded) {
-        if (!expanded) return@LaunchedEffect
+        // A tile has no logo or certification to fetch.
+        if (!expanded || titles.tiles) return@LaunchedEffect
         for (ahead in 0..EXTRAS_PREFETCH) {
             val aheadIndex = if (titles.loops) (position + ahead) % titles.count else position + ahead
             extras.ensure((if (aheadIndex < titles.count) titles.at(aheadIndex) else null) ?: break)
@@ -256,11 +292,15 @@ internal fun TvExpandingRowBody(
     interaction: Modifier = Modifier,
     headingAnchor: String? = null,
     seeAllLabel: String? = null,
+    seeAllPeek: List<@Composable BoxScope.() -> Unit> = emptyList(),
+    retry: TvExpandingRetry? = null,
 ) {
-    val atSeeAll = seeAllLabel != null && titles.isSeeAll(position)
+    // The card at the row's end is the retry card while a page has failed, else the See-all card: the row reads as it either way.
+    val trailingLabel = retry?.let { "${it.message}. ${it.actionLabel}" } ?: seeAllLabel
+    val atSeeAll = trailingLabel != null && titles.isSeeAll(position)
     val shown = titles.shownPosition(position)
     val height = tvExpandingRowHeight(state.expanded, state.openHeight)
-    val posterWidth = height * EXPANDING_POSTER_ASPECT
+    val posterWidth = height * titles.cellAspect
     val slotWidth = height * EXPANDING_BACKDROP_ASPECT
     val gap = dimensionResource(TvR.dimen.tv_media_row_card_gap)
     val gutter = tvContentGutterStart()
@@ -288,7 +328,7 @@ internal fun TvExpandingRowBody(
                 .height(height)
                 .then(interaction)
                 // On the card the row reads as it, not as the last title the slot keeps; the card's own node is cleared.
-                .readAs(seeAllLabel.takeIf { atSeeAll }),
+                .readAs(trailingLabel.takeIf { atSeeAll }),
         ) {
             TvExpandingStrip(
                 titles = titles,
@@ -299,12 +339,23 @@ internal fun TvExpandingRowBody(
                 anchoredIndex = (shown + 1).takeIf { state.expanded },
                 seeAllFocused = state.isFocused && atSeeAll,
                 seeAllLabel = seeAllLabel,
+                seeAllPeek = seeAllPeek,
+                retry = retry,
             )
             if (state.expanded) {
                 (shown - 1).takeIf { it >= 0 }?.let { titles.at(it % titles.count) }?.let { previous ->
-                    TvExpandingPoster(previous, posterWidth, height, Modifier.offset(x = gutter - gap - posterWidth))
+                    TvExpandingCell(previous, titles.tiles, posterWidth, height, Modifier.offset(x = gutter - gap - posterWidth))
                 }
-                TvExpandingOpenSlot(item, extras, state, slotWidth, height, ringed = state.isFocused && !atSeeAll, readable = !atSeeAll)
+                TvExpandingOpenSlot(
+                    item,
+                    extras,
+                    state,
+                    slotWidth,
+                    height,
+                    ringed = state.isFocused && !atSeeAll,
+                    readable = !atSeeAll,
+                    tile = titles.tiles,
+                )
             }
         }
         // Composed only while open, so it goes in the frame the row closes rather than lingering beneath it.
@@ -322,6 +373,7 @@ private fun TvExpandingOpenSlot(
     height: Dp,
     ringed: Boolean,
     readable: Boolean,
+    tile: Boolean,
 ) {
     val modifier = Modifier
         .unreadWhen(!readable)
@@ -332,7 +384,7 @@ private fun TvExpandingOpenSlot(
             scaleY = scale
             transformOrigin = TransformOrigin(0f, SLOT_ORIGIN_Y)
         }.tvLayoutAnchor(TvExpandingAnchors.OPEN_SLOT)
-    TvExpandingSlot(item = item, extras = extras, isFocused = ringed, width = width, height = height, modifier = modifier)
+    TvExpandingSlot(item = item, extras = extras, isFocused = ringed, width = width, height = height, modifier = modifier, tile = tile)
 }
 
 /** The open title's details; unread while the row is on the See-all card, which the row announces instead. */

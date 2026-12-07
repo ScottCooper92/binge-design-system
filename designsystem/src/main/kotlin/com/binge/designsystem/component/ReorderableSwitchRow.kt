@@ -18,6 +18,9 @@ import androidx.compose.ui.text.style.TextOverflow
  * it, and a [Switch] before the drag handle. It keeps the handle row's Move up and Move down actions, so [onMoveUp] and
  * [onMoveDown] are null at the ends of the list, and [handleModifier] is the caller's own drag handle.
  *
+ * The label stays on one line. The [caption] takes one line too, ending in an ellipsis; a [captionMaxLines] above 1 lets it
+ * wrap, for a caption that is a sentence and not a tag (the default keeps today's single line).
+ *
  * Who owns the tap depends on [onClick]. With none, the whole row toggles the switch, and the switch inside it takes no
  * tap of its own, so a screen reader announces one control. With one, a tap on the row runs it (open an editor, say) and
  * the switch alone changes [checked], as it must stay reachable.
@@ -39,6 +42,7 @@ fun ReorderableSwitchRow(
     icon: ImageVector? = null,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
+    captionMaxLines: Int = 1,
 ) {
     val tap =
         if (onClick != null) {
@@ -52,7 +56,7 @@ fun ReorderableSwitchRow(
         onMoveDown = onMoveDown,
         modifier = modifier.then(tap),
     ) {
-        RowBody(label = label, caption = caption, icon = icon)
+        RowBody(label = label, caption = caption, icon = icon, captionMaxLines = captionMaxLines)
         Switch(
             checked = checked,
             onCheckedChange = if (onClick != null) onCheckedChange else null,
@@ -67,6 +71,7 @@ private fun RowScope.RowBody(
     label: String,
     caption: String?,
     icon: ImageVector?,
+    captionMaxLines: Int,
 ) {
     if (icon != null) BingeIconPlate(icon)
     Column(modifier = Modifier.weight(1f)) {
@@ -76,7 +81,7 @@ private fun RowScope.RowBody(
                 text = caption,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = captionMaxLines,
                 overflow = TextOverflow.Ellipsis,
             )
         }

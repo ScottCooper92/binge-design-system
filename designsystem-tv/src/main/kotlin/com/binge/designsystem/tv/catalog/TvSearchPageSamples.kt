@@ -31,6 +31,9 @@ private val Recommendations = List(RECOMMENDATION_COUNT) { index ->
     )
 }
 
+private const val HEADED_MOVIES = 3
+private const val HEADED_SHOWS = 3
+
 private val Results = List(RESULT_COUNT) { index ->
     TvSearchCell(key = "result_${index + 1}", imageUrl = null, title = "Result ${index + 1}", onClick = {})
 }
@@ -43,6 +46,24 @@ private val CaptionedResults = List(RESULT_COUNT) { index ->
         onClick = {},
         subtitle = if (index % 3 == 2) "Studio ${index + 1}" else "Film · 20${10 + index}",
         shape = if (index % 3 == 2) TvPosterShape.Square else TvPosterShape.Poster,
+    )
+}
+
+/** Two runs under headings: the second starts in the first column, so the short first run leaves its row part-filled. */
+private val HeadedResults = List(HEADED_MOVIES + HEADED_SHOWS) { index ->
+    val movie = index < HEADED_MOVIES
+    TvSearchCell(
+        key = "headed_${index + 1}",
+        imageUrl = null,
+        title = if (movie) "Movie ${index + 1}" else "Show ${index - HEADED_MOVIES + 1}",
+        onClick = {},
+        heading = if (index == 0) {
+            "Movies"
+        } else if (index == HEADED_MOVIES) {
+            "Shows"
+        } else {
+            null
+        },
     )
 }
 
@@ -105,6 +126,12 @@ fun TvSearchPageResultsSample() {
 @Composable
 fun TvSearchPageCaptionedResultsSample() {
     SamplePage(state = TvSearchState.Results(NOLAN), cells = CaptionedResults, query = NOLAN)
+}
+
+/** Results in two runs, Movies and Shows, each under its heading; the Shows run starts a new row though Movies leaves one part-filled. */
+@Composable
+fun TvSearchPageHeadedResultsSample() {
+    SamplePage(state = TvSearchState.Results(NOLAN), cells = HeadedResults, query = NOLAN)
 }
 
 /** A result in the second row focused. The scroll that pins its row is a runtime effect a static frame does not run. */

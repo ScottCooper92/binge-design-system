@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.binge.designsystem.preview.LocalSampleReduceMotion
+import com.binge.designsystem.preview.LocalSampleSystemFont
 import java.util.Locale
 
 /** Font scales the detail view offers: the default, a common accessibility setting, and the maximum. */
@@ -43,6 +44,8 @@ data class SampleOverrides(
     val locale: SampleLocale = SampleLocale.System,
     // On by default: the catalog app is where a maintainer judges motion. A frame never goes through it.
     val motion: Boolean = true,
+    // Off by default: the frames are Outfit. On draws the sample in the device font.
+    val systemFont: Boolean = false,
 )
 
 /**
@@ -77,6 +80,7 @@ fun WithOverrides(overrides: SampleOverrides, content: @Composable () -> Unit) {
         LocalDensity provides Density(density.density, overrides.fontScale),
         LocalLayoutDirection provides if (mirrored) LayoutDirection.Rtl else LayoutDirection.Ltr,
         LocalSampleReduceMotion provides !overrides.motion,
+        LocalSampleSystemFont provides overrides.systemFont,
         content = content,
     )
 }

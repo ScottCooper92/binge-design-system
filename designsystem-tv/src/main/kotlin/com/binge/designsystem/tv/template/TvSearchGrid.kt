@@ -32,6 +32,7 @@ internal fun TvSearchGrid(
                 )
             }
         }
+    val headings = remember(cells) { buildMap { cells.forEachIndexed { index, cell -> cell.heading?.let { put(index, it) } } } }
     val entryIndex = cells.indexOfFirst { it.key == entryKey }.coerceAtLeast(0)
     TvPosterGrid(
         count = cells.size,
@@ -50,5 +51,6 @@ internal fun TvSearchGrid(
             Modifier.tvSearchFirstCellAnchor(index).then(if (isEntry) Modifier.onGloballyPositioned { onEntryPlaced() } else Modifier)
         },
         stablePlates = true,
+        headings = headings,
     )
 }

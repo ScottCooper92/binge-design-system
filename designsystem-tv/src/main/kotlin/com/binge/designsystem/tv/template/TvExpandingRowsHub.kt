@@ -66,15 +66,20 @@ internal fun TvExpandingRowsHubContent(
     loading: Boolean = false,
     takeFocusOnEntry: Boolean = false,
     onRowItemClick: (rowKey: String, item: TvHubItem) -> Unit = { _, _ -> },
-    // True while a sheet the hub's caller opened over it is up; when it goes, focus returns to the hub's entry.
+    // True while a sheet the hub's caller opened over it is up: the hero stops advancing, and when it goes, focus returns to the hub's entry.
     overlayOpen: Boolean = false,
+    // Holds the hero's auto-advance, with none of overlayOpen's focus return: for a caller that puts its own focus back after a sheet or menu.
+    heroPaused: Boolean = false,
     // Seeds focus onto one row for a screenshot, which runs no coroutines and so dispatches no focus events. Production passes null.
     initialFocusedKey: String? = null,
+    // Extras the cache starts with, by item key and the hero's key, for a screenshot: a frame renders once and runs no effect that loads them.
+    initialExtras: Map<String, TvTitleExtras> = emptyMap(),
 ) {
     val depth = rememberTvVisitDepth(onVisitEnded)
     val hero = heroItems.takeIf { it.isNotEmpty() }
     val hasHeroSlot = hero != null || loading
-    val extras = rememberTvTitleExtrasCache(titleExtras)
+    val extras = rememberTvTitleExtrasCache(titleExtras, initialExtras)
+    val seeAllDefault = stringResource(DesR.string.gallery_see_all)
     // A loading row keeps its slot, so a row arriving late cannot push in above the one focus already took.
     val candidateRows = hubVisibleRows(rows, loading)
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex(initialFocusedKey, candidateRows, hasHeroSlot))
@@ -116,6 +121,7 @@ internal fun TvExpandingRowsHubContent(
                         onRowVisible,
                         onItemClick,
                         onItemTapped,
+                        autoAdvancePaused = overlayOpen || heroPaused,
                     ) { depth.reach(0) }
                 }
             }
@@ -134,7 +140,7 @@ internal fun TvExpandingRowsHubContent(
                             depth.reachRow(rows, row.key, hasHero = hasHeroSlot)
                         }
                     } else if (row.items.isEmpty() && !entryPlate) {
-                        TvExpandingPendingRow(row.title, rowIndex)
+                        TvExpandingPendingRow(row.title, rowIndex, tiles = row.tiles)
                     } else {
                         TvExpandingRow(
                             pages = rowPages(row.key),
@@ -155,6 +161,7 @@ internal fun TvExpandingRowsHubContent(
                                 onRowItemClick(row.key, item)
                             },
                             headingAnchor = TvExpandingAnchors.heading(rowIndex),
+                            seeAll = row.onSeeAll?.let { TvExpandingSeeAll(row.seeAllLabel ?: seeAllDefault, it, row.seeAllPeek) },
                             initiallyFocused = row.key == initialFocusedKey,
                             onEntryPlaced = focus::entryPlaced,
                         )
@@ -216,6 +223,7 @@ private fun HeroSlot(
     onRowVisible: (key: String) -> Unit,
     onItemClick: (Int) -> Unit,
     onItemTapped: (key: String, index: Int) -> Unit,
+    autoAdvancePaused: Boolean,
     onReached: () -> Unit,
 ) {
     var heroHasFocus by remember { mutableStateOf(false) }
@@ -245,6 +253,7 @@ private fun HeroSlot(
             extras = extras,
             onItemClick = onItemClick,
             onItemTapped = { index -> onItemTapped(TV_EXPANDING_HERO_KEY, index) },
+            autoAdvancePaused = autoAdvancePaused,
         )
     }
 }
@@ -264,11 +273,20 @@ private fun HeroSlot(
  * @param heroExtras the same for a hero slide, which has no row item behind it.
  * @param heroKey the [TvHubItem.key] a hero slide shares with a row title, so the two share one extras load.
  * @param backdropModel maps the hero's backdrop URL to what the image loader is given, for an app that wants a larger size.
- * @param overlayOpen true while a sheet the caller opened over the hub is up; when it goes, focus returns to the hub's entry.
+ * @param overlayOpen true while a sheet the caller opened over the hub is up; when it goes, focus returns to the hub's entry. The hero's
+ * auto-advance holds while it is up and starts a fresh interval when it goes.
+ * @param heroPaused true to hold the hero's auto-advance with no focus return, for a caller that puts focus back itself after a sheet or
+ * menu. It composes with [overlayOpen]: the hero holds while either is set, and starts a fresh interval once neither is.
  * @param initialFocusedKey seeds focus onto one row for a screenshot, which dispatches no focus events; null in production.
+ * @param initialExtras extras the hub starts with, by [TvHubItem.key] and the hero's [heroKey], so a screenshot can show a title's logo or
+ * the hero's copy: a frame renders once and runs no effect that loads them. A seeded title is never loaded; empty in production.
  *
- * A row's [TvHubRow.onSeeAll], [TvHubRow.seeAllLabel] and [TvHubRow.seeAllPeek] are not read here: this hub draws no See-all card.
- * For one, use [TvExpandingSingleRow].
+ * A row whose [TvRowPages] has a [TvRowPages.failure] ends in a focusable "Try again" card instead, one step right of its last loaded
+ * title, in place: OK calls [TvRowPagesFailure.onRetry], and once the caller passes pages with no failure the row carries on from where it
+ * was. A row with [TvHubRow.onSeeAll] ends in a See-all card, one step right of its last title, saying [TvHubRow.seeAllLabel] ("See all"
+ * when the row has none) over the row's [TvHubRow.seeAllPeek]. It is a position of the row like a title: focus memory, scroll and
+ * the visit depth are the row's, so OK opens the caller's page and coming back lands on the card. A row that sets none of these
+ * draws as before. A row with [TvHubRow.tiles] draws its titles as tiles, at the row's own height.
  *
  * [onRowVisible] and [onItemTapped] report the hero as `binge:tv-expanding-hero`; an app's own row keys must not use it.
  *
@@ -296,7 +314,9 @@ fun <T : Any> TvExpandingRowsHub(
     loading: Boolean = false,
     takeFocusOnEntry: Boolean = false,
     overlayOpen: Boolean = false,
+    heroPaused: Boolean = false,
     initialFocusedKey: String? = null,
+    initialExtras: Map<String, TvTitleExtras> = emptyMap(),
 ) {
     val shown = remember(rows, item) { rows.map { row -> row.mapItems { item(it).copy(source = it) } } }
     TvExpandingRowsHubContent(
@@ -311,7 +331,7 @@ fun <T : Any> TvExpandingRowsHub(
         },
         rowPages = { key ->
             rowPages(key)?.let { pages ->
-                TvRowPages(pages.count, pages.endReached) { index ->
+                TvRowPages(pages.count, pages.endReached, pages.failure) { index ->
                     pages.at(index)?.let {
                         item(it).copy(source = it)
                     }
@@ -326,7 +346,9 @@ fun <T : Any> TvExpandingRowsHub(
         takeFocusOnEntry = takeFocusOnEntry,
         onRowItemClick = { key, shownItem -> onRowItemClick(key, shownItem.sourceAs()) },
         overlayOpen = overlayOpen,
+        heroPaused = heroPaused,
         initialFocusedKey = initialFocusedKey,
+        initialExtras = initialExtras,
     )
 }
 
@@ -341,6 +363,7 @@ private fun <T : Any, R : Any> TvHubRow<T>.mapItems(transform: (T) -> R): TvHubR
         loops = loops,
         seeAllPeek = seeAllPeek,
         seeAllLabel = seeAllLabel,
+        tiles = tiles,
     )
 
 /** The caller's item a [TvHubItem] was drawn from; the wrappers above are the only places one is made, so the cast always holds. */

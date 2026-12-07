@@ -42,6 +42,11 @@ class TvSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun buttonRounded() = Frame { TvButtonRoundedSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun buttonOnPanel() = Frame { TvButtonOnPanelSample() }
 
     @PreviewTest

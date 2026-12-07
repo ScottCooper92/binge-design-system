@@ -1,8 +1,5 @@
 package com.binge.designsystem.tv.focus
 
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -11,14 +8,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.unit.Dp
 
 /**
  * Carries focus across the filter pane swapping between the category list and a category's values. The view holding
@@ -79,17 +72,15 @@ internal fun rememberTvPaneSwap(entry: FocusRequester): TvPaneSwap {
 /** The node that holds focus through a swap: always in the pane, with no size, and focusable only while one is under way. */
 @Composable
 internal fun TvPaneHold(swap: TvPaneSwap) {
-    Box(
-        Modifier
-            .size(Dp.Hairline)
-            .focusProperties { canFocus = swap.swapping }
-            .focusRequester(swap.hold)
-            .onFocusChanged { swap.noteHoldFocus(it.isFocused) }
-            .onPreviewKeyEvent { event ->
-                val pressed = event.type == KeyEventType.KeyDown && swap.swapping
-                if (pressed) swap.claimEntry()
-                pressed
-            }.focusable(),
+    TvFocusHold(
+        requester = swap.hold,
+        active = { swap.swapping },
+        onFocusChanged = swap::noteHoldFocus,
+        onKey = { event ->
+            val pressed = event.type == KeyEventType.KeyDown && swap.swapping
+            if (pressed) swap.claimEntry()
+            pressed
+        },
     )
 }
 

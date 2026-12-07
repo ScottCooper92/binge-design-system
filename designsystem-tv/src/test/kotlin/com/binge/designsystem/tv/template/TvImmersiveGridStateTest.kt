@@ -51,8 +51,7 @@ private const val REMEMBERED = 4
 private const val END_OF_FIRST_ROW = 2
 private const val SETTLE_MILLIS = 500L
 
-private fun cells(firstId: Int): TvImmersiveGridContent<Int> =
-    TvImmersiveGridContent.Items(count = COUNT, key = { firstId + it }, at = { firstId + it })
+private fun cells(firstId: Int): TvGridResults<Int> = TvGridResults.Items(count = COUNT, key = { firstId + it }, at = { firstId + it })
 
 /**
  * [TvImmersiveGrid]'s states and callbacks, which no frame can show. The focus memory survives a reload of the same
@@ -69,7 +68,7 @@ class TvImmersiveGridStateTest {
     val composeTestRule = createTakeDownKeyboardComposeRule()
 
     private lateinit var focusManager: FocusManager
-    private var content by mutableStateOf(cells(firstId = 0))
+    private var results by mutableStateOf(cells(firstId = 0))
     private var queryKey by mutableStateOf<Any?>("first")
     private var attached by mutableStateOf(true)
     private val tapped = mutableListOf<Int>()
@@ -81,9 +80,9 @@ class TvImmersiveGridStateTest {
         setGrid()
         focusRemembered()
 
-        content = TvImmersiveGridContent.Loading
+        results = TvGridResults.Loading
         composeTestRule.waitForIdle()
-        content = cells(firstId = 0)
+        results = cells(firstId = 0)
         reenterFromOutside()
 
         composeTestRule.onNodeWithTag("cell-$REMEMBERED").assertIsFocused()
@@ -105,7 +104,7 @@ class TvImmersiveGridStateTest {
         setGrid()
         focusRemembered()
 
-        content = cells(firstId = 100)
+        results = cells(firstId = 100)
         reenterFromOutside()
 
         composeTestRule.onNodeWithTag("cell-100").assertIsFocused()
@@ -117,8 +116,8 @@ class TvImmersiveGridStateTest {
         focusRemembered()
 
         val shrunk = 2
-        content =
-            TvImmersiveGridContent.Items(
+        results =
+            TvGridResults.Items(
                 count = shrunk,
                 key = { it },
                 at = { index ->
@@ -166,7 +165,7 @@ class TvImmersiveGridStateTest {
         setGrid()
         focusRemembered()
 
-        content = TvImmersiveGridContent.Message()
+        results = TvGridResults.Empty
         composeTestRule.settle(SETTLE_MILLIS)
 
         composeTestRule.onNodeWithTag(RETRY).assertIsFocused()
@@ -181,11 +180,11 @@ class TvImmersiveGridStateTest {
     fun `swapping a message back for cells keeps focus in the body`() {
         setGrid()
         focusRemembered()
-        content = TvImmersiveGridContent.Message()
+        results = TvGridResults.Empty
         composeTestRule.settle(SETTLE_MILLIS)
         composeTestRule.onNodeWithTag(RETRY).assertIsFocused()
 
-        content = cells(firstId = 0)
+        results = cells(firstId = 0)
         composeTestRule.settle(SETTLE_MILLIS)
 
         composeTestRule.onNodeWithTag(RETRY).assertDoesNotExist()
@@ -206,7 +205,7 @@ class TvImmersiveGridStateTest {
                     if (attached) {
                         TvImmersiveGrid(
                             heading = "Heading",
-                            content = content,
+                            results = results,
                             onItemClick = {},
                             artwork = {},
                             copy = {},

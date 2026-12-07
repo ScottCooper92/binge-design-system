@@ -134,11 +134,16 @@ internal fun RowHeadingPlate(style: TextStyle, rowIndex: Int) {
 /**
  * A row's posters as plates, at [TvExpandingRow]'s resting height, inset and card gap, or with [open] the open height beside the
  * slot's place. The pending row draws it under its real heading, so a row that is still loading holds the slot its titles arrive in.
+ * A row of [tiles] holds tile-shaped plates, the width its tiles arrive at, rather than posters.
  */
 @Composable
-internal fun TvExpandingPosterStrip(modifier: Modifier = Modifier, open: Boolean = false) {
+internal fun TvExpandingPosterStrip(
+    modifier: Modifier = Modifier,
+    open: Boolean = false,
+    tiles: Boolean = false,
+) {
     val height = dimensionResource(if (open) TvR.dimen.tv_expanding_row_height_focused else TvR.dimen.tv_expanding_row_height)
-    val width = height * EXPANDING_POSTER_ASPECT
+    val width = height * if (tiles) EXPANDING_TILE_ASPECT else EXPANDING_POSTER_ASPECT
     val gutter = tvContentGutterStart()
     // Open, the strip starts at the slot's edge and its posters at one card gap beyond it, as TvExpandingRowBody lays it out.
     LazyRow(

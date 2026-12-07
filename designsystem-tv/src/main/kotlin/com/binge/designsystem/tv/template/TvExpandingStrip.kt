@@ -30,6 +30,7 @@ import coil3.compose.SubcomposeAsyncImage
 import com.binge.designsystem.theme.LocalReduceMotion
 import com.binge.designsystem.tv.component.TvImageKind
 import com.binge.designsystem.tv.component.TvImagePlaceholder
+import com.binge.designsystem.tv.component.TvStripRetryCard
 import com.binge.designsystem.tv.component.TvStripSeeAllCard
 import com.binge.designsystem.tv.layout.tvLayoutAnchor
 import com.binge.designsystem.tv.nav.tvContentGutterStart
@@ -40,6 +41,8 @@ private const val STRIP_SLIDE_MILLIS = 250
 private const val ROW_TAIL_KEY = "tv-expanding-row-tail"
 
 private const val ROW_SEE_ALL_KEY = "tv-expanding-row-see-all"
+
+private const val ROW_RETRY_KEY = "tv-expanding-row-retry"
 
 /** How many of the row's first titles are looked through for the card's fan: more than it shows, so a missing poster has a stand-in. */
 private const val SEE_ALL_PEEK_WINDOW = 8
@@ -60,6 +63,8 @@ internal fun TvExpandingStrip(
     anchoredIndex: Int?,
     seeAllLabel: String? = null,
     seeAllFocused: Boolean = false,
+    seeAllPeek: List<@Composable BoxScope.() -> Unit> = emptyList(),
+    retry: TvExpandingRetry? = null,
 ) {
     val gap = dimensionResource(TvR.dimen.tv_media_row_card_gap)
     val gutter = tvContentGutterStart()
@@ -83,14 +88,27 @@ internal fun TvExpandingStrip(
             items(PLATE_POSTER_COUNT) { i -> TvExpandingPosterPlate(posterWidth, height, openPosterAnchor(i, anchoredIndex)) }
         } else if (titles.loops) {
             items(LOOP_VIRTUAL_COUNT) { i ->
-                titles.at(i % titles.count)?.let { TvExpandingPoster(it, posterWidth, height, openPosterAnchor(i, anchoredIndex)) }
+                titles
+                    .at(
+                        i % titles.count,
+                    )?.let { TvExpandingCell(it, titles.tiles, posterWidth, height, openPosterAnchor(i, anchoredIndex)) }
             }
         } else {
             // Unkeyed: a paged list can repeat a title across pages, which a keyed list rejects.
             items(titles.count) { i ->
-                titles.at(i)?.let { TvExpandingPoster(it, posterWidth, height, openPosterAnchor(i, anchoredIndex)) }
+                titles.at(i)?.let { TvExpandingCell(it, titles.tiles, posterWidth, height, openPosterAnchor(i, anchoredIndex)) }
             }
-            if (seeAllLabel != null) {
+            if (retry != null) {
+                item(key = ROW_RETRY_KEY) {
+                    TvStripRetryCard(
+                        message = retry.message,
+                        actionLabel = retry.actionLabel,
+                        isFocused = seeAllFocused,
+                        width = posterWidth,
+                        height = height,
+                    )
+                }
+            } else if (seeAllLabel != null) {
                 item(key = ROW_SEE_ALL_KEY) {
                     TvStripSeeAllCard(
                         label = seeAllLabel,
@@ -99,7 +117,9 @@ internal fun TvExpandingStrip(
                         width = posterWidth,
                         height = height,
                         // The first few loaded titles, so a row still paging in falls back to what it has; blanks are skipped by the fan.
-                        peek = (0 until SEE_ALL_PEEK_WINDOW).mapNotNull { titles.at(it) }.seeAllPeek(),
+                        peek = seeAllPeek.ifEmpty {
+                            if (titles.tiles) emptyList() else (0 until SEE_ALL_PEEK_WINDOW).mapNotNull { titles.at(it) }.seeAllPeek()
+                        },
                     )
                 }
             }
@@ -124,11 +144,12 @@ internal fun TvExpandingStripSync(
     focused: Boolean,
     position: Int,
     openHeight: Dp?,
+    cellAspect: Float = EXPANDING_POSTER_ASPECT,
 ) {
     val reduceMotion = LocalReduceMotion.current
     val target = if (expanded) position + 1 else position
     val stepPx = with(LocalDensity.current) {
-        (tvExpandingRowHeight(expanded, openHeight) * EXPANDING_POSTER_ASPECT + dimensionResource(TvR.dimen.tv_media_row_card_gap)).toPx()
+        (tvExpandingRowHeight(expanded, openHeight) * cellAspect + dimensionResource(TvR.dimen.tv_media_row_card_gap)).toPx()
     }
     // Opening or closing moves the strip in the same frame, via requestScrollToItem at the next layout; an effect ran a frame
     // late, and on the Shield that frame lasts long enough to show the slot's own title beside it. Plain holders, not state:

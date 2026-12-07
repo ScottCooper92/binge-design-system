@@ -110,7 +110,8 @@ class TvTopBarSlots(
  * The avatar's menu is [accountRows], built by the app (the menu's rows are the app's own words and destinations); a signed-out
  * header, with no display name, is a plain tab. [accountDetail] is a line under the name, [accountTag] a label beside it (a demo
  * account's "Demo"), [accountExtraContent] a slot under the header (a quota line) and [accountInitiallyOpen] opens the menu for a
- * frame. [pendingKeys] are tabs the host has not yet resolved (which the account gets, from a server): hidden and unfocusable, with the
+ * frame, with [accountInitiallyFocusedRowKey] drawing one row focused and [accountInitiallyConfirmingRowKey] drawing one row's confirm over it. [onAccountOpenChange] is called with the menu's real open state each time it opens or closes, not for a menu seeded by [accountInitiallyOpen] (open while its confirm is up, closed
+ * if it leaves the composition while open), so a host need not infer it from [accountExtraContent]. [pendingKeys] are tabs the host has not yet resolved (which the account gets, from a server): hidden and unfocusable, with the
  * selection kept. All of these default to the behaviour without them. [iconOnlyKeys] are the tabs drawn as an icon alone. [rootModifier] is applied to
  * the scaffold's root after the shell's own key handling, for an app's debug hook. [gearReturnEpoch] moving puts focus on the end
  * button once, for the sheet it opened closing.
@@ -119,6 +120,10 @@ class TvTopBarSlots(
  * whose art runs behind the bar. The bar's measured height is provided as [LocalTvTopInset], which the page templates add to their
  * top overscan so a page's own focusable content clears the bar. Focus is as without it: Down from the bar enters the page,
  * Up reaches the bar, and Back climbs as before. Off by default, which draws the page below the bar.
+ *
+ * [accountAnchor] is where the avatar sits: [TvAccountMenuAnchor.Start] (the default, as before) at the start of the bar, or
+ * [TvAccountMenuAnchor.End] on the right beside the gear, which makes Left and Right run tabs, avatar, gear and opens the menu
+ * anchored to its right edge. A signed-out header, a plain tab, moves the same way.
  *
  * Every destination under it claims the focus the shell owes it with [com.binge.designsystem.tv.focus.tvShellArrivalTarget].
  *
@@ -142,11 +147,15 @@ fun TvTopBarScaffold(
     accountTag: String? = null,
     accountExtraContent: (@Composable ColumnScope.() -> Unit)? = null,
     accountInitiallyOpen: Boolean = false,
+    accountInitiallyFocusedRowKey: Any? = null,
+    accountInitiallyConfirmingRowKey: Any? = null,
+    onAccountOpenChange: (Boolean) -> Unit = {},
     iconOnlyKeys: Set<Any> = emptySet(),
     pendingKeys: Set<Any> = emptySet(),
     rootModifier: Modifier = Modifier,
     gearReturnEpoch: Int = 0,
     contentBehindBar: Boolean = false,
+    accountAnchor: TvAccountMenuAnchor = TvAccountMenuAnchor.Start,
     content: @Composable () -> Unit,
 ) {
     val requesters = rememberRequesters(slots)
@@ -173,13 +182,19 @@ fun TvTopBarScaffold(
     GearReturnEffect(gearReturnEpoch, slots.footer.key) { barEntryOverride = it }
     BarEntryEffect(barEntryOverride, requesters, barHasFocus = { barHasFocus }) { barEntryOverride = null }
 
+    val currentOnAccountOpenChange by rememberUpdatedState(onAccountOpenChange)
     val account = TvTopBarAccount(
         rows = accountRows,
-        onOpenChange = { menuOpen = it },
+        onOpenChange = {
+            menuOpen = it
+            currentOnAccountOpenChange(it)
+        },
         detail = accountDetail,
         tag = accountTag,
         extraContent = accountExtraContent,
         initiallyOpen = accountInitiallyOpen,
+        initiallyFocusedRowKey = accountInitiallyFocusedRowKey,
+        initiallyConfirmingRowKey = accountInitiallyConfirmingRowKey,
     )
 
     val bar: @Composable () -> Unit = {
@@ -195,6 +210,7 @@ fun TvTopBarScaffold(
             account = account,
             iconOnlyKeys = iconOnlyKeys,
             pendingKeys = pendingKeys,
+            accountAnchor = accountAnchor,
         )
     }
     val contentModifier = Modifier

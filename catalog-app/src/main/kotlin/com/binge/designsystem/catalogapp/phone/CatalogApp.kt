@@ -59,6 +59,7 @@ fun CatalogApp() {
     var rtl by rememberSaveable { mutableStateOf(false) }
     var locale by rememberSaveable { mutableStateOf(SampleLocale.System) }
     var motion by rememberSaveable { mutableStateOf(true) }
+    var systemFont by rememberSaveable { mutableStateOf(false) }
     val gridState = rememberLazyGridState()
 
     val selected = CatalogRegistry.firstOrNull { it.id == selectedId }
@@ -79,12 +80,13 @@ fun CatalogApp() {
             entry = entry,
             variants = CatalogRegistry.variantsOf(entry.group),
             onVariantChange = { selectedId = it.id },
-            overrides = SampleOverrides(dark, fontScale, rtl, locale, motion),
+            overrides = SampleOverrides(dark, fontScale, rtl, locale, motion, systemFont),
             onDarkChange = { dark = it },
             onFontScaleChange = { fontScale = it },
             onRtlChange = { rtl = it },
             onLocaleChange = { locale = it },
             onMotionChange = { motion = it },
+            onSystemFontChange = { systemFont = it },
             onBack = onBack,
         )
     }

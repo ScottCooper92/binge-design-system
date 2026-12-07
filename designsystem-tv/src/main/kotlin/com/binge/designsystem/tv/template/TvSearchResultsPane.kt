@@ -84,7 +84,7 @@ internal fun TvSearchResultsPane(
             }
             Box(modifier = plate) {
                 TvErrorPlate(
-                    kind = shownFailure.kind,
+                    failure = shownFailure.failure,
                     onRetry = tryAgain?.let {
                         {
                             onRetry()
@@ -92,8 +92,6 @@ internal fun TvSearchResultsPane(
                             it()
                         }
                     },
-                    title = shownFailure.title,
-                    message = shownFailure.message,
                     retryFocusRequester = retryButton,
                     retryInitiallyFocused = seededFocus.retry,
                 )

@@ -20,8 +20,9 @@ import com.binge.designsystem.tv.R as TvR
  * The detail action row, at the foot of the hero band and reused by any TV detail page. Each page supplies its
  * own [actions]; at most one is [TvDetailAction.isPrimary], and that one renders as the row's single labelled
  * [TvCompactButton] with the wider min width — everything else is a square [TvCompactIconButton], unless it asks for a
- * label with [TvDetailAction.showLabel]. A row too long for the width it is given wraps onto a further line. Empty
- * [actions] renders nothing. [entryFocus] is where page entry lands.
+ * label with [TvDetailAction.showLabel]. The actions start at the row's start edge and the row adds no inset of its own. In
+ * [TvDetailHero] that edge is the band's start gutter, level with the poster, not with the copy column beside it. A row too long for the width it is given wraps onto
+ * a further line, which also starts at the start edge. Empty [actions] renders nothing. [entryFocus] is where page entry lands.
  *
  * @need lay out the actions at the foot of a TV detail hero
  * @group tv
@@ -34,14 +35,15 @@ fun TvDetailActionRow(
     modifier: Modifier = Modifier,
 ) {
     if (actions.isEmpty()) return
-    // Centred as one block; a row too long for the width wraps to a second line rather than leaving its last action no room.
+    // Start-aligned, with no inset of its own: the host owns the gutter (in the hero, the band's start gutter, level with the
+    // poster). A row too long for the width wraps to a second line, which starts at the start edge too, rather than leaving its last action no room.
     Box(
         modifier =
             modifier
                 .fillMaxWidth()
                 .focusRequester(entryFocus)
                 .tvFocusGroup(),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.TopStart,
     ) {
         WrappingRow(
             horizontalSpacing = dimensionResource(DesR.dimen.padding_m),

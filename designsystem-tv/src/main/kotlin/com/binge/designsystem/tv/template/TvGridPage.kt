@@ -72,7 +72,7 @@ fun <T : Any> TvGridPage(
     Box(modifier = modifier.tvShellArrivalClaims(gridEntry)) {
         TvImmersiveGrid(
             heading = heading,
-            content = results.toGridContent(),
+            results = results,
             onItemClick = onItemClick,
             artwork = artwork,
             copy = copy,
@@ -126,11 +126,3 @@ data class TvGridFocus<T : Any>(
     val index: Int,
     val item: T,
 )
-
-private fun <T : Any> TvGridResults<T>.toGridContent(): TvImmersiveGridContent<T> =
-    when (this) {
-        TvGridResults.Loading -> TvImmersiveGridContent.Loading
-        is TvGridResults.Error -> TvImmersiveGridContent.Message(key = TvGridResults.Error::class)
-        TvGridResults.Empty -> TvImmersiveGridContent.Message(key = TvGridResults.Empty)
-        is TvGridResults.Items -> TvImmersiveGridContent.Items(count = count, key = key, at = at)
-    }

@@ -40,7 +40,7 @@ import com.binge.designsystem.tv.R as TvR
  * [extraContent] sits between the message and the buttons, as on the phone's confirm dialog: an option the confirm
  * applies, say. Focus still arrives on dismiss, whatever the slot holds.
  *
- * For an action already inside a [TvSideSheet], its own confirm step reads better: see `TvSideSheetConfirm`.
+ * For an action already inside a [TvSideSheetStack], its own confirm step reads better: see `TvSideSheetConfirm`.
  *
  * @need ask a TV viewer to confirm or cancel an action
  * @group tv

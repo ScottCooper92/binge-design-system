@@ -95,3 +95,30 @@ fun ReorderableSwitchRowSample() {
         }
     }
 }
+
+/**
+ * [ReorderableSwitchRow] with `captionMaxLines = 3` and a caption long enough to use all three: the caption wraps under the
+ * label, the switch and handle stay centred on the taller row, and nothing is cut.
+ */
+@Composable
+fun ReorderableSwitchRowLongCaptionSample() {
+    var checked by remember { mutableStateOf(true) }
+    ScreenshotTheme {
+        ReorderableSwitchRow(
+            label = "Recently added",
+            caption = LONG_CAPTION,
+            icon = Icons.Filled.ViewCarousel,
+            checked = checked,
+            onCheckedChange = { checked = it },
+            handleModifier = Modifier,
+            onMoveUp = {},
+            onMoveDown = {},
+            onClick = {},
+            captionMaxLines = 3,
+        )
+    }
+}
+
+private const val LONG_CAPTION =
+    "Shows what arrived in your library this week, newest first, so a title you were waiting on is the first thing you see " +
+        "when you open the home screen, and drops anything older than a month."
