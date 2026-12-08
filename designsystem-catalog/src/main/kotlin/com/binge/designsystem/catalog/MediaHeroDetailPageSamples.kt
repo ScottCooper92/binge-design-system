@@ -50,6 +50,25 @@ fun MediaHeroDetailPageSample() {
     }
 }
 
+/** The page with a title logo in place of the text title, through [MediaHeroDetailPage]'s `titleContent` slot. */
+@Composable
+fun MediaHeroDetailPageLogoSample() {
+    ScreenshotTheme(modifier = Modifier.fillMaxSize()) {
+        MediaHeroDetailPage(
+            title = MEDIA_PAGE_TITLE,
+            backdropUrl = null,
+            metaText = "",
+            onBack = LocalDemoBack.current,
+            genres = MEDIA_PAGE_GENRES,
+            tagline = MEDIA_PAGE_TAGLINE,
+            titleContent = { TitleLogoStandIn() },
+        ) {
+            Spacer(Modifier.height(dimensionResource(R.dimen.padding_m)))
+            SampleCopy()
+        }
+    }
+}
+
 /**
  * The same page with a [MediaWideHeader]: at the expanded width the cinematic header takes the hero's place and carries the
  * poster, the synopsis and the stats, so the body keeps only what the header does not. Below the expanded width the
