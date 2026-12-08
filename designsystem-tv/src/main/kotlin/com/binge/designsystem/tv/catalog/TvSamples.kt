@@ -277,6 +277,12 @@ fun TvErrorPlateSample() {
     }
 }
 
+/** Try again while a retry runs: the same button, focused and busy, so a press does nothing and focus is not lost. */
+@Composable
+fun TvErrorPlateRetryingSample() {
+    TvErrorPlate(kind = ErrorKind.Server, onRetry = {}, alignment = Alignment.Center, retryInitiallyFocused = true, retrying = true)
+}
+
 /** A failure nothing can be done about here: no button, so nothing dead to land on. */
 @Composable
 fun TvErrorPlateNoRetrySample() {

@@ -17,6 +17,8 @@ import com.binge.designsystem.R as DesR
  *
  * The plate is announced as a whole, as the phone's `ErrorScreen` is. A failure the caller cannot retry renders no
  * button, because a dead button is worse than none on a remote.
+ * [retrying] shows Try again busy: the same control, still focusable and inert, so focus is never lost to a swap and a
+ * press is ignored.
  * [retryInitiallyFocused] and [retryFocusRequester] take focus as parameters, so the focused state can be
  * screenshotted. [title] and [message] override the kind's copy, for a failure only the caller can name (a missing
  * API key is not "Not allowed"), and [extraActions] follow Try again in the same row.
@@ -35,6 +37,7 @@ fun TvErrorPlate(
     alignment: Alignment = Alignment.TopStart,
     retryFocusRequester: FocusRequester? = null,
     retryInitiallyFocused: Boolean = false,
+    retrying: Boolean = false,
     extraActions: @Composable (() -> Unit)? = null,
 ) {
     TvMessagePlate(
@@ -54,6 +57,7 @@ fun TvErrorPlate(
                             label = stringResource(DesR.string.error_kind_retry),
                             onClick = retry,
                             style = TvButtonStyle.Primary,
+                            loading = retrying,
                             initiallyFocused = retryInitiallyFocused,
                             modifier = retryFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier,
                         )
@@ -79,6 +83,7 @@ fun TvErrorPlate(
     alignment: Alignment = Alignment.TopStart,
     retryFocusRequester: FocusRequester? = null,
     retryInitiallyFocused: Boolean = false,
+    retrying: Boolean = false,
     extraActions: @Composable (() -> Unit)? = null,
 ) {
     TvErrorPlate(
@@ -90,6 +95,7 @@ fun TvErrorPlate(
         alignment = alignment,
         retryFocusRequester = retryFocusRequester,
         retryInitiallyFocused = retryInitiallyFocused,
+        retrying = retrying,
         extraActions = extraActions,
     )
 }
