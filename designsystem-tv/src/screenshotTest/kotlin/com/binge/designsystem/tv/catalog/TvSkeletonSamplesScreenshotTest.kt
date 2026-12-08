@@ -19,6 +19,16 @@ class TvSkeletonSamplesScreenshotTest {
     @Composable
     fun detailRows() = Frame { TvDetailRowsSkeletonSample() }
 
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun plates() = Frame { TvSkeletonPlateSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun mediaGrid() = Frame { TvMediaGridSkeletonSample() }
+
     @Composable
     private fun Frame(content: @Composable () -> Unit) {
         TvScreenshotTheme(modifier = Modifier.fillMaxSize()) {

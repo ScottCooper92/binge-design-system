@@ -22,9 +22,11 @@ import com.binge.designsystem.tv.component.TvRatingBadge
 import com.binge.designsystem.tv.component.TvRatingBadgeSize
 import com.binge.designsystem.tv.component.TvRowEmphasis
 import com.binge.designsystem.tv.component.TvSkeletonLine
+import com.binge.designsystem.tv.component.TvSkeletonPlate
 import com.binge.designsystem.tv.component.containerColor
 import com.binge.designsystem.tv.component.contentColor
 import com.binge.designsystem.R as DesR
+import com.binge.designsystem.tv.R as TvR
 
 @Composable
 private fun SampleColumn(content: @Composable () -> Unit) {
@@ -106,5 +108,15 @@ fun TvSkeletonLineSample() {
         TvSkeletonLine(style = MaterialTheme.typography.displaySmall, widthFraction = 0.5f)
         TvSkeletonLine(style = MaterialTheme.typography.titleMedium, widthFraction = 0.35f)
         TvSkeletonLine(style = MaterialTheme.typography.bodyMedium, widthFraction = 0.6f)
+    }
+}
+
+/** Plates of different widths and heights, as a loading skeleton stands in for a title, a meta line and a heading. */
+@Composable
+fun TvSkeletonPlateSample() {
+    SampleColumn {
+        TvSkeletonPlate(widthFraction = 0.5f, height = dimensionResource(TvR.dimen.tv_skeleton_title_height))
+        TvSkeletonPlate(widthFraction = 0.35f, height = dimensionResource(TvR.dimen.tv_skeleton_meta_height))
+        TvSkeletonPlate(widthFraction = 0.2f, height = dimensionResource(TvR.dimen.tv_skeleton_heading_height))
     }
 }
