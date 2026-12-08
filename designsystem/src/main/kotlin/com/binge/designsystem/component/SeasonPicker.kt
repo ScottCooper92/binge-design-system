@@ -101,7 +101,8 @@ fun SeasonDropdown(
  * Every season of a series as a task sheet: a row for each of [rows] with its label and subtitle, the [selected] one marked with a check.
  * [onSelect] is handed the tapped row's number, and [onDismiss] is called when the sheet is dismissed. An app that keys its seasons by text passes
  * [selectedKey], which then decides which row is marked, and [onSelectKey], which is handed the tapped row's key along with [onSelect]. The sheet itself is a modal, so its
- * rows are [SeasonPickerContent], which a screenshot can render.
+ * rows are [SeasonPickerContent], which a screenshot can render. The sheet opens full height; [skipPartiallyExpanded] set to false opens
+ * it part-way first, as a long list does that should show its first rows and the page behind.
  *
  * @need let a person choose a season of a series from a sheet
  * @group detail
@@ -117,8 +118,14 @@ fun SeasonPickerSheet(
     modifier: Modifier = Modifier,
     selectedKey: String? = null,
     onSelectKey: ((key: String) -> Unit)? = null,
+    skipPartiallyExpanded: Boolean = true,
 ) {
-    BingeAdaptiveSheet(kind = BingeSheetKind.Task, onDismissRequest = onDismiss, modifier = modifier) { nav ->
+    BingeAdaptiveSheet(
+        kind = BingeSheetKind.Task,
+        onDismissRequest = onDismiss,
+        modifier = modifier,
+        skipPartiallyExpanded = skipPartiallyExpanded,
+    ) { nav ->
         TaskSheetTopClearance(nav)
         SeasonPickerContent(rows, selected, onSelect, selectedKey = selectedKey, onSelectKey = onSelectKey)
     }
