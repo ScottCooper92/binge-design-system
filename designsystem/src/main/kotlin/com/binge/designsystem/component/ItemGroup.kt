@@ -323,7 +323,8 @@ private fun ListItemView(
  * trailing slot left the label no width and its text wrapped a character a line. Here the trailing content is capped
  * so the label keeps its natural width when that is small, and otherwise at least its longest word and a third of the
  * room. A trailing slot that fits beside that floor is laid out as it always was; one that does not is given less
- * width, and must cope with it, by ellipsizing or wrapping its own content.
+ * width, and must cope with it, by ellipsizing or wrapping its own content. It is never given less than its own minimum width,
+ * so a label with a word wider than the row wraps by character beside it rather than squeezing it out.
  */
 @Composable
 private fun LabelAndTrailing(
@@ -379,7 +380,7 @@ private class LabelAndTrailingPolicy(
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val trailingPlaceable =
             trailing?.measure(
-                if (width == null) loose else loose.copy(maxWidth = trailingBudget(label, width - gapPx)),
+                if (width == null) loose else loose.copy(maxWidth = trailingBudget(label, trailing, width - gapPx)),
             )
         val labelMax = if (width == null) Constraints.Infinity else (width - gapPx - (trailingPlaceable?.width ?: 0)).coerceAtLeast(0)
         val labelPlaceable = label.measure(loose.copy(minWidth = if (width == null) 0 else labelMax, maxWidth = labelMax))
@@ -395,14 +396,24 @@ private class LabelAndTrailingPolicy(
         }
     }
 
-    /** What the trailing content may take: the room left once the label has its floor. */
-    private fun trailingBudget(label: IntrinsicMeasurable, available: Int): Int {
+    /**
+     * What the trailing content may take: the room left once the label has its floor. When the label's longest word is wider
+     * than the row it cannot be kept whole, and as its floor the word would take the whole row and leave the trailing content
+     * nothing. The trailing content then keeps at least its own minimum width, and the label wraps by character in what is left.
+     * A word that fits is still kept whole, ahead of the trailing content's minimum.
+     */
+    private fun trailingBudget(
+        label: IntrinsicMeasurable,
+        trailing: IntrinsicMeasurable,
+        available: Int,
+    ): Int {
         val natural = label.maxIntrinsicWidth(0)
         // A text's own minimum intrinsic width ends a word at a hyphen, but a line does not always break there, so a word that
         // fits the row is measured whole. One wider than the row cannot be kept whole, and keeps the text's own minimum.
         val word = if (longestWord <= available) maxOf(label.minIntrinsicWidth(0), longestWord) else label.minIntrinsicWidth(0)
         val floor = minOf(natural, maxOf(word, (available * LABEL_FLOOR_FRACTION).toInt())).coerceAtMost(available)
-        return (available - floor).coerceAtLeast(0)
+        val left = (available - floor).coerceAtLeast(0)
+        return if (longestWord > available) maxOf(left, minOf(trailing.minIntrinsicWidth(0), available)) else left
     }
 
     override fun IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
@@ -424,7 +435,7 @@ private class LabelAndTrailingPolicy(
         val label = measurables.first()
         val trailing = measurables.getOrNull(1)
         val gapPx = gapIfTrailing(measurables)
-        val trailingWidth = trailing?.let { minOf(it.maxIntrinsicWidth(0), trailingBudget(label, width - gapPx)) } ?: 0
+        val trailingWidth = trailing?.let { minOf(it.maxIntrinsicWidth(0), trailingBudget(label, it, width - gapPx)) } ?: 0
         val labelWidth = (width - gapPx - trailingWidth).coerceAtLeast(0)
         return maxOf(label.minIntrinsicHeight(labelWidth), trailing?.minIntrinsicHeight(trailingWidth) ?: 0)
     }

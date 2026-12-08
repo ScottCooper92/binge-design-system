@@ -14,11 +14,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -176,6 +178,32 @@ fun ItemGroupWideTrailingWorstCaseSample() {
                                     modifier = Modifier.weight(1f, fill = false),
                                 )
                                 Icon(imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                            }
+                        },
+                    ),
+                ),
+        )
+    }
+}
+
+/**
+ * An [ItemGroup] row whose label is one word wider than the row, beside a delete button. The word cannot be kept whole, so it
+ * wraps by character, and the button keeps its full size at every font scale. It is not in `WorstCaseFixturesTest`, which
+ * forbids a broken word; `ItemGroupLongWordTrailingTest` asserts the button's size.
+ */
+@Composable
+fun ItemGroupLongWordWorstCaseSample() {
+    ScreenshotTheme {
+        ItemGroup(
+            title = null,
+            rows =
+                listOf(
+                    ListItem(
+                        icon = Icons.Filled.Person,
+                        label = "Pneumonoultramicroscopicsilicovolcanoconiosis",
+                        trailingContent = {
+                            IconButton(onClick = {}) {
+                                Icon(imageVector = Icons.Filled.Delete, contentDescription = null)
                             }
                         },
                     ),
