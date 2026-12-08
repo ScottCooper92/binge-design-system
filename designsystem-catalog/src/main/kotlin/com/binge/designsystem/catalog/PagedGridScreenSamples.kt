@@ -31,6 +31,7 @@ import kotlinx.coroutines.delay
 
 private const val SAMPLE_ITEMS = 18
 private const val PAGE_ITEMS = 12
+private const val LOADED_BEFORE_PLACEHOLDERS = 2
 
 /** Past the last cell, so the grid clamps to its end and a frame that starts there shows the footer. */
 private const val SCROLLED_TO_END = 100
@@ -106,6 +107,16 @@ private fun SampleGrid(
 /** Posters in a grid under the large bar: the filter pill with two filters in force, each a chip that clears when tapped. */
 @Composable
 fun PagedGridReadySample() = SampleGrid(PagedGridState.Ready(sampleItems(), hasMore = true))
+
+/** Rows from a paging source: the first two cells are loaded and the rest are plates until their page lands, so the grid does not reflow. */
+@Composable
+fun PagedGridPlaceholdersSample() {
+    val loaded = sampleItems()
+    val loadedCount = LOADED_BEFORE_PLACEHOLDERS
+    SampleGrid(
+        PagedGridState.Ready(count = loaded.size, loadedAt = { index -> loaded[index].takeIf { index < loadedCount } }, hasMore = true),
+    )
+}
 
 /** The first page on its way: plates at the grid's column count, with the bar, pill and chips already in place. */
 @Composable
