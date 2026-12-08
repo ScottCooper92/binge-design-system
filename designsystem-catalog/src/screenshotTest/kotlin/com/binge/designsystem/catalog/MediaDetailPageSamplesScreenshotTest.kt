@@ -31,6 +31,11 @@ class MediaDetailPageSamplesScreenshotTest {
 
     /** The expanded width's cinematic header: the tablet's, and the foldable's, which is where the 840dp breakpoint opens. */
     @PreviewTest
+    @ScreenStatePreview
+    @Composable
+    fun pageLogo() = MediaHeroDetailPageLogoSample()
+
+    @PreviewTest
     @TabletScreenPreview
     @Preview(name = "foldable", device = FOLDABLE_PORTRAIT_SPEC, uiMode = UI_MODE_NIGHT_YES, locale = SOURCE_LOCALE)
     @Composable
