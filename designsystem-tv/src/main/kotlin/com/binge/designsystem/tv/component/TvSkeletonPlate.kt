@@ -12,9 +12,13 @@ import com.binge.designsystem.theme.BingeShapes
 
 /**
  * One line of copy, as a loading skeleton draws it: a [TvSkeletonBlock] of [widthFraction] × [height]. [color] is for a plate on a card.
+ *
+ * @need stand in for one line of copy while a tv screen loads, as a shimmering plate of a given width and height
+ * @group tv
+ * @replaces a hand-built flat plate in a tv loading skeleton
  */
 @Composable
-internal fun TvSkeletonPlate(
+fun TvSkeletonPlate(
     widthFraction: Float,
     height: Dp,
     modifier: Modifier = Modifier,

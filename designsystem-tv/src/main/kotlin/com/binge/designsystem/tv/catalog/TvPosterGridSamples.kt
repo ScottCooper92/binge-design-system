@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.dimensionResource
+import com.binge.designsystem.tv.component.TvMediaGridSkeleton
 import com.binge.designsystem.tv.component.TvPosterCell
 import com.binge.designsystem.tv.component.TvPosterGrid
 import com.binge.designsystem.tv.R as TvR
@@ -42,6 +43,12 @@ fun TvPosterGridSkeletonFocusedSample() {
 @Composable
 fun TvPosterGridFocusedPlateSample() {
     PosterGrid(loading = true, seededIndex = 1, stablePlates = true)
+}
+
+/** The grid skeleton on its own, with the shared insets: plates in the geometry the results will take. */
+@Composable
+fun TvMediaGridSkeletonSample() {
+    TvMediaGridSkeleton()
 }
 
 @Composable

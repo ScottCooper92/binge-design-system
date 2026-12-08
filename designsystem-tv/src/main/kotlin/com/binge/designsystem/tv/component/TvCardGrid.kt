@@ -112,9 +112,13 @@ fun TvCardGrid(
 
 /**
  * The four-sided insets every TV grid shares.
+ *
+ * @need pad a tv grid or its skeleton by the insets every tv grid shares
+ * @group tv
+ * @replaces hand-written content padding on a tv grid
  */
 @Composable
-internal fun tvMediaGridPadding(): PaddingValues =
+fun tvMediaGridPadding(): PaddingValues =
     PaddingValues(
         start = tvContentGutterStart(),
         end = dimensionResource(TvR.dimen.tv_overscan_horizontal),
@@ -124,9 +128,13 @@ internal fun tvMediaGridPadding(): PaddingValues =
 
 /**
  * The grid's own loading state: plates in the geometry the results will occupy.
+ *
+ * @need show a tv grid's loading state as plates in the geometry its results will occupy
+ * @group tv
+ * @replaces a hand-built tv grid skeleton
  */
 @Composable
-internal fun TvMediaGridSkeleton(
+fun TvMediaGridSkeleton(
     modifier: Modifier = Modifier,
     columns: Int = TV_MEDIA_GRID_COLUMNS,
     contentPadding: PaddingValues = tvMediaGridPadding(),
