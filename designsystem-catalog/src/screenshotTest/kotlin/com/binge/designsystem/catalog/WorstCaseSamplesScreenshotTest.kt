@@ -34,6 +34,13 @@ class WorstCaseSamplesScreenshotTest {
     @PreviewTest
     @WorstCaseFontPreviews
     @Composable
+    fun ItemGroupLongWord() {
+        ItemGroupLongWordWorstCaseSample()
+    }
+
+    @PreviewTest
+    @WorstCaseFontPreviews
+    @Composable
     fun CheckboxRow() {
         CheckboxRowWorstCaseSample()
     }
