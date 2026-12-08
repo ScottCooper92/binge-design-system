@@ -23,6 +23,11 @@ class PagedGridScreenSamplesScreenshotTest {
     fun loading() = PagedGridLoadingSample()
 
     @PreviewTest
+    @ScreenStatePreview
+    @Composable
+    fun placeholders() = PagedGridPlaceholdersSample()
+
+    @PreviewTest
     @ScreenWidthPreviews
     @Composable
     fun appending() = PagedGridAppendingSample()

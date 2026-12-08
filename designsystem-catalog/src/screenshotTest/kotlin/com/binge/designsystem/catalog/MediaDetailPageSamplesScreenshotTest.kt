@@ -15,7 +15,7 @@ import com.binge.designsystem.preview.WorstCaseFontPreviews
 
 /**
  * Screenshot coverage for the media detail page pieces: the page single-column and at the expanded width (the foldable's and the
- * tablet's), at 1.3x and 2x font, its skeleton beside it, and the stat rows and the overview on their own.
+ * tablet's), with a title logo in place of the text title, at 1.3x and 2x font, its skeleton beside it, and the stat rows and the overview on their own.
  */
 class MediaDetailPageSamplesScreenshotTest {
     @PreviewTest
@@ -28,6 +28,11 @@ class MediaDetailPageSamplesScreenshotTest {
     @Preview(name = "phone-font20", device = PHONE_PORTRAIT_SPEC, fontScale = 2.0f, uiMode = UI_MODE_NIGHT_YES, locale = SOURCE_LOCALE)
     @Composable
     fun pageLargeFont() = MediaHeroDetailPageSample()
+
+    @PreviewTest
+    @ScreenStatePreview
+    @Composable
+    fun pageLogo() = MediaHeroDetailPageLogoSample()
 
     /** The expanded width's cinematic header: the tablet's, and the foldable's, which is where the 840dp breakpoint opens. */
     @PreviewTest

@@ -122,6 +122,11 @@ class TvSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun errorPlateRetrying() = Frame { TvErrorPlateRetryingSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun errorPlateNoRetry() = Frame { TvErrorPlateNoRetrySample() }
 
     @PreviewTest

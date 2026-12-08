@@ -42,6 +42,8 @@ class MediaWideHeader(
  * @param inFlight shows a change under way.
  * @param genres drawn under the title in the accent colour, with the italic [tagline] under them.
  * @param externalScores review scores from other sources, on a line of their own in either header.
+ * @param titleContent replaces the text title in either header, for a page that shows a title logo. The caller owns loading and tinting, and
+ *   gives it a fixed height so text and logo swap without moving the layout.
  *
  * @need build a film, series or person page: a full-bleed hero that becomes a cinematic header at the expanded width
  * @group detail
@@ -64,6 +66,7 @@ fun MediaHeroDetailPage(
     tagline: String? = null,
     wideHeader: MediaWideHeader? = null,
     externalScores: List<ExternalScore> = emptyList(),
+    titleContent: (@Composable () -> Unit)? = null,
     body: @Composable ColumnScope.() -> Unit,
 ) {
     // At the expanded width the cinematic header takes the place of the hero, as Binge's detail pages do.
@@ -93,6 +96,7 @@ fun MediaHeroDetailPage(
                     posterUrl = wideHeader.posterUrl,
                     tagline = tagline,
                     externalScores = externalScores,
+                    titleContent = titleContent,
                     modifier = Modifier.layoutAnchor(LayoutAnchors.section(LayoutAnchors.Detail.HERO)),
                 )
             } else {
@@ -107,6 +111,7 @@ fun MediaHeroDetailPage(
                     richBackdrop = true,
                     metaContent = metaContent,
                     externalScores = externalScores,
+                    titleContent = titleContent,
                     modifier = Modifier.layoutAnchor(LayoutAnchors.section(LayoutAnchors.Detail.HERO)),
                 )
             }

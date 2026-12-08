@@ -13,7 +13,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -59,6 +59,7 @@ const val PAGED_GRID_LOAD_MORE_AHEAD: Int = 6
 
 /** The lazy key of the append footer. An app's own keys are text too, so it carries the reserved `binge:` prefix and cannot collide with them. */
 private const val FOOTER_KEY = "binge:paged-grid-footer"
+private const val PLACEHOLDER_KEY_PREFIX = "binge:paged-grid-placeholder:"
 
 /** How many rows of plates the loading skeleton draws. */
 const val PAGED_GRID_SKELETON_ROWS: Int = 8
@@ -109,13 +110,32 @@ sealed interface PagedGridState {
     /** The first page is on its way. */
     data object Loading : PagedGridState
 
-    /** Posters. The footer shows while [appending] a page, or when the last page [appendFailed]. */
+    /**
+     * Posters. The footer shows while [appending] a page, or when the last page [appendFailed].
+     *
+     * Built from a list of items, or from a [count] and an accessor for an app whose rows come from a paging source: `itemAt` returns the
+     * item at an index, or null where it has not loaded, which draws a skeleton cell so the grid does not reflow as pages land.
+     */
     class Ready(
-        val items: List<GridItem>,
+        val count: Int,
+        private val loadedAt: (Int) -> GridItem?,
         val hasMore: Boolean,
         val appending: Boolean = false,
         val appendFailed: Boolean = false,
-    ) : PagedGridState
+    ) : PagedGridState {
+        constructor(
+            items: List<GridItem>,
+            hasMore: Boolean,
+            appending: Boolean = false,
+            appendFailed: Boolean = false,
+        ) : this(items.size, { items.getOrNull(it) }, hasMore, appending, appendFailed)
+
+        /** The item at [index], or null where it has not loaded. */
+        fun itemAt(index: Int): GridItem? = loadedAt(index)
+
+        /** The loaded items in order, skipping any that have not loaded. */
+        val items: List<GridItem> get() = (0 until count).mapNotNull { itemAt(it) }
+    }
 
     /** Nothing to list, said under its [icon] with an optional [action]. [title] null says "Nothing here yet". */
     class Empty(
@@ -415,7 +435,7 @@ private fun ReadyGrid(
     if (reselectKey != null) ScrollToTopOnTabReselect(reselectKey, gridState)
     LoadMoreEffect(
         key = gridState,
-        itemCount = state.items.size,
+        itemCount = state.count,
         hasMore = state.hasMore,
         appending = state.appending,
         appendFailed = state.appendFailed,
@@ -431,20 +451,25 @@ private fun ReadyGrid(
     val grid: @Composable () -> Unit = {
         FastScrollbarOverlay(fastScrollbar, gridState, contentPadding) {
             GridFrame(contentPadding, gridState) {
-                itemsIndexed(state.items, key = { _, item -> item.key }) { index, item ->
-                    MediaCard(
-                        posterUrl = item.posterUrl,
-                        title = item.title,
-                        rating = item.rating,
-                        onClick = { callbacks.onOpenItem(item.key) },
-                        modifier = firstCellAnchor(index),
-                        status = item.status,
-                        progress = item.progress,
-                        subtitle = item.subtitle,
-                        favourite = item.favourite,
-                        watched = item.watched,
-                        unwatchedCount = item.unwatchedCount,
-                    )
+                items(count = state.count, key = { index -> state.itemAt(index)?.key ?: "$PLACEHOLDER_KEY_PREFIX$index" }) { index ->
+                    val item = state.itemAt(index)
+                    if (item == null) {
+                        MediaCardSkeleton(firstCellAnchor(index))
+                    } else {
+                        MediaCard(
+                            posterUrl = item.posterUrl,
+                            title = item.title,
+                            rating = item.rating,
+                            onClick = { callbacks.onOpenItem(item.key) },
+                            modifier = firstCellAnchor(index),
+                            status = item.status,
+                            progress = item.progress,
+                            subtitle = item.subtitle,
+                            favourite = item.favourite,
+                            watched = item.watched,
+                            unwatchedCount = item.unwatchedCount,
+                        )
+                    }
                 }
                 if (showsGridFooter(state)) {
                     item(key = FOOTER_KEY, span = { GridItemSpan(maxLineSpan) }) {
