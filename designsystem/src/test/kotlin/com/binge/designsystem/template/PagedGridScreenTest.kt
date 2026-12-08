@@ -139,6 +139,37 @@ class PagedGridScreenTest {
     }
 
     @Test
+    fun `a count and accessor state opens the tapped item by its key`() {
+        var opened: String? = null
+        val loaded = items(SHORT)
+        show(
+            PagedGridState.Ready(count = loaded.size, loadedAt = { loaded[it] }, hasMore = false),
+            PagedGridCallbacks(onOpenItem = { opened = it }, onLoadMore = {}, onRetry = {}),
+        )
+        rule.onNodeWithText("Title 2").performClick()
+        assertEquals("k2", opened)
+    }
+
+    @Test
+    fun `an item that has not loaded draws a plate and the loaded ones still show`() {
+        val loaded = items(SHORT)
+        show(PagedGridState.Ready(count = loaded.size, loadedAt = { loaded[it].takeIf { _ -> it < 2 } }, hasMore = false))
+        rule.onNodeWithText("Title 1").assertExists()
+        rule.onNodeWithText("Title 3").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a count and accessor state that is short and has more asks for the next page once`() {
+        var asked = 0
+        val loaded = items(SHORT)
+        show(
+            PagedGridState.Ready(count = loaded.size, loadedAt = { loaded[it] }, hasMore = true),
+            PagedGridCallbacks(onOpenItem = {}, onLoadMore = { asked++ }, onRetry = {}),
+        )
+        assertEquals(1, asked)
+    }
+
+    @Test
     fun `tapping a chip hands back its key`() {
         var cleared: String? = null
         show(
