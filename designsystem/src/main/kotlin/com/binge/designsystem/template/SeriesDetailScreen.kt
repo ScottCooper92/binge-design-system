@@ -86,7 +86,8 @@ class SeriesDetailCallbacks(
  * first named slot. The section has the season's dropdown in its header (drawn when there is more than one season), which opens the season
  * picker as a sheet the page hosts, the subtitle, the first few episodes and a button for the rest; while a season's episodes load or have
  * failed it draws its own placeholder or message under the same header. [series] is the seasons and episodes, and [seriesCallbacks] their taps.
- * Everything else is as [MovieDetailScreen]: the state, the model, the slots and the callbacks.
+ * Everything else is as [MovieDetailScreen]: the state, the model, the slots and the callbacks, the pull to refresh with its [pullState], and
+ * the [titleContent] logo.
  *
  * @need assemble a series' detail page from plain values, with its seasons, its episodes and its loading and failed states
  * @group detail
@@ -111,6 +112,7 @@ fun SeriesDetailScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     scrollState: ScrollState = rememberScrollState(),
     pullState: PullToRefreshState? = null,
+    titleContent: (@Composable () -> Unit)? = null,
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
     MediaDetailScreen(
@@ -127,6 +129,7 @@ fun SeriesDetailScreen(
         snackbarHostState = snackbarHostState,
         scrollState = scrollState,
         pullState = pullState,
+        titleContent = titleContent,
         episodes = series?.let { { SeriesEpisodes(it, seriesCallbacks, onPick = { picking = true }) } },
     )
     if (picking && series != null && state is DetailState.Content) {

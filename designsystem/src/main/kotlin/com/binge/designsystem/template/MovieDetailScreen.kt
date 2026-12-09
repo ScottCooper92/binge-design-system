@@ -59,7 +59,8 @@ import com.binge.designsystem.layout.layoutAnchor
  * after the rails and tags, media information at the end); [overlays] hosts the app's sheets, in the loaded
  * page only: none is hosted while it loads or after it fails. [snackbarHostState] shows the app's messages. A non-null
  * [MediaDetailCallbacks.onRefresh] lets the loaded page be pulled down, with [MediaDetail.refreshing] showing the spinner; [pullState] is the
- * pull's own state, for a still frame that must show it.
+ * pull's own state, for a still frame that must show it. [titleContent] replaces the text title in either header, for a page that shows a title logo:
+ * the app owns loading and tinting it and gives it a fixed height, so the text and the logo swap without moving the layout.
  *
  * @need assemble a movie's detail page from plain values, with its loading and failed states
  * @group detail
@@ -82,6 +83,7 @@ fun MovieDetailScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     scrollState: ScrollState = rememberScrollState(),
     pullState: PullToRefreshState? = null,
+    titleContent: (@Composable () -> Unit)? = null,
 ) {
     MediaDetailScreen(
         state,
@@ -97,6 +99,7 @@ fun MovieDetailScreen(
         snackbarHostState,
         scrollState,
         pullState = pullState,
+        titleContent = titleContent,
     )
 }
 
@@ -118,6 +121,7 @@ internal fun MediaDetailScreen(
     scrollState: ScrollState = rememberScrollState(),
     episodes: (@Composable () -> Unit)? = null,
     pullState: PullToRefreshState? = null,
+    titleContent: (@Composable () -> Unit)? = null,
 ) {
     when (state) {
         is DetailState.Loading -> DetailPageSkeleton(state, callbacks.onBack, snackbarHostState, modifier)
@@ -140,6 +144,7 @@ internal fun MediaDetailScreen(
                 onRefresh = callbacks.onRefresh,
                 isRefreshing = detail.refreshing,
                 pullState = pullState,
+                titleContent = titleContent,
             ) {
                 Spacer(Modifier.height(dimensionResource(R.dimen.padding_m)))
                 DetailPageBody(detail, callbacks, primary, roundActions, afterPeople, afterRails, atEnd, episodes)

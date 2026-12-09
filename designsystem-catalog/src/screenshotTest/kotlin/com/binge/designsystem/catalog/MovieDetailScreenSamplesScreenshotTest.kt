@@ -40,6 +40,16 @@ class MovieDetailScreenSamplesScreenshotTest {
     @PreviewTest
     @ScreenStatePreview
     @Composable
+    fun refreshing() = MovieDetailScreenRefreshingSample()
+
+    @PreviewTest
+    @ScreenStatePreview
+    @Composable
+    fun titleLogo() = MovieDetailScreenTitleLogoSample()
+
+    @PreviewTest
+    @ScreenStatePreview
+    @Composable
     fun loading() = MovieDetailScreenLoadingSample()
 
     @PreviewTest
