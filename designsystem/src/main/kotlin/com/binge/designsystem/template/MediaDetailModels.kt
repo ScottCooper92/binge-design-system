@@ -82,6 +82,7 @@ class DetailInfo(
  * @property scores ratings from other sources, shown with the hero
  * @property stats the stats under the hero (a rating, a year, a runtime, a certification), each already worded, so the template assumes no vote count
  * @property overviewHeading the heading over [overview]; defaults to this library's own word for it
+ * @property refreshing a pull to refresh is under way; the page stays and the spinner shows under the bar
  */
 @Immutable
 class MediaDetail(
@@ -99,6 +100,7 @@ class MediaDetail(
     val posterRails: List<PosterRail> = emptyList(),
     val tags: TagsSection? = null,
     val info: DetailInfo? = null,
+    val refreshing: Boolean = false,
 )
 
 /** The three things a detail page can be: loading, showing, or failed. [MovieDetailScreen] draws each in the same frame. */
@@ -143,7 +145,8 @@ sealed interface DetailState {
 
 /**
  * The taps of a detail page. Each item callback is handed the [key] the app put on the item, so the template knows nothing of the app's
- * ids. [onSeeAllPeople] and [onSeeAllPosters] are handed the rail's index in the model's list.
+ * ids. [onSeeAllPeople] and [onSeeAllPosters] are handed the rail's index in the model's list. A non-null [onRefresh] lets the loaded page be
+ * pulled down to reload; with null, the default, it cannot.
  */
 @Immutable
 class MediaDetailCallbacks(
@@ -155,4 +158,5 @@ class MediaDetailCallbacks(
     val onSeeAllPeople: (railIndex: Int) -> Unit = {},
     val onSeeAllPosters: (railIndex: Int) -> Unit = {},
     val onRowVisible: (key: String) -> Unit = {},
+    val onRefresh: (() -> Unit)? = null,
 )

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +52,7 @@ import com.binge.designsystem.template.ScreenAction
 import com.binge.designsystem.template.TagItem
 import com.binge.designsystem.template.TagsSection
 import com.binge.designsystem.theme.BingeSentiment
+import kotlinx.coroutines.delay
 
 private const val PHOTO_URL = "sample://photo"
 private const val PHOTO_SIZE_PX = 352
@@ -66,7 +68,7 @@ private val cast = listOf(
 private val crew = listOf("Sana Haddad" to "Director", "Priya Raman" to "Writer", "Mateo Ferreira" to "Composer")
 private val similar = listOf("The Dark Knight", "Inception", "Interstellar", "Tenet", "Dunkirk")
 
-private fun movie() =
+private fun movie(refreshing: Boolean = false) =
     MediaDetail(
         title = MEDIA_PAGE_TITLE,
         tagline = MEDIA_PAGE_TAGLINE,
@@ -97,6 +99,7 @@ private fun movie() =
                 DetailInfoEntry(Icons.Filled.Business, "Studio", "Columbia Pictures"),
             ),
         ),
+        refreshing = refreshing,
     )
 
 /**
@@ -145,6 +148,31 @@ fun MovieDetailScreenSample() {
         }
     }
 }
+
+/**
+ * Live: pull the page down and it refreshes for a moment, with the spinner under the bar. A still frame cannot show it, since the pull's own
+ * state animates from a coroutine, so there is no frame; [MediaDetail.refreshing] and [MediaDetailCallbacks.onRefresh] are what an app sets.
+ */
+@Composable
+fun MovieDetailScreenRefreshDemo() {
+    ScreenshotTheme(modifier = Modifier.fillMaxSize()) {
+        var refreshing by remember { mutableStateOf(false) }
+        LaunchedEffect(refreshing) {
+            if (refreshing) {
+                delay(REFRESH_DEMO_MILLIS)
+                refreshing = false
+            }
+        }
+        WithPreviewImage(PHOTO_SIZE_PX, PHOTO_SIZE_PX) {
+            MovieDetailScreen(
+                state = DetailState.Content(movie(refreshing = refreshing)),
+                callbacks = MediaDetailCallbacks(onBack = LocalDemoBack.current, onRefresh = { refreshing = true }),
+            )
+        }
+    }
+}
+
+private const val REFRESH_DEMO_MILLIS = 1_500L
 
 /**
  * The same page in the right pane of two side by side, in a window at the expanded width: it lays out for the pane's width, with the hero and

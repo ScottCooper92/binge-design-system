@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -55,13 +57,16 @@ import com.binge.designsystem.layout.layoutAnchor
  * request in one app, Play in another) and [roundActions] the round buttons beside or under it (with no [primary] they sit alone, centred in one row); [topBarActions] are the bar's actions;
  * [afterPeople], [afterRails] and [atEnd] are an app's own sections at three named places (where to watch after the people, links
  * after the rails and tags, media information at the end); [overlays] hosts the app's sheets, in the loaded
- * page only: none is hosted while it loads or after it fails. [snackbarHostState] shows the app's messages.
+ * page only: none is hosted while it loads or after it fails. [snackbarHostState] shows the app's messages. A non-null
+ * [MediaDetailCallbacks.onRefresh] lets the loaded page be pulled down, with [MediaDetail.refreshing] showing the spinner; [pullState] is the
+ * pull's own state, for a still frame that must show it.
  *
  * @need assemble a movie's detail page from plain values, with its loading and failed states
  * @group detail
  * @replaces a hand-built movie page that lists the detail sections, its skeleton and its error layout
  * @sample MovieDetailScreenSample
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MovieDetailScreen(
     state: DetailState,
@@ -76,6 +81,7 @@ fun MovieDetailScreen(
     overlays: (@Composable () -> Unit)? = null,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     scrollState: ScrollState = rememberScrollState(),
+    pullState: PullToRefreshState? = null,
 ) {
     MediaDetailScreen(
         state,
@@ -90,10 +96,12 @@ fun MovieDetailScreen(
         overlays,
         snackbarHostState,
         scrollState,
+        pullState = pullState,
     )
 }
 
 /** The page every title kind shares: a movie passes no [episodes], a series passes its episodes section, drawn after the people and the first named slot. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MediaDetailScreen(
     state: DetailState,
@@ -109,6 +117,7 @@ internal fun MediaDetailScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     scrollState: ScrollState = rememberScrollState(),
     episodes: (@Composable () -> Unit)? = null,
+    pullState: PullToRefreshState? = null,
 ) {
     when (state) {
         is DetailState.Loading -> DetailPageSkeleton(state, callbacks.onBack, snackbarHostState, modifier)
@@ -128,6 +137,9 @@ internal fun MediaDetailScreen(
                 tagline = detail.tagline,
                 wideHeader = MediaWideHeader(detail.posterUrl, detail.overview, detail.stats),
                 externalScores = detail.scores,
+                onRefresh = callbacks.onRefresh,
+                isRefreshing = detail.refreshing,
+                pullState = pullState,
             ) {
                 Spacer(Modifier.height(dimensionResource(R.dimen.padding_m)))
                 DetailPageBody(detail, callbacks, primary, roundActions, afterPeople, afterRails, atEnd, episodes)
