@@ -49,9 +49,10 @@ fun BoxScope.TvGridCollapsedMessage(
     results: TvGridResults<*>,
     onRetry: () -> Unit,
     emptyMessage: String,
-    emptyIcon: ImageVector?,
-    emptyAction: TvGridAction?,
     focus: FocusRequester,
+    modifier: Modifier = Modifier,
+    emptyIcon: ImageVector? = null,
+    emptyAction: TvGridAction? = null,
 ) {
     TvOverlayArrivalFocusEffect(focus)
     when (results) {
@@ -60,10 +61,17 @@ fun BoxScope.TvGridCollapsedMessage(
             onRetry = onRetry,
             alignment = Alignment.Center,
             retryFocusRequester = focus,
+            modifier = modifier,
         )
         TvGridResults.Empty ->
             if (emptyAction != null) {
-                TvMessagePlate(body = emptyMessage, icon = emptyIcon ?: DEFAULT_EMPTY_ICON, alignment = Alignment.Center, announce = true) {
+                TvMessagePlate(
+                    body = emptyMessage,
+                    icon = emptyIcon ?: DEFAULT_EMPTY_ICON,
+                    modifier = modifier,
+                    alignment = Alignment.Center,
+                    announce = true,
+                ) {
                     TvCompactButton(
                         label = emptyAction.label,
                         onClick = emptyAction.onClick,
@@ -72,7 +80,7 @@ fun BoxScope.TvGridCollapsedMessage(
                     )
                 }
             } else {
-                FocusableMessagePlate(body = emptyMessage, icon = emptyIcon ?: DEFAULT_EMPTY_ICON, focus = focus)
+                FocusableMessagePlate(body = emptyMessage, icon = emptyIcon ?: DEFAULT_EMPTY_ICON, focus = focus, modifier = modifier)
             }
         TvGridResults.Loading, is TvGridResults.Items -> Unit
     }
