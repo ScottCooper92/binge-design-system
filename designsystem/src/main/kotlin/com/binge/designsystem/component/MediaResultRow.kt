@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.LayoutModifier
@@ -31,6 +33,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import com.binge.designsystem.CARD_ASPECT_RATIO
 import com.binge.designsystem.R
 import com.binge.designsystem.modifier.describedAs
@@ -293,6 +296,9 @@ private fun ResultMarks(favourite: Boolean, watched: Boolean) {
  * The hint applies to a [blurbLines] row too, as its name plate; on a row with no blurb it also reserves the subtitle line. The status chips are the app's own, so how many lines they wrap to, and how tall they are, is
  * not something a plate can measure: a row whose status wraps still moves.
  *
+ * [expectedMeta] does the same for the line of rating and meta text a loaded row has under its name: the plate holds a rating chip and that text, wrapping as the
+ * row's own does, so a row whose line wraps at a large font does not grow when it loads. Null, the default, is one line.
+ *
  * [byline] adds a line above the name for a row that has a byline, in the label style and the row's gap, and [statusInline] drops the subtitle line a hinted
  * row reserves, since an inline-status row has none. A byline is the app's own slot, so its height is a line of text, which is what the plate holds.
  *
@@ -308,6 +314,7 @@ fun MediaResultRowSkeleton(
     expectedName: String? = null,
     byline: Boolean = false,
     statusInline: Boolean = false,
+    expectedMeta: String? = null,
 ) {
     val topAligned = kind == MediaResultKind.Poster || kind == MediaResultKind.Still
     ListRow(
@@ -319,7 +326,7 @@ fun MediaResultRowSkeleton(
         val top = if (topAligned) dimensionResource(R.dimen.detail_meta_spacing) else dimensionResource(R.dimen.zero)
         // The row's own text at its own font sizes, whether or not it carries a blurb: fixed-height plates stayed as they were at a large font
         // while the loaded row's text grew, and the rows below shifted down when the list loaded.
-        BlurbRowPlates(blurbLines, contentModifier.padding(top = top), expectedName, byline, statusInline)
+        BlurbRowPlates(blurbLines, contentModifier.padding(top = top), expectedName, byline, statusInline, expectedMeta)
     }
 }
 
@@ -335,6 +342,7 @@ private fun BlurbRowPlates(
     expectedName: String? = null,
     byline: Boolean = false,
     statusInline: Boolean = false,
+    expectedMeta: String? = null,
 ) {
     val gap = dimensionResource(R.dimen.detail_cast_avatar_label_spacing)
     Column(modifier = modifier) {
@@ -355,10 +363,14 @@ private fun BlurbRowPlates(
             Spacer(Modifier.height(gap))
         }
         // The status line: a rating chip is a line of its label style with its own vertical padding.
-        TextPlate(
-            MaterialTheme.typography.labelMedium,
-            Modifier.fillMaxWidth(SUBTITLE_PLATE_FRACTION).padding(vertical = dimensionResource(R.dimen.rating_chip_padding_v)),
-        )
+        if (expectedMeta == null) {
+            TextPlate(
+                MaterialTheme.typography.labelMedium,
+                Modifier.fillMaxWidth(SUBTITLE_PLATE_FRACTION).padding(vertical = dimensionResource(R.dimen.rating_chip_padding_v)),
+            )
+        } else {
+            MetaLinePlate(expectedMeta, gap)
+        }
         // The loaded row draws this gap only before a blurb, so a row without one ends on its status line.
         if (lines > 0) Spacer(Modifier.height(gap))
         repeat(lines) { line ->
@@ -366,6 +378,31 @@ private fun BlurbRowPlates(
         }
     }
 }
+
+/**
+ * The status line of a row whose meta text is hinted: an invisible copy of the loaded line (a rating chip and the [expectedMeta] text, wrapping as
+ * the row's own does), so the plate is as tall as the line is at any font size, with the shimmer over its start.
+ */
+@Composable
+private fun MetaLinePlate(expectedMeta: String, gap: Dp) {
+    Box(Modifier.fillMaxWidth()) {
+        WrappingRow(horizontalSpacing = gap, verticalSpacing = gap, modifier = Modifier.alpha(0f)) {
+            RatingChip(rating = HINT_RATING, tone = RatingChipTone.Surface)
+            Text(
+                text = expectedMeta,
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Box(Modifier.matchParentSize()) {
+            SkeletonPlate(Modifier.fillMaxWidth(SUBTITLE_PLATE_FRACTION).fillMaxHeight().padding(vertical = gap), BingeShapes.Tag)
+        }
+    }
+}
+
+/** The rating the hinted line's invisible chip shows: a typical one, which is all its width has to be. */
+private const val HINT_RATING = 7.5f
 
 /** The plate for a row's picture, in the shape and the box the row draws it in: a poster, a circle in a poster-height box, a tile or a still. */
 @Composable

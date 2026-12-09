@@ -229,6 +229,9 @@ class SearchCallbacks(
  *   no status has no gap where one would go.
  * @param reserveTypeChipsWhileLoading true when the results will bring type chips ([SearchState.Ready] carries them): the loading state then
  *   holds a row of chip plates under the field, so the first result does not drop by that row when the chips arrive. False, the default, draws none.
+ * @param expectedResultMeta a string the loaded results' meta text (their genres, say) is expected to look like, the longest typical one: each loading row holds a
+ *   rating chip and that text in the row's own style, wrapping as the loaded line does, so a row whose line wraps at a large font does not grow when it loads. Null,
+ *   the default, is one line.
  * @param expectedResultName a string the loaded result names are expected to look like, the longest typical title: each loading row lays it out invisibly
  *   in the row's own style and width, so its name plate takes what the name takes at every font size, wrapping included. Null, the default, is one line.
  *   The status chips are the app's own and are not part of the hint.
@@ -283,6 +286,7 @@ fun SearchScreen(
     pinned: Boolean = false,
     reserveTypeChipsWhileLoading: Boolean = false,
     expectedResultName: String? = null,
+    expectedResultMeta: String? = null,
     fastScrollbar: FastScrollbarOptions? = null,
     titleCollapses: Boolean = false,
     sectionHeader: ((results: List<MediaResult>, index: Int) -> (@Composable () -> Unit)?)? = null,
@@ -397,6 +401,7 @@ fun SearchScreen(
                         pager = pager,
                         pageStates = pageStates,
                         expectedResultName = expectedResultName,
+                        expectedResultMeta = expectedResultMeta,
                         fastScrollbar = fastScrollbar,
                         sectionHeader = sectionHeader,
                         resultsFooter = resultsFooter,
@@ -458,6 +463,7 @@ private fun SearchBody(
     pager: FilterPager,
     pageStates: SearchPageStates,
     expectedResultName: String?,
+    expectedResultMeta: String?,
     fastScrollbar: FastScrollbarOptions?,
     sectionHeader: ((results: List<MediaResult>, index: Int) -> (@Composable () -> Unit)?)?,
     resultsFooter: (@Composable () -> Unit)?,
@@ -484,6 +490,7 @@ private fun SearchBody(
                 contentPadding = resultsPadding(top, bottom),
                 loadingLabel = loadingLabel,
                 expectedResultName = expectedResultName,
+                expectedResultMeta = expectedResultMeta,
             )
         is SearchState.Ready ->
             if (paged != null) {
@@ -498,6 +505,7 @@ private fun SearchBody(
                             contentPadding = resultsPadding(top, bottom),
                             loadingLabel = loadingLabel,
                             expectedResultName = expectedResultName,
+                            expectedResultMeta = expectedResultMeta,
                         )
                     } else {
                         CompositionLocalProvider(LocalSearchType provides paged.chips[page].key) {
@@ -662,6 +670,7 @@ private fun ResultsSkeleton(
     contentPadding: PaddingValues,
     loadingLabel: String,
     expectedResultName: String?,
+    expectedResultMeta: String?,
 ) {
     val columns = searchResultColumns()
     CenteredContent(maxWidth = dimensionResource(R.dimen.search_content_max_width)) { capped ->
@@ -678,6 +687,7 @@ private fun ResultsSkeleton(
                     modifier = Modifier.layoutAnchorIf(index == 0, LayoutAnchors.section(LayoutAnchors.Collection.FIRST_ITEM)),
                     description = if (index == 0) loadingLabel else null,
                     expectedName = expectedResultName,
+                    expectedMeta = expectedResultMeta,
                 )
             }
         }

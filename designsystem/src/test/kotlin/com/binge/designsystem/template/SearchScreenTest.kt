@@ -29,6 +29,7 @@ import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.height
 import com.binge.designsystem.ErrorKind
 import com.binge.designsystem.component.LocalPagerScrimProbe
 import com.binge.designsystem.component.MediaResult
@@ -386,6 +387,52 @@ class SearchScreenTest {
         rule.waitForIdle()
         rule.onNodeWithText("severance").assertIsDisplayed()
         rule.onNodeWithText("Clear all").assertDoesNotExist()
+    }
+
+    private fun MediaResult.withMeta(meta: String) = MediaResult(key, kind, imageUrl, name, subtitle, rating = rating, meta = meta)
+
+    private fun firstRowHeightAtFontScale2(expectedMeta: String?): Pair<Float, Float> {
+        var state by mutableStateOf<SearchState>(SearchState.Loading)
+        rule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
+                TestTheme {
+                    SearchScreen(
+                        title = "Search",
+                        text = "past",
+                        state = state,
+                        callbacks = callbacks(),
+                        placeholder = "Search here",
+                        expectedResultName = "Result 0",
+                        expectedResultMeta = expectedMeta,
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        val anchor = hasTestTag(LayoutAnchors.section(LayoutAnchors.Collection.FIRST_ITEM))
+        val skeleton = rule
+            .onNode(anchor)
+            .getUnclippedBoundsInRoot()
+            .height.value
+        state = SearchState.Ready(listOf(results(1).first().withMeta("Science Fiction · Adventure")), loaded = 1, hasMore = false)
+        rule.waitForIdle()
+        return skeleton to rule
+            .onNode(anchor)
+            .getUnclippedBoundsInRoot()
+            .height.value
+    }
+
+    @Test
+    fun `a hinted meta line holds the first row's height at a font scale of 2`() {
+        val (skeleton, loaded) = firstRowHeightAtFontScale2("Science Fiction · Adventure")
+        assertEquals(loaded, skeleton, 1f)
+    }
+
+    @Test
+    fun `without the hint the meta line is one line, which is shorter than the loaded row where it wraps`() {
+        val (skeleton, loaded) = firstRowHeightAtFontScale2(null)
+        assertTrue("expected the loaded row taller than the unhinted placeholder, got $loaded and $skeleton", loaded > skeleton)
     }
 
     @Test
