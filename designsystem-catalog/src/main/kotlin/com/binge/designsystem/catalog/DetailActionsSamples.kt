@@ -7,6 +7,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.ReportProblem
 import androidx.compose.runtime.Composable
@@ -15,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import com.binge.designsystem.component.BingeStatusButton
 import com.binge.designsystem.component.BingeStatusButtonEmphasis
 import com.binge.designsystem.component.DetailActions
@@ -155,3 +157,25 @@ fun DetailActionsTrailingMarkSample() {
         )
     }
 }
+
+/** The action row with two actions on: the watchlist in the accent container, and a favourite whose heart takes its own red. */
+@Composable
+fun DetailActionsHighlightedSample() {
+    ScreenshotTheme {
+        DetailActions(
+            primary = requestPrimary(),
+            roundActions = listOf(
+                DetailRoundAction(Icons.Filled.Bookmark, "Watchlist", onClick = {}, highlighted = true),
+                DetailRoundAction(
+                    Icons.Filled.Favorite,
+                    "Favourite",
+                    onClick = {},
+                    highlighted = true,
+                    highlightColor = Color(FAVOURITE_RED),
+                ),
+            ),
+        )
+    }
+}
+
+private const val FAVOURITE_RED = 0xFFE53935

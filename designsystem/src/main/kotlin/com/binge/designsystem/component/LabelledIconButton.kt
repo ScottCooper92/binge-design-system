@@ -23,6 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
@@ -45,6 +47,9 @@ import com.binge.designsystem.theme.BingeShapes
 /**
  * A round tonal icon button with a short [label] under it, for a row of secondary actions beside a primary one (a detail page's
  * "Trailer" and "Share" next to "Request"). The circle is [ExpressiveIconButton]'s tonal button: the same size and container.
+ *
+ * [highlighted] draws the circle in the accent container, for an action that is on (in the list, favourited), with the glyph in [highlightColor],
+ * or the accent's own colour when that is unspecified. It is off by default and changes nothing else.
  *
  * The button is a column whose width is a floor, not a size: at least a little wider than the circle, so a short label has room and the circle
  * stays on its middle, and growing with the label up to a cap, so a long label or a large font reads in full instead of being cut to "Trail…".
@@ -80,6 +85,8 @@ fun LabelledIconButton(
     contentDescription: String? = null,
     trailingIcon: ImageVector? = null,
     trailingContentDescription: String? = null,
+    highlighted: Boolean = false,
+    highlightColor: Color = Color.Unspecified,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val separator = stringResource(R.string.list_separator)
@@ -125,15 +132,20 @@ fun LabelledIconButton(
             modifier = Modifier
                 .size(dimensionResource(R.dimen.button_tonal_size))
                 .clip(BingeShapes.Pill)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .indication(interactionSource, ripple()),
+                .background(
+                    if (highlighted) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                ).indication(interactionSource, ripple()),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(dimensionResource(R.dimen.icon_button_glyph_size)),
-                tint = MaterialTheme.colorScheme.onSurface,
+                tint = when {
+                    !highlighted -> MaterialTheme.colorScheme.onSurface
+                    highlightColor.isSpecified -> highlightColor
+                    else -> MaterialTheme.colorScheme.onSecondaryContainer
+                },
             )
         }
         Row(
