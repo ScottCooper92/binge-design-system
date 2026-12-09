@@ -38,9 +38,14 @@ private val DEFAULT_EMPTY_ICON = Icons.Filled.Inbox
  * What a grid shows in place of its cells when the load failed or came back empty: one message plate with a standard
  * button, and focus moved to it as the state arrives. A failure carries Try again; an empty result carries
  * [emptyAction] if there is one, and otherwise the plate itself takes focus so the remote has somewhere to be.
+ *
+ * @need show a tv grid's failed or empty result as one message plate that takes focus, in place of its cells
+ * @group tv
+ * @replaces a hand-built tv error or empty plate for a grid pane
+ * @sample TvGridPageFailedSample
  */
 @Composable
-internal fun BoxScope.TvGridCollapsedMessage(
+fun BoxScope.TvGridCollapsedMessage(
     results: TvGridResults<*>,
     onRetry: () -> Unit,
     emptyMessage: String,
