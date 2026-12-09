@@ -8,12 +8,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -368,5 +370,20 @@ class PagedGridScreenTest {
         rule.waitForIdle()
         assertEquals(SCROLLED_TO, state.firstVisibleItemIndex)
         assertEquals(SCROLLED_OFFSET, state.firstVisibleItemScrollOffset)
+    }
+
+    @Test
+    fun `the pill carries the tag the filter bar names`() {
+        rule.setContent {
+            TestTheme {
+                PagedGridScreen(
+                    title = "Discover",
+                    state = PagedGridState.Ready(items(SHORT), hasMore = false),
+                    callbacks = PagedGridCallbacks(onOpenItem = {}, onLoadMore = {}, onRetry = {}),
+                    filterBar = GridFilterBar(1, "Filters", "Filters, 1 applied", pillTestTag = "open-filters"),
+                )
+            }
+        }
+        rule.onNodeWithTag("open-filters").assertHasClickAction()
     }
 }

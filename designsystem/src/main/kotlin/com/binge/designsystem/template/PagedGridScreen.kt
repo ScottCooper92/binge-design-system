@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -99,7 +100,8 @@ class GridFilterChip(
 
 /**
  * The filter pill and the chips under it. [activeCount] is the app's own number (it may count a non-default sort
- * that has no chip), so it is never worked out from [chips]. No chips means no chip row.
+ * that has no chip), so it is never worked out from [chips]. No chips means no chip row. [pillTestTag] is the pill's test tag, for an
+ * app whose device tests open the filters by it.
  */
 @Immutable
 class GridFilterBar(
@@ -107,6 +109,7 @@ class GridFilterBar(
     val pillLabel: String,
     val pillDescription: String,
     val chips: List<GridFilterChip> = emptyList(),
+    val pillTestTag: String? = null,
 )
 
 /** What a [PagedGridScreen] draws. */
@@ -297,6 +300,7 @@ fun PagedGridScreen(
                                 onClick = openFilters,
                                 label = filterBar.pillLabel,
                                 contentDescription = filterBar.pillDescription,
+                                modifier = filterBar.pillTestTag?.let { Modifier.testTag(it) } ?: Modifier,
                             )
                         }
                         titleTrailing?.invoke(pillInteractive)
