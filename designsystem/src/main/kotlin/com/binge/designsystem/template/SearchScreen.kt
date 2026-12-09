@@ -376,7 +376,6 @@ fun SearchScreen(
                         sectionHeader = sectionHeader,
                         resultsFooter = resultsFooter,
                         onSingleGrid = { singleGrid = it },
-                        shownQuery = shownQuery,
                     )
                 }
             }
