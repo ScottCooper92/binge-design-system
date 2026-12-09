@@ -20,13 +20,17 @@ class PersonItem(
     val person: DetailPerson,
 )
 
-/** A titled row of people, such as a cast or a crew. [seeAll] makes the heading a link to the full list. [cardStyle] is how each person is drawn. */
+/**
+ * A titled row of people, such as a cast or a crew. [seeAll] makes the heading a link to the full list. [cardStyle] is how each person is drawn.
+ * [key] names the row when [MediaDetailCallbacks.onRowVisible] reports it; null reports `people-<index>`.
+ */
 @Immutable
 class PeopleRail(
     val title: String,
     val people: List<PersonItem>,
     val seeAll: Boolean = false,
     val cardStyle: PersonCardStyle = PersonCardStyle.Default,
+    val key: String? = null,
 )
 
 /** One title in a [PosterRail]. [key] is the app's own identity for the item, handed back when it is tapped; a String, for the reason given on [PersonItem]. */
@@ -36,12 +40,16 @@ class PosterItem(
     val poster: DetailPoster,
 )
 
-/** A titled row of posters: a collection, similar titles, recommendations. [seeAll] adds the trailing see-all tile and makes the heading a link. */
+/**
+ * A titled row of posters: a collection, similar titles, recommendations. [seeAll] adds the trailing see-all tile and makes the heading a link.
+ * [key] names the row when [MediaDetailCallbacks.onRowVisible] reports it; null reports `posters-<index>`.
+ */
 @Immutable
 class PosterRail(
     val title: String,
     val items: List<PosterItem>,
     val seeAll: Boolean = false,
+    val key: String? = null,
 )
 
 /** One tag in a [TagsSection]. [key] is handed back when it is tapped. */
@@ -146,4 +154,5 @@ class MediaDetailCallbacks(
     val onOpenTag: (key: String) -> Unit = {},
     val onSeeAllPeople: (railIndex: Int) -> Unit = {},
     val onSeeAllPosters: (railIndex: Int) -> Unit = {},
+    val onRowVisible: (key: String) -> Unit = {},
 )

@@ -15,8 +15,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
@@ -35,6 +40,7 @@ import com.binge.designsystem.component.MediaResultRow
 import com.binge.designsystem.component.MediaResultRowSkeleton
 import com.binge.designsystem.component.SectionHeader
 import com.binge.designsystem.component.SkeletonPlate
+import com.binge.designsystem.component.rowImpression
 import com.binge.designsystem.isExpandedPane
 import com.binge.designsystem.layout.LayoutAnchors
 import com.binge.designsystem.layout.layoutAnchor
@@ -103,13 +109,15 @@ sealed interface CollectionDetailState {
     ) : CollectionDetailState
 }
 
-/** What the page does with what the user does. [onOpenPart] is handed the tapped part's [MediaResult.key]. A non-null [onRefresh] lets the page be pulled down. */
+/** What the page does with what the user does. [onOpenPart] is handed the tapped part's [MediaResult.key]. A non-null [onRefresh] lets the page be pulled down.
+ * [onVisitEnded] fires once as the loaded parts leave composition, with the index of the deepest part that reached the viewport (null if none did). */
 @Immutable
 class CollectionDetailCallbacks(
     val onBack: (() -> Unit)?,
     val onRetry: () -> Unit,
     val onOpenPart: (key: String) -> Unit,
     val onRefresh: (() -> Unit)? = null,
+    val onVisitEnded: (deepestIndex: Int?) -> Unit = {},
 )
 
 /**
@@ -198,7 +206,7 @@ fun CollectionDetailScreen(
                 },
             ) {
                 if (collection != null) {
-                    CollectionContent(collection, callbacks.onOpenPart, partTrailing)
+                    CollectionContent(collection, callbacks.onOpenPart, partTrailing, callbacks.onVisitEnded)
                 } else {
                     CollectionPlaceholder(state as CollectionDetailState.Loading)
                 }
@@ -213,7 +221,11 @@ private fun ColumnScope.CollectionContent(
     collection: CollectionDetail,
     onOpen: (String) -> Unit,
     partTrailing: ((MediaResult) -> (@Composable () -> Unit)?)?,
+    onVisitEnded: (deepestIndex: Int?) -> Unit,
 ) {
+    var deepest by remember { mutableStateOf<Int?>(null) }
+    val currentOnVisitEnded by rememberUpdatedState(onVisitEnded)
+    DisposableEffect(Unit) { onDispose { currentOnVisitEnded(deepest) } }
     DetailOverviewSection(
         heading = collection.overviewHeading ?: stringResource(R.string.detail_overview_heading),
         text = collection.overview,
@@ -232,7 +244,7 @@ private fun ColumnScope.CollectionContent(
             MediaResultRow(
                 result = part,
                 onClick = { onOpen(part.key) },
-                modifier = rowAnchor(index),
+                modifier = rowAnchor(index).rowImpression(part.key) { deepest = maxOf(deepest ?: index, index) },
                 trailing = partTrailing?.invoke(part),
             )
         }
