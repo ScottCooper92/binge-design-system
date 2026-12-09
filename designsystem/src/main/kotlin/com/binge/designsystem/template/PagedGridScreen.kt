@@ -1,9 +1,13 @@
 package com.binge.designsystem.template
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -33,6 +37,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -122,13 +127,15 @@ sealed interface PagedGridState {
         val hasMore: Boolean,
         val appending: Boolean = false,
         val appendFailed: Boolean = false,
+        val stale: Boolean = false,
     ) : PagedGridState {
         constructor(
             items: List<GridItem>,
             hasMore: Boolean,
             appending: Boolean = false,
             appendFailed: Boolean = false,
-        ) : this(items.size, { items.getOrNull(it) }, hasMore, appending, appendFailed)
+            stale: Boolean = false,
+        ) : this(items.size, { items.getOrNull(it) }, hasMore, appending, appendFailed, stale)
 
         /** The item at [index], or null where it has not loaded. */
         fun itemAt(index: Int): GridItem? = loadedAt(index)
@@ -168,6 +175,7 @@ class PagedGridCallbacks(
     val onOpenFilters: () -> Unit = {},
     val onBack: (() -> Unit)? = null,
     val onRefresh: (() -> Unit)? = null,
+    val onRetryStale: () -> Unit = onRetry,
 )
 
 /**
@@ -205,6 +213,8 @@ fun showsGridFooter(ready: PagedGridState.Ready): Boolean = ready.appending || r
  *   screen with a subtitle.
  * @param fastScrollbar draws a [com.binge.designsystem.component.BingeFastScrollbar] over the grid, at the end edge and inside the bar's and the
  *   navigation bar's room, with the options' bubble text. Null, the default, draws none.
+ * @param staleMessage the line above the rows when [PagedGridState.Ready.stale] says they are the earlier query's because the new one failed, with Try again
+ *   ([PagedGridCallbacks.onRetryStale]) beside it; [staleRetrying] shows that retry busy.
  * @param onVisitEnded how far down the grid the visit got, as the index of the deepest cell laid out, once as the screen leaves
  *   composition (see [ScrollDepthEffect]). One visit spans the screen, so a grid that reloads through [PagedGridState.Loading] does not
  *   end it, and a visit that never showed a grid reports null. Null, the default, tracks nothing.
@@ -236,6 +246,8 @@ fun PagedGridScreen(
     bar: ScreenBar = ScreenBar.Large,
     overlays: @Composable () -> Unit = {},
     onVisitEnded: ((deepestIndex: Int?) -> Unit)? = null,
+    staleMessage: String = stringResource(R.string.paged_grid_stale),
+    staleRetrying: Boolean = false,
 ) {
     val small = bar == ScreenBar.Small
     // The grid's state lives only while it is Ready; the visit spans the whole screen, so the depth reads whichever grid is up.
@@ -351,6 +363,8 @@ fun PagedGridScreen(
                         onPastFirstRow = { pastFirstRow = it },
                         onGridState = { readyGrid = it },
                         moreFailedLabel = moreFailedLabel,
+                        staleMessage = staleMessage,
+                        staleRetrying = staleRetrying,
                         fastScrollbar = fastScrollbar,
                     )
             }
@@ -421,6 +435,8 @@ private fun ReadyGrid(
     onPastFirstRow: (Boolean) -> Unit,
     onGridState: (LazyGridState?) -> Unit,
     moreFailedLabel: String,
+    staleMessage: String,
+    staleRetrying: Boolean,
     fastScrollbar: FastScrollbarOptions?,
 ) {
     val gridState = rememberLazyGridState(initialFirstVisibleItemIndex = firstVisibleIndex)
@@ -448,32 +464,64 @@ private fun ReadyGrid(
         totalCount = { gridState.layoutInfo.totalItemsCount },
         onLoadMore = callbacks.onLoadMore,
     )
+    val direction = LocalLayoutDirection.current
+    val gap = dimensionResource(R.dimen.media_grid_gap)
+    // The stale line sits above the grid, not in it, so a grid that turns stale in place shows it at once and every lazy index is a cell.
+    val gridPadding = if (state.stale) {
+        PaddingValues(
+            start = contentPadding.calculateStartPadding(direction),
+            top = gap,
+            end = contentPadding.calculateEndPadding(direction),
+            bottom = contentPadding.calculateBottomPadding(),
+        )
+    } else {
+        contentPadding
+    }
     val grid: @Composable () -> Unit = {
-        FastScrollbarOverlay(fastScrollbar, gridState, contentPadding) {
-            GridFrame(contentPadding, gridState) {
-                items(count = state.count, key = { index -> state.itemAt(index)?.key ?: "$PLACEHOLDER_KEY_PREFIX$index" }) { index ->
-                    val item = state.itemAt(index)
-                    if (item == null) {
-                        MediaCardSkeleton(firstCellAnchor(index))
-                    } else {
-                        MediaCard(
-                            posterUrl = item.posterUrl,
-                            title = item.title,
-                            rating = item.rating,
-                            onClick = { callbacks.onOpenItem(item.key) },
-                            modifier = firstCellAnchor(index),
-                            status = item.status,
-                            progress = item.progress,
-                            subtitle = item.subtitle,
-                            favourite = item.favourite,
-                            watched = item.watched,
-                            unwatchedCount = item.unwatchedCount,
-                        )
-                    }
-                }
-                if (showsGridFooter(state)) {
-                    item(key = FOOTER_KEY, span = { GridItemSpan(maxLineSpan) }) {
-                        AppendFooter(state.appendFailed, moreFailedLabel, callbacks.onLoadMore)
+        Column(Modifier.fillMaxSize()) {
+            if (state.stale) {
+                StaleResultsLine(
+                    message = staleMessage,
+                    retrying = staleRetrying,
+                    onRetry = callbacks.onRetryStale,
+                    modifier = Modifier.padding(
+                        start = contentPadding.calculateStartPadding(direction),
+                        top = contentPadding.calculateTopPadding(),
+                        end = contentPadding.calculateEndPadding(direction),
+                    ),
+                )
+            }
+            Box(Modifier.weight(1f)) {
+                FastScrollbarOverlay(fastScrollbar, gridState, gridPadding) {
+                    GridFrame(gridPadding, gridState) {
+                        items(
+                            count = state.count,
+                            key = { index -> state.itemAt(index)?.key ?: "$PLACEHOLDER_KEY_PREFIX$index" },
+                        ) { index ->
+                            val item = state.itemAt(index)
+                            if (item == null) {
+                                MediaCardSkeleton(firstCellAnchor(index))
+                            } else {
+                                MediaCard(
+                                    posterUrl = item.posterUrl,
+                                    title = item.title,
+                                    rating = item.rating,
+                                    onClick = { callbacks.onOpenItem(item.key) },
+                                    modifier = firstCellAnchor(index),
+                                    status = item.status,
+                                    progress = item.progress,
+                                    subtitle = item.subtitle,
+                                    favourite = item.favourite,
+                                    watched = item.watched,
+                                    unwatchedCount = item.unwatchedCount,
+                                )
+                            }
+                        }
+                        if (showsGridFooter(state)) {
+                            item(key = FOOTER_KEY, span = { GridItemSpan(maxLineSpan) }) {
+                                AppendFooter(state.appendFailed, moreFailedLabel, callbacks.onLoadMore)
+                            }
+                        }
                     }
                 }
             }

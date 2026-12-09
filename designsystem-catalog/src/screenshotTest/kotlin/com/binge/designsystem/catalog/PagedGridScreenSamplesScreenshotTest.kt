@@ -39,6 +39,11 @@ class PagedGridScreenSamplesScreenshotTest {
     fun appendFailed() = PagedGridAppendFailedSample()
 
     @PreviewTest
+    @ScreenStatePreview
+    @Composable
+    fun stale() = PagedGridStaleSample()
+
+    @PreviewTest
     @ScreenWidthPreviews
     @WorstCaseFontPreviews
     @Composable

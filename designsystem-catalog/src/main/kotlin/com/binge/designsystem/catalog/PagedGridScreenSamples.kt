@@ -132,6 +132,10 @@ fun PagedGridAppendingSample() =
 fun PagedGridAppendFailedSample() =
     SampleGrid(PagedGridState.Ready(sampleItems(), hasMore = true, appendFailed = true), firstVisibleIndex = SCROLLED_TO_END)
 
+/** A new query failed while the earlier results are still on screen: a line above the rows with Try again in place, and the rows kept. */
+@Composable
+fun PagedGridStaleSample() = SampleGrid(PagedGridState.Ready(sampleItems(), hasMore = false, stale = true))
+
 /** Nothing matched the filters: an empty plate with its own icon and an action. */
 @Composable
 fun PagedGridEmptySample() =

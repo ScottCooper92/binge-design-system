@@ -296,4 +296,55 @@ class PagedGridScreenTest {
             .performClick()
         assertEquals(1, opened)
     }
+
+    @Test
+    fun `stale rows draw the line with Try again above them, and Try again asks for the stale retry`() {
+        var stale = 0
+        var plain = 0
+        show(
+            PagedGridState.Ready(items(SHORT), hasMore = false, stale = true),
+            PagedGridCallbacks(onOpenItem = {}, onLoadMore = {}, onRetry = { plain++ }, onRetryStale = { stale++ }),
+        )
+        rule.onNodeWithText("Couldn't update these results.").assertIsDisplayed()
+        rule.onNodeWithText("Title 0").assertIsDisplayed()
+        rule.onNodeWithText("Try again").performClick()
+        assertEquals(1, stale)
+        assertEquals(0, plain)
+    }
+
+    @Test
+    fun `the stale retry defaults to the plain retry`() {
+        var plain = 0
+        show(
+            PagedGridState.Ready(items(SHORT), hasMore = false, stale = true),
+            PagedGridCallbacks(onOpenItem = {}, onLoadMore = {}, onRetry = { plain++ }),
+        )
+        rule.onNodeWithText("Try again").performClick()
+        assertEquals(1, plain)
+    }
+
+    @Test
+    fun `rows that are not stale draw no line`() {
+        show(PagedGridState.Ready(items(SHORT), hasMore = false))
+        rule.onNodeWithText("Couldn't update these results.").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a grid that turns stale in place shows the line`() {
+        var stale by mutableStateOf(false)
+        rule.setContent {
+            TestTheme {
+                PagedGridScreen(
+                    title = "Discover",
+                    state = PagedGridState.Ready(items(SHORT), hasMore = false, stale = stale),
+                    callbacks = PagedGridCallbacks(onOpenItem = {}, onLoadMore = {}, onRetry = {}),
+                    filterBar = bar,
+                )
+            }
+        }
+        rule.onNodeWithText("Couldn't update these results.").assertDoesNotExist()
+        stale = true
+        rule.waitForIdle()
+        rule.onNodeWithText("Couldn't update these results.").assertIsDisplayed()
+    }
 }
