@@ -1,5 +1,6 @@
 package com.binge.designsystem.template
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,10 +40,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -68,6 +71,7 @@ import com.binge.designsystem.component.MediaResult
 import com.binge.designsystem.component.MediaResultRow
 import com.binge.designsystem.component.MediaResultRowSkeleton
 import com.binge.designsystem.component.OnTabReselect
+import com.binge.designsystem.component.ScrollDepthEffect
 import com.binge.designsystem.component.TrendingSearchChip
 import com.binge.designsystem.component.WrappingRow
 import com.binge.designsystem.component.rememberFilterPager
@@ -169,7 +173,10 @@ sealed interface SearchState {
     ) : SearchState
 }
 
-/** What the screen reports. [onBack] null draws no back control. */
+/**
+ * What the screen reports. [onBack] null draws no back control. [onResultVisible] fires once per result the first time a query draws it, with its
+ * index among the results; [onResultsVisitEnded] fires when those results leave the screen, with the deepest index reached.
+ */
 @Immutable
 class SearchCallbacks(
     val onQueryChange: (String) -> Unit,
@@ -182,6 +189,8 @@ class SearchCallbacks(
     val onPickRecent: (query: String) -> Unit = {},
     val onClearRecents: () -> Unit = {},
     val onBack: (() -> Unit)? = null,
+    val onResultVisible: (key: String, index: Int) -> Unit = { _, _ -> },
+    val onResultsVisitEnded: (deepestIndex: Int?) -> Unit = {},
 )
 
 /**
@@ -213,7 +222,8 @@ class SearchCallbacks(
  *   pinned at the top, as Binge's Search does, instead of a top bar. [bar] and [pinned] are ignored, and so is [SearchCallbacks.onBack]: no back
  *   control is drawn, so the option is for a tab-root Search. The heading comes back when a new query's results open. False, the default, keeps the bar.
  * @param sectionHeader draws a full-width header before the result at an index: it is handed the page's results and the index, and returns the header
- *   to draw there or null for none. Null, the default, draws none.
+ *   to draw there or null for none. Null, the default, draws none. With headers on, the index [FastScrollbarOptions]'s bubble text receives counts
+ *   headers, so it is a grid position and no longer a result index.
  * @param resultsFooter draws one full-width item after the last result, before the append spinner, as a row that continues the search elsewhere. Null, the default,
  *   draws none; it is not drawn on a page with no results.
  * @param outcomeAnnouncement what a screen reader says when a search settles: it is handed the state and returns the text to announce, or null to say nothing.
@@ -346,6 +356,7 @@ fun SearchScreen(
             CenteredContent(maxWidth = dimensionResource(R.dimen.search_content_max_width)) { capped ->
                 Box(capped.fillMaxSize()) {
                     SearchBody(
+                        shownQuery = shownQuery,
                         state = state,
                         callbacks = callbacks,
                         top = top,
@@ -404,6 +415,7 @@ private class RecentsCopy(
 
 @Composable
 private fun SearchBody(
+    shownQuery: String,
     state: SearchState,
     callbacks: SearchCallbacks,
     top: Dp,
@@ -472,6 +484,7 @@ private fun SearchBody(
                             sectionHeader = sectionHeader,
                             resultsFooter = resultsFooter,
                             gridState = pageStates.stateFor(paged.chips[page].key),
+                            query = shownQuery,
                         )
                     }
                 }
@@ -489,6 +502,7 @@ private fun SearchBody(
                         sectionHeader = sectionHeader,
                         resultsFooter = resultsFooter,
                         onGridState = onSingleGrid,
+                        query = shownQuery,
                     )
                 }
             }
@@ -768,6 +782,54 @@ private fun RecentSearches(
     }
 }
 
+/**
+ * Tells the app which results were drawn: [SearchCallbacks.onResultVisible] once per result the first time a query shows it, and
+ * [SearchCallbacks.onResultsVisitEnded] with the deepest result reached when these results leave the screen. A new [query] starts a fresh visit; a visit is per shown query, so with no [SearchState.Ready.query] set, each keystroke over results still on screen starts one.
+ * A configuration change is not a leave: it reports no visit end, and the impressions already reported are not reported again (see [ScrollDepthEffect]).
+ */
+@Composable
+internal fun ReportResultVisits(
+    results: List<MediaResult>,
+    gridState: LazyGridState,
+    query: String,
+    callbacks: SearchCallbacks,
+    isChangingConfigurations: () -> Boolean = rememberIsChangingConfigurations(),
+) {
+    // Keyed on the query alone: a recreated grid state after a configuration change must find the visit it saved.
+    key(query) {
+        val currentCallbacks by rememberUpdatedState(callbacks)
+        val indexByKey = remember(results) { results.withIndex().associate { (index, result) -> result.key to index } }
+        // The collector outlives the page it started on, so it reads the map through this and sees an appended page.
+        val currentIndexByKey by rememberUpdatedState(indexByKey)
+        val seen = rememberSaveable(saver = SeenResultsSaver) { mutableSetOf<String>() }
+        ScrollDepthEffect(
+            onVisitEnded = { deepest -> currentCallbacks.onResultsVisitEnded(deepest) },
+            lastVisibleIndex = {
+                gridState.layoutInfo.visibleItemsInfo
+                    .maxOfOrNull { info -> indexByKey[info.key] ?: -1 }
+                    ?.takeIf { it >= 0 }
+            },
+            isChangingConfigurations = isChangingConfigurations,
+        )
+        LaunchedEffect(Unit) {
+            snapshotFlow { gridState.layoutInfo.visibleItemsInfo.map { it.key } }.collect { keys ->
+                keys.forEach { key ->
+                    val index = currentIndexByKey[key]
+                    if (key is String && index != null && seen.add(key)) currentCallbacks.onResultVisible(key, index)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun rememberIsChangingConfigurations(): () -> Boolean {
+    val activity = LocalActivity.current
+    return { activity?.isChangingConfigurations == true }
+}
+
+private val SeenResultsSaver = listSaver<MutableSet<String>, String>(save = { it.toList() }, restore = { it.toMutableSet() })
+
 @Composable
 private fun ResultsList(
     state: SearchState.Ready,
@@ -780,6 +842,7 @@ private fun ResultsList(
     fastScrollbar: FastScrollbarOptions?,
     sectionHeader: ((results: List<MediaResult>, index: Int) -> (@Composable () -> Unit)?)?,
     resultsFooter: (@Composable () -> Unit)?,
+    query: String,
     gridState: LazyGridState = rememberLazyGridState(),
     onGridState: ((LazyGridState?) -> Unit)? = null,
 ) {
@@ -789,6 +852,7 @@ private fun ResultsList(
             onDispose { onGridState(null) }
         }
     }
+    ReportResultVisits(results, gridState, query, callbacks)
     // Keyed on the paging flags too, so a page that added nothing still asks again while the app says there is more; see LoadMoreEffect.
     LoadMoreEffect(
         key = gridState,

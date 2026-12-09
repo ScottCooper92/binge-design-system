@@ -1,5 +1,9 @@
 package com.binge.designsystem.template
 
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -68,6 +72,8 @@ class SearchScreenTest {
         onPickRecent: (String) -> Unit = {},
         onOpenResult: (String) -> Unit = {},
         onType: (String) -> Unit = {},
+        onResultVisible: (String, Int) -> Unit = { _, _ -> },
+        onResultsVisitEnded: (Int?) -> Unit = {},
     ) = SearchCallbacks(
         onQueryChange = {},
         onClear = {},
@@ -76,6 +82,8 @@ class SearchScreenTest {
         onRetry = {},
         onType = onType,
         onPickRecent = onPickRecent,
+        onResultVisible = onResultVisible,
+        onResultsVisitEnded = onResultsVisitEnded,
     )
 
     private fun show(
@@ -932,7 +940,7 @@ class SearchScreenTest {
     }
 
     @Test
-    fun `the outcome announcement is asked for the state and spoken once for the same text`() {
+    fun `the outcome announcement lambda is handed each state the screen shows`() {
         val asked = mutableListOf<SearchState>()
         val shown = results(SHORT_RESULTS)
         var state by mutableStateOf<SearchState>(SearchState.Loading)
@@ -958,10 +966,118 @@ class SearchScreenTest {
     }
 
     @Test
-    fun `the default announces nothing and draws the same screen`() {
+    fun `a screen with no announcement lambda still draws its rows`() {
         val shown = results(SHORT_RESULTS)
         show(SearchState.Ready(shown, loaded = shown.size, hasMore = false))
         rule.onNodeWithText("Result 0").assertIsDisplayed()
+    }
+
+    @Test
+    fun `each drawn result is reported once with its index, and the visit ends with the deepest`() {
+        val seen = mutableListOf<Pair<String, Int>>()
+        var ended: Int? = -1
+        val shown = results(SHORT_RESULTS)
+        var state by mutableStateOf<SearchState>(SearchState.Ready(shown, loaded = shown.size, hasMore = false))
+        var showing by mutableStateOf(true)
+        rule.setContent {
+            TestTheme {
+                if (showing) {
+                    SearchScreen(
+                        title = "Search",
+                        text = "past",
+                        state = state,
+                        callbacks = callbacks(
+                            onResultVisible = { key, index -> seen += key to index },
+                            onResultsVisitEnded = { ended = it },
+                        ),
+                        placeholder = "Search here",
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        assertEquals(shown.indices.toList(), seen.map { it.second })
+        assertEquals(seen.size, seen.map { it.first }.toSet().size)
+        showing = false
+        rule.waitForIdle()
+        assertEquals(shown.lastIndex, ended)
+    }
+
+    @Test
+    fun `a new query on the same grid ends the old visit and reports an overlapping result again`() {
+        val seen = mutableListOf<String>()
+        val ended = mutableListOf<Int?>()
+        val shown = results(SHORT_RESULTS)
+        var state by mutableStateOf<SearchState>(SearchState.Ready(shown, loaded = shown.size, hasMore = false, query = "a"))
+        rule.setContent {
+            TestTheme {
+                SearchScreen(
+                    title = "Search",
+                    text = "past",
+                    state = state,
+                    callbacks = callbacks(onResultVisible = { key, _ -> seen += key }, onResultsVisitEnded = { ended += it }),
+                    placeholder = "Search here",
+                )
+            }
+        }
+        rule.waitForIdle()
+        val firstVisit = seen.size
+        state = SearchState.Ready(shown, loaded = shown.size, hasMore = false, query = "b")
+        rule.waitForIdle()
+        assertEquals(listOf(shown.lastIndex), ended)
+        assertEquals(firstVisit * 2, seen.size)
+    }
+
+    @Test
+    fun `a configuration change reports no visit end and no second set of impressions`() {
+        val tester = StateRestorationTester(rule)
+        val shown = results(SHORT_RESULTS)
+        val seen = mutableListOf<String>()
+        val ended = mutableListOf<Int?>()
+        tester.setContent {
+            val gridState = rememberLazyGridState()
+            TestTheme {
+                LazyVerticalGrid(columns = GridCells.Fixed(1), state = gridState) {
+                    items(shown, key = { it.key }) { Text(it.name) }
+                }
+                ReportResultVisits(
+                    results = shown,
+                    gridState = gridState,
+                    query = "q",
+                    callbacks = callbacks(onResultVisible = { key, _ -> seen += key }, onResultsVisitEnded = { ended += it }),
+                    isChangingConfigurations = { true },
+                )
+            }
+        }
+        rule.waitForIdle()
+        val firstVisit = seen.size
+        tester.emulateSavedInstanceStateRestore()
+        rule.waitForIdle()
+        assertEquals(firstVisit, seen.size)
+        assertTrue(firstVisit > 0)
+        assertEquals(emptyList<Int?>(), ended)
+    }
+
+    @Test
+    fun `results appended to the same query are reported when they are drawn`() {
+        val seen = mutableListOf<Pair<String, Int>>()
+        val all = results(SHORT_RESULTS)
+        var state by mutableStateOf<SearchState>(SearchState.Ready(all.take(2), loaded = 2, hasMore = true, query = "q"))
+        rule.setContent {
+            TestTheme {
+                SearchScreen(
+                    title = "Search",
+                    text = "past",
+                    state = state,
+                    callbacks = callbacks(onResultVisible = { key, index -> seen += key to index }),
+                    placeholder = "Search here",
+                )
+            }
+        }
+        rule.waitForIdle()
+        state = SearchState.Ready(all, loaded = all.size, hasMore = false, query = "q")
+        rule.waitForIdle()
+        assertEquals(all.indices.map { "k$it" to it }, seen)
     }
 }
 
