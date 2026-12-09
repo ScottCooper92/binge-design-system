@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.android.tools.screenshot.PreviewTest
 import com.binge.designsystem.preview.PhoneAndFont13Previews
 import com.binge.designsystem.preview.PreviewSystemBarInsets
+import com.binge.designsystem.preview.ScreenStatePreview
 import com.binge.designsystem.preview.ScreenWidthPreviews
 import com.binge.designsystem.preview.WorstCaseFontPreviews
 
@@ -73,6 +74,11 @@ class SearchScreenSamplesScreenshotTest {
     @WorstCaseFontPreviews
     @Composable
     fun ready() = SearchScreenReadySample()
+
+    @PreviewTest
+    @ScreenStatePreview
+    @Composable
+    fun sections() = SearchScreenSectionsSample()
 
     @PreviewTest
     @ScreenWidthPreviews
