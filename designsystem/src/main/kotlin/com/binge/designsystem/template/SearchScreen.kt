@@ -355,7 +355,6 @@ fun SearchScreen(
             CenteredContent(maxWidth = dimensionResource(R.dimen.search_content_max_width)) { capped ->
                 Box(capped.fillMaxSize()) {
                     SearchBody(
-                        shownQuery = shownQuery,
                         state = state,
                         callbacks = callbacks,
                         top = top,
