@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
@@ -254,7 +255,9 @@ fun BingeScreenScaffold(
                     },
                     // Consumed as well as padded, so a header's chip row does not add the side insets again.
                     modifier = Modifier.padding(padding.screenOuterPadding()).consumeWindowInsets(padding.screenOuterPadding()),
-                    headerBackground = Color.Transparent,
+                    // The scrim is one ramp over the bar and the header together, and thins out by the header's own row, so the page colour comes
+                    // in with it: a pinned chip row or search field is backed as the body passes under it, and clear at the top, where nothing does.
+                    headerBackground = MaterialTheme.colorScheme.background.copy(alpha = scrim),
                     scrimFraction = scrim,
                 ) { overlay ->
                     content(PaddingValues(top = overlay.calculateTopPadding(), bottom = padding.calculateBottomPadding()))
