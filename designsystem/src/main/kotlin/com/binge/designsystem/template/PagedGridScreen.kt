@@ -1,9 +1,13 @@
 package com.binge.designsystem.template
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -33,6 +37,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -59,7 +64,6 @@ const val PAGED_GRID_LOAD_MORE_AHEAD: Int = 6
 
 /** The lazy key of the append footer. An app's own keys are text too, so it carries the reserved `binge:` prefix and cannot collide with them. */
 private const val FOOTER_KEY = "binge:paged-grid-footer"
-private const val STALE_KEY = "binge:paged-grid-stale"
 private const val PLACEHOLDER_KEY_PREFIX = "binge:paged-grid-placeholder:"
 
 /** How many rows of plates the loading skeleton draws. */
@@ -460,37 +464,64 @@ private fun ReadyGrid(
         totalCount = { gridState.layoutInfo.totalItemsCount },
         onLoadMore = callbacks.onLoadMore,
     )
+    val direction = LocalLayoutDirection.current
+    val gap = dimensionResource(R.dimen.media_grid_gap)
+    // The stale line sits above the grid, not in it, so a grid that turns stale in place shows it at once and every lazy index is a cell.
+    val gridPadding = if (state.stale) {
+        PaddingValues(
+            start = contentPadding.calculateStartPadding(direction),
+            top = gap,
+            end = contentPadding.calculateEndPadding(direction),
+            bottom = contentPadding.calculateBottomPadding(),
+        )
+    } else {
+        contentPadding
+    }
     val grid: @Composable () -> Unit = {
-        FastScrollbarOverlay(fastScrollbar, gridState, contentPadding) {
-            GridFrame(contentPadding, gridState) {
-                if (state.stale) {
-                    item(key = STALE_KEY, span = { GridItemSpan(maxLineSpan) }) {
-                        StaleResultsLine(staleMessage, staleRetrying, callbacks.onRetryStale)
-                    }
-                }
-                items(count = state.count, key = { index -> state.itemAt(index)?.key ?: "$PLACEHOLDER_KEY_PREFIX$index" }) { index ->
-                    val item = state.itemAt(index)
-                    if (item == null) {
-                        MediaCardSkeleton(firstCellAnchor(index))
-                    } else {
-                        MediaCard(
-                            posterUrl = item.posterUrl,
-                            title = item.title,
-                            rating = item.rating,
-                            onClick = { callbacks.onOpenItem(item.key) },
-                            modifier = firstCellAnchor(index),
-                            status = item.status,
-                            progress = item.progress,
-                            subtitle = item.subtitle,
-                            favourite = item.favourite,
-                            watched = item.watched,
-                            unwatchedCount = item.unwatchedCount,
-                        )
-                    }
-                }
-                if (showsGridFooter(state)) {
-                    item(key = FOOTER_KEY, span = { GridItemSpan(maxLineSpan) }) {
-                        AppendFooter(state.appendFailed, moreFailedLabel, callbacks.onLoadMore)
+        Column(Modifier.fillMaxSize()) {
+            if (state.stale) {
+                StaleResultsLine(
+                    message = staleMessage,
+                    retrying = staleRetrying,
+                    onRetry = callbacks.onRetryStale,
+                    modifier = Modifier.padding(
+                        start = contentPadding.calculateStartPadding(direction),
+                        top = contentPadding.calculateTopPadding(),
+                        end = contentPadding.calculateEndPadding(direction),
+                    ),
+                )
+            }
+            Box(Modifier.weight(1f)) {
+                FastScrollbarOverlay(fastScrollbar, gridState, gridPadding) {
+                    GridFrame(gridPadding, gridState) {
+                        items(
+                            count = state.count,
+                            key = { index -> state.itemAt(index)?.key ?: "$PLACEHOLDER_KEY_PREFIX$index" },
+                        ) { index ->
+                            val item = state.itemAt(index)
+                            if (item == null) {
+                                MediaCardSkeleton(firstCellAnchor(index))
+                            } else {
+                                MediaCard(
+                                    posterUrl = item.posterUrl,
+                                    title = item.title,
+                                    rating = item.rating,
+                                    onClick = { callbacks.onOpenItem(item.key) },
+                                    modifier = firstCellAnchor(index),
+                                    status = item.status,
+                                    progress = item.progress,
+                                    subtitle = item.subtitle,
+                                    favourite = item.favourite,
+                                    watched = item.watched,
+                                    unwatchedCount = item.unwatchedCount,
+                                )
+                            }
+                        }
+                        if (showsGridFooter(state)) {
+                            item(key = FOOTER_KEY, span = { GridItemSpan(maxLineSpan) }) {
+                                AppendFooter(state.appendFailed, moreFailedLabel, callbacks.onLoadMore)
+                            }
+                        }
                     }
                 }
             }

@@ -328,4 +328,23 @@ class PagedGridScreenTest {
         show(PagedGridState.Ready(items(SHORT), hasMore = false))
         rule.onNodeWithText("Couldn't update these results.").assertDoesNotExist()
     }
+
+    @Test
+    fun `a grid that turns stale in place shows the line`() {
+        var stale by mutableStateOf(false)
+        rule.setContent {
+            TestTheme {
+                PagedGridScreen(
+                    title = "Discover",
+                    state = PagedGridState.Ready(items(SHORT), hasMore = false, stale = stale),
+                    callbacks = PagedGridCallbacks(onOpenItem = {}, onLoadMore = {}, onRetry = {}),
+                    filterBar = bar,
+                )
+            }
+        }
+        rule.onNodeWithText("Couldn't update these results.").assertDoesNotExist()
+        stale = true
+        rule.waitForIdle()
+        rule.onNodeWithText("Couldn't update these results.").assertIsDisplayed()
+    }
 }
