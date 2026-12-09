@@ -297,6 +297,97 @@ class SearchScreenTest {
         rule.onNodeWithText("m title 0").assertIsDisplayed()
     }
 
+    private fun showWithEmptyMovies(extrasOnEmptyType: Boolean) {
+        rule.setContent {
+            var selected by remember { mutableStateOf("movies") }
+            TestTheme {
+                SearchScreen(
+                    title = "Search",
+                    text = "past",
+                    state = SearchState.Ready(
+                        named("a"),
+                        loaded = 3,
+                        hasMore = false,
+                        types = SearchTypes(types.chips, selected),
+                        pages = pagedResults + ("movies" to emptyList()),
+                        emptyTitle = "Shared title",
+                        emptyMessage = "Shared message",
+                        emptyFor = mapOf("movies" to SearchEmpty("No movies", "Try another movie")),
+                    ),
+                    callbacks = callbacks(onType = { selected = it }),
+                    placeholder = "Search here",
+                    noResultsExtras = { Text("Extras for ${LocalSearchType.current}") },
+                    extrasOnEmptyType = extrasOnEmptyType,
+                )
+            }
+        }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun `a type with no results draws its own plate, and a type without one keeps the shared plate`() {
+        showWithEmptyMovies(extrasOnEmptyType = false)
+        rule.onNodeWithText("No movies").assertIsDisplayed()
+        rule.onNodeWithText("Try another movie").assertIsDisplayed()
+        rule.onNodeWithText("Shared title").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the extras stay away from an empty type's plate by default`() {
+        showWithEmptyMovies(extrasOnEmptyType = false)
+        rule.onNodeWithText("Extras for movies").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the extras under an empty type know the type they are drawn for`() {
+        showWithEmptyMovies(extrasOnEmptyType = true)
+        rule.onNodeWithText("Extras for movies").assertIsDisplayed()
+    }
+
+    @Test
+    fun `an empty search draws each type its own plate`() {
+        rule.setContent {
+            TestTheme {
+                SearchScreen(
+                    title = "Search",
+                    text = "past",
+                    state = SearchState.NoResults(
+                        message = "Shared message",
+                        title = "Shared title",
+                        types = SearchTypes(types.chips, "people"),
+                        pages = pagedResults.mapValues { emptyList() },
+                        emptyFor = mapOf("people" to SearchEmpty("No people", "Try a name")),
+                    ),
+                    callbacks = callbacks(),
+                    placeholder = "Search here",
+                )
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText("No people").assertIsDisplayed()
+        rule.onNodeWithText("Try a name").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the recents draw Clear unless the app has no way to clear them`() {
+        rule.setContent {
+            TestTheme {
+                SearchScreen(
+                    title = "Search",
+                    text = "",
+                    state = SearchState.Idle(listOf("severance")),
+                    callbacks = callbacks(),
+                    placeholder = "Search here",
+                    clearLabel = "Clear all",
+                    recentsClearable = false,
+                )
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText("severance").assertIsDisplayed()
+        rule.onNodeWithText("Clear all").assertDoesNotExist()
+    }
+
     @Test
     fun `a chip tap moves to that type's page and reports its key`() {
         val asked = mutableListOf<String>()

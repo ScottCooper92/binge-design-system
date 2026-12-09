@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +47,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -112,6 +114,19 @@ class SearchTypes(
     val selectedKey: String,
 )
 
+/** The plate a type with no results draws: its [title] (null says "Nothing here yet") and [message]. */
+@Immutable
+class SearchEmpty(
+    val title: String?,
+    val message: String,
+)
+
+/**
+ * The key of the type chip whose page is being drawn, for the hooks that draw inside a page ([SearchScreen]'s `sectionHeader`, `resultsFooter` and
+ * `noResultsExtras`), so an app can draw a different one for each type. Null while the screen has no type chips.
+ */
+val LocalSearchType = staticCompositionLocalOf<String?> { null }
+
 /** What a [SearchScreen] draws. The type chips show only in [Ready] and [NoResults], where there is something to narrow. */
 @Immutable
 sealed interface SearchState {
@@ -135,7 +150,8 @@ sealed interface SearchState {
      * type with no entry shows loading rows. It applies only when [types] is set with more than one chip; [results] then plays no part.
      * The paging flags stay shared by every page, and each page asks for more near its own end.
      *
-     * [query] is the query these results answer. An app that debounces and keeps the old results on screen while the field changes sets it, so
+     * [emptyFor] is the plate each type's page draws when it has no results, by chip key, in place of [emptyTitle] and [emptyMessage]; a type with no
+     * entry keeps them. [query] is the query these results answer. An app that debounces and keeps the old results on screen while the field changes sets it, so
      * the pages keep their place until the new results arrive and then start at the top. Null reads the live `text` instead. While loading or after a failure the last query answered is kept; idle forgets it.
      */
     class Ready(
@@ -149,11 +165,12 @@ sealed interface SearchState {
         val emptyMessage: String = "",
         val pages: Map<String, List<MediaResult>>? = null,
         val query: String? = null,
+        val emptyFor: Map<String, SearchEmpty>? = null,
     ) : SearchState
 
     /**
      * The query found nothing; [types] keeps the chips, with whatever counts the app gives them. [title] null says "Nothing here yet".
-     * With [pages] (see [Ready]) every type still swipes, each to the same plate. [query] is as on [Ready].
+     * With [pages] (see [Ready]) every type still swipes, each to the same plate, or to its own from [emptyFor], which is as on [Ready]. [query] is as on [Ready].
      */
     class NoResults(
         val message: String,
@@ -161,6 +178,7 @@ sealed interface SearchState {
         val types: SearchTypes? = null,
         val pages: Map<String, List<MediaResult>>? = null,
         val query: String? = null,
+        val emptyFor: Map<String, SearchEmpty>? = null,
     ) : SearchState
 
     /** The search failed. [title] and [message] default to [kind]'s own words; Try again shows only when [retryable], and [secondary] is a second action beside it. */
@@ -230,6 +248,9 @@ class SearchCallbacks(
  *   The text is announced when it changes, so a state that must not speak again (an appended page, say) returns null or the same text. Null, the default, announces nothing.
  * @param reselectScrollsToTop makes tapping the selected tab again scroll the shown results to the top first and focus the field only when they are already there
  *   (and expand the heading when [titleCollapses]). False, the default, always focuses the field.
+ * @param extrasOnEmptyType draws [noResultsExtras] under the plate of a type that has no results while others do, as it is under the no-results plate. False,
+ *   the default, leaves that plate alone.
+ * @param recentsClearable false leaves the Clear button off the recent searches, for an app with no way to clear its history. True, the default, draws it.
  * @param fastScrollbar draws a [com.binge.designsystem.component.BingeFastScrollbar] over the results grid (over each page's own grid when the
  *   body pages), at the end edge and inside the bar's and the navigation bar's room, with the options' bubble text. Null, the default, draws none.
  *
@@ -268,6 +289,8 @@ fun SearchScreen(
     resultsFooter: (@Composable () -> Unit)? = null,
     outcomeAnnouncement: ((SearchState) -> String?)? = null,
     reselectScrollsToTop: Boolean = false,
+    extrasOnEmptyType: Boolean = false,
+    recentsClearable: Boolean = true,
 ) {
     val scrollBehavior = rememberScreenBarScrollBehavior(bar, pinned)
     val titleState = rememberCollapsingTitleState()
@@ -378,6 +401,8 @@ fun SearchScreen(
                         sectionHeader = sectionHeader,
                         resultsFooter = resultsFooter,
                         onSingleGrid = { singleGrid = it },
+                        extrasOnEmptyType = extrasOnEmptyType,
+                        recentsClearable = recentsClearable,
                     )
                 }
             }
@@ -437,6 +462,8 @@ private fun SearchBody(
     sectionHeader: ((results: List<MediaResult>, index: Int) -> (@Composable () -> Unit)?)?,
     resultsFooter: (@Composable () -> Unit)?,
     onSingleGrid: (LazyGridState?) -> Unit,
+    extrasOnEmptyType: Boolean,
+    recentsClearable: Boolean,
 ) {
     // The plates (no results, failed, a type with nothing in it) clear the navigation bar and the floating pill as the lists do.
     val platePadding = navOverlayPadding(PaddingValues(top = top, bottom = bottom))
@@ -450,6 +477,7 @@ private fun SearchBody(
                 idleMessage = idleMessage,
                 recents = recents,
                 idleExtras = idleExtras,
+                recentsClearable = recentsClearable,
             )
         SearchState.Loading ->
             ResultsSkeleton(
@@ -472,9 +500,31 @@ private fun SearchBody(
                             expectedResultName = expectedResultName,
                         )
                     } else {
+                        CompositionLocalProvider(LocalSearchType provides paged.chips[page].key) {
+                            ResultsList(
+                                state = state,
+                                results = results,
+                                callbacks = callbacks,
+                                contentPadding = resultsPadding(top, bottom),
+                                moreFailedLabel = moreFailedLabel,
+                                resultTrailing = resultTrailing,
+                                platePadding = platePadding,
+                                fastScrollbar = fastScrollbar,
+                                sectionHeader = sectionHeader,
+                                resultsFooter = resultsFooter,
+                                noResultsExtras = noResultsExtras.takeIf { extrasOnEmptyType },
+                                gridState = pageStates.stateFor(paged.chips[page].key),
+                                query = shownQuery,
+                            )
+                        }
+                    }
+                }
+            } else {
+                key(state.types?.selectedKey) {
+                    CompositionLocalProvider(LocalSearchType provides state.types?.selectedKey) {
                         ResultsList(
                             state = state,
-                            results = results,
+                            results = state.results,
                             callbacks = callbacks,
                             contentPadding = resultsPadding(top, bottom),
                             moreFailedLabel = moreFailedLabel,
@@ -483,27 +533,11 @@ private fun SearchBody(
                             fastScrollbar = fastScrollbar,
                             sectionHeader = sectionHeader,
                             resultsFooter = resultsFooter,
-                            gridState = pageStates.stateFor(paged.chips[page].key),
+                            noResultsExtras = noResultsExtras.takeIf { extrasOnEmptyType },
+                            onGridState = onSingleGrid,
                             query = shownQuery,
                         )
                     }
-                }
-            } else {
-                key(state.types?.selectedKey) {
-                    ResultsList(
-                        state = state,
-                        results = state.results,
-                        callbacks = callbacks,
-                        contentPadding = resultsPadding(top, bottom),
-                        moreFailedLabel = moreFailedLabel,
-                        resultTrailing = resultTrailing,
-                        platePadding = platePadding,
-                        fastScrollbar = fastScrollbar,
-                        sectionHeader = sectionHeader,
-                        resultsFooter = resultsFooter,
-                        onGridState = onSingleGrid,
-                        query = shownQuery,
-                    )
                 }
             }
         is SearchState.NoResults ->
@@ -512,9 +546,15 @@ private fun SearchBody(
                     state = pager.state,
                     modifier = Modifier.fillMaxSize(),
                     key = { paged.pageKey(it) },
-                ) { NoResultsBody(state, platePadding, noResultsExtras) }
+                ) { page ->
+                    CompositionLocalProvider(LocalSearchType provides paged.chips[page].key) {
+                        NoResultsBody(state, platePadding, noResultsExtras)
+                    }
+                }
             } else {
-                NoResultsBody(state, platePadding, noResultsExtras)
+                CompositionLocalProvider(LocalSearchType provides state.types?.selectedKey) {
+                    NoResultsBody(state, platePadding, noResultsExtras)
+                }
             }
         is SearchState.Failed ->
             if (failedContent != null) {
@@ -538,11 +578,12 @@ private fun NoResultsBody(
     platePadding: PaddingValues,
     noResultsExtras: (@Composable () -> Unit)?,
 ) {
+    val own = state.emptyFor?.get(LocalSearchType.current)
     Column(Modifier.fillMaxSize().padding(platePadding)) {
         EmptyScreen(
-            message = state.message,
+            message = own?.message ?: state.message,
             modifier = Modifier.weight(1f),
-            title = state.title ?: stringResource(R.string.empty_screen_title),
+            title = (own?.title ?: state.title) ?: stringResource(R.string.empty_screen_title),
         )
         noResultsExtras?.invoke()
     }
@@ -706,6 +747,7 @@ private fun IdleBody(
     idleMessage: String,
     recents: RecentsCopy,
     idleExtras: (LazyListScope.() -> Unit)?,
+    recentsClearable: Boolean,
 ) {
     if (state.recents.isEmpty() && !state.hasExtras) {
         EmptyScreen(
@@ -727,7 +769,12 @@ private fun IdleBody(
     LazyColumn(contentPadding = listPadding) {
         if (state.recents.isNotEmpty()) {
             item(key = "binge:search-recents") {
-                RecentSearches(state.recents, recents, onSelect = callbacks.onPickRecent, onClear = callbacks.onClearRecents)
+                RecentSearches(
+                    state.recents,
+                    recents,
+                    onSelect = callbacks.onPickRecent,
+                    onClear = callbacks.onClearRecents.takeIf { recentsClearable },
+                )
             }
         }
         idleExtras?.invoke(this)
@@ -740,7 +787,7 @@ private fun RecentSearches(
     recents: List<String>,
     copy: RecentsCopy,
     onSelect: (String) -> Unit,
-    onClear: () -> Unit,
+    onClear: (() -> Unit)?,
 ) {
     var confirming by rememberSaveable { mutableStateOf(false) }
     val gutter = resolvedContentPadding()
@@ -753,9 +800,11 @@ private fun RecentSearches(
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(text = copy.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            TextButton(onClick = { confirming = true }) {
-                Icon(Icons.Filled.DeleteSweep, contentDescription = null)
-                Text(copy.clearLabel, modifier = Modifier.padding(start = dimensionResource(R.dimen.padding_s)))
+            if (onClear != null) {
+                TextButton(onClick = { confirming = true }) {
+                    Icon(Icons.Filled.DeleteSweep, contentDescription = null)
+                    Text(copy.clearLabel, modifier = Modifier.padding(start = dimensionResource(R.dimen.padding_s)))
+                }
             }
         }
         WrappingRow(
@@ -767,7 +816,7 @@ private fun RecentSearches(
             }
         }
     }
-    if (confirming) {
+    if (confirming && onClear != null) {
         BingeConfirmDialog(
             title = copy.clearTitle,
             message = copy.clearMessage,
@@ -842,6 +891,7 @@ private fun ResultsList(
     fastScrollbar: FastScrollbarOptions?,
     sectionHeader: ((results: List<MediaResult>, index: Int) -> (@Composable () -> Unit)?)?,
     resultsFooter: (@Composable () -> Unit)?,
+    noResultsExtras: (@Composable () -> Unit)?,
     query: String,
     gridState: LazyGridState = rememberLazyGridState(),
     onGridState: ((LazyGridState?) -> Unit)? = null,
@@ -872,11 +922,15 @@ private fun ResultsList(
     val empty = results.isEmpty()
     val settled = !state.hasMore && !state.appending && !state.appendFailed
     if (empty && settled) {
-        EmptyScreen(
-            message = state.emptyMessage,
-            modifier = Modifier.fillMaxSize().padding(platePadding),
-            title = state.emptyTitle ?: stringResource(R.string.empty_screen_title),
-        )
+        val own = state.emptyFor?.get(LocalSearchType.current)
+        Column(Modifier.fillMaxSize().padding(platePadding)) {
+            EmptyScreen(
+                message = own?.message ?: state.emptyMessage,
+                modifier = Modifier.weight(1f),
+                title = (own?.title ?: state.emptyTitle) ?: stringResource(R.string.empty_screen_title),
+            )
+            noResultsExtras?.invoke()
+        }
         return
     }
     // One column on a phone; wider windows fold the results into columns rather than running a row the width of a tablet.
