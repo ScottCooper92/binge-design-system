@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -48,6 +49,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -81,6 +83,8 @@ import com.binge.designsystem.searchResultColumns
 
 /** The lazy key of the append footer. An app's own keys are text too, so it carries the reserved `binge:` prefix and cannot collide with them. */
 private const val FOOTER_KEY = "binge:search-footer"
+private const val RESULTS_FOOTER_KEY = "binge:search-results-footer"
+private const val SECTION_HEADER_KEY_PREFIX = "binge:search-section-header:"
 private const val SEARCH_PAGE_KEY_PREFIX = "binge:search-page:"
 
 /** How many rows of plates the loading skeleton draws. */
@@ -208,6 +212,14 @@ class SearchCallbacks(
  * @param titleCollapses draws the title above the field as a heading that scrolls away entirely as the results scroll, leaving the field and chips
  *   pinned at the top, as Binge's Search does, instead of a top bar. [bar] and [pinned] are ignored, and so is [SearchCallbacks.onBack]: no back
  *   control is drawn, so the option is for a tab-root Search. The heading comes back when a new query's results open. False, the default, keeps the bar.
+ * @param sectionHeader draws a full-width header before the result at an index: it is handed the page's results and the index, and returns the header
+ *   to draw there or null for none. Null, the default, draws none.
+ * @param resultsFooter draws one full-width item after the last result, before the append spinner, as a row that continues the search elsewhere. Null, the default,
+ *   draws none; it is not drawn on a page with no results.
+ * @param outcomeAnnouncement what a screen reader says when a search settles: it is handed the state and returns the text to announce, or null to say nothing.
+ *   The text is announced when it changes, so a state that must not speak again (an appended page, say) returns null or the same text. Null, the default, announces nothing.
+ * @param reselectScrollsToTop makes tapping the selected tab again scroll the shown results to the top first and focus the field only when they are already there
+ *   (and expand the heading when [titleCollapses]). False, the default, always focuses the field.
  * @param fastScrollbar draws a [com.binge.designsystem.component.BingeFastScrollbar] over the results grid (over each page's own grid when the
  *   body pages), at the end edge and inside the bar's and the navigation bar's room, with the options' bubble text. Null, the default, draws none.
  *
@@ -242,6 +254,10 @@ fun SearchScreen(
     expectedResultName: String? = null,
     fastScrollbar: FastScrollbarOptions? = null,
     titleCollapses: Boolean = false,
+    sectionHeader: ((results: List<MediaResult>, index: Int) -> (@Composable () -> Unit)?)? = null,
+    resultsFooter: (@Composable () -> Unit)? = null,
+    outcomeAnnouncement: ((SearchState) -> String?)? = null,
+    reselectScrollsToTop: Boolean = false,
 ) {
     val scrollBehavior = rememberScreenBarScrollBehavior(bar, pinned)
     val titleState = rememberCollapsingTitleState()
@@ -268,6 +284,24 @@ fun SearchScreen(
         pageCount = paged?.chips?.size ?: 0,
     )
     val pageScrim = rememberShownPageScrim(pager, paged, pageStates)
+    val announcement = outcomeAnnouncement?.invoke(state)
+    val view = LocalView.current
+    LaunchedEffect(announcement) { announcement?.let { view.announceForAccessibility(it) } }
+    var singleGrid by remember { mutableStateOf<LazyGridState?>(null) }
+    val scrollShownToTop: (suspend () -> Boolean)? =
+        if (reselectScrollsToTop) {
+            {
+                val grid = paged?.chips?.getOrNull(pager.shownIndex)?.let { pageStates.stateFor(it.key) } ?: singleGrid
+                val scrolled = grid != null && (grid.firstVisibleItemIndex > 0 || grid.firstVisibleItemScrollOffset > 0)
+                if (scrolled) {
+                    if (titleCollapses) titleState.expand()
+                    grid?.animateScrollToItem(0)
+                }
+                scrolled
+            }
+        } else {
+            null
+        }
     // The heading gone means the page has scrolled, so the pinned field gets its scrim even where no result page reports one (the idle rails).
     val titleScrim by remember(titleState) {
         derivedStateOf { if (titleCollapses && titleState.heightPx > 0) titleState.collapsedPx / titleState.heightPx else 0f }
@@ -302,6 +336,7 @@ fun SearchScreen(
                     reselectKey,
                     pager.takeIf { paged != null },
                     reserveTypeChipsWhileLoading,
+                    scrollShownToTop,
                 )
             }
         },
@@ -329,6 +364,9 @@ fun SearchScreen(
                         pageStates = pageStates,
                         expectedResultName = expectedResultName,
                         fastScrollbar = fastScrollbar,
+                        sectionHeader = sectionHeader,
+                        resultsFooter = resultsFooter,
+                        onSingleGrid = { singleGrid = it },
                     )
                 }
             }
@@ -384,6 +422,9 @@ private fun SearchBody(
     pageStates: SearchPageStates,
     expectedResultName: String?,
     fastScrollbar: FastScrollbarOptions?,
+    sectionHeader: ((results: List<MediaResult>, index: Int) -> (@Composable () -> Unit)?)?,
+    resultsFooter: (@Composable () -> Unit)?,
+    onSingleGrid: (LazyGridState?) -> Unit,
 ) {
     // The plates (no results, failed, a type with nothing in it) clear the navigation bar and the floating pill as the lists do.
     val platePadding = navOverlayPadding(PaddingValues(top = top, bottom = bottom))
@@ -428,6 +469,8 @@ private fun SearchBody(
                             resultTrailing = resultTrailing,
                             platePadding = platePadding,
                             fastScrollbar = fastScrollbar,
+                            sectionHeader = sectionHeader,
+                            resultsFooter = resultsFooter,
                             gridState = pageStates.stateFor(paged.chips[page].key),
                         )
                     }
@@ -443,6 +486,9 @@ private fun SearchBody(
                         resultTrailing = resultTrailing,
                         platePadding = platePadding,
                         fastScrollbar = fastScrollbar,
+                        sectionHeader = sectionHeader,
+                        resultsFooter = resultsFooter,
+                        onGridState = onSingleGrid,
                     )
                 }
             }
@@ -593,13 +639,16 @@ private fun SearchControls(
     reselectKey: Any?,
     pager: FilterPager?,
     reserveTypeChips: Boolean,
+    scrollShownToTop: (suspend () -> Boolean)?,
 ) {
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     if (reselectKey != null) {
         OnTabReselect(reselectKey) {
-            focus.requestFocus()
-            keyboard?.show()
+            if (scrollShownToTop?.invoke() != true) {
+                focus.requestFocus()
+                keyboard?.show()
+            }
         }
     }
     val types =
@@ -729,8 +778,17 @@ private fun ResultsList(
     resultTrailing: ((MediaResult) -> (@Composable () -> Unit)?)?,
     platePadding: PaddingValues,
     fastScrollbar: FastScrollbarOptions?,
+    sectionHeader: ((results: List<MediaResult>, index: Int) -> (@Composable () -> Unit)?)?,
+    resultsFooter: (@Composable () -> Unit)?,
     gridState: LazyGridState = rememberLazyGridState(),
+    onGridState: ((LazyGridState?) -> Unit)? = null,
 ) {
+    if (onGridState != null) {
+        DisposableEffect(gridState) {
+            onGridState(gridState)
+            onDispose { onGridState(null) }
+        }
+    }
     // Keyed on the paging flags too, so a page that added nothing still asks again while the app says there is more; see LoadMoreEffect.
     LoadMoreEffect(
         key = gridState,
@@ -768,13 +826,26 @@ private fun ResultsList(
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_s)),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_s)),
             ) {
-                itemsIndexed(results, key = { _, result -> result.key }) { index, result ->
+                val row: @Composable (Int, MediaResult) -> Unit = { index, result ->
                     MediaResultRow(
                         result = result,
                         onClick = { callbacks.onOpenResult(result.key) },
                         modifier = Modifier.layoutAnchorIf(index == 0, LayoutAnchors.section(LayoutAnchors.Collection.FIRST_ITEM)),
                         trailing = resultTrailing?.invoke(result),
                     )
+                }
+                if (sectionHeader == null) {
+                    itemsIndexed(results, key = { _, result -> result.key }) { index, result -> row(index, result) }
+                } else {
+                    results.forEachIndexed { index, result ->
+                        sectionHeader(results, index)?.let { header ->
+                            item(key = "$SECTION_HEADER_KEY_PREFIX${result.key}", span = { GridItemSpan(maxLineSpan) }) { header() }
+                        }
+                        item(key = result.key) { row(index, result) }
+                    }
+                }
+                if (resultsFooter != null && !empty) {
+                    item(key = RESULTS_FOOTER_KEY, span = { GridItemSpan(maxLineSpan) }) { resultsFooter() }
                 }
                 if (state.appending || state.appendFailed || empty) {
                     item(key = FOOTER_KEY, span = { GridItemSpan(maxLineSpan) }) {

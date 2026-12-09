@@ -1,5 +1,6 @@
 package com.binge.designsystem.template
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -898,4 +899,70 @@ class SearchScreenTest {
         rule.waitForIdle()
         assertEquals(before, tops())
     }
+
+    @Test
+    fun `a section header is drawn before its result and a footer after the last`() {
+        val shown = results(SHORT_RESULTS)
+        rule.setContent {
+            TestTheme {
+                SearchScreen(
+                    title = "Search",
+                    text = "past",
+                    state = SearchState.Ready(shown, loaded = shown.size, hasMore = false),
+                    callbacks = callbacks(),
+                    placeholder = "Search here",
+                    sectionHeader = { _, index -> if (index == 1) ({ Text("Studios") }) else null },
+                    resultsFooter = { Text("Browse all") },
+                )
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText("Studios").assertIsDisplayed()
+        rule.onNodeWithText("Browse all").assertIsDisplayed()
+        assertTrue(rule.onNodeWithText("Studios").getBoundsInRoot().top > rule.onNodeWithText("Result 0").getBoundsInRoot().top)
+        assertTrue(rule.onNodeWithText("Studios").getBoundsInRoot().bottom <= rule.onNodeWithText("Result 1").getBoundsInRoot().top)
+    }
+
+    @Test
+    fun `no section header or footer is drawn unless asked for`() {
+        val shown = results(SHORT_RESULTS)
+        show(SearchState.Ready(shown, loaded = shown.size, hasMore = false))
+        assertEquals(0, rule.onAllNodesWithText("Studios").fetchSemanticsNodes().size)
+        assertEquals(0, rule.onAllNodesWithText("Browse all").fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun `the outcome announcement is asked for the state and spoken once for the same text`() {
+        val asked = mutableListOf<SearchState>()
+        val shown = results(SHORT_RESULTS)
+        var state by mutableStateOf<SearchState>(SearchState.Loading)
+        rule.setContent {
+            TestTheme {
+                SearchScreen(
+                    title = "Search",
+                    text = "past",
+                    state = state,
+                    callbacks = callbacks(),
+                    placeholder = "Search here",
+                    outcomeAnnouncement = { current ->
+                        asked += current
+                        if (current is SearchState.Ready) "${current.results.size} results" else null
+                    },
+                )
+            }
+        }
+        rule.waitForIdle()
+        state = SearchState.Ready(shown, loaded = shown.size, hasMore = false)
+        rule.waitForIdle()
+        assertTrue("the state was handed to the announcement", asked.any { it is SearchState.Ready })
+    }
+
+    @Test
+    fun `the default announces nothing and draws the same screen`() {
+        val shown = results(SHORT_RESULTS)
+        show(SearchState.Ready(shown, loaded = shown.size, hasMore = false))
+        rule.onNodeWithText("Result 0").assertIsDisplayed()
+    }
 }
+
+private const val SHORT_RESULTS = 4

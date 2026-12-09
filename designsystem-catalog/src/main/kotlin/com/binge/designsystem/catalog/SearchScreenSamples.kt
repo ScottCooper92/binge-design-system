@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -71,6 +72,9 @@ private val TypeLabels = listOf("all" to "All", "movies" to "Movies", "series" t
 private fun types(selectedKey: String, counts: Boolean) =
     SearchTypes(TypeLabels.mapIndexed { i, (key, label) -> SearchTypeChip(key, label, if (counts) 12 * (i + 1) else null) }, selectedKey)
 
+private const val SECTIONED_RESULTS = 2
+private const val SECTION_HEADER_AT = 1
+
 private val SampleRecents = listOf("severance", "past lives", "greta lee", "heat")
 
 @Composable
@@ -84,6 +88,8 @@ private fun SampleSearch(
     noResultsExtras: (@Composable () -> Unit)? = null,
     bar: ScreenBar = ScreenBar.Large,
     titleCollapses: Boolean = false,
+    sectionHeader: ((results: List<MediaResult>, index: Int) -> (@Composable () -> Unit)?)? = null,
+    resultsFooter: (@Composable () -> Unit)? = null,
 ) {
     var text by remember { mutableStateOf(initialText) }
     var selected by remember { mutableStateOf(initialType) }
@@ -127,6 +133,8 @@ private fun SampleSearch(
             noResultsExtras = noResultsExtras,
             bar = bar,
             titleCollapses = titleCollapses,
+            sectionHeader = sectionHeader,
+            resultsFooter = resultsFooter,
         )
         opened?.let { BingeMessageDialog(title = "Opened", message = it, onDismiss = { opened = null }) }
     }
@@ -172,6 +180,29 @@ fun SearchScreenReadySample() =
             )
         },
         initialText = "past",
+    )
+
+/** Results with a header partway down and a row after the last, for an app whose results come in sections and continue elsewhere: a "Studios" header before the second, and "Browse all" at the end. */
+@Composable
+fun SearchScreenSectionsSample() =
+    SampleSearch(
+        { selected, _ ->
+            SearchState.Ready(
+                sampleResults(count = SECTIONED_RESULTS),
+                loaded = SECTIONED_RESULTS,
+                hasMore = false,
+                types = types(selected, counts = true),
+            )
+        },
+        initialText = "past",
+        sectionHeader = { _, index ->
+            if (index == SECTION_HEADER_AT) {
+                { Text("Studios", style = MaterialTheme.typography.titleMedium) }
+            } else {
+                null
+            }
+        },
+        resultsFooter = { Text("Browse all", style = MaterialTheme.typography.titleSmall) },
     )
 
 /** Results under a heading that scrolls away as they scroll, leaving the field and chips pinned, as Binge's Search does. */
