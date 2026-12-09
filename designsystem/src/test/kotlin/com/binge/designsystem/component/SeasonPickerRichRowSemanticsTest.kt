@@ -1,7 +1,12 @@
 package com.binge.designsystem.component
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
@@ -46,5 +51,23 @@ class SeasonPickerRichRowSemanticsTest {
             .map { it.text }
         assertEquals(1, spoken.count { it == "Season 1" })
         assertNull(row.config.getOrNull(SemanticsProperties.ContentDescription))
+    }
+
+    @Test
+    fun `an icon season row is one selectable radio button, selected only for the chosen season`() {
+        rule.setContent {
+            BingeExpressiveTheme(dynamicColor = false) {
+                SeasonPickerContent(
+                    rows = listOf(SeasonRow(1, "Season 1", "8 episodes"), SeasonRow(2, "Season 2", "8 episodes")),
+                    selected = 2,
+                    onSelect = {},
+                )
+            }
+        }
+        rule.waitForIdle()
+
+        val radio = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
+        rule.onNode(hasText("Season 2")).assert(radio).assertIsSelected()
+        rule.onNode(hasText("Season 1")).assert(radio).assertIsNotSelected()
     }
 }

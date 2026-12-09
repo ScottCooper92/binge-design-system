@@ -132,6 +132,11 @@ data class ListItem(
      * it, pulses it and leaves it highlighted. Rows without one are unaffected. Unique within the screen.
      */
     val key: String? = null,
+    /**
+     * Makes this one choice of a single-select list: the row is one `Role.RadioButton` node carrying [selected], so a screen reader
+     * announces "Label, Radio button, Selected". It has no long-press. False, the default, keeps the `Role.Button` click.
+     */
+    val choice: Boolean = false,
 )
 
 /**

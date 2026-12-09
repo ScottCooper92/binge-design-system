@@ -163,6 +163,7 @@ fun SeasonPickerContent(
                 detail = season.subtitle,
                 supportingMaxLines = 3,
                 selected = isSelected,
+                choice = true,
                 onClick = {
                     onSelect(season.number)
                     onSelectKey?.invoke(season.key)
