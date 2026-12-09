@@ -24,11 +24,13 @@ import androidx.compose.ui.res.stringResource
 import com.binge.designsystem.R
 import com.binge.designsystem.component.DetailEpisodesSection
 import com.binge.designsystem.component.DetailRoundAction
+import com.binge.designsystem.component.EPISODES_FIRST_ROW
 import com.binge.designsystem.component.EPISODES_SHOWN
 import com.binge.designsystem.component.EpisodeListRowSkeleton
 import com.binge.designsystem.component.EpisodeRow
 import com.binge.designsystem.component.SeasonPickerSheet
 import com.binge.designsystem.component.SeasonRow
+import com.binge.designsystem.layout.layoutAnchorIf
 
 /** What a series page's episodes are: loading, failed with the app's own [message], or the season's [episodes]. */
 sealed interface EpisodesState {
@@ -53,6 +55,8 @@ sealed interface EpisodesState {
  * the button that offers the rest of the season. An app that keys its seasons by text sets [selectedSeasonKey], which then decides which season is
  * shown, in place of [selectedSeason]. [shown] is how many episodes are listed before [viewAllLabel] takes over: null keeps five, and with every
  * episode shown there is no button. A show with one season has nothing to choose, so it draws no dropdown. The caller owns every word.
+ * [pickerOpensAtPeek] opens the season sheet part-way first, as a long list does that should show its first rows and the page behind; false, the
+ * default, opens it full height.
  */
 @Immutable
 class SeriesDetail(
@@ -65,6 +69,7 @@ class SeriesDetail(
     val selectedSeasonKey: String? = null,
     val shown: Int? = null,
     val viewAllAlways: Boolean = false,
+    val pickerOpensAtPeek: Boolean = false,
 )
 
 /**
@@ -143,6 +148,7 @@ fun SeriesDetailScreen(
             onDismiss = { picking = false },
             selectedKey = series.selectedSeasonKey,
             onSelectKey = seriesCallbacks.onSelectSeasonKey,
+            skipPartiallyExpanded = !series.pickerOpensAtPeek,
         )
     }
 }
@@ -170,7 +176,14 @@ private fun SeriesEpisodes(
         onViewAll = callbacks.onViewAllEpisodes,
         onOpenEpisode = callbacks.onOpenEpisode,
         stateContent = when (val episodes = series.episodes) {
-            EpisodesState.Loading -> ({ repeat(PLACEHOLDER_EPISODES) { EpisodeListRowSkeleton() } })
+            EpisodesState.Loading ->
+                (
+                    {
+                        repeat(
+                            PLACEHOLDER_EPISODES,
+                        ) { index -> EpisodeListRowSkeleton(Modifier.layoutAnchorIf(index == 0, EPISODES_FIRST_ROW)) }
+                    }
+                )
             is EpisodesState.Failed -> ({ EpisodesFailure(episodes, callbacks.onRetryEpisodes) })
             is EpisodesState.Ready -> null
         },

@@ -17,10 +17,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import com.binge.designsystem.R
+import com.binge.designsystem.layout.LayoutAnchors
+import com.binge.designsystem.layout.layoutAnchorIf
 import com.binge.designsystem.template.readingInset
 
 /** How many episodes a [DetailEpisodesSection] shows before it offers the rest. */
 internal const val EPISODES_SHOWN = 5
+
+/** The first row of the list, and of its placeholder, so a geometry test can check the page does not move as the episodes arrive. */
+internal val EPISODES_FIRST_ROW = LayoutAnchors.section(LayoutAnchors.Collection.FIRST_ITEM)
 
 /**
  * One episode in a [DetailEpisodesSection]: its [number], [name], the [stillUrl], already built, its [rating] (null or zero draws none) and
@@ -99,13 +104,13 @@ fun DetailEpisodesSection(
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_s)),
             ) { stateContent() }
         } else {
-            episodes.take(shown.coerceAtLeast(0)).forEach { episode ->
+            episodes.take(shown.coerceAtLeast(0)).forEachIndexed { index, episode ->
                 EpisodeListRow(
                     episodeNumber = episode.number,
                     name = episode.name,
                     stillUrl = episode.stillUrl,
                     onClick = episode.key?.let { key -> onOpenEpisode?.let { open -> { open(key) } } },
-                    modifier = Modifier.padding(horizontal = inset),
+                    modifier = Modifier.padding(horizontal = inset).layoutAnchorIf(index == 0, EPISODES_FIRST_ROW),
                     rating = episode.rating ?: 0f,
                     airDate = episode.airDate,
                     progress = episode.progress,
