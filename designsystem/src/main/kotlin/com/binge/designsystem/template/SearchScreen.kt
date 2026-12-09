@@ -114,7 +114,7 @@ class SearchTypes(
     val selectedKey: String,
 )
 
-/** The plate a type with no results draws: its [title] (null says "Nothing here yet") and [message]. */
+/** The plate a type with no results draws: its [title] (null says "Nothing here yet", not the shared title) and [message]. */
 @Immutable
 class SearchEmpty(
     val title: String?,
@@ -591,7 +591,7 @@ private fun NoResultsBody(
         EmptyScreen(
             message = own?.message ?: state.message,
             modifier = Modifier.weight(1f),
-            title = (own?.title ?: state.title) ?: stringResource(R.string.empty_screen_title),
+            title = (if (own != null) own.title else state.title) ?: stringResource(R.string.empty_screen_title),
         )
         noResultsExtras?.invoke()
     }
@@ -937,7 +937,7 @@ private fun ResultsList(
             EmptyScreen(
                 message = own?.message ?: state.emptyMessage,
                 modifier = Modifier.weight(1f),
-                title = (own?.title ?: state.emptyTitle) ?: stringResource(R.string.empty_screen_title),
+                title = (if (own != null) own.title else state.emptyTitle) ?: stringResource(R.string.empty_screen_title),
             )
             noResultsExtras?.invoke()
         }

@@ -297,7 +297,8 @@ private fun ResultMarks(favourite: Boolean, watched: Boolean) {
  * not something a plate can measure: a row whose status wraps still moves.
  *
  * [expectedMeta] does the same for the line of rating and meta text a loaded row has under its name: the plate holds a rating chip and that text, wrapping as the
- * row's own does, so a row whose line wraps at a large font does not grow when it loads. Null, the default, is one line.
+ * row's own does, so a row whose line wraps at a large font does not grow when it loads. Null, the default, is one line. The plate holds the chip and the
+ * meta text only: a [statusInline] subtitle on that line, like the status chips, is not part of the hint.
  *
  * [byline] adds a line above the name for a row that has a byline, in the label style and the row's gap, and [statusInline] drops the subtitle line a hinted
  * row reserves, since an inline-status row has none. A byline is the app's own slot, so its height is a line of text, which is what the plate holds.

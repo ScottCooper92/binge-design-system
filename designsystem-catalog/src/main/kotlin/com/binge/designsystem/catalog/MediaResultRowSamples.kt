@@ -162,6 +162,26 @@ fun MediaResultRowSkeletonHintedSample() =
         }
     }
 
+/**
+ * The row's loading stand-in hinted at a long line of rating and genres, over the row it becomes: the plate holds that line, wrapping as the row's own
+ * does, at every font size, so the rows below do not shift when the list loads.
+ */
+@Composable
+fun MediaResultRowSkeletonMetaHintedSample() =
+    ScreenshotTheme {
+        val meta = "Science Fiction · Adventure · Mystery"
+        Column(
+            Modifier.padding(dimensionResource(R.dimen.screen_content_inset)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_s)),
+        ) {
+            MediaResultRowSkeleton(expectedName = "Interstellar", expectedMeta = meta)
+            MediaResultRow(
+                result = MediaResult("k", MediaResultKind.Poster, null, "Interstellar", "Movie · 2014", rating = 8.4f, meta = meta),
+                onClick = {},
+            )
+        }
+    }
+
 /** A byline line, as an avatar and a name with a time: drawn by the app, so the sample draws a small avatar beside text. */
 @Composable
 private fun SampleByline() {

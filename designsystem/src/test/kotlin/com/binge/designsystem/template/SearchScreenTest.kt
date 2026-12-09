@@ -346,6 +346,32 @@ class SearchScreenTest {
     }
 
     @Test
+    fun `a type's own plate with no title says nothing here yet, not the shared title`() {
+        rule.setContent {
+            TestTheme {
+                SearchScreen(
+                    title = "Search",
+                    text = "past",
+                    state = SearchState.Ready(
+                        named("a"),
+                        loaded = 3,
+                        hasMore = false,
+                        types = SearchTypes(types.chips, "movies"),
+                        pages = pagedResults + ("movies" to emptyList()),
+                        emptyTitle = "Shared title",
+                        emptyFor = mapOf("movies" to SearchEmpty(null, "Own message")),
+                    ),
+                    callbacks = callbacks(),
+                    placeholder = "Search here",
+                )
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText("Own message").assertIsDisplayed()
+        rule.onNodeWithText("Shared title").assertDoesNotExist()
+    }
+
+    @Test
     fun `an empty search draws each type its own plate`() {
         rule.setContent {
             TestTheme {
