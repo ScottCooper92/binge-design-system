@@ -1057,6 +1057,28 @@ class SearchScreenTest {
         assertTrue(firstVisit > 0)
         assertEquals(emptyList<Int?>(), ended)
     }
+
+    @Test
+    fun `results appended to the same query are reported when they are drawn`() {
+        val seen = mutableListOf<Pair<String, Int>>()
+        val all = results(SHORT_RESULTS)
+        var state by mutableStateOf<SearchState>(SearchState.Ready(all.take(2), loaded = 2, hasMore = true, query = "q"))
+        rule.setContent {
+            TestTheme {
+                SearchScreen(
+                    title = "Search",
+                    text = "past",
+                    state = state,
+                    callbacks = callbacks(onResultVisible = { key, index -> seen += key to index }),
+                    placeholder = "Search here",
+                )
+            }
+        }
+        rule.waitForIdle()
+        state = SearchState.Ready(all, loaded = all.size, hasMore = false, query = "q")
+        rule.waitForIdle()
+        assertEquals(all.indices.map { "k$it" to it }, seen)
+    }
 }
 
 private const val SHORT_RESULTS = 4

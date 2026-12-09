@@ -784,7 +784,7 @@ private fun RecentSearches(
 
 /**
  * Tells the app which results were drawn: [SearchCallbacks.onResultVisible] once per result the first time a query shows it, and
- * [SearchCallbacks.onResultsVisitEnded] with the deepest result reached when these results leave the screen. A new [query] starts a fresh visit.
+ * [SearchCallbacks.onResultsVisitEnded] with the deepest result reached when these results leave the screen. A new [query] starts a fresh visit; a visit is per shown query, so with no [SearchState.Ready.query] set, each keystroke over results still on screen starts one.
  * A configuration change is not a leave: it reports no visit end, and the impressions already reported are not reported again (see [ScrollDepthEffect]).
  */
 @Composable
@@ -799,6 +799,8 @@ internal fun ReportResultVisits(
     key(query) {
         val currentCallbacks by rememberUpdatedState(callbacks)
         val indexByKey = remember(results) { results.withIndex().associate { (index, result) -> result.key to index } }
+        // The collector outlives the page it started on, so it reads the map through this and sees an appended page.
+        val currentIndexByKey by rememberUpdatedState(indexByKey)
         val seen = rememberSaveable(saver = SeenResultsSaver) { mutableSetOf<String>() }
         ScrollDepthEffect(
             onVisitEnded = { deepest -> currentCallbacks.onResultsVisitEnded(deepest) },
@@ -812,7 +814,7 @@ internal fun ReportResultVisits(
         LaunchedEffect(Unit) {
             snapshotFlow { gridState.layoutInfo.visibleItemsInfo.map { it.key } }.collect { keys ->
                 keys.forEach { key ->
-                    val index = indexByKey[key]
+                    val index = currentIndexByKey[key]
                     if (key is String && index != null && seen.add(key)) currentCallbacks.onResultVisible(key, index)
                 }
             }
