@@ -62,6 +62,12 @@ class MediaResultRowSamplesScreenshotTest {
     @ComponentPreviews
     @WorstCaseFontPreviews
     @Composable
+    fun skeletonMetaHinted() = MediaResultRowSkeletonMetaHintedSample()
+
+    @PreviewTest
+    @ComponentPreviews
+    @WorstCaseFontPreviews
+    @Composable
     fun bylineAndEnd() = MediaResultRowBylineAndEndSample()
 
     @PreviewTest
