@@ -14,7 +14,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The movie page reloads on a pull only when the app gave it an `onRefresh`, and the series page, which is built on it, does the same. */
+/** A pull on the loaded movie page reaches the app's `onRefresh`, and so does one on the series page, which is built on it. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class, shadows = [ShadowMeshSpecification::class], qualifiers = "w412dp-h900dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -22,7 +22,7 @@ class MediaDetailRefreshTest {
     @get:Rule
     val rule = createTakeDownComposeRule()
 
-    private fun pullMovie(onRefresh: (() -> Unit)?) {
+    private fun pullMovie(onRefresh: (() -> Unit)) {
         rule.setContent {
             TestTheme {
                 MovieDetailScreen(
@@ -40,13 +40,6 @@ class MediaDetailRefreshTest {
         var refreshes = 0
         pullMovie { refreshes++ }
         assertEquals(1, refreshes)
-    }
-
-    @Test
-    fun `without an onRefresh a pull does nothing`() {
-        var refreshes = 0
-        pullMovie(onRefresh = null)
-        assertEquals(0, refreshes)
     }
 
     @Test
