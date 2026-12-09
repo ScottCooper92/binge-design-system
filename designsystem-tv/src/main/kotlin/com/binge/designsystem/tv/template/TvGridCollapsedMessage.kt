@@ -38,15 +38,21 @@ private val DEFAULT_EMPTY_ICON = Icons.Filled.Inbox
  * What a grid shows in place of its cells when the load failed or came back empty: one message plate with a standard
  * button, and focus moved to it as the state arrives. A failure carries Try again; an empty result carries
  * [emptyAction] if there is one, and otherwise the plate itself takes focus so the remote has somewhere to be.
+ *
+ * @need show a tv grid's failed or empty result as one message plate that takes focus, in place of its cells
+ * @group tv
+ * @replaces a hand-built tv error or empty plate for a grid pane
+ * @sample TvGridPageFailedSample
  */
 @Composable
-internal fun BoxScope.TvGridCollapsedMessage(
+fun BoxScope.TvGridCollapsedMessage(
     results: TvGridResults<*>,
     onRetry: () -> Unit,
     emptyMessage: String,
-    emptyIcon: ImageVector?,
-    emptyAction: TvGridAction?,
     focus: FocusRequester,
+    modifier: Modifier = Modifier,
+    emptyIcon: ImageVector? = null,
+    emptyAction: TvGridAction? = null,
 ) {
     TvOverlayArrivalFocusEffect(focus)
     when (results) {
@@ -55,10 +61,17 @@ internal fun BoxScope.TvGridCollapsedMessage(
             onRetry = onRetry,
             alignment = Alignment.Center,
             retryFocusRequester = focus,
+            modifier = modifier,
         )
         TvGridResults.Empty ->
             if (emptyAction != null) {
-                TvMessagePlate(body = emptyMessage, icon = emptyIcon ?: DEFAULT_EMPTY_ICON, alignment = Alignment.Center, announce = true) {
+                TvMessagePlate(
+                    body = emptyMessage,
+                    icon = emptyIcon ?: DEFAULT_EMPTY_ICON,
+                    modifier = modifier,
+                    alignment = Alignment.Center,
+                    announce = true,
+                ) {
                     TvCompactButton(
                         label = emptyAction.label,
                         onClick = emptyAction.onClick,
@@ -67,7 +80,7 @@ internal fun BoxScope.TvGridCollapsedMessage(
                     )
                 }
             } else {
-                FocusableMessagePlate(body = emptyMessage, icon = emptyIcon ?: DEFAULT_EMPTY_ICON, focus = focus)
+                FocusableMessagePlate(body = emptyMessage, icon = emptyIcon ?: DEFAULT_EMPTY_ICON, focus = focus, modifier = modifier)
             }
         TvGridResults.Loading, is TvGridResults.Items -> Unit
     }
