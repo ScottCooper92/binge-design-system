@@ -4,7 +4,9 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -42,6 +44,8 @@ class MediaWideHeader(
  * @param inFlight shows a change under way.
  * @param genres drawn under the title in the accent colour, with the italic [tagline] under them.
  * @param externalScores review scores from other sources, on a line of their own in either header.
+ * @param onRefresh a non-null handler lets the page be pulled down to reload, with [isRefreshing] showing the spinner under the bar;
+ *   `null`, the default, adds no pull. [pullState] is the pull's own state, for a still frame that must show the spinner.
  * @param titleContent replaces the text title in either header, for a page that shows a title logo. The caller owns loading and tinting, and
  *   gives it a fixed height so text and logo swap without moving the layout.
  *
@@ -49,6 +53,7 @@ class MediaWideHeader(
  * @group detail
  * @replaces a hand-built HeroDetailScreen with its own hero and its expanded-width header
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MediaHeroDetailPage(
     title: String,
@@ -67,6 +72,9 @@ fun MediaHeroDetailPage(
     wideHeader: MediaWideHeader? = null,
     externalScores: List<ExternalScore> = emptyList(),
     titleContent: (@Composable () -> Unit)? = null,
+    onRefresh: (() -> Unit)? = null,
+    isRefreshing: Boolean = false,
+    pullState: PullToRefreshState? = null,
     body: @Composable ColumnScope.() -> Unit,
 ) {
     // At the expanded width the cinematic header takes the place of the hero, as Binge's detail pages do.
@@ -83,6 +91,9 @@ fun MediaHeroDetailPage(
         // The hero, or the cinematic header at the expanded width, is under the bar: the icons stay light over it until the bar hands them to the theme.
         darkStatusBar = true,
         inFlight = inFlight,
+        onRefresh = onRefresh,
+        isRefreshing = isRefreshing,
+        pullState = pullState,
         actions = topBarActions,
         footer = footer,
         hero = {
