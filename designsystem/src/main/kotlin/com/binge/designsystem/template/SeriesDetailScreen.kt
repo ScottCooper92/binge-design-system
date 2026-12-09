@@ -111,6 +111,7 @@ fun SeriesDetailScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     scrollState: ScrollState = rememberScrollState(),
     pullState: PullToRefreshState? = null,
+    titleContent: (@Composable () -> Unit)? = null,
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
     MediaDetailScreen(
@@ -127,6 +128,7 @@ fun SeriesDetailScreen(
         snackbarHostState = snackbarHostState,
         scrollState = scrollState,
         pullState = pullState,
+        titleContent = titleContent,
         episodes = series?.let { { SeriesEpisodes(it, seriesCallbacks, onPick = { picking = true }) } },
     )
     if (picking && series != null && state is DetailState.Content) {

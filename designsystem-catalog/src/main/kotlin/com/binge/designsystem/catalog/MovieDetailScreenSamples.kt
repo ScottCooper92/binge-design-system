@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Business
@@ -19,16 +20,21 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
 import com.binge.designsystem.ErrorKind
 import com.binge.designsystem.PaneContent
 import com.binge.designsystem.PaneEdge
+import com.binge.designsystem.R
 import com.binge.designsystem.component.BingeBarIconAction
 import com.binge.designsystem.component.BingeStatusButton
 import com.binge.designsystem.component.BingeStatusButtonEmphasis
@@ -173,6 +179,30 @@ fun MovieDetailScreenRefreshDemo() {
 }
 
 private const val REFRESH_DEMO_MILLIS = 1_500L
+
+/**
+ * The same page with a title logo in place of the title's text, in the hero. The app draws the logo (here a plain mark, standing in for an image) at a
+ * fixed height, so the text and the logo swap without moving anything under them. At the expanded width the cinematic header takes it the same way.
+ */
+@Composable
+fun MovieDetailScreenTitleLogoSample() {
+    ScreenshotTheme(modifier = Modifier.fillMaxSize()) {
+        WithPreviewImage(PHOTO_SIZE_PX, PHOTO_SIZE_PX) {
+            MovieDetailScreen(
+                state = DetailState.Content(movie()),
+                callbacks = MediaDetailCallbacks(onBack = LocalDemoBack.current),
+                titleContent = {
+                    Box(
+                        Modifier.height(dimensionResource(R.dimen.detail_title_logo_sample_height)),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        Text("BRAND NEW DAY", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                    }
+                },
+            )
+        }
+    }
+}
 
 /**
  * The same page in the right pane of two side by side, in a window at the expanded width: it lays out for the pane's width, with the hero and
