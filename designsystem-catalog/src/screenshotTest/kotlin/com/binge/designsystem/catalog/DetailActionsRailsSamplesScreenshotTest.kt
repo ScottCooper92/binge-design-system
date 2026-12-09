@@ -35,6 +35,11 @@ class DetailActionsRailsSamplesScreenshotTest {
 
     @PreviewTest
     @ComponentPreviews
+    @Composable
+    fun actionsHighlighted() = DetailActionsHighlightedSample()
+
+    @PreviewTest
+    @ComponentPreviews
     @WorstCaseFontPreviews
     @Composable
     fun actionsFour() = DetailActionsFourSample()

@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
@@ -34,7 +35,8 @@ private const val STACK_FROM = 2
  * caption under it. [contentDescription] is what a screen reader announces in place of the [label], which a toggle uses to say what a
  * tap does now ("Remove from watchlist"); null announces the [label]. [trailingIcon] marks an action that leaves the app, such as a trailer
  * that opens a video: a small icon at the end of the label, as [LabelledIconButton] draws it, and [trailingContentDescription] says what the
- * mark means ("Opens outside the app"). With neither, the button is as it always was.
+ * mark means ("Opens outside the app"). With neither, the button is as it always was. [highlighted] marks an action that is on (a title in the
+ * watchlist, a favourite): the circle takes the accent container, and the glyph [highlightColor] when one is given (a red heart), else the accent's own.
  */
 @Immutable
 class DetailRoundAction(
@@ -44,6 +46,8 @@ class DetailRoundAction(
     val contentDescription: String? = null,
     val trailingIcon: ImageVector? = null,
     val trailingContentDescription: String? = null,
+    val highlighted: Boolean = false,
+    val highlightColor: Color = Color.Unspecified,
 )
 
 /**
@@ -117,6 +121,8 @@ private fun RoundAction(action: DetailRoundAction) {
         contentDescription = action.contentDescription,
         trailingIcon = action.trailingIcon,
         trailingContentDescription = action.trailingContentDescription,
+        highlighted = action.highlighted,
+        highlightColor = action.highlightColor,
     )
 }
 
