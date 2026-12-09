@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
@@ -46,6 +47,28 @@ fun MediaHeroDetailPageSample() {
                 DetailStatsRows(MediaPageStats)
                 DetailOverviewSection(heading = "Overview", text = MEDIA_PAGE_OVERVIEW)
             }
+        }
+    }
+}
+
+/** The page being refreshed by a pull: the spinner rests under the bar over the hero and the page stays. A still frame cannot pull, so it is given the state a refresh rests at. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MediaHeroDetailPageRefreshingSample() {
+    ScreenshotTheme(modifier = Modifier.fillMaxSize()) {
+        MediaHeroDetailPage(
+            title = MEDIA_PAGE_TITLE,
+            backdropUrl = null,
+            metaText = "",
+            onBack = LocalDemoBack.current,
+            genres = MEDIA_PAGE_GENRES,
+            tagline = MEDIA_PAGE_TAGLINE,
+            onRefresh = {},
+            isRefreshing = true,
+            pullState = RestingAtThreshold,
+        ) {
+            Spacer(Modifier.height(dimensionResource(R.dimen.padding_m)))
+            SampleCopy()
         }
     }
 }
