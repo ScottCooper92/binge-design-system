@@ -1,5 +1,6 @@
 package com.binge.designsystem.template
 
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -46,6 +47,9 @@ private const val LONG = 60
 
 /** Few enough that the grid's end is on screen, so the load-more trigger is already within its look-ahead. */
 private const val SHORT = 4
+
+private const val SCROLLED_TO = 8
+private const val SCROLLED_OFFSET = 40
 
 private fun items(count: Int = ITEMS) = List(count) { GridItem(key = "k$it", posterUrl = null, title = "Title $it", rating = 7f) }
 
@@ -346,5 +350,23 @@ class PagedGridScreenTest {
         stale = true
         rule.waitForIdle()
         rule.onNodeWithText("Couldn't update these results.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a hoisted grid state keeps the offset it was given`() {
+        val state = LazyGridState(firstVisibleItemIndex = SCROLLED_TO, firstVisibleItemScrollOffset = SCROLLED_OFFSET)
+        rule.setContent {
+            TestTheme {
+                PagedGridScreen(
+                    title = "Discover",
+                    state = PagedGridState.Ready(items(LONG), hasMore = false),
+                    callbacks = PagedGridCallbacks(onOpenItem = {}, onLoadMore = {}, onRetry = {}),
+                    gridState = state,
+                )
+            }
+        }
+        rule.waitForIdle()
+        assertEquals(SCROLLED_TO, state.firstVisibleItemIndex)
+        assertEquals(SCROLLED_OFFSET, state.firstVisibleItemScrollOffset)
     }
 }

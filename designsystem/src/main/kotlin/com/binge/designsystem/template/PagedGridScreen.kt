@@ -206,7 +206,9 @@ fun showsGridFooter(ready: PagedGridState.Ready): Boolean = ready.appending || r
  * @param reselectKey the tab this grid is the root of, as the shell emits it on the reselect signal (compared by equality, so
  *   pass the same value); tapping it again scrolls to the top. Null for a grid with no tab.
  * @param loadingLabel what a screen reader says of the first loading plate; the app words it ("Loading titles").
- * @param firstVisibleIndex scrolls the grid to a cell, for a frame of the grid mid-list.
+ * @param firstVisibleIndex scrolls the grid to a cell, for a frame of the grid mid-list. Unused when [gridState] is given.
+ * @param gridState the grid's scroll state, for an app that restores the place itself (index and offset, e.g. across a process kill);
+ *   null, the default, keeps the grid's own saved state.
  * @param filterSheet the sheet the pill opens, given a dismiss callback; the screen keeps whether it is open.
  * @param bar the top bar: the large collapsing one by default, or `Small`, which hides on scroll down and returns on scroll up. A small bar has no room under its
  *   title for the pill, so the bar's filter action is always shown instead, and [titleTrailing] and [subtitle] are not drawn. Use the large bar for a
@@ -235,6 +237,7 @@ fun PagedGridScreen(
     refreshing: Boolean = false,
     reselectKey: Any? = null,
     firstVisibleIndex: Int = 0,
+    gridState: LazyGridState? = null,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     moreFailedLabel: String = stringResource(R.string.list_more_failed),
     loadingLabel: String = stringResource(R.string.paged_grid_loading),
@@ -360,6 +363,7 @@ fun PagedGridScreen(
                         indicatorTopInset = body.calculateTopPadding(),
                         reselectKey = reselectKey,
                         firstVisibleIndex = firstVisibleIndex,
+                        hoistedGridState = gridState,
                         onPastFirstRow = { pastFirstRow = it },
                         onGridState = { readyGrid = it },
                         moreFailedLabel = moreFailedLabel,
@@ -432,6 +436,7 @@ private fun ReadyGrid(
     indicatorTopInset: Dp,
     reselectKey: Any?,
     firstVisibleIndex: Int,
+    hoistedGridState: LazyGridState?,
     onPastFirstRow: (Boolean) -> Unit,
     onGridState: (LazyGridState?) -> Unit,
     moreFailedLabel: String,
@@ -439,7 +444,7 @@ private fun ReadyGrid(
     staleRetrying: Boolean,
     fastScrollbar: FastScrollbarOptions?,
 ) {
-    val gridState = rememberLazyGridState(initialFirstVisibleItemIndex = firstVisibleIndex)
+    val gridState = hoistedGridState ?: rememberLazyGridState(initialFirstVisibleItemIndex = firstVisibleIndex)
     val latestOnPast by rememberUpdatedState(onPastFirstRow)
     LaunchedEffect(gridState) { snapshotFlow { gridState.firstVisibleItemIndex > 0 }.collect { latestOnPast(it) } }
     DisposableEffect(gridState) { onDispose { latestOnPast(false) } }
