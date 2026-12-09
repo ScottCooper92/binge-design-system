@@ -355,6 +355,7 @@ fun SearchScreen(
             CenteredContent(maxWidth = dimensionResource(R.dimen.search_content_max_width)) { capped ->
                 Box(capped.fillMaxSize()) {
                     SearchBody(
+                        shownQuery = shownQuery,
                         state = state,
                         callbacks = callbacks,
                         top = top,
@@ -376,6 +377,7 @@ fun SearchScreen(
                         sectionHeader = sectionHeader,
                         resultsFooter = resultsFooter,
                         onSingleGrid = { singleGrid = it },
+                        shownQuery = shownQuery,
                     )
                 }
             }
@@ -413,6 +415,7 @@ private class RecentsCopy(
 
 @Composable
 private fun SearchBody(
+    shownQuery: String,
     state: SearchState,
     callbacks: SearchCallbacks,
     top: Dp,
@@ -481,6 +484,7 @@ private fun SearchBody(
                             sectionHeader = sectionHeader,
                             resultsFooter = resultsFooter,
                             gridState = pageStates.stateFor(paged.chips[page].key),
+                            query = shownQuery,
                         )
                     }
                 }
@@ -498,6 +502,7 @@ private fun SearchBody(
                         sectionHeader = sectionHeader,
                         resultsFooter = resultsFooter,
                         onGridState = onSingleGrid,
+                        query = shownQuery,
                     )
                 }
             }
@@ -785,13 +790,14 @@ private fun RecentSearches(
 private fun ReportResultVisits(
     results: List<MediaResult>,
     gridState: LazyGridState,
+    query: String,
     callbacks: SearchCallbacks,
 ) {
     val currentResults by rememberUpdatedState(results)
     val currentCallbacks by rememberUpdatedState(callbacks)
-    val seen = remember(gridState) { mutableSetOf<String>() }
-    var deepest by remember(gridState) { mutableIntStateOf(-1) }
-    LaunchedEffect(gridState) {
+    val seen = remember(gridState, query) { mutableSetOf<String>() }
+    var deepest by remember(gridState, query) { mutableIntStateOf(-1) }
+    LaunchedEffect(gridState, query) {
         snapshotFlow { gridState.layoutInfo.visibleItemsInfo.map { it.key } }.collect { keys ->
             keys.filterIsInstance<String>().forEach { key ->
                 val index = currentResults.indexOfFirst { it.key == key }
@@ -802,7 +808,7 @@ private fun ReportResultVisits(
             }
         }
     }
-    DisposableEffect(gridState) {
+    DisposableEffect(gridState, query) {
         onDispose { if (deepest >= 0) currentCallbacks.onResultsVisitEnded(deepest) }
     }
 }
@@ -819,6 +825,7 @@ private fun ResultsList(
     fastScrollbar: FastScrollbarOptions?,
     sectionHeader: ((results: List<MediaResult>, index: Int) -> (@Composable () -> Unit)?)?,
     resultsFooter: (@Composable () -> Unit)?,
+    query: String,
     gridState: LazyGridState = rememberLazyGridState(),
     onGridState: ((LazyGridState?) -> Unit)? = null,
 ) {
@@ -828,7 +835,7 @@ private fun ResultsList(
             onDispose { onGridState(null) }
         }
     }
-    ReportResultVisits(results, gridState, callbacks)
+    ReportResultVisits(results, gridState, query, callbacks)
     // Keyed on the paging flags too, so a page that added nothing still asks again while the app says there is more; see LoadMoreEffect.
     LoadMoreEffect(
         key = gridState,

@@ -998,6 +998,31 @@ class SearchScreenTest {
         rule.waitForIdle()
         assertEquals(shown.lastIndex, ended)
     }
+
+    @Test
+    fun `a new query on the same grid ends the old visit and reports an overlapping result again`() {
+        val seen = mutableListOf<String>()
+        val ended = mutableListOf<Int>()
+        val shown = results(SHORT_RESULTS)
+        var state by mutableStateOf<SearchState>(SearchState.Ready(shown, loaded = shown.size, hasMore = false, query = "a"))
+        rule.setContent {
+            TestTheme {
+                SearchScreen(
+                    title = "Search",
+                    text = "past",
+                    state = state,
+                    callbacks = callbacks(onResultVisible = { key, _ -> seen += key }, onResultsVisitEnded = { ended += it }),
+                    placeholder = "Search here",
+                )
+            }
+        }
+        rule.waitForIdle()
+        val firstVisit = seen.size
+        state = SearchState.Ready(shown, loaded = shown.size, hasMore = false, query = "b")
+        rule.waitForIdle()
+        assertEquals(listOf(shown.lastIndex), ended)
+        assertEquals(firstVisit * 2, seen.size)
+    }
 }
 
 private const val SHORT_RESULTS = 4
