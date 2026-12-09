@@ -68,6 +68,8 @@ class SearchScreenTest {
         onPickRecent: (String) -> Unit = {},
         onOpenResult: (String) -> Unit = {},
         onType: (String) -> Unit = {},
+        onResultVisible: (String, Int) -> Unit = { _, _ -> },
+        onResultsVisitEnded: (Int) -> Unit = {},
     ) = SearchCallbacks(
         onQueryChange = {},
         onClear = {},
@@ -76,6 +78,8 @@ class SearchScreenTest {
         onRetry = {},
         onType = onType,
         onPickRecent = onPickRecent,
+        onResultVisible = onResultVisible,
+        onResultsVisitEnded = onResultsVisitEnded,
     )
 
     private fun show(
@@ -932,7 +936,7 @@ class SearchScreenTest {
     }
 
     @Test
-    fun `the outcome announcement is asked for the state and spoken once for the same text`() {
+    fun `the outcome announcement lambda is handed each state the screen shows`() {
         val asked = mutableListOf<SearchState>()
         val shown = results(SHORT_RESULTS)
         var state by mutableStateOf<SearchState>(SearchState.Loading)
@@ -958,10 +962,41 @@ class SearchScreenTest {
     }
 
     @Test
-    fun `the default announces nothing and draws the same screen`() {
+    fun `a screen with no announcement lambda still draws its rows`() {
         val shown = results(SHORT_RESULTS)
         show(SearchState.Ready(shown, loaded = shown.size, hasMore = false))
         rule.onNodeWithText("Result 0").assertIsDisplayed()
+    }
+
+    @Test
+    fun `each drawn result is reported once with its index, and the visit ends with the deepest`() {
+        val seen = mutableListOf<Pair<String, Int>>()
+        var ended = -1
+        val shown = results(SHORT_RESULTS)
+        var state by mutableStateOf<SearchState>(SearchState.Ready(shown, loaded = shown.size, hasMore = false))
+        var showing by mutableStateOf(true)
+        rule.setContent {
+            TestTheme {
+                if (showing) {
+                    SearchScreen(
+                        title = "Search",
+                        text = "past",
+                        state = state,
+                        callbacks = callbacks(
+                            onResultVisible = { key, index -> seen += key to index },
+                            onResultsVisitEnded = { ended = it },
+                        ),
+                        placeholder = "Search here",
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        assertEquals(shown.indices.toList(), seen.map { it.second })
+        assertEquals(seen.size, seen.map { it.first }.toSet().size)
+        showing = false
+        rule.waitForIdle()
+        assertEquals(shown.lastIndex, ended)
     }
 }
 
