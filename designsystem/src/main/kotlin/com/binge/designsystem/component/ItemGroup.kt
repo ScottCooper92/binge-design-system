@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -443,7 +444,7 @@ private class LabelAndTrailingPolicy(
 
 /**
  * The row's tap. A switch row is one `Role.Switch` toggleable and a tick row one `Role.Checkbox`, so the state
- * reaches a screen reader; every other row keeps the `Role.Button` click and its long-press.
+ * reaches a screen reader; a choice row one `Role.RadioButton` selectable; every other row keeps the `Role.Button` click and its long-press.
  */
 @OptIn(ExperimentalFoundationApi::class)
 private fun rowActionModifier(row: ListItem, interactive: Boolean): Modifier {
@@ -462,6 +463,8 @@ private fun rowActionModifier(row: ListItem, interactive: Boolean): Modifier {
             role = Role.Checkbox,
             onClick = row.onClick,
         )
+    } else if (row.choice) {
+        Modifier.selectable(selected = row.selected, enabled = interactive, role = Role.RadioButton, onClick = row.onClick)
     } else {
         Modifier.combinedClickable(
             enabled = interactive,
