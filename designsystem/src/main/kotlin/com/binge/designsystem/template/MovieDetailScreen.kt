@@ -178,7 +178,11 @@ private fun DetailPageBody(
             )
         }
         if (!expanded) {
-            DetailOverviewSection(detail.overviewHeading ?: stringResource(R.string.detail_overview_heading), detail.overview)
+            DetailOverviewSection(
+                detail.overviewHeading ?: stringResource(R.string.detail_overview_heading),
+                detail.overview,
+                onExpand = callbacks.onExpandOverview,
+            )
         }
         detail.peopleRails.forEachIndexed { index, rail ->
             DetailPeopleRail(

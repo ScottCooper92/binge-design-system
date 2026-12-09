@@ -146,7 +146,8 @@ sealed interface DetailState {
 /**
  * The taps of a detail page. Each item callback is handed the [key] the app put on the item, so the template knows nothing of the app's
  * ids. [onSeeAllPeople] and [onSeeAllPosters] are handed the rail's index in the model's list. A non-null [onRefresh] lets the loaded page be
- * pulled down to reload; with null, the default, it cannot.
+ * pulled down to reload; with null, the default, it cannot. [onExpandOverview] is called when the reader expands a collapsed overview, and not
+ * when it collapses it again.
  */
 @Immutable
 class MediaDetailCallbacks(
@@ -159,4 +160,5 @@ class MediaDetailCallbacks(
     val onSeeAllPosters: (railIndex: Int) -> Unit = {},
     val onRowVisible: (key: String) -> Unit = {},
     val onRefresh: (() -> Unit)? = null,
+    val onExpandOverview: () -> Unit = {},
 )
