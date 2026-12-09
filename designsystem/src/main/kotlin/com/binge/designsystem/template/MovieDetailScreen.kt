@@ -35,6 +35,7 @@ import com.binge.designsystem.component.DetailStatsRows
 import com.binge.designsystem.component.DetailStatsRowsSkeleton
 import com.binge.designsystem.component.SectionHeader
 import com.binge.designsystem.component.TagRow
+import com.binge.designsystem.component.rowImpression
 import com.binge.designsystem.isExpandedPane
 import com.binge.designsystem.layout.LayoutAnchors
 import com.binge.designsystem.layout.layoutAnchor
@@ -170,6 +171,7 @@ private fun DetailPageBody(
                 person = { it.person },
                 onOpen = { callbacks.onOpenPerson(it.key) },
                 onSeeAll = if (rail.seeAll) ({ callbacks.onSeeAllPeople(index) }) else null,
+                modifier = Modifier.rowImpression(rail.key ?: "people-$index", callbacks.onRowVisible),
                 cardStyle = rail.cardStyle,
             )
         }
@@ -183,6 +185,7 @@ private fun DetailPageBody(
                 poster = { it.poster },
                 onOpen = { callbacks.onOpenPoster(it.key) },
                 onSeeAll = if (rail.seeAll) ({ callbacks.onSeeAllPosters(index) }) else null,
+                modifier = Modifier.rowImpression(rail.key ?: "posters-$index", callbacks.onRowVisible),
             )
         }
         detail.tags?.takeIf { it.tags.isNotEmpty() }?.let { section ->

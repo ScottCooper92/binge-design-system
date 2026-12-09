@@ -45,10 +45,14 @@ import com.binge.designsystem.component.PersonProfileHeader
 import com.binge.designsystem.component.PersonProfileSkeleton
 import com.binge.designsystem.component.SectionHeader
 import com.binge.designsystem.component.SeeAllTile
+import com.binge.designsystem.component.rowImpression
 import com.binge.designsystem.layout.LayoutAnchors
 import com.binge.designsystem.layout.layoutAnchor
 import com.binge.designsystem.navOverlayEnd
 import com.binge.designsystem.resolvedContentInset
+
+/** The key the credits are reported under; the page has one credits block, so [PersonDetailCallbacks.onCreditsVisible] carries none. */
+private const val CREDITS_ROW_KEY = "person-credits"
 
 /** How many cards from the end of a credits row the next page is asked for. */
 const val PERSON_CREDITS_LOAD_MORE_AHEAD: Int = 3
@@ -162,6 +166,7 @@ sealed interface PersonDetailState {
  * [CreditSection] that wants a page; [onRetryCredits] the credits' Try again; [onRetry] the whole page's. A non-null [onRefresh] lets the
  * page be pulled down. A non-null [onSeeAll] adds a See all tile at the end of each row, after any loading or retry tile, and makes its heading a link.
  * It applies per section: it is handed the [CreditSection.key] of the row that was asked, so the app opens that row's full list; the default, null, draws neither, so a row ends at its last card.
+ * [onCreditsVisible] is called each frame the credits are on screen, so the app counts one view.
  */
 @Immutable
 class PersonDetailCallbacks(
@@ -172,6 +177,7 @@ class PersonDetailCallbacks(
     val onRetryCredits: () -> Unit = {},
     val onRefresh: (() -> Unit)? = null,
     val onSeeAll: ((sectionKey: String) -> Unit)? = null,
+    val onCreditsVisible: () -> Unit = {},
 )
 
 /**
@@ -179,7 +185,7 @@ class PersonDetailCallbacks(
  * It holds no view model and no media-database type. While [state] is [PersonDetailState.Loading] it draws placeholders in the loaded page's room;
  * when it fails it keeps the back control over the message.
  *
- * Slots: [topBarActions] sit in the bar (a share button; they are handed the bar's glass alpha), [afterCredits] follows the credits (links, in the app's
+ * Slots: [topBarActions] sit in the bar (a share button; they are handed the bar's glass alpha), [beforeCredits] sits between the biography and the credits, [afterCredits] follows the credits (links, in the app's
  * words), and [overlays] holds anything drawn over the page.
  *
  * @need build a person's page with a profile, a biography and rows of credits
@@ -195,6 +201,7 @@ fun PersonDetailScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     topBarActions: @Composable RowScope.(glassBackgroundAlpha: Float) -> Unit = {},
     afterCredits: @Composable ColumnScope.() -> Unit = {},
+    beforeCredits: @Composable ColumnScope.() -> Unit = {},
     overlays: @Composable () -> Unit = {},
 ) {
     when (state) {
@@ -231,7 +238,7 @@ fun PersonDetailScreen(
                 },
             ) {
                 when (state) {
-                    is PersonDetailState.Content -> PersonContent(state.person, callbacks, afterCredits)
+                    is PersonDetailState.Content -> PersonContent(state.person, callbacks, beforeCredits, afterCredits)
                     is PersonDetailState.Loading -> PersonPlaceholder(state)
                     is PersonDetailState.Failed -> Unit
                 }
@@ -246,6 +253,7 @@ fun PersonDetailScreen(
 private fun ColumnScope.PersonContent(
     person: PersonDetail,
     callbacks: PersonDetailCallbacks,
+    beforeCredits: @Composable ColumnScope.() -> Unit,
     afterCredits: @Composable ColumnScope.() -> Unit,
 ) {
     PersonProfileHeader(
@@ -262,6 +270,7 @@ private fun ColumnScope.PersonContent(
             text = person.biography,
         )
     }
+    beforeCredits()
     when (val credits = person.credits) {
         CreditsState.Loading -> CreditsPlaceholder()
         is CreditsState.Failed -> CreditsFailed(credits, callbacks.onRetryCredits)
@@ -269,19 +278,21 @@ private fun ColumnScope.PersonContent(
         is CreditsState.Ready -> {
             // The first rail that is drawn carries the credits anchor the loading rails share, so a test can hold them to the same place.
             val firstRail = credits.sections.indexOfFirst { it.items.isNotEmpty() }
-            credits.sections.forEachIndexed { index, section ->
-                if (section.items.isNotEmpty()) {
-                    CreditRail(
-                        section,
-                        headerModifier = if (index == firstRail) {
-                            Modifier.layoutAnchor(LayoutAnchors.section(LayoutAnchors.Detail.CREDITS))
-                        } else {
-                            Modifier
-                        },
-                        onOpen = callbacks.onOpenCredit,
-                        onLoadMore = { callbacks.onLoadMoreCredits(index) },
-                        onSeeAll = callbacks.onSeeAll?.let { seeAll -> { seeAll(section.key) } },
-                    )
+            Column(Modifier.fillMaxWidth().rowImpression(CREDITS_ROW_KEY) { callbacks.onCreditsVisible() }) {
+                credits.sections.forEachIndexed { index, section ->
+                    if (section.items.isNotEmpty()) {
+                        CreditRail(
+                            section,
+                            headerModifier = if (index == firstRail) {
+                                Modifier.layoutAnchor(LayoutAnchors.section(LayoutAnchors.Detail.CREDITS))
+                            } else {
+                                Modifier
+                            },
+                            onOpen = callbacks.onOpenCredit,
+                            onLoadMore = { callbacks.onLoadMoreCredits(index) },
+                            onSeeAll = callbacks.onSeeAll?.let { seeAll -> { seeAll(section.key) } },
+                        )
+                    }
                 }
             }
         }
