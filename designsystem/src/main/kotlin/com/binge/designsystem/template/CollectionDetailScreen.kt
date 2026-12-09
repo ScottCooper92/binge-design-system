@@ -223,9 +223,9 @@ private fun ColumnScope.CollectionContent(
     partTrailing: ((MediaResult) -> (@Composable () -> Unit)?)?,
     onVisitEnded: (deepestIndex: Int?) -> Unit,
 ) {
-    var deepest by remember(collection) { mutableStateOf<Int?>(null) }
+    var deepest by remember { mutableStateOf<Int?>(null) }
     val currentOnVisitEnded by rememberUpdatedState(onVisitEnded)
-    DisposableEffect(collection) { onDispose { currentOnVisitEnded(deepest) } }
+    DisposableEffect(Unit) { onDispose { currentOnVisitEnded(deepest) } }
     DetailOverviewSection(
         heading = collection.overviewHeading ?: stringResource(R.string.detail_overview_heading),
         text = collection.overview,

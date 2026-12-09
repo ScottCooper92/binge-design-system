@@ -114,4 +114,40 @@ class DetailRowHooksTest {
         rule.waitForIdle()
         assertEquals(parts.lastIndex, ended)
     }
+
+    @Test
+    fun `a new collection instance while the page stays shown does not end the visit`() {
+        var ended: Int? = -1
+        var title by mutableStateOf("Saga")
+        rule.setContent {
+            TestTheme {
+                CollectionDetailScreen(
+                    state = CollectionDetailState.Content(
+                        CollectionDetail(
+                            title = title,
+                            metaText = "1 movie",
+                            overview = null,
+                            parts = listOf(
+                                MediaResult(
+                                    key = "p0",
+                                    kind = MediaResultKind.Poster,
+                                    imageUrl = null,
+                                    name = "Part 0",
+                                    rating = 7f,
+                                    meta = "200",
+                                ),
+                            ),
+                            emptyTitle = "None",
+                            emptyMessage = "None.",
+                        ),
+                    ),
+                    callbacks = CollectionDetailCallbacks(onBack = {}, onRetry = {}, onOpenPart = {}, onVisitEnded = { ended = it }),
+                )
+            }
+        }
+        rule.waitForIdle()
+        title = "Saga, extended"
+        rule.waitForIdle()
+        assertEquals(-1, ended)
+    }
 }
