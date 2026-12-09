@@ -110,6 +110,8 @@ fun DetailCinematicHeader(
     titleContent: (@Composable () -> Unit)? = null,
     // Review scores, each an icon and its value, on a line of their own after the tagline.
     externalScores: List<ExternalScore> = emptyList(),
+    // Called when the reader opens a synopsis that does not fit, to see all of it.
+    onExpandSynopsis: () -> Unit = {},
 ) {
     val eyebrow = genres.takeIf { it.isNotEmpty() }?.joinToString(" · ")
     var headerOrigin by remember { mutableStateOf(Offset.Zero) }
@@ -155,6 +157,7 @@ fun DetailCinematicHeader(
             copyBounds = copyBounds,
             titleContent = titleContent,
             externalScores = externalScores,
+            onExpandSynopsis = onExpandSynopsis,
             modifier = Modifier.align(Alignment.BottomStart),
         )
     }
@@ -172,6 +175,7 @@ private fun CinematicCopyRow(
     copyBounds: CinematicCopyBounds,
     titleContent: (@Composable () -> Unit)?,
     externalScores: List<ExternalScore>,
+    onExpandSynopsis: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -261,6 +265,7 @@ private fun CinematicCopyRow(
                 CinematicSynopsis(
                     synopsis,
                     initiallyOverflowing = synopsisInitiallyOverflowing,
+                    onExpand = onExpandSynopsis,
                     modifier = reportsLineEnd(copyBounds, CopyLine.Synopsis),
                 )
             }
@@ -379,6 +384,7 @@ internal fun CinematicSynopsis(
     text: String,
     modifier: Modifier = Modifier,
     initiallyOverflowing: Boolean = false,
+    onExpand: () -> Unit = {},
 ) {
     var overflows by remember(text, initiallyOverflowing) { mutableStateOf(initiallyOverflowing) }
     var showSheet by rememberSaveable(text) { mutableStateOf(false) }
@@ -394,7 +400,10 @@ internal fun CinematicSynopsis(
     )
     if (overflows) {
         TextButton(
-            onClick = { showSheet = true },
+            onClick = {
+                showSheet = true
+                onExpand()
+            },
             contentPadding = PaddingValues(dimensionResource(R.dimen.zero)),
         ) {
             Text(

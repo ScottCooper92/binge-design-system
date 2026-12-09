@@ -139,7 +139,7 @@ internal fun MediaDetailScreen(
                 topBarActions = topBarActions,
                 genres = detail.genres,
                 tagline = detail.tagline,
-                wideHeader = MediaWideHeader(detail.posterUrl, detail.overview, detail.stats),
+                wideHeader = MediaWideHeader(detail.posterUrl, detail.overview, detail.stats, callbacks.onExpandOverview),
                 externalScores = detail.scores,
                 onRefresh = callbacks.onRefresh,
                 isRefreshing = detail.refreshing,
