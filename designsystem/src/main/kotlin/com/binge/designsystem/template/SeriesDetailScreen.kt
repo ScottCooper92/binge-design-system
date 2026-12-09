@@ -53,6 +53,8 @@ sealed interface EpisodesState {
  * the button that offers the rest of the season. An app that keys its seasons by text sets [selectedSeasonKey], which then decides which season is
  * shown, in place of [selectedSeason]. [shown] is how many episodes are listed before [viewAllLabel] takes over: null keeps five, and with every
  * episode shown there is no button. A show with one season has nothing to choose, so it draws no dropdown. The caller owns every word.
+ * [pickerOpensAtPeek] opens the season sheet part-way first, as a long list does that should show its first rows and the page behind; false, the
+ * default, opens it full height.
  */
 @Immutable
 class SeriesDetail(
@@ -65,6 +67,7 @@ class SeriesDetail(
     val selectedSeasonKey: String? = null,
     val shown: Int? = null,
     val viewAllAlways: Boolean = false,
+    val pickerOpensAtPeek: Boolean = false,
 )
 
 /**
@@ -143,6 +146,7 @@ fun SeriesDetailScreen(
             onDismiss = { picking = false },
             selectedKey = series.selectedSeasonKey,
             onSelectKey = seriesCallbacks.onSelectSeasonKey,
+            skipPartiallyExpanded = !series.pickerOpensAtPeek,
         )
     }
 }
