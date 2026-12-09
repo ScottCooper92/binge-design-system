@@ -1,5 +1,6 @@
 package com.binge.designsystem.template
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,7 +38,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -71,6 +71,7 @@ import com.binge.designsystem.component.MediaResult
 import com.binge.designsystem.component.MediaResultRow
 import com.binge.designsystem.component.MediaResultRowSkeleton
 import com.binge.designsystem.component.OnTabReselect
+import com.binge.designsystem.component.ScrollDepthEffect
 import com.binge.designsystem.component.TrendingSearchChip
 import com.binge.designsystem.component.WrappingRow
 import com.binge.designsystem.component.rememberFilterPager
@@ -189,7 +190,7 @@ class SearchCallbacks(
     val onClearRecents: () -> Unit = {},
     val onBack: (() -> Unit)? = null,
     val onResultVisible: (key: String, index: Int) -> Unit = { _, _ -> },
-    val onResultsVisitEnded: (depth: Int) -> Unit = {},
+    val onResultsVisitEnded: (deepestIndex: Int?) -> Unit = {},
 )
 
 /**
@@ -783,34 +784,49 @@ private fun RecentSearches(
 
 /**
  * Tells the app which results were drawn: [SearchCallbacks.onResultVisible] once per result the first time a query shows it, and
- * [SearchCallbacks.onResultsVisitEnded] with the deepest index reached when these results leave the screen.
+ * [SearchCallbacks.onResultsVisitEnded] with the deepest result reached when these results leave the screen. A new [query] starts a fresh visit.
+ * A configuration change is not a leave: it reports no visit end, and the impressions already reported are not reported again (see [ScrollDepthEffect]).
  */
 @Composable
-private fun ReportResultVisits(
+internal fun ReportResultVisits(
     results: List<MediaResult>,
     gridState: LazyGridState,
     query: String,
     callbacks: SearchCallbacks,
+    isChangingConfigurations: () -> Boolean = rememberIsChangingConfigurations(),
 ) {
-    val currentResults by rememberUpdatedState(results)
-    val currentCallbacks by rememberUpdatedState(callbacks)
-    val seen = remember(gridState, query) { mutableSetOf<String>() }
-    var deepest by remember(gridState, query) { mutableIntStateOf(-1) }
-    LaunchedEffect(gridState, query) {
-        snapshotFlow { gridState.layoutInfo.visibleItemsInfo.map { it.key } }.collect { keys ->
-            keys.filterIsInstance<String>().forEach { key ->
-                val index = currentResults.indexOfFirst { it.key == key }
-                if (index >= 0 && seen.add(key)) {
-                    deepest = maxOf(deepest, index)
-                    currentCallbacks.onResultVisible(key, index)
+    // Keyed on the query alone: a recreated grid state after a configuration change must find the visit it saved.
+    key(query) {
+        val currentCallbacks by rememberUpdatedState(callbacks)
+        val indexByKey = remember(results) { results.withIndex().associate { (index, result) -> result.key to index } }
+        val seen = rememberSaveable(saver = SeenResultsSaver) { mutableSetOf<String>() }
+        ScrollDepthEffect(
+            onVisitEnded = { deepest -> currentCallbacks.onResultsVisitEnded(deepest) },
+            lastVisibleIndex = {
+                gridState.layoutInfo.visibleItemsInfo
+                    .maxOfOrNull { info -> indexByKey[info.key] ?: -1 }
+                    ?.takeIf { it >= 0 }
+            },
+            isChangingConfigurations = isChangingConfigurations,
+        )
+        LaunchedEffect(Unit) {
+            snapshotFlow { gridState.layoutInfo.visibleItemsInfo.map { it.key } }.collect { keys ->
+                keys.forEach { key ->
+                    val index = indexByKey[key]
+                    if (key is String && index != null && seen.add(key)) currentCallbacks.onResultVisible(key, index)
                 }
             }
         }
     }
-    DisposableEffect(gridState, query) {
-        onDispose { if (deepest >= 0) currentCallbacks.onResultsVisitEnded(deepest) }
-    }
 }
+
+@Composable
+private fun rememberIsChangingConfigurations(): () -> Boolean {
+    val activity = LocalActivity.current
+    return { activity?.isChangingConfigurations == true }
+}
+
+private val SeenResultsSaver = listSaver<MutableSet<String>, String>(save = { it.toList() }, restore = { it.toMutableSet() })
 
 @Composable
 private fun ResultsList(

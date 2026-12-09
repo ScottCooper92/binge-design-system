@@ -1,5 +1,9 @@
 package com.binge.designsystem.template
 
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -69,7 +73,7 @@ class SearchScreenTest {
         onOpenResult: (String) -> Unit = {},
         onType: (String) -> Unit = {},
         onResultVisible: (String, Int) -> Unit = { _, _ -> },
-        onResultsVisitEnded: (Int) -> Unit = {},
+        onResultsVisitEnded: (Int?) -> Unit = {},
     ) = SearchCallbacks(
         onQueryChange = {},
         onClear = {},
@@ -971,7 +975,7 @@ class SearchScreenTest {
     @Test
     fun `each drawn result is reported once with its index, and the visit ends with the deepest`() {
         val seen = mutableListOf<Pair<String, Int>>()
-        var ended = -1
+        var ended: Int? = -1
         val shown = results(SHORT_RESULTS)
         var state by mutableStateOf<SearchState>(SearchState.Ready(shown, loaded = shown.size, hasMore = false))
         var showing by mutableStateOf(true)
@@ -1002,7 +1006,7 @@ class SearchScreenTest {
     @Test
     fun `a new query on the same grid ends the old visit and reports an overlapping result again`() {
         val seen = mutableListOf<String>()
-        val ended = mutableListOf<Int>()
+        val ended = mutableListOf<Int?>()
         val shown = results(SHORT_RESULTS)
         var state by mutableStateOf<SearchState>(SearchState.Ready(shown, loaded = shown.size, hasMore = false, query = "a"))
         rule.setContent {
@@ -1022,6 +1026,36 @@ class SearchScreenTest {
         rule.waitForIdle()
         assertEquals(listOf(shown.lastIndex), ended)
         assertEquals(firstVisit * 2, seen.size)
+    }
+
+    @Test
+    fun `a configuration change reports no visit end and no second set of impressions`() {
+        val tester = StateRestorationTester(rule)
+        val shown = results(SHORT_RESULTS)
+        val seen = mutableListOf<String>()
+        val ended = mutableListOf<Int?>()
+        tester.setContent {
+            val gridState = rememberLazyGridState()
+            TestTheme {
+                LazyVerticalGrid(columns = GridCells.Fixed(1), state = gridState) {
+                    items(shown, key = { it.key }) { Text(it.name) }
+                }
+                ReportResultVisits(
+                    results = shown,
+                    gridState = gridState,
+                    query = "q",
+                    callbacks = callbacks(onResultVisible = { key, _ -> seen += key }, onResultsVisitEnded = { ended += it }),
+                    isChangingConfigurations = { true },
+                )
+            }
+        }
+        rule.waitForIdle()
+        val firstVisit = seen.size
+        tester.emulateSavedInstanceStateRestore()
+        rule.waitForIdle()
+        assertEquals(firstVisit, seen.size)
+        assertTrue(firstVisit > 0)
+        assertEquals(emptyList<Int?>(), ended)
     }
 }
 
