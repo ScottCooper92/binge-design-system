@@ -13,8 +13,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -259,7 +259,7 @@ private fun VariantDescription(
     if (entry.description.isBlank() || entry.selfDescribing) return
     HintCard(
         text = entry.description,
-        icon = Icons.Outlined.Info,
+        icon = Icons.Filled.Info,
         onDismissRequest = onDismissRequest,
         modifier = modifier.padding(horizontal = dimensionResource(R.dimen.catalog_padding)),
     )
