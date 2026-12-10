@@ -109,6 +109,7 @@ fun BingeNumberItemSample() {
  * The sheet a number row opens, drawn directly, with the switch for a value the app chooses for itself: off, so the slider moves, and
  * on, so it is dimmed and keeps the last number it showed. Flip a switch and drag the slider. The words are the sample's own.
  */
+@Frame("sheetWithAutoSwitch")
 @Composable
 fun BingeNumberSheetContentSample() {
     var manual by remember { mutableStateOf<Int?>(10) }
