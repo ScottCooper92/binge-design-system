@@ -15,8 +15,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import com.binge.designsystem.R
 import com.binge.designsystem.formatRatingForPage
 import com.binge.designsystem.theme.BingeExpressiveTheme
@@ -70,7 +74,7 @@ fun RatingChip(
         RatingChipSize.Lg -> MaterialTheme.typography.labelLarge
     }
     val background = when (tone) {
-        RatingChipTone.Glass -> BingeTheme.colors.scrim.copy(alpha = 0.65f)
+        RatingChipTone.Glass -> glassChipBackground()
         RatingChipTone.Surface -> MaterialTheme.colorScheme.surfaceContainer
         RatingChipTone.Accent -> MaterialTheme.colorScheme.secondaryContainer
     }
@@ -80,6 +84,41 @@ fun RatingChip(
         RatingChipTone.Accent -> MaterialTheme.colorScheme.onSecondaryContainer
     }
 
+    ChipShell(
+        icon = Icons.Filled.Star,
+        iconTint = BingeTheme.colors.ratingStar,
+        text = rating.formatRatingForPage(),
+        background = background,
+        foreground = foreground,
+        paddingH = paddingH,
+        paddingV = paddingV,
+        iconSize = starSize,
+        textStyle = textStyle,
+        modifier = modifier,
+    )
+}
+
+/** The glass chip's background: the scrim at the alpha a poster's chip and the person portrait's badge share. */
+@Composable
+internal fun glassChipBackground(): Color = BingeTheme.colors.scrim.copy(alpha = GLASS_CHIP_ALPHA)
+
+private const val GLASS_CHIP_ALPHA = 0.65f
+
+/** The pill every chip here is drawn in: an icon, a gap, then a line of text on a filled background. */
+@Composable
+internal fun ChipShell(
+    icon: ImageVector,
+    iconTint: Color,
+    text: String,
+    background: Color,
+    foreground: Color,
+    paddingH: Dp,
+    paddingV: Dp,
+    iconSize: Dp,
+    textStyle: TextStyle,
+    modifier: Modifier = Modifier,
+    maxLines: Int = Int.MAX_VALUE,
+) {
     Row(
         modifier = modifier
             .clip(BingeShapes.Pill)
@@ -88,16 +127,17 @@ fun RatingChip(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = Icons.Filled.Star,
+            imageVector = icon,
             contentDescription = null,
-            tint = BingeTheme.colors.ratingStar,
-            modifier = Modifier.size(starSize),
+            tint = iconTint,
+            modifier = Modifier.size(iconSize),
         )
         Spacer(Modifier.width(dimensionResource(R.dimen.rating_chip_star_spacing)))
         Text(
-            text = rating.formatRatingForPage(),
+            text = text,
             style = textStyle,
             color = foreground,
+            maxLines = maxLines,
         )
     }
 }
