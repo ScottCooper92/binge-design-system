@@ -123,7 +123,8 @@ class TvTopBarSlots(
  *
  * [accountAnchor] is where the avatar sits: [TvAccountMenuAnchor.Start] (the default, as before) at the start of the bar, or
  * [TvAccountMenuAnchor.End] on the right beside the gear, which makes Left and Right run tabs, avatar, gear and opens the menu
- * anchored to its right edge. A signed-out header, a plain tab, moves the same way.
+ * anchored to its right edge. A signed-out header, a plain tab, moves the same way. [accountPlacement] opens the menu
+ * [TvAccountMenuPlacement.Below] the avatar (the default) or [TvAccountMenuPlacement.OverAvatar], with the menu's avatar over the bar's.
  *
  * Every destination under it claims the focus the shell owes it with [com.binge.designsystem.tv.focus.tvShellArrivalTarget].
  *
@@ -156,6 +157,7 @@ fun TvTopBarScaffold(
     gearReturnEpoch: Int = 0,
     contentBehindBar: Boolean = false,
     accountAnchor: TvAccountMenuAnchor = TvAccountMenuAnchor.Start,
+    accountPlacement: TvAccountMenuPlacement = TvAccountMenuPlacement.Below,
     content: @Composable () -> Unit,
 ) {
     val requesters = rememberRequesters(slots)
@@ -211,6 +213,7 @@ fun TvTopBarScaffold(
             iconOnlyKeys = iconOnlyKeys,
             pendingKeys = pendingKeys,
             accountAnchor = accountAnchor,
+            accountPlacement = accountPlacement,
         )
     }
     val contentModifier = Modifier
