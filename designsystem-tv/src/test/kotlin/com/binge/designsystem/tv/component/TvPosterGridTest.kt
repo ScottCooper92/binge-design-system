@@ -9,6 +9,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.isFocusable
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onFirst
@@ -116,6 +117,18 @@ class TvPosterGridTest {
         composeTestRule.waitForIdle()
 
         assertEquals(listOf(2), focusedCells)
+    }
+
+    @Test
+    fun `up into a plate that cannot take focus still leaves the cell`() {
+        setGrid(entryIndex = 5, cells = WALK_CELLS, missing = setOf(1))
+        composeTestRule.runOnIdle { entry.requestFocus() }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Title 5").performKeyInput { pressKey(Key.DirectionUp) }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Title 5").assertIsNotFocused()
     }
 
     /** Down [WALK_ROWS] rows from [column], then Up the same: each step must stay in the column, and Up must land where Down came from. */

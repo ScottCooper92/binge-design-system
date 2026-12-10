@@ -29,6 +29,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -38,6 +40,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -131,6 +134,7 @@ fun TvPosterGrid(
     // Saved, so the grid comes back where it was when the screen is disposed under a page and restored (the retained entry).
     val state = rememberSaveable(listKey, saver = LazyGridState.Saver) { LazyGridState() }
     val scope = rememberCoroutineScope()
+    val focusManager = LocalFocusManager.current
     val gap = dimensionResource(DesR.dimen.padding_m)
     val cells = if (loading) tvGridPlateCells(TV_POSTER_GRID_COLUMNS) else count
     // The focused cell, for a stable-plate grid: it stays composed (as a plate) when the results end before it.
@@ -181,7 +185,13 @@ fun TvPosterGrid(
                     modifier = cellModifier(index)
                         .then(entryModifier(entry, index == entryCell && (stablePlates || !loading)))
                         .then(verticalRouting(layout, requesters, index, headingsShown.isNotEmpty()))
-                        .then(upRouting(layout, requesters, index, state, scope)),
+                        .then(
+                            upRouting(layout, requesters, index, state, scope, stablePlates, focusManager) {
+                                it < count &&
+                                    !loading &&
+                                    posterAt(it) != null
+                            },
+                        ),
                 )
             }
         }
@@ -205,6 +215,8 @@ private fun verticalRouting(
  * ↑ from [index] goes to the cell one row above in the same column. The grid pins the focused row to its top edge, so the row above is
  * never composed, and the grid's own search would step back one item in index order (the last cell of that row) and keep the wrong column.
  * So the row is scrolled in first, and focus follows once the target is composed. Nothing on the first row: ↑ leaves the grid as usual.
+ * A target that cannot take focus (a plate on a grid without stable plates, per [targetHoldsFocus]) is left to the grid's own search, as is a
+ * request that fails. The scroll snaps because focus must wait for the row to be composed.
  */
 private fun upRouting(
     layout: TvPosterGridItems,
@@ -212,17 +224,21 @@ private fun upRouting(
     index: Int,
     state: LazyGridState,
     scope: CoroutineScope,
+    stablePlates: Boolean,
+    focusManager: FocusManager,
+    targetHoldsFocus: (Int) -> Boolean,
 ): Modifier =
     Modifier.onPreviewKeyEvent { event ->
         if (event.key != Key.DirectionUp) return@onPreviewKeyEvent false
         val target = layout.upTarget(index) ?: return@onPreviewKeyEvent false
+        if (!stablePlates && !targetHoldsFocus(target)) return@onPreviewKeyEvent false
         // A key-down moves focus; the key-up of the same press is swallowed with it so nothing else acts on half a press.
         if (event.type == KeyEventType.KeyDown) {
             scope.launch {
                 state.scrollToItem(layout.pinItem(target))
                 val item = layout.itemOfCell(target)
                 snapshotFlow { state.layoutInfo.visibleItemsInfo.any { it.index == item } }.first { it }
-                requesters[target].tryRequestFocus()
+                if (!requesters[target].tryRequestFocus()) focusManager.moveFocus(FocusDirection.Up)
             }
         }
         true
