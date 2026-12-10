@@ -53,6 +53,7 @@ import com.binge.designsystem.tv.focus.tryRequestFocus
 import com.binge.designsystem.tv.focus.tvClickable
 import com.binge.designsystem.tv.theme.BingeTvCorners
 import com.binge.designsystem.tv.theme.tvStyle
+import kotlin.math.roundToInt
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
@@ -317,8 +318,9 @@ internal fun TvAccountMenuContent(
         val confirmCard = measurables.firstOrNull { it.layoutId == AccountSlot.Confirm }?.measure(loose)
         // The bar avatar is centred in the anchor's slot; over the avatar, the panel is placed so the header's avatar (a panel padding
         // in from its top and its start or end edge) lands on it.
-        val avatarInsetX = (anchorPlaceable.width - avatarSizeDp.roundToPx()) / 2
-        val avatarInsetY = (anchorPlaceable.height - avatarSizeDp.roundToPx()) / 2
+        // Rounded as Alignment.Center rounds it, so an odd remainder lands on the same pixel as the bar's avatar.
+        val avatarInsetX = ((anchorPlaceable.width - avatarSizeDp.roundToPx()) / 2f).roundToInt()
+        val avatarInsetY = ((anchorPlaceable.height - avatarSizeDp.roundToPx()) / 2f).roundToInt()
         val panelPadding = panelPaddingDp.roundToPx()
         val atEnd = anchor == TvAccountMenuAnchor.End
         val panelY = if (overAvatar) avatarInsetY - panelPadding else anchorPlaceable.height + panelGap
@@ -439,7 +441,7 @@ private fun AccountPanel(
         Row(
             modifier = Modifier.fillMaxWidth().padding(bottom = dimensionResource(DesR.dimen.padding_s)),
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_m)),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
         ) {
             // The open menu keeps the selected avatar's ring, so the bar's current destination does not vanish under it. Over the bar's
             // avatar the panel hides it, so the focus ring is drawn here too.
@@ -450,6 +452,7 @@ private fun AccountPanel(
             }
             val headerRing = if (ringColor != null) Modifier.border(ring, ringColor, BingeShapes.Pill) else Modifier
             val headerAvatar: @Composable () -> Unit = {
+                // Top-aligned: over the bar's avatar it must stay on the panel's padding, however tall the words beside it grow.
                 Box(
                     Modifier
                         .size(avatarSize)
@@ -540,7 +543,7 @@ private fun RowScope.AccountWords(
     detail: String?,
     tag: String?,
 ) {
-    Column(Modifier.weight(1f)) {
+    Column(Modifier.weight(1f).align(Alignment.CenterVertically)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),

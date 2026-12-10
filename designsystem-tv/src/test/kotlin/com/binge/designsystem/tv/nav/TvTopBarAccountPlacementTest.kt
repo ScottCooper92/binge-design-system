@@ -9,13 +9,16 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isFocusable
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.unit.Density
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
@@ -35,33 +38,42 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], application = android.app.Application::class, qualifiers = "w960dp-h540dp-television-xhdpi")
 class TvTopBarAccountPlacementTest {
+    private companion object {
+        const val FRACTIONAL_DENSITY = 2.333f
+        const val LARGE_FONT = 1.5f
+    }
+
     @get:Rule
     val composeTestRule = createTakeDownKeyboardComposeRule()
 
     @Test
-    fun `over the avatar at the start, the menu's avatar is exactly the bar's`() {
-        setBar(TvAccountMenuAnchor.Start, TvAccountMenuPlacement.OverAvatar)
-        val bar = avatar().fetchSemanticsNode()
-        val barPosition = bar.positionInRoot
-        val barSize = bar.size
-        openMenu()
-
-        val header = composeTestRule.onNodeWithTag(ACCOUNT_HEADER_AVATAR_TAG).fetchSemanticsNode()
-        assertEquals(barPosition, header.positionInRoot)
-        assertEquals(barSize, header.size)
-    }
+    fun `over the avatar at the start, the menu's avatar is exactly the bar's`() = assertOverAvatarExact(TvAccountMenuAnchor.Start)
 
     @Test
-    fun `over the avatar at the end, the menu's avatar is exactly the bar's`() {
-        setBar(TvAccountMenuAnchor.End, TvAccountMenuPlacement.OverAvatar)
+    fun `over the avatar at the end, the menu's avatar is exactly the bar's`() = assertOverAvatarExact(TvAccountMenuAnchor.End)
+
+    /** The same, at the odd pixel remainders and the tall header text of a 2.33x screen at a large font scale. */
+    @Test
+    fun `over the avatar at the start, the avatar is exact at a fractional density and a large font`() =
+        assertOverAvatarExact(TvAccountMenuAnchor.Start, density = FRACTIONAL_DENSITY, fontScale = LARGE_FONT, detail = "glurt@example.com")
+
+    @Test
+    fun `over the avatar at the end, the avatar is exact at a fractional density and a large font`() =
+        assertOverAvatarExact(TvAccountMenuAnchor.End, density = FRACTIONAL_DENSITY, fontScale = LARGE_FONT, detail = "glurt@example.com")
+
+    private fun assertOverAvatarExact(
+        anchor: TvAccountMenuAnchor,
+        density: Float? = null,
+        fontScale: Float = 1f,
+        detail: String? = null,
+    ) {
+        setBar(anchor, TvAccountMenuPlacement.OverAvatar, density, fontScale, detail)
         val bar = avatar().fetchSemanticsNode()
-        val barPosition = bar.positionInRoot
-        val barSize = bar.size
+        val barBounds = bar.boundsInRoot
         openMenu()
 
         val header = composeTestRule.onNodeWithTag(ACCOUNT_HEADER_AVATAR_TAG).fetchSemanticsNode()
-        assertEquals(barPosition, header.positionInRoot)
-        assertEquals(barSize, header.size)
+        assertEquals(barBounds, header.boundsInRoot)
     }
 
     @Test
@@ -85,49 +97,61 @@ class TvTopBarAccountPlacementTest {
         }
     }
 
-    private fun setBar(anchor: TvAccountMenuAnchor, placement: TvAccountMenuPlacement?) {
+    private fun setBar(
+        anchor: TvAccountMenuAnchor,
+        placement: TvAccountMenuPlacement?,
+        density: Float? = null,
+        fontScale: Float = 1f,
+        detail: String? = null,
+    ) {
         val content = FocusRequester()
         composeTestRule.setContent {
-            BingeTvTheme(reduceMotion = true) {
-                val slots = TvTopBarSlots(
-                    header = TvNavItem("account", "Account", Icons.Filled.Person, displayName = "Glurt"),
-                    items = listOf(
-                        TvNavItem("search", "Search", Icons.Filled.Search),
-                        TvNavItem("movies", "Movies", Icons.Filled.Movie),
-                    ),
-                    footer = TvNavItem("settings", "Settings", Icons.Filled.Settings),
-                )
-                val rows = listOf(TvAccountMenuRow("lists", "My lists", Icons.Filled.Person, {}))
-                val page: @Composable () -> Unit = { Box(Modifier.fillMaxSize().focusRequester(content).focusable()) }
-                if (placement == null) {
-                    TvTopBarScaffold(
-                        slots = slots,
-                        selectedKey = "movies",
-                        homeKey = "movies",
-                        onSelect = {},
-                        contentDepth = 0,
-                        onGoHome = {},
-                        overlayOpen = false,
-                        contentFocusRequester = content,
-                        accountRows = rows,
-                        accountAnchor = anchor,
-                        content = page,
+            val base = LocalDensity.current
+            val scaled = Density(density ?: base.density, fontScale)
+            CompositionLocalProvider(LocalDensity provides scaled) {
+                BingeTvTheme(reduceMotion = true) {
+                    val slots = TvTopBarSlots(
+                        header = TvNavItem("account", "Account", Icons.Filled.Person, displayName = "Glurt"),
+                        items = listOf(
+                            TvNavItem("search", "Search", Icons.Filled.Search),
+                            TvNavItem("movies", "Movies", Icons.Filled.Movie),
+                        ),
+                        footer = TvNavItem("settings", "Settings", Icons.Filled.Settings),
                     )
-                } else {
-                    TvTopBarScaffold(
-                        slots = slots,
-                        selectedKey = "movies",
-                        homeKey = "movies",
-                        onSelect = {},
-                        contentDepth = 0,
-                        onGoHome = {},
-                        overlayOpen = false,
-                        contentFocusRequester = content,
-                        accountRows = rows,
-                        accountAnchor = anchor,
-                        accountPlacement = placement,
-                        content = page,
-                    )
+                    val rows = listOf(TvAccountMenuRow("lists", "My lists", Icons.Filled.Person, {}))
+                    val page: @Composable () -> Unit = { Box(Modifier.fillMaxSize().focusRequester(content).focusable()) }
+                    if (placement == null) {
+                        TvTopBarScaffold(
+                            slots = slots,
+                            selectedKey = "movies",
+                            homeKey = "movies",
+                            onSelect = {},
+                            contentDepth = 0,
+                            onGoHome = {},
+                            overlayOpen = false,
+                            contentFocusRequester = content,
+                            accountRows = rows,
+                            accountAnchor = anchor,
+                            accountDetail = detail,
+                            content = page,
+                        )
+                    } else {
+                        TvTopBarScaffold(
+                            slots = slots,
+                            selectedKey = "movies",
+                            homeKey = "movies",
+                            onSelect = {},
+                            contentDepth = 0,
+                            onGoHome = {},
+                            overlayOpen = false,
+                            contentFocusRequester = content,
+                            accountRows = rows,
+                            accountAnchor = anchor,
+                            accountDetail = detail,
+                            accountPlacement = placement,
+                            content = page,
+                        )
+                    }
                 }
             }
         }
