@@ -358,10 +358,10 @@ fun SearchScreen(
                         style = MaterialTheme.typography.displaySmall,
                         modifier = Modifier
                             .padding(
-                                start = dimensionResource(R.dimen.screen_content_inset),
-                                top = dimensionResource(R.dimen.padding_s),
-                                end = dimensionResource(R.dimen.screen_content_inset),
-                                bottom = dimensionResource(R.dimen.padding_m),
+                                resolvedContentPadding(
+                                    top = dimensionResource(R.dimen.padding_s),
+                                    bottom = dimensionResource(R.dimen.padding_m),
+                                ),
                             ).collapsingTitle(titleState),
                     )
                 }
