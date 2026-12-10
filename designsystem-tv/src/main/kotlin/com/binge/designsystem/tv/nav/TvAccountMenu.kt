@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.zIndex
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -319,8 +320,9 @@ internal fun TvAccountMenuContent(
         // The bar avatar is centred in the anchor's slot; over the avatar, the panel is placed so the header's avatar (a panel padding
         // in from its top and its start or end edge) lands on it.
         // Rounded as Alignment.Center rounds it, so an odd remainder lands on the same pixel as the bar's avatar.
-        val avatarInsetX = ((anchorPlaceable.width - avatarSizeDp.roundToPx()) / 2f).roundToInt()
-        val avatarInsetY = ((anchorPlaceable.height - avatarSizeDp.roundToPx()) / 2f).roundToInt()
+        val avatarSizePx = avatarSizeDp.roundToPx()
+        val avatarInsetX = ((anchorPlaceable.width - avatarSizePx) / 2f).roundToInt()
+        val avatarInsetY = ((anchorPlaceable.height - avatarSizePx) / 2f).roundToInt()
         val panelPadding = panelPaddingDp.roundToPx()
         val atEnd = anchor == TvAccountMenuAnchor.End
         val panelY = if (overAvatar) avatarInsetY - panelPadding else anchorPlaceable.height + panelGap
@@ -328,15 +330,20 @@ internal fun TvAccountMenuContent(
             anchorPlaceable.placeRelative(0, 0)
             // Below the anchor, with a small gap, level with its end (or its start): the menu drops down over the page and leaves
             // the bar as it was. Over the avatar, its header avatar is on the bar's.
-            panel?.placeRelative(
-                x = when {
-                    overAvatar && atEnd -> anchorPlaceable.width - avatarInsetX + panelPadding - panel.width
-                    overAvatar -> avatarInsetX - panelPadding
-                    atEnd -> anchorPlaceable.width - panel.width
-                    else -> 0
-                },
-                y = panelY,
-            )
+            if (panel != null) {
+                if (overAvatar) {
+                    // The bar avatar's inset is absolute (Box places its child without mirroring), so the panel is placed in absolute
+                    // coordinates too, on the side the anchor is on in this layout direction. An odd remainder in the slot then cannot
+                    // put the two avatars a pixel apart in either direction.
+                    val avatarOnRight = atEnd == (layoutDirection == LayoutDirection.Ltr)
+                    panel.place(
+                        x = if (avatarOnRight) avatarInsetX + avatarSizePx + panelPadding - panel.width else avatarInsetX - panelPadding,
+                        y = panelY,
+                    )
+                } else {
+                    panel.placeRelative(x = if (atEnd) anchorPlaceable.width - panel.width else 0, y = panelY)
+                }
+            }
             // A seeded confirm sits over the panel, a third of the way down it, level with the panel's own end.
             confirmCard?.placeRelative(
                 x = if (atEnd) anchorPlaceable.width - confirmCard.width else 0,
@@ -459,6 +466,8 @@ private fun AccountPanel(
                         .testTag(ACCOUNT_HEADER_AVATAR_TAG)
                         .then(headerRing)
                         .padding(ring),
+                    // Centred as the bar's avatar is, so an odd pixel left in the ring's padding falls on the same side in both.
+                    contentAlignment = Alignment.Center,
                 ) {
                     BingeTvInitialsAvatar(name = name, size = avatarSize - ring * 2, avatarUrl = avatarUrl)
                 }
