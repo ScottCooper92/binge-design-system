@@ -19,14 +19,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import com.binge.designsystem.BACKDROP_ASPECT_RATIO
 import com.binge.designsystem.R
 import com.binge.designsystem.component.ListRow
 import com.binge.designsystem.component.ListRowPoster
 import com.binge.designsystem.formatRatingForPage
 import com.binge.designsystem.modifier.describedAs
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeTheme
 
 /**
@@ -211,41 +209,5 @@ fun EpisodeListRowSkeleton(modifier: Modifier = Modifier, description: String? =
                 maxLines = 2,
             )
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewEpisodeListRow() {
-    BingeExpressiveTheme {
-        EpisodeListRow(
-            episodeNumber = 3,
-            name = "The North Remembers",
-            stillUrl = null,
-            rating = 8.7f,
-            airDate = "Mar 5, 2023",
-            onClick = {},
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewEpisodeListRowNoMetadata() {
-    BingeExpressiveTheme {
-        EpisodeListRow(
-            episodeNumber = 1,
-            name = "Pilot",
-            stillUrl = null,
-            onClick = {},
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewEpisodeListRowSkeleton() {
-    BingeExpressiveTheme {
-        EpisodeListRowSkeleton()
     }
 }

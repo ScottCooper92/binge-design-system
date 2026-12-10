@@ -27,9 +27,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.tooling.preview.Preview
 import com.binge.designsystem.R
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeShapes
 
 /**
@@ -138,27 +136,3 @@ private data class ChipColors(
     val content: Color,
     val decoration: TextDecoration,
 )
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewIncludeExcludeChipNeutral() {
-    BingeExpressiveTheme {
-        IncludeExcludeChip(label = "Action", state = IncludeExcludeState.Neutral, onClick = {}, onLongClick = {})
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewIncludeExcludeChipInclude() {
-    BingeExpressiveTheme {
-        IncludeExcludeChip(label = "Action", state = IncludeExcludeState.Include, onClick = {}, onLongClick = {})
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewIncludeExcludeChipExclude() {
-    BingeExpressiveTheme {
-        IncludeExcludeChip(label = "Horror", state = IncludeExcludeState.Exclude, onClick = {}, onLongClick = {})
-    }
-}

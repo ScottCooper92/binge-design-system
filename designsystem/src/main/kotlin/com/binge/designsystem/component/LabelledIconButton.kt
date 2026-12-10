@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,11 +35,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.binge.designsystem.DISABLED_ALPHA
 import com.binge.designsystem.R
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeShapes
 
 /**
@@ -191,21 +187,5 @@ private fun labelWordsFit(
             .split(' ')
             .filter { it.isNotEmpty() }
             .all { word -> textMeasurer.measure(word, style).size.width <= maxWidthPx }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewLabelledIconButton() {
-    BingeExpressiveTheme {
-        LabelledIconButton(icon = Icons.Filled.Share, label = "Share", onClick = {})
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewLabelledIconButtonDisabled() {
-    BingeExpressiveTheme {
-        LabelledIconButton(icon = Icons.Filled.Share, label = "Share", onClick = {}, enabled = false)
     }
 }

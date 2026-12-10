@@ -8,10 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.binge.designsystem.resolvedContentInset
-import com.binge.designsystem.theme.BingeExpressiveTheme
 
 /**
  * The tab strip on its own: a scrollable row of text tabs with the active indicator.
@@ -63,29 +61,5 @@ fun BingeTabRow(
                 },
             )
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewBingeTabRowLight() {
-    BingeExpressiveTheme {
-        BingeTabRow(
-            tabs = listOf("All (42)", "Pending (4)", "Downloading (5)", "Available (28)", "Declined (2)"),
-            selectedIndex = 1,
-            onSelect = {},
-        )
-    }
-}
-
-@Preview(showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun PreviewBingeTabRowDark() {
-    BingeExpressiveTheme {
-        BingeTabRow(
-            tabs = listOf("Open", "Resolved", "All"),
-            selectedIndex = 0,
-            onSelect = {},
-        )
     }
 }

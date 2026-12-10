@@ -1,9 +1,6 @@
 package com.binge.designsystem.component
 
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.Block
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -13,9 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.tooling.preview.Preview
 import com.binge.designsystem.R
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeShapes
 
 /**
@@ -74,72 +69,5 @@ fun BingeTextButton(
             trailingIcon = trailingIcon,
             showLabel = showLabel,
         )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewBingeTextButton() {
-    BingeExpressiveTheme {
-        BingeTextButton(label = "Cancel request", onClick = {})
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewBingeTextButtonWithIcon() {
-    BingeExpressiveTheme {
-        BingeTextButton(
-            label = "Block this title",
-            onClick = {},
-            leadingIcon = Icons.Filled.Block,
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewBingeTextButtonTrailingIcon() {
-    BingeExpressiveTheme {
-        BingeTextButton(
-            label = "Open server",
-            onClick = {},
-            trailingIcon = Icons.AutoMirrored.Filled.OpenInNew,
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewBingeTextButtonIconOnly() {
-    BingeExpressiveTheme {
-        BingeTextButton(
-            label = "Block this title",
-            onClick = {},
-            leadingIcon = Icons.Filled.Block,
-            showLabel = false,
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewBingeTextButtonError() {
-    BingeExpressiveTheme {
-        BingeTextButton(
-            label = "Cancel request",
-            onClick = {},
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewBingeTextButtonLoading() {
-    BingeExpressiveTheme {
-        BingeTextButton(label = "Cancel request", onClick = {}, loading = true)
     }
 }

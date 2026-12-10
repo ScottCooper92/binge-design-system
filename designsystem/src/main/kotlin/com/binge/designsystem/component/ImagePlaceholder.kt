@@ -11,9 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.tooling.preview.Preview
 import com.binge.designsystem.R
-import com.binge.designsystem.theme.BingeExpressiveTheme
 
 /**
  * A tonal plate with a centred icon, standing in for an image that is missing or still loading.
@@ -34,13 +32,5 @@ fun ImagePlaceholder(modifier: Modifier = Modifier, iconAlignment: Alignment = A
             modifier = Modifier.size(dimensionResource(R.dimen.placeholder_icon_size)),
             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
         )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewImagePlaceholder() {
-    BingeExpressiveTheme {
-        ImagePlaceholder(Modifier.size(dimensionResource(R.dimen.card_width)))
     }
 }

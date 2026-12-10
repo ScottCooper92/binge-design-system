@@ -12,14 +12,12 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.binge.designsystem.R
 import com.binge.designsystem.layout.LayoutAnchors
 import com.binge.designsystem.layout.layoutAnchorIf
 import com.binge.designsystem.modifier.describedAs
 import com.binge.designsystem.modifier.skeleton
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeShapes
 
 private const val DEFAULT_LIST_ROW_SKELETON_COUNT = 8
@@ -126,24 +124,5 @@ fun ListRowSkeletonColumn(
                 fontScaleHeights = fontScaleHeights,
             )
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewListRowSkeletonColumn() {
-    BingeExpressiveTheme {
-        ListRowSkeletonColumn(contentPadding = PaddingValues(dimensionResource(R.dimen.padding_m)))
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewListRowSkeletonColumnCompact() {
-    BingeExpressiveTheme {
-        ListRowSkeletonColumn(
-            contentPadding = PaddingValues(dimensionResource(R.dimen.padding_m)),
-            height = dimensionResource(R.dimen.avatar_size_lg),
-        )
     }
 }

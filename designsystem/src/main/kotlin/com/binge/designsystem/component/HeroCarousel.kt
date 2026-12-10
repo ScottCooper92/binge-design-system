@@ -43,7 +43,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -51,7 +50,6 @@ import coil3.compose.SubcomposeAsyncImage
 import com.binge.designsystem.R
 import com.binge.designsystem.component.HeroBackdrop
 import com.binge.designsystem.component.ImagePlaceholder
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.theme.LocalAssistiveTechnology
 import com.binge.designsystem.theme.LocalReduceMotion
@@ -373,19 +371,3 @@ private val previewHeroItems = listOf(
     HeroItem(id = 2, imageUrl = null, title = "The Dark Knight", rating = 9.0f, genres = listOf("Action", "Crime"), rank = 2),
     HeroItem(id = 3, imageUrl = null, title = "Interstellar", rating = 8.6f, genres = listOf("Sci-Fi", "Drama"), rank = 3),
 )
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewHeroCarousel() {
-    BingeExpressiveTheme(dynamicColor = false) {
-        HeroCarousel(items = previewHeroItems, onItemClick = {})
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewHeroCarouselEmpty() {
-    BingeExpressiveTheme(dynamicColor = false) {
-        HeroCarousel(items = emptyList(), onItemClick = {})
-    }
-}

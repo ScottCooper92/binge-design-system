@@ -2,8 +2,6 @@ package com.binge.designsystem.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -17,11 +15,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.binge.designsystem.DISABLED_ALPHA
 import com.binge.designsystem.R
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.theme.BingeTheme
 
@@ -99,58 +95,5 @@ fun ExpressiveIconButton(
                 tint = glyphTint,
             )
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewExpressiveIconButton() {
-    BingeExpressiveTheme {
-        ExpressiveIconButton(
-            onClick = {},
-            icon = Icons.Filled.Favorite,
-            contentDescription = "Favourite",
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewExpressiveIconButtonTonal() {
-    BingeExpressiveTheme {
-        ExpressiveIconButton(
-            onClick = {},
-            icon = Icons.Filled.Favorite,
-            contentDescription = "Favourite",
-            tone = IconButtonTone.Tonal,
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewExpressiveIconButtonAccent() {
-    BingeExpressiveTheme {
-        ExpressiveIconButton(
-            onClick = {},
-            icon = Icons.Filled.Favorite,
-            contentDescription = "Favourite",
-            tone = IconButtonTone.Accent,
-            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewExpressiveIconButtonGlass() {
-    BingeExpressiveTheme {
-        ExpressiveIconButton(
-            onClick = {},
-            icon = Icons.Filled.Favorite,
-            contentDescription = "Favourite",
-            tone = IconButtonTone.Glass,
-            tint = BingeTheme.colors.onScrim,
-        )
     }
 }

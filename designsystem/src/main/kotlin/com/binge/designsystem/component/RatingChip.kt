@@ -19,11 +19,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.binge.designsystem.R
 import com.binge.designsystem.formatRatingForPage
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.theme.BingeTheme
 
@@ -139,45 +137,5 @@ internal fun ChipShell(
             color = foreground,
             maxLines = maxLines,
         )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewRatingChip() {
-    BingeExpressiveTheme {
-        RatingChip(rating = 8.5f)
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewRatingChipLarge() {
-    BingeExpressiveTheme {
-        RatingChip(rating = 9.0f, size = RatingChipSize.Lg)
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewRatingChipMedium() {
-    BingeExpressiveTheme {
-        RatingChip(rating = 7.4f, size = RatingChipSize.Md)
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewRatingChipSurfaceTone() {
-    BingeExpressiveTheme {
-        RatingChip(rating = 8.5f, tone = RatingChipTone.Surface)
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewRatingChipAccentTone() {
-    BingeExpressiveTheme {
-        RatingChip(rating = 8.5f, tone = RatingChipTone.Accent)
     }
 }

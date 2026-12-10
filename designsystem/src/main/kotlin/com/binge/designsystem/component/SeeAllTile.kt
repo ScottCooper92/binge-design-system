@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,11 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import com.binge.designsystem.CARD_ASPECT_RATIO
 import com.binge.designsystem.R
-import com.binge.designsystem.theme.BingeExpressiveTheme
 
 /**
  * The trailing **Tile** that ends a carousel, grid, or image strip and links to a "see all" /
@@ -107,16 +102,5 @@ fun SeeAllTile(
                 textAlign = TextAlign.Center,
             )
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewSeeAllTile() {
-    BingeExpressiveTheme {
-        SeeAllTile(
-            onClick = {},
-            modifier = Modifier.width(120.dp).aspectRatio(CARD_ASPECT_RATIO),
-        )
     }
 }

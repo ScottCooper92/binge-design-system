@@ -18,11 +18,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.binge.designsystem.R
 import com.binge.designsystem.formatRatingForPage
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeTheme
 import java.util.Locale
 import kotlin.math.ceil
@@ -158,25 +156,4 @@ private fun Star(
                     },
                 ),
     )
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewStarRating() {
-    BingeExpressiveTheme {
-        StarRating(rating = 7f)
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewStarRatingInteractive() {
-    BingeExpressiveTheme {
-        StarRating(
-            rating = 0f,
-            starSize = dimensionResource(R.dimen.star_rating_size_interactive),
-            interactive = true,
-            onRatingChange = {},
-        )
-    }
 }

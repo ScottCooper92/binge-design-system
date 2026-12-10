@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,11 +23,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import com.binge.designsystem.DISABLED_ALPHA
 import com.binge.designsystem.R
 import com.binge.designsystem.badgeCountLabel
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeShapes
 
 /** Darkens the count sub-pill on a selected (primary-filled) chip so it reads against the accent. */
@@ -124,42 +120,5 @@ fun BingeFilterChip(
                     ).padding(horizontal = dimensionResource(R.dimen.padding_xs)),
             )
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewBingeFilterChipSelected() {
-    BingeExpressiveTheme {
-        BingeFilterChip(label = "All", selected = true, onClick = {}, count = 142)
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewBingeFilterChipUnselected() {
-    BingeExpressiveTheme {
-        BingeFilterChip(label = "Action", selected = false, onClick = {})
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewBingeFilterChipWithLeadingIcon() {
-    BingeExpressiveTheme {
-        BingeFilterChip(
-            label = "Trending",
-            selected = false,
-            onClick = {},
-            leadingIcon = Icons.Filled.Star,
-        )
-    }
-}
-
-@Preview(showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun PreviewBingeFilterChipDark() {
-    BingeExpressiveTheme {
-        BingeFilterChip(label = "Pending", selected = true, onClick = {}, count = 3)
     }
 }

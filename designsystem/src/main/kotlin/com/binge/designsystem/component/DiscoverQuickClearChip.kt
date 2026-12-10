@@ -23,9 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import com.binge.designsystem.R
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeShapes
 
 /**
@@ -98,21 +96,5 @@ fun DiscoverQuickClearChip(
                 modifier = Modifier.size(dimensionResource(R.dimen.discover_quickclear_chip_close_icon)),
             )
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewDiscoverQuickClearChipInclude() {
-    BingeExpressiveTheme {
-        DiscoverQuickClearChip(label = "Action", tone = QuickClearTone.Include, onClick = {})
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewDiscoverQuickClearChipExclude() {
-    BingeExpressiveTheme {
-        DiscoverQuickClearChip(label = "Horror", tone = QuickClearTone.Exclude, onClick = {})
     }
 }

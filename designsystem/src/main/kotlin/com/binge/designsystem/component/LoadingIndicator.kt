@@ -6,8 +6,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
-import com.binge.designsystem.theme.BingeExpressiveTheme
 
 /**
  * Binge loading indicator: Material 3 Expressive's shape-morphing [LoadingIndicator], not the
@@ -31,12 +29,4 @@ fun BingeLoadingIndicator(modifier: Modifier = Modifier, color: Color = Material
         modifier = modifier,
         color = color,
     )
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewBingeLoadingIndicator() {
-    BingeExpressiveTheme {
-        BingeLoadingIndicator()
-    }
 }

@@ -39,11 +39,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import com.binge.designsystem.R
 import com.binge.designsystem.formatRatingForPage
 import com.binge.designsystem.resolvedContentPadding
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.theme.labelLargeEmphasis
 
@@ -335,71 +333,6 @@ private fun ReviewsFooter(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
             tint = contentColor,
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewRatingCardUnrated() {
-    BingeExpressiveTheme {
-        RatingCard(
-            userRating = null,
-            isSignedIn = true,
-            reviewCount = 7,
-            averageReviewRating = 7.5f,
-            onRate = {},
-            onRemoveRating = {},
-            onReviewsClick = {},
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewRatingCardRated() {
-    BingeExpressiveTheme {
-        RatingCard(
-            userRating = 9f,
-            isSignedIn = true,
-            reviewCount = 0,
-            averageReviewRating = null,
-            onRate = {},
-            onRemoveRating = {},
-            onReviewsClick = {},
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewRatingCardSignedOutWithReviews() {
-    BingeExpressiveTheme {
-        RatingCard(
-            userRating = null,
-            isSignedIn = false,
-            reviewCount = 12,
-            averageReviewRating = 7.2f,
-            onRate = {},
-            onRemoveRating = {},
-            onReviewsClick = {},
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewRatingCardNotYetRateable() {
-    BingeExpressiveTheme {
-        RatingCard(
-            userRating = null,
-            isSignedIn = true,
-            rateable = false,
-            reviewCount = 0,
-            averageReviewRating = null,
-            onRate = {},
-            onRemoveRating = {},
-            onReviewsClick = {},
         )
     }
 }

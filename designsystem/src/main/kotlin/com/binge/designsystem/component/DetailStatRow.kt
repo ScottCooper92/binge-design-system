@@ -9,9 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,10 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import com.binge.designsystem.R
 import com.binge.designsystem.resolvedContentPadding
-import com.binge.designsystem.theme.BingeExpressiveTheme
 
 /**
  * A row of headline stats, each a value over a short label.
@@ -97,18 +92,5 @@ private fun StatCell(
             textAlign = TextAlign.Center,
         )
         Text(text = stat.label, style = MaterialTheme.typography.labelSmall, color = stat.accent.takeOrElse { labelColor })
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewDetailStatRow() {
-    BingeExpressiveTheme {
-        DetailStatRow(
-            stats = listOf(
-                DetailStat(Icons.Filled.Star, "8.5", "Rating"),
-                DetailStat(Icons.Filled.ThumbUp, "12.4K", "Votes"),
-            ),
-        )
     }
 }

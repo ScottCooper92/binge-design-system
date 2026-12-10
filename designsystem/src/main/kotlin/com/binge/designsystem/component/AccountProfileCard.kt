@@ -27,10 +27,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import com.binge.designsystem.R
 import com.binge.designsystem.component.AccountProfileCardLayout
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeShapes
 
 /**
@@ -234,45 +232,5 @@ private fun AccountProfileCardColumn(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewAccountProfileCard() {
-    BingeExpressiveTheme {
-        AccountProfileCard(
-            name = "Sam Rivera",
-            secondaryLine = "sam.rivera@binge.app · Member since 2024",
-            initialsName = "Sam Rivera",
-            country = "🇬🇧 United Kingdom",
-            onClick = {},
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewAccountProfileCardNonInteractive() {
-    BingeExpressiveTheme {
-        AccountProfileCard(
-            name = "Sam Rivera",
-            secondaryLine = "sam.rivera@binge.app",
-            initialsName = "Sam Rivera",
-        )
-    }
-}
-
-@Preview(showBackground = true, widthDp = 360)
-@Composable
-private fun PreviewAccountProfileCardColumn() {
-    BingeExpressiveTheme {
-        AccountProfileCard(
-            name = "Sam Rivera",
-            secondaryLine = "@sam.rivera",
-            initialsName = "Sam Rivera",
-            country = "🇬🇧 United Kingdom",
-            layout = AccountProfileCardLayout.Column,
-        )
     }
 }

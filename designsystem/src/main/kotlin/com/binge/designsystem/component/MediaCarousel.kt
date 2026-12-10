@@ -20,7 +20,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.binge.designsystem.R
 import com.binge.designsystem.component.SectionHeader
@@ -28,7 +27,6 @@ import com.binge.designsystem.component.SeeAllTile
 import com.binge.designsystem.navOverlayEnd
 import com.binge.designsystem.navOverlayStart
 import com.binge.designsystem.resolvedContentInset
-import com.binge.designsystem.theme.BingeExpressiveTheme
 
 /** The lazy key of the trailing tile. An app's own keys are text too, so it carries the reserved `binge:` prefix and cannot collide with them. */
 private const val END_TILE_KEY = "binge:media-carousel-end-tile"
@@ -112,21 +110,6 @@ fun <T> MediaCarousel(
                     )
                 }
             }
-        }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewMediaCarousel() {
-    BingeExpressiveTheme {
-        MediaCarousel(
-            title = "Trending movies",
-            items = listOf("The Dark Knight", "Inception", "Interstellar", "Tenet"),
-            itemKey = { it },
-            onMoreClick = {},
-        ) { _, title ->
-            MediaCard(posterUrl = null, title = title, rating = 8.5f, onClick = {})
         }
     }
 }

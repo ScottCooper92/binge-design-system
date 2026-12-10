@@ -46,11 +46,9 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.binge.designsystem.R
 import com.binge.designsystem.resolvedContentPadding
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import kotlin.time.Duration
 
 /**
@@ -276,32 +274,6 @@ private fun TrailingIconButton(
             contentDescription = contentDescription,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(dimensionResource(R.dimen.search_bar_icon_size)),
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "empty")
-@Composable
-private fun PreviewBingeSearchFieldEmpty() {
-    BingeExpressiveTheme(dynamicColor = false) {
-        BingeSearchField(
-            query = "",
-            onQueryChange = {},
-            onClear = {},
-            placeholder = "Search services",
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "with-query")
-@Composable
-private fun PreviewBingeSearchFieldWithQuery() {
-    BingeExpressiveTheme(dynamicColor = false) {
-        BingeSearchField(
-            query = "Netflix",
-            onQueryChange = {},
-            onClear = {},
-            placeholder = "Search services",
         )
     }
 }
