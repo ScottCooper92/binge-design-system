@@ -7,7 +7,6 @@ import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.TooltipState
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -35,17 +34,6 @@ fun BingeTooltip(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    BingeTooltipBox(text = text, state = rememberTooltipState(), modifier = modifier, content = content)
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun BingeTooltipBox(
-    text: String,
-    state: TooltipState,
-    modifier: Modifier,
-    content: @Composable () -> Unit,
-) {
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
             spacingBetweenTooltipAndAnchor = dimensionResource(R.dimen.tooltip_anchor_gap),
@@ -66,7 +54,7 @@ private fun BingeTooltipBox(
                 )
             }
         },
-        state = state,
+        state = rememberTooltipState(),
         modifier = modifier,
         content = content,
     )
