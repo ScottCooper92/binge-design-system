@@ -12,11 +12,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -226,26 +224,19 @@ private fun PersonPortrait(
 /** The portrait's chip: the poster's glass rating chip with a trending icon where the star is, and a phrase where the score is. */
 @Composable
 private fun PortraitBadge(text: String, modifier: Modifier = Modifier) {
-    Row(
-        modifier =
-            modifier
-                .clip(BingeShapes.Pill)
-                .background(BingeTheme.colors.scrim.copy(alpha = 0.65f))
-                .padding(
-                    horizontal = dimensionResource(R.dimen.rating_chip_padding_h),
-                    vertical = dimensionResource(R.dimen.rating_chip_padding_v),
-                ),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.TrendingUp,
-            contentDescription = null,
-            tint = BingeTheme.colors.onScrim,
-            modifier = Modifier.size(dimensionResource(R.dimen.rating_chip_star_size)),
-        )
-        Spacer(Modifier.width(dimensionResource(R.dimen.rating_chip_star_spacing)))
-        Text(text = text, style = MaterialTheme.typography.labelSmall, color = BingeTheme.colors.onScrim, maxLines = 1)
-    }
+    ChipShell(
+        icon = Icons.AutoMirrored.Filled.TrendingUp,
+        iconTint = BingeTheme.colors.onScrim,
+        text = text,
+        background = glassChipBackground(),
+        foreground = BingeTheme.colors.onScrim,
+        paddingH = dimensionResource(R.dimen.rating_chip_padding_h),
+        paddingV = dimensionResource(R.dimen.rating_chip_padding_v),
+        iconSize = dimensionResource(R.dimen.rating_chip_star_size),
+        textStyle = MaterialTheme.typography.labelSmall,
+        modifier = modifier,
+        maxLines = 1,
+    )
 }
 
 @Composable
