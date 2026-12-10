@@ -37,6 +37,12 @@ import kotlin.coroutines.EmptyCoroutineContext
 /** Two rows of four: what a TV panel composes before the grid scrolls. */
 private const val CELLS = 8
 
+/** Ten rows of four, so six rows down from the top leaves the first rows out of the composed window. */
+private const val WALK_CELLS = 40
+
+/** How far the column walk goes each way. */
+private const val WALK_ROWS = 6
+
 /**
  * The shared v2 poster grid: focus enters on the cell it is told to, D-pad moves report the index they land on, OK opens the
  * cell, and while loading it draws plates that cannot take focus. Posters carry no art, so each draws its title.
@@ -86,6 +92,52 @@ class TvPosterGridTest {
 
         composeTestRule.onNodeWithText("Title 5").assertIsFocused()
         assertEquals(listOf(1, 5), focusedCells)
+    }
+
+    @Test
+    fun `a column holds down six rows and up six again from column 0`() = walkColumn(0)
+
+    @Test
+    fun `a column holds down six rows and up six again from column 1`() = walkColumn(1)
+
+    @Test
+    fun `a column holds down six rows and up six again from column 2`() = walkColumn(2)
+
+    @Test
+    fun `a column holds down six rows and up six again from column 3`() = walkColumn(3)
+
+    @Test
+    fun `up from the first row reports no cell`() {
+        setGrid(entryIndex = 2, cells = WALK_CELLS)
+        composeTestRule.runOnIdle { entry.requestFocus() }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Title 2").performKeyInput { pressKey(Key.DirectionUp) }
+        composeTestRule.waitForIdle()
+
+        assertEquals(listOf(2), focusedCells)
+    }
+
+    /** Down [WALK_ROWS] rows from [column], then Up the same: each step must stay in the column, and Up must land where Down came from. */
+    private fun walkColumn(column: Int) {
+        setGrid(entryIndex = column, cells = WALK_CELLS)
+        composeTestRule.runOnIdle { entry.requestFocus() }
+        composeTestRule.waitForIdle()
+
+        var at = column
+        repeat(WALK_ROWS) {
+            composeTestRule.onNodeWithText("Title $at").performKeyInput { pressKey(Key.DirectionDown) }
+            composeTestRule.waitForIdle()
+            at += TV_POSTER_GRID_COLUMNS
+            composeTestRule.onNodeWithText("Title $at").assertIsFocused()
+        }
+        repeat(WALK_ROWS) {
+            composeTestRule.onNodeWithText("Title $at").performKeyInput { pressKey(Key.DirectionUp) }
+            composeTestRule.waitForIdle()
+            at -= TV_POSTER_GRID_COLUMNS
+            composeTestRule.onNodeWithText("Title $at").assertIsFocused()
+        }
+        assertEquals(column, at)
     }
 
     @Test
@@ -170,11 +222,12 @@ class TvPosterGridTest {
         entryIndex: Int,
         loading: Boolean = false,
         missing: Set<Int> = emptySet(),
+        cells: Int = CELLS,
     ) {
         composeTestRule.setContent {
             BingeTvTheme {
                 TvPosterGrid(
-                    count = CELLS,
+                    count = cells,
                     posterAt = { index ->
                         TvPosterCell(imageUrl = null, title = "Title $index", onClick = { opened += index }).takeIf { index !in missing }
                     },
