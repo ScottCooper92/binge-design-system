@@ -1,6 +1,7 @@
 package com.binge.designsystem.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -45,6 +46,8 @@ private const val GLASS_BACKGROUND_ALPHA = 0.4f
  * [tint] is read at the call site, outside [IconButton], so the button's own disabled content colour
  * never reaches the glyph; a disabled button dims [tint] itself by [DISABLED_ALPHA].
  *
+ * A long press or hover shows [contentDescription] in a [BingeTooltip]; with no description there is no tooltip.
+ *
  * @need tap an icon-only action, even over imagery
  * @group inputs
  * @sample IconButtonToneSample
@@ -70,30 +73,37 @@ fun ExpressiveIconButton(
         IconButtonTone.Default -> Color.Transparent
     }
     val containerModifier = if (tone == IconButtonTone.Default) {
-        modifier
+        Modifier
     } else {
-        modifier.size(size).clip(BingeShapes.Pill).background(background)
+        Modifier.size(size).clip(BingeShapes.Pill).background(background)
     }
     val glyphTint = if (enabled) tint else tint.copy(alpha = tint.alpha * DISABLED_ALPHA)
-    IconButton(
-        onClick = { if (!loading) onClick() },
-        modifier = containerModifier,
-        enabled = enabled,
-    ) {
-        if (loading) {
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .size(dimensionResource(R.dimen.icon_button_glyph_size))
-                    .semantics { contentDescription?.let { this.contentDescription = it } },
-                color = glyphTint,
-                strokeWidth = dimensionResource(R.dimen.progress_stroke_width),
-            )
-        } else {
-            Icon(
-                imageVector = icon,
-                contentDescription = contentDescription,
-                tint = glyphTint,
-            )
+    val button: @Composable () -> Unit = {
+        IconButton(
+            onClick = { if (!loading) onClick() },
+            modifier = containerModifier,
+            enabled = enabled,
+        ) {
+            if (loading) {
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .size(dimensionResource(R.dimen.icon_button_glyph_size))
+                        .semantics { contentDescription?.let { this.contentDescription = it } },
+                    color = glyphTint,
+                    strokeWidth = dimensionResource(R.dimen.progress_stroke_width),
+                )
+            } else {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = contentDescription,
+                    tint = glyphTint,
+                )
+            }
         }
+    }
+    if (contentDescription != null) {
+        BingeTooltip(text = contentDescription, modifier = modifier, content = button)
+    } else {
+        Box(modifier) { button() }
     }
 }
