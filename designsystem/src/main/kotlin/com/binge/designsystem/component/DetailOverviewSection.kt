@@ -17,7 +17,7 @@ import com.binge.designsystem.template.readingMargin
 
 /**
  * The [heading] over a synopsis or a biography, and the [text] in an [ExpandableOverview] under it, as Binge's detail pages have it. Draws
- * nothing where [text] is null. It starts at the page's reading margin, as [DetailStatsRows] does. It carries the [LayoutAnchors.Detail.OVERVIEW] anchor a page's skeleton is checked against.
+ * nothing where [text] is null. [onExpand] is called when the reader expands a collapsed text, and not when it is collapsed again. It starts at the page's reading margin, as [DetailStatsRows] does. It carries the [LayoutAnchors.Detail.OVERVIEW] anchor a page's skeleton is checked against.
  *
  * @need show a title's synopsis under a heading, collapsed with a toggle
  * @group detail
@@ -29,6 +29,7 @@ fun DetailOverviewSection(
     heading: String,
     text: String?,
     modifier: Modifier = Modifier,
+    onExpand: () -> Unit = {},
 ) {
     if (text == null) return
     Column(
@@ -39,6 +40,6 @@ fun DetailOverviewSection(
     ) {
         Text(heading, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(dimensionResource(R.dimen.detail_meta_spacing)))
-        ExpandableOverview(text = text)
+        ExpandableOverview(text = text, onExpand = onExpand)
     }
 }

@@ -66,6 +66,18 @@ class SearchAndLogReaderPaneTest {
             )
         }
 
+    private fun collapsingTitle() =
+        @Composable {
+            SearchScreen(
+                title = "Find something",
+                text = "",
+                state = SearchState.Idle(listOf("severance")),
+                callbacks = callbacks,
+                placeholder = "Search here",
+                titleCollapses = true,
+            )
+        }
+
     private fun log() =
         @Composable {
             LogReaderScreen(
@@ -109,6 +121,9 @@ class SearchAndLogReaderPaneTest {
 
     @Test
     fun `the results start at the inner inset beside another pane`() = assertPaneMovesBodyIn("Result 0", ::results)
+
+    @Test
+    fun `the collapsing title starts at the inner inset beside another pane`() = assertPaneMovesBodyIn("Find something", ::collapsingTitle)
 
     @Test
     fun `the log rows start at the inner inset beside another pane`() = assertPaneMovesBodyIn("Unreachable 0", ::log)

@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -40,6 +41,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.zIndex
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -52,6 +54,7 @@ import com.binge.designsystem.tv.focus.tryRequestFocus
 import com.binge.designsystem.tv.focus.tvClickable
 import com.binge.designsystem.tv.theme.BingeTvCorners
 import com.binge.designsystem.tv.theme.tvStyle
+import kotlin.math.roundToInt
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
@@ -78,10 +81,19 @@ data class TvAccountMenuRow(
 enum class TvAccountMenuAnchor { Start, End }
 
 /**
+ * Where the open panel sits against the avatar. [Below] drops it under the avatar, over the page and not over the bar.
+ * [OverAvatar] opens it over the avatar: the panel's header avatar is drawn at exactly the bar avatar's size and position, so
+ * opening reads as the avatar growing into the menu. The panel then grows toward the bar's inside, as [TvAccountMenuAnchor] says:
+ * toward the end from a [TvAccountMenuAnchor.Start] avatar, with the header avatar at the panel's start edge, and toward the start
+ * from a [TvAccountMenuAnchor.End] one, with the header avatar mirrored to the panel's end edge.
+ */
+enum class TvAccountMenuPlacement { Below, OverAvatar }
+
+/**
  * The account avatar and the menu that opens from it, for a bar's trailing (or leading) slot.
  *
- * The menu is open while the avatar is focused or focus is inside it. It drops down below the avatar, level with its end (or its
- * start, for [TvAccountMenuAnchor.Start]), over the page and not over the bar, and it does not change the size the avatar
+ * The menu is open while the avatar is focused or focus is inside it. By default ([TvAccountMenuPlacement.Below]) it drops down
+ * below the avatar, level with its end (or its start, for [TvAccountMenuAnchor.Start]), over the page and not over the bar, and it does not change the size the avatar
  * reports, so the bar does not move. The panel has round corners, a thin outline and a soft shadow. Its header is the
  * avatar and the [name], with the [detail] under it and an optional [tag] beside the name (a demo account's "Demo"); [extraContent] sits under the header, for a line such as a quota. The [rows]
  * follow: a plain icon and a label, with a white pill for the focused one and the error colour for a destructive one (its focused pill is the destructive fill).
@@ -97,6 +109,10 @@ enum class TvAccountMenuAnchor { Start, End }
  * A destructive row asks first, in a dialog over the menu, which stays open under it. Dismissing the dialog puts focus back
  * on the row. Confirming runs the row's action and puts focus on the avatar with the menu held closed, so it never reopens over a
  * header still naming an account that has just been removed; the hold lifts when the header changes or focus leaves the avatar.
+ *
+ * [placement] set to [TvAccountMenuPlacement.OverAvatar] opens the panel over the avatar instead, with the header's avatar exactly
+ * over the bar's. The panel covers the bar avatar, so the header's avatar draws the focus ring while the avatar holds focus. The default
+ * draws and behaves as it did before the parameter.
  *
  * [initiallyOpen] draws the menu open until focus first reaches it, for a frame, which fires no focus events; production passes
  * false. [initiallyFocusedRowKey] draws the row with that key focused, and [initiallyConfirmingRowKey] draws that row's confirm over the
@@ -127,6 +143,7 @@ fun TvAccountMenu(
     detail: String? = null,
     tag: String? = null,
     anchor: TvAccountMenuAnchor = TvAccountMenuAnchor.End,
+    placement: TvAccountMenuPlacement = TvAccountMenuPlacement.Below,
     extraContent: (@Composable ColumnScope.() -> Unit)? = null,
     initiallyOpen: Boolean = false,
     avatarFocusRequester: FocusRequester? = null,
@@ -145,6 +162,7 @@ fun TvAccountMenu(
         detail = detail,
         tag = tag,
         anchor = anchor,
+        placement = placement,
         extraContent = extraContent,
         initiallyOpen = initiallyOpen,
         avatarFocusRequester = avatarFocusRequester,
@@ -167,6 +185,7 @@ internal fun TvAccountMenuContent(
     detail: String? = null,
     tag: String? = null,
     anchor: TvAccountMenuAnchor = TvAccountMenuAnchor.End,
+    placement: TvAccountMenuPlacement = TvAccountMenuPlacement.Below,
     extraContent: (@Composable ColumnScope.() -> Unit)? = null,
     initiallyOpen: Boolean = false,
     avatarFocusRequester: FocusRequester? = null,
@@ -193,6 +212,9 @@ internal fun TvAccountMenuContent(
     }
     val panelWidthDp = dimensionResource(TvR.dimen.tv_account_menu_width)
     val panelGapDp = dimensionResource(DesR.dimen.padding_s)
+    val panelPaddingDp = dimensionResource(DesR.dimen.padding_m)
+    val avatarSizeDp = dimensionResource(TvR.dimen.tv_top_bar_avatar_size)
+    val overAvatar = placement == TvAccountMenuPlacement.OverAvatar
     val open = !heldClosed && (avatarFocused || menuFocused || confirming != null || seededOpen || seededConfirming != null)
 
     val reportOpenChange by rememberUpdatedState(onOpenChange)
@@ -248,6 +270,8 @@ internal fun TvAccountMenuContent(
                     detail = detail,
                     tag = tag,
                     selected = selected,
+                    avatarFocused = overAvatar && avatarFocused,
+                    avatarAtEnd = overAvatar && anchor == TvAccountMenuAnchor.End,
                     rows = ordered,
                     requesterFor = { key -> rowRequesters.getOrPut(key) { FocusRequester() } },
                     avatarRequester = avatarRequester,
@@ -293,18 +317,37 @@ internal fun TvAccountMenuContent(
             .firstOrNull { it.layoutId == AccountSlot.Panel }
             ?.measure(Constraints(minWidth = panelWidth, maxWidth = panelWidth, maxHeight = Constraints.Infinity))
         val confirmCard = measurables.firstOrNull { it.layoutId == AccountSlot.Confirm }?.measure(loose)
+        // The bar avatar is centred in the anchor's slot; over the avatar, the panel is placed so the header's avatar (a panel padding
+        // in from its top and its start or end edge) lands on it.
+        // Rounded as Alignment.Center rounds it, so an odd remainder lands on the same pixel as the bar's avatar.
+        val avatarSizePx = avatarSizeDp.roundToPx()
+        val avatarInsetX = ((anchorPlaceable.width - avatarSizePx) / 2f).roundToInt()
+        val avatarInsetY = ((anchorPlaceable.height - avatarSizePx) / 2f).roundToInt()
+        val panelPadding = panelPaddingDp.roundToPx()
+        val atEnd = anchor == TvAccountMenuAnchor.End
+        val panelY = if (overAvatar) avatarInsetY - panelPadding else anchorPlaceable.height + panelGap
         layout(anchorPlaceable.width, anchorPlaceable.height) {
             anchorPlaceable.placeRelative(0, 0)
             // Below the anchor, with a small gap, level with its end (or its start): the menu drops down over the page and leaves
-            // the bar as it was.
-            panel?.placeRelative(
-                x = if (anchor == TvAccountMenuAnchor.End) anchorPlaceable.width - panel.width else 0,
-                y = anchorPlaceable.height + panelGap,
-            )
+            // the bar as it was. Over the avatar, its header avatar is on the bar's.
+            if (panel != null) {
+                if (overAvatar) {
+                    // The bar avatar's inset is absolute (Box places its child without mirroring), so the panel is placed in absolute
+                    // coordinates too, on the side the anchor is on in this layout direction. An odd remainder in the slot then cannot
+                    // put the two avatars a pixel apart in either direction.
+                    val avatarOnRight = atEnd == (layoutDirection == LayoutDirection.Ltr)
+                    panel.place(
+                        x = if (avatarOnRight) avatarInsetX + avatarSizePx + panelPadding - panel.width else avatarInsetX - panelPadding,
+                        y = panelY,
+                    )
+                } else {
+                    panel.placeRelative(x = if (atEnd) anchorPlaceable.width - panel.width else 0, y = panelY)
+                }
+            }
             // A seeded confirm sits over the panel, a third of the way down it, level with the panel's own end.
             confirmCard?.placeRelative(
-                x = if (anchor == TvAccountMenuAnchor.End) anchorPlaceable.width - confirmCard.width else 0,
-                y = anchorPlaceable.height + panelGap + (panel?.height ?: 0) / CONFIRM_DROP_DIVISOR,
+                x = if (atEnd) anchorPlaceable.width - confirmCard.width else 0,
+                y = panelY + (panel?.height ?: 0) / CONFIRM_DROP_DIVISOR,
             )
         }
     }
@@ -329,6 +372,9 @@ internal fun TvAccountMenuContent(
         )
     }
 }
+
+/** The test tag on the panel header's avatar, for a layout test that holds it to the bar avatar's bounds. */
+internal const val ACCOUNT_HEADER_AVATAR_TAG = "tv-account-menu-header-avatar"
 
 private enum class AccountSlot { Anchor, Panel, Confirm }
 
@@ -377,6 +423,8 @@ private fun AccountPanel(
     detail: String?,
     tag: String?,
     selected: Boolean,
+    avatarFocused: Boolean,
+    avatarAtEnd: Boolean,
     rows: List<TvAccountMenuRow>,
     requesterFor: (Any) -> FocusRequester,
     avatarRequester: FocusRequester,
@@ -400,19 +448,34 @@ private fun AccountPanel(
         Row(
             modifier = Modifier.fillMaxWidth().padding(bottom = dimensionResource(DesR.dimen.padding_s)),
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_m)),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
         ) {
-            // The open menu keeps the selected avatar's ring, so the bar's current destination does not vanish under it.
-            val selectedRing =
-                if (selected) {
-                    Modifier.border(ring, MaterialTheme.colorScheme.onSurface.copy(alpha = SELECTED_RING_ALPHA), BingeShapes.Pill)
-                } else {
-                    Modifier
-                }
-            Box(Modifier.size(avatarSize).then(selectedRing).padding(ring)) {
-                BingeTvInitialsAvatar(name = name, size = avatarSize - ring * 2, avatarUrl = avatarUrl)
+            // The open menu keeps the selected avatar's ring, so the bar's current destination does not vanish under it. Over the bar's
+            // avatar the panel hides it, so the focus ring is drawn here too.
+            val ringColor = when {
+                avatarFocused -> MaterialTheme.colorScheme.onSurface
+                selected -> MaterialTheme.colorScheme.onSurface.copy(alpha = SELECTED_RING_ALPHA)
+                else -> null
             }
+            val headerRing = if (ringColor != null) Modifier.border(ring, ringColor, BingeShapes.Pill) else Modifier
+            val headerAvatar: @Composable () -> Unit = {
+                // Top-aligned: over the bar's avatar it must stay on the panel's padding, however tall the words beside it grow.
+                Box(
+                    Modifier
+                        .size(avatarSize)
+                        .testTag(ACCOUNT_HEADER_AVATAR_TAG)
+                        .then(headerRing)
+                        .padding(ring),
+                    // Centred as the bar's avatar is, so an odd pixel left in the ring's padding falls on the same side in both.
+                    contentAlignment = Alignment.Center,
+                ) {
+                    BingeTvInitialsAvatar(name = name, size = avatarSize - ring * 2, avatarUrl = avatarUrl)
+                }
+            }
+            // At the end the avatar is the last thing in the row, so it stays on the edge the bar avatar is at.
+            if (!avatarAtEnd) headerAvatar()
             AccountWords(name, detail, tag)
+            if (avatarAtEnd) headerAvatar()
         }
         extraContent?.invoke(this)
         rows.forEachIndexed { index, row ->
@@ -489,7 +552,7 @@ private fun RowScope.AccountWords(
     detail: String?,
     tag: String?,
 ) {
-    Column(Modifier.weight(1f)) {
+    Column(Modifier.weight(1f).align(Alignment.CenterVertically)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),

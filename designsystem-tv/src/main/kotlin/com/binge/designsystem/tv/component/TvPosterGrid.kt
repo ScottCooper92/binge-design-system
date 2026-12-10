@@ -25,13 +25,22 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -44,6 +53,9 @@ import coil3.compose.SubcomposeAsyncImage
 import com.binge.designsystem.CARD_ASPECT_RATIO
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.tv.focus.TvStableFocusScroll
+import com.binge.designsystem.tv.focus.tryRequestFocus
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
@@ -122,6 +134,7 @@ fun TvPosterGrid(
     // Saved, so the grid comes back where it was when the screen is disposed under a page and restored (the retained entry).
     val state = rememberSaveable(listKey, saver = LazyGridState.Saver) { LazyGridState() }
     val scope = rememberCoroutineScope()
+    val focusManager = LocalFocusManager.current
     val gap = dimensionResource(DesR.dimen.padding_m)
     val cells = if (loading) tvGridPlateCells(TV_POSTER_GRID_COLUMNS) else count
     // The focused cell, for a stable-plate grid: it stays composed (as a plate) when the results end before it.
@@ -130,8 +143,8 @@ fun TvPosterGrid(
     val entryCell = entryIndex.coerceIn(0, (cells - 1).coerceAtLeast(0))
     val headingsShown = if (loading) emptyMap() else headings
     val layout = remember(headingsShown.keys, drawn) { TvPosterGridItems(headingsShown.keys, drawn) }
-    // Only a grid with headings needs to name a cell: the search finds none past the end of a part-filled row, so ↑ and ↓ are routed.
-    val requesters = remember(layout) { if (headingsShown.isEmpty()) emptyList() else List(drawn) { FocusRequester() } }
+    // Every cell is nameable: ↑ is routed by cell on every grid, and ↓ on a grid with headings, whose part-filled rows the search misses.
+    val requesters = remember(layout) { List(drawn) { FocusRequester() } }
     TvStableFocusScroll {
         LazyVerticalGrid(
             columns = GridCells.Fixed(TV_POSTER_GRID_COLUMNS),
@@ -171,27 +184,65 @@ fun TvPosterGrid(
                     },
                     modifier = cellModifier(index)
                         .then(entryModifier(entry, index == entryCell && (stablePlates || !loading)))
-                        .then(verticalRouting(layout, requesters, index)),
+                        .then(verticalRouting(layout, requesters, index, headingsShown.isNotEmpty()))
+                        .then(
+                            upRouting(layout, requesters, index, state, scope, stablePlates, focusManager) {
+                                it < count &&
+                                    !loading &&
+                                    posterAt(it) != null
+                            },
+                        ),
                 )
             }
         }
     }
 }
 
-/** Routes ↑ and ↓ from [index] to the last cell of a part-filled row they would otherwise miss; nothing for a grid without headings. */
+/** Routes ↓ from [index] to the last cell of a part-filled row it would otherwise miss; nothing for a grid without headings. */
 private fun verticalRouting(
     layout: TvPosterGridItems,
     requesters: List<FocusRequester>,
     index: Int,
+    hasHeadings: Boolean,
 ): Modifier {
-    if (requesters.isEmpty()) return Modifier
-    val up = layout.verticalTarget(index, -1)
-    val down = layout.verticalTarget(index, 1)
+    val down = if (hasHeadings) layout.verticalTarget(index, 1) else null
     return Modifier.focusRequester(requesters[index]).focusProperties {
-        up?.let { this.up = requesters[it] }
         down?.let { this.down = requesters[it] }
     }
 }
+
+/**
+ * ↑ from [index] goes to the cell one row above in the same column. The grid pins the focused row to its top edge, so the row above is
+ * never composed, and the grid's own search would step back one item in index order (the last cell of that row) and keep the wrong column.
+ * So the row is scrolled in first, and focus follows once the target is composed. Nothing on the first row: ↑ leaves the grid as usual.
+ * A target that cannot take focus (a plate on a grid without stable plates, per [targetHoldsFocus]) is left to the grid's own search, as is a
+ * request that fails. The scroll snaps because focus must wait for the row to be composed.
+ */
+private fun upRouting(
+    layout: TvPosterGridItems,
+    requesters: List<FocusRequester>,
+    index: Int,
+    state: LazyGridState,
+    scope: CoroutineScope,
+    stablePlates: Boolean,
+    focusManager: FocusManager,
+    targetHoldsFocus: (Int) -> Boolean,
+): Modifier =
+    Modifier.onPreviewKeyEvent { event ->
+        if (event.key != Key.DirectionUp) return@onPreviewKeyEvent false
+        val target = layout.upTarget(index) ?: return@onPreviewKeyEvent false
+        if (!stablePlates && !targetHoldsFocus(target)) return@onPreviewKeyEvent false
+        // A key-down moves focus; the key-up of the same press is swallowed with it so nothing else acts on half a press.
+        if (event.type == KeyEventType.KeyDown) {
+            scope.launch {
+                state.scrollToItem(layout.pinItem(target))
+                val item = layout.itemOfCell(target)
+                snapshotFlow { state.layoutInfo.visibleItemsInfo.any { it.index == item } }.first { it }
+                if (!requesters[target].tryRequestFocus()) focusManager.moveFocus(FocusDirection.Up)
+            }
+        }
+        true
+    }
 
 /** The reserved key prefix of a heading item: an app's cell keys are its own and must not collide with it. */
 private const val HEADING_KEY_PREFIX = "binge:tv-poster-grid-heading:"

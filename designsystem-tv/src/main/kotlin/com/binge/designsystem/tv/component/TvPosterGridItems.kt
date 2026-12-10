@@ -61,4 +61,16 @@ internal class TvPosterGridItems(
         val column = cell - first
         return if (column < next.second) null else next.first + next.second - 1
     }
+
+    /**
+     * The cell ↑ from [cell] lands on: the one a row above in the same column, or that row's last cell when it is part-filled. Null on
+     * the first row, where ↑ leaves the grid. A heading is skipped, so the first row of a run steps to the last row of the run before it.
+     */
+    fun upTarget(cell: Int): Int? {
+        val row = rows.indexOfLast { it.first <= cell }
+        if (row <= 0) return null
+        val (first, _) = rows[row]
+        val (aboveFirst, aboveLength) = rows[row - 1]
+        return aboveFirst + minOf(cell - first, aboveLength - 1)
+    }
 }

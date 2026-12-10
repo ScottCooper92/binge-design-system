@@ -11,6 +11,8 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -70,6 +72,11 @@ class PagedGridScreenTest {
     @get:Rule
     val rule = createTakeDownComposeRule()
 
+    /** What the screen draws; a second [show] in one test changes it in place, so the same screen is measured in each state. */
+    private var shown by mutableStateOf<PagedGridState>(PagedGridState.Loading)
+    private var shownChips by mutableStateOf<GridChipRow?>(null)
+    private var composed = false
+
     private fun show(
         state: PagedGridState,
         callbacks: PagedGridCallbacks = PagedGridCallbacks(onOpenItem = {}, onLoadMore = {}, onRetry = {}),
@@ -77,18 +84,27 @@ class PagedGridScreenTest {
         fontScale: Float = 1f,
         screenBar: ScreenBar = ScreenBar.Large,
         failedContent: (@androidx.compose.runtime.Composable (androidx.compose.ui.Modifier) -> Unit)? = null,
+        chipRow: GridChipRow? = null,
     ) {
+        shown = state
+        shownChips = chipRow
+        if (composed) {
+            rule.waitForIdle()
+            return
+        }
+        composed = true
         rule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = fontScale)) {
                 TestTheme {
                     PagedGridScreen(
                         title = "Discover",
-                        state = state,
+                        state = shown,
                         callbacks = callbacks,
                         filterBar = filterBar,
                         bar = screenBar,
                         failedContent = failedContent,
+                        chipRow = shownChips,
                     )
                 }
             }
@@ -176,7 +192,7 @@ class PagedGridScreenTest {
     }
 
     @Test
-    fun `tapping a chip hands back its key`() {
+    fun `tapping a filter chip hands back its key to clear it`() {
         var cleared: String? = null
         show(
             PagedGridState.Ready(items(), hasMore = false),
@@ -385,5 +401,109 @@ class PagedGridScreenTest {
             }
         }
         rule.onNodeWithTag("open-filters").assertHasClickAction()
+    }
+
+    private val kinds =
+        GridChipRow(
+            chips = listOf(GridChoiceChip("all", "All"), GridChoiceChip("movies", "Movies"), GridChoiceChip("shows", "Shows")),
+            selectedKey = "movies",
+        )
+
+    private fun bounds(text: String) = rule.onNodeWithText(text).getUnclippedBoundsInRoot()
+
+    private fun firstCell() = rule.onNode(hasTestTag(LayoutAnchors.section(LayoutAnchors.Collection.FIRST_ITEM))).getUnclippedBoundsInRoot()
+
+    @Test
+    fun `the chip row sits under the bar and the first cell sits under the chip row`() {
+        show(PagedGridState.Ready(items(), hasMore = false), filterBar = null, chipRow = kinds)
+        val all = bounds("All")
+        val shows = bounds("Shows")
+        assertTrue("the chips are under the title", all.top >= bounds("Discover").bottom)
+        assertTrue("the chips are one line", all.top == shows.top && all.bottom == shows.bottom)
+        assertTrue("the chips read left to right", all.right <= bounds("Movies").left && bounds("Movies").right <= shows.left)
+        assertTrue("the first cell starts below the chips", firstCell().top >= all.bottom)
+    }
+
+    @Test
+    fun `tapping a chip hands back its key`() {
+        var selected: String? = null
+        show(
+            PagedGridState.Ready(items(), hasMore = false),
+            PagedGridCallbacks(onOpenItem = {}, onLoadMore = {}, onRetry = {}, onSelectChip = { selected = it }),
+            chipRow = kinds,
+        )
+        rule.onNodeWithText("Shows").performClick()
+        assertEquals("shows", selected)
+    }
+
+    @Test
+    fun `the selected chip is drawn selected and the others are not`() {
+        show(PagedGridState.Ready(items(), hasMore = false), chipRow = kinds)
+        rule.onNodeWithText("Movies").assertIsSelected()
+        rule.onNodeWithText("All").assertIsNotSelected()
+        rule.onNodeWithText("Shows").assertIsNotSelected()
+    }
+
+    @Test
+    fun `a selected key that matches no chip selects none`() {
+        show(PagedGridState.Ready(items(), hasMore = false), chipRow = GridChipRow(kinds.chips, selectedKey = null))
+        kinds.chips.forEach { rule.onNodeWithText(it.label).assertIsNotSelected() }
+    }
+
+    private fun skeletonMatchesGrid(fontScale: Float) {
+        show(PagedGridState.Ready(items(), hasMore = false), filterBar = null, fontScale = fontScale, chipRow = kinds)
+        val readyChips = bounds("All")
+        val readyCell = firstCell()
+        show(PagedGridState.Loading, filterBar = null, fontScale = fontScale, chipRow = kinds)
+        assertEquals("the chips do not move between ready and loading", readyChips, bounds("All"))
+        assertEquals("the first plate sits where the first poster does", readyCell.top, firstCell().top)
+    }
+
+    @Test fun `the skeleton reserves the chip row's geometry at 1x font`() = skeletonMatchesGrid(1f)
+
+    @Test fun `the skeleton reserves the chip row's geometry at 2x font`() = skeletonMatchesGrid(2f)
+
+    @Test
+    fun `empty and failed states keep the chip row where the grid has it`() {
+        show(PagedGridState.Ready(items(), hasMore = false), filterBar = null, chipRow = kinds)
+        val ready = bounds("All")
+        show(PagedGridState.Empty("Nothing here"), filterBar = null, chipRow = kinds)
+        assertEquals(ready, bounds("All"))
+        show(PagedGridState.Failed(ErrorKind.Network), filterBar = null, chipRow = kinds)
+        assertEquals(ready, bounds("All"))
+    }
+
+    @Test
+    fun `no chip row leaves the grid where it was`() {
+        show(PagedGridState.Ready(items(), hasMore = false), filterBar = null)
+        val without = firstCell().top
+        show(PagedGridState.Ready(items(), hasMore = false), filterBar = null, chipRow = kinds)
+        assertTrue("the chip row pushes the first cell down", firstCell().top > without)
+        rule.onNodeWithText("All").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the chip row and the filters in force stack, the chip row first, and both answer taps`() {
+        var selected: String? = null
+        var cleared: String? = null
+        show(
+            PagedGridState.Ready(items(), hasMore = false),
+            PagedGridCallbacks(
+                onOpenItem = {},
+                onLoadMore = {},
+                onRetry = {},
+                onClearChip = { cleared = it },
+                onSelectChip = { selected = it },
+            ),
+            chipRow = kinds,
+        )
+        val all = bounds("All")
+        val drama = bounds("Drama")
+        assertTrue("the quick-clear chips sit under the chip row", drama.top >= all.bottom)
+        assertTrue("the first cell sits under both", firstCell().top >= drama.bottom)
+        rule.onNodeWithText("Shows").performClick()
+        rule.onNodeWithText("Drama").performClick()
+        assertEquals("shows", selected)
+        assertEquals("a", cleared)
     }
 }

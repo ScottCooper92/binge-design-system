@@ -5,7 +5,11 @@ package com.binge.designsystem.catalog
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FilterAltOff
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.Tv
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,6 +22,8 @@ import com.binge.designsystem.component.BingeMessageDialog
 import com.binge.designsystem.component.MediaCardStatus
 import com.binge.designsystem.preview.ScreenshotTheme
 import com.binge.designsystem.template.FastScrollbarOptions
+import com.binge.designsystem.template.GridChipRow
+import com.binge.designsystem.template.GridChoiceChip
 import com.binge.designsystem.template.GridFilterBar
 import com.binge.designsystem.template.GridFilterChip
 import com.binge.designsystem.template.GridItem
@@ -67,6 +73,14 @@ private fun sampleBar(chips: List<GridFilterChip> = SampleChips) =
         chips = chips,
     )
 
+private val KindChips =
+    listOf(
+        GridChoiceChip("all", "All", Icons.Filled.Favorite),
+        GridChoiceChip("movies", "Movies", Icons.Filled.Movie),
+        GridChoiceChip("shows", "Shows", Icons.Filled.Tv),
+        GridChoiceChip("episodes", "Episodes", Icons.Filled.PlayCircle),
+    )
+
 @Composable
 private fun SampleGrid(
     state: PagedGridState,
@@ -76,8 +90,10 @@ private fun SampleGrid(
     firstVisibleIndex: Int = 0,
     bar: ScreenBar = ScreenBar.Large,
     subtitle: String? = "Popular movies, by rating",
+    withKinds: Boolean = false,
 ) {
     var chips by remember { mutableStateOf(SampleChips) }
+    var kind by remember { mutableStateOf("all") }
     var info by remember { mutableStateOf<String?>(null) }
     ScreenshotTheme(modifier = Modifier.fillMaxSize()) {
         PagedGridScreen(
@@ -87,6 +103,7 @@ private fun SampleGrid(
             bar = bar,
             modifier = modifier,
             filterBar = if (withFilters) sampleBar(chips) else null,
+            chipRow = if (withKinds) GridChipRow(KindChips, selectedKey = kind) else null,
             firstVisibleIndex = firstVisibleIndex,
             callbacks =
                 PagedGridCallbacks(
@@ -95,6 +112,7 @@ private fun SampleGrid(
                     onRetry = {},
                     onClearChip = { key -> chips = chips.filterNot { it.key == key } },
                     onBack = onBack,
+                    onSelectChip = { kind = it },
                 ),
             filterSheet = { dismiss ->
                 BingeMessageDialog(title = "Filters", message = "The app's own filter sheet goes here.", onDismiss = dismiss)
@@ -151,6 +169,18 @@ fun PagedGridEmptySample() =
 /** The load failed: the default failure plate with Try again, under the same bar. */
 @Composable
 fun PagedGridFailedSample() = SampleGrid(PagedGridState.Failed(ErrorKind.Network))
+
+/** A permanent row of kind chips under the bar, with no filter pill: one chip is selected and tapping another moves the selection. */
+@Composable
+fun PagedGridChipRowSample() = SampleGrid(PagedGridState.Ready(sampleItems(), hasMore = true), withFilters = false, withKinds = true)
+
+/** The chip row while the first page loads: the row is already in place, so the plates sit exactly where the posters will. */
+@Composable
+fun PagedGridChipRowLoadingSample() = SampleGrid(PagedGridState.Loading, withFilters = false, withKinds = true)
+
+/** The chip row and the filter pill together: the selectable row first, then the filters in force as quick-clear chips under it. */
+@Composable
+fun PagedGridChipRowWithFiltersSample() = SampleGrid(PagedGridState.Ready(sampleItems(), hasMore = true), withKinds = true)
 
 /** A grid with no filters and no back control, as a tab root: no pill, no bar action, and no chip row. */
 @Composable

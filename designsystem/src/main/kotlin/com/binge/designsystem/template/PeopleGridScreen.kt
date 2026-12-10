@@ -21,13 +21,13 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PersonOff
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.dimensionResource
@@ -192,7 +192,8 @@ fun PeopleGridScreen(
                 modifier = Modifier.fillMaxSize().padding(padding.screenOuterPadding()).consumeWindowInsets(padding.screenOuterPadding()),
                 // The bar's height joins the pager's header, so the grids reach the top of the window and pass under both.
                 header = { Spacer(Modifier.height(padding.calculateTopPadding())) },
-                headerBackground = Color.Transparent,
+                // The scrim thins out by the tab row, so the page colour comes in with it: a grid that scrolled under the tabs is backed there.
+                headerBackground = MaterialTheme.colorScheme.background.copy(alpha = scrim),
                 scrimFraction = scrim,
                 pageContent = page,
             )

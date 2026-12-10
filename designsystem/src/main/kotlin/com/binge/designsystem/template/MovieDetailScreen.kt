@@ -139,7 +139,7 @@ internal fun MediaDetailScreen(
                 topBarActions = topBarActions,
                 genres = detail.genres,
                 tagline = detail.tagline,
-                wideHeader = MediaWideHeader(detail.posterUrl, detail.overview, detail.stats),
+                wideHeader = MediaWideHeader(detail.posterUrl, detail.overview, detail.stats, callbacks.onExpandOverview),
                 externalScores = detail.scores,
                 onRefresh = callbacks.onRefresh,
                 isRefreshing = detail.refreshing,
@@ -178,7 +178,11 @@ private fun DetailPageBody(
             )
         }
         if (!expanded) {
-            DetailOverviewSection(detail.overviewHeading ?: stringResource(R.string.detail_overview_heading), detail.overview)
+            DetailOverviewSection(
+                detail.overviewHeading ?: stringResource(R.string.detail_overview_heading),
+                detail.overview,
+                onExpand = callbacks.onExpandOverview,
+            )
         }
         detail.peopleRails.forEachIndexed { index, rail ->
             DetailPeopleRail(
