@@ -69,4 +69,21 @@ class PagedGridScreenSamplesScreenshotTest {
     @ScreenStatePreview
     @Composable
     fun smallBarScrolled() = PagedGridSmallBarScrolledSample()
+
+    @PreviewTest
+    @ScreenWidthPreviews
+    @WorstCaseFontPreviews
+    @Composable
+    fun chipRow() = PagedGridChipRowSample()
+
+    @PreviewTest
+    @ScreenWidthPreviews
+    @WorstCaseFontPreviews
+    @Composable
+    fun chipRowLoading() = PagedGridChipRowLoadingSample()
+
+    @PreviewTest
+    @ScreenWidthPreviews
+    @Composable
+    fun chipRowWithFilters() = PagedGridChipRowWithFiltersSample()
 }

@@ -23,12 +23,14 @@ import com.binge.designsystem.layout.layoutAnchor
 
 /**
  * What the expanded header shows beside the backdrop: the [posterUrl], the [synopsis] and the [stats] the single-column page
- * keeps in its body. A page that gives none of it keeps the single-column hero at every width.
+ * keeps in its body. A page that gives none of it keeps the single-column hero at every width. [onExpandSynopsis] is called when the reader opens a
+ * synopsis that does not fit, the wide header's counterpart of an overview's expansion in the single column.
  */
 class MediaWideHeader(
     val posterUrl: String?,
     val synopsis: String?,
     val stats: List<DetailStat>,
+    val onExpandSynopsis: () -> Unit = {},
 )
 
 /**
@@ -102,6 +104,7 @@ fun MediaHeroDetailPage(
                     title = title,
                     genres = genres,
                     synopsis = wideHeader.synopsis,
+                    onExpandSynopsis = wideHeader.onExpandSynopsis,
                     stats = wideHeader.stats,
                     backdropUrl = backdropUrl,
                     posterUrl = wideHeader.posterUrl,

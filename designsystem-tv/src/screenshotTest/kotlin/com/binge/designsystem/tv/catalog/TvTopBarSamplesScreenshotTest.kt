@@ -57,6 +57,18 @@ class TvTopBarSamplesScreenshotTest {
     @Composable
     fun accountMenuDestructiveFocused() = Frame { TvAccountMenuFocusedDestructiveSample() }
 
+    /** The menu opened over the avatar at a bar's end: the header's avatar is on the bar's, and the panel grows toward the start. */
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun accountMenuOverAvatar() = Frame { TvAccountMenuOverAvatarSample() }
+
+    /** The menu opened over the avatar at a leading corner: the header's avatar is on the bar's, and the panel grows toward the end. */
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun accountMenuOverAvatarStart() = Frame { TvAccountMenuOverAvatarStartSample() }
+
     /** The menu anchored at the start: the panel is level with the avatar's start and grows toward the end. */
     @PreviewTest
     @TvPreviews

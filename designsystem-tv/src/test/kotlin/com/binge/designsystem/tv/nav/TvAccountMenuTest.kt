@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -30,6 +31,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
@@ -63,11 +65,47 @@ class TvAccountMenuTest {
 
     private val openChanges = mutableListOf<Boolean>()
 
+    @Test
+    fun `over the avatar the header avatar is exactly the bar avatar, anchored at the end`() =
+        headerAvatarMatchesBar(TvAccountMenuAnchor.End)
+
+    @Test
+    fun `over the avatar the header avatar is exactly the bar avatar, anchored at the start`() =
+        headerAvatarMatchesBar(TvAccountMenuAnchor.Start)
+
+    @Test
+    fun `below the avatar there is no header avatar over the bar's`() {
+        setMenu()
+        composeTestRule.onNodeWithContentDescription("Account").requestFocus()
+        composeTestRule.waitForIdle()
+
+        val bar = composeTestRule.onNodeWithContentDescription("Account").fetchSemanticsNode()
+        val header = composeTestRule.onNodeWithTag(ACCOUNT_HEADER_AVATAR_TAG).fetchSemanticsNode()
+
+        assertTrue(header.positionInRoot.y > bar.positionInRoot.y)
+    }
+
+    private fun headerAvatarMatchesBar(anchor: TvAccountMenuAnchor) {
+        setMenu(anchor = anchor, placement = TvAccountMenuPlacement.OverAvatar)
+        val bar = composeTestRule.onNodeWithContentDescription("Account").fetchSemanticsNode()
+        val barPosition = bar.positionInRoot
+        val barSize = bar.size
+        composeTestRule.onNodeWithContentDescription("Account").requestFocus()
+        composeTestRule.waitForIdle()
+
+        val header = composeTestRule.onNodeWithTag(ACCOUNT_HEADER_AVATAR_TAG).fetchSemanticsNode()
+
+        assertEquals(barPosition, header.positionInRoot)
+        assertEquals(barSize, header.size)
+    }
+
     private fun setMenu(
         name: String = "Alexander Hamilton",
         avatarRequester: FocusRequester? = null,
         reportChanges: Boolean = false,
         selected: Boolean = false,
+        anchor: TvAccountMenuAnchor = TvAccountMenuAnchor.End,
+        placement: TvAccountMenuPlacement = TvAccountMenuPlacement.Below,
     ) {
         composeTestRule.setContent {
             BingeTvTheme {
@@ -84,6 +122,8 @@ class TvAccountMenuTest {
                             down = content,
                             avatarFocusRequester = avatarRequester,
                             selected = selected,
+                            anchor = anchor,
+                            placement = placement,
                             onOpenChange = { if (reportChanges) openChanges += it },
                             rows = listOf(
                                 TvAccountMenuRow("switch", "Switch profile", Icons.Filled.Settings, { switched++ }),

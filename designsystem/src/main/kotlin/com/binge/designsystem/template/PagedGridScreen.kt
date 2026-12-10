@@ -44,9 +44,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import com.binge.designsystem.ErrorKind
 import com.binge.designsystem.R
+import com.binge.designsystem.component.BingeFilterChipRow
 import com.binge.designsystem.component.BingePullToRefresh
 import com.binge.designsystem.component.CollapsedFilterAction
 import com.binge.designsystem.component.DiscoverQuickClearChip
+import com.binge.designsystem.component.FilterChipItem
 import com.binge.designsystem.component.FilterPill
 import com.binge.designsystem.component.MediaCard
 import com.binge.designsystem.component.MediaCardSkeleton
@@ -112,6 +114,27 @@ class GridFilterBar(
     val pillTestTag: String? = null,
 )
 
+/** One option in a [GridChipRow]. [key] is handed back to `onSelectChip`; [icon] is drawn ahead of the label and [count] after it. */
+@Immutable
+class GridChoiceChip(
+    val key: String,
+    val label: String,
+    val icon: ImageVector? = null,
+    val count: Int? = null,
+    val contentDescription: String? = null,
+)
+
+/**
+ * A permanent row of chips under the bar that narrows the grid to one option, such as All, Movies, Shows. [selectedKey] is the [GridChoiceChip.key]
+ * drawn selected; a key that matches no chip draws none selected. The row is one scrolling line and never wraps. Unlike [GridFilterBar]'s chips,
+ * which exist only while a filter is in force and clear it, these are always there and each one selects.
+ */
+@Immutable
+class GridChipRow(
+    val chips: List<GridChoiceChip>,
+    val selectedKey: String?,
+)
+
 /** What a [PagedGridScreen] draws. */
 @Immutable
 sealed interface PagedGridState {
@@ -166,8 +189,8 @@ sealed interface PagedGridState {
 }
 
 /**
- * What the screen reports. [onOpenItem] gets the opened [GridItem.key], so a mixed list encodes the kind in the key. [onBack] null draws no back
- * control; [onRefresh] null draws no pull-to-refresh.
+ * What the screen reports. [onOpenItem] gets the opened [GridItem.key], so a mixed list encodes the kind in the key. [onSelectChip] gets the tapped
+ * [GridChoiceChip.key] of the [GridChipRow]. [onBack] null draws no back control; [onRefresh] null draws no pull-to-refresh.
  */
 @Immutable
 class PagedGridCallbacks(
@@ -179,6 +202,7 @@ class PagedGridCallbacks(
     val onBack: (() -> Unit)? = null,
     val onRefresh: (() -> Unit)? = null,
     val onRetryStale: () -> Unit = onRetry,
+    val onSelectChip: (key: String) -> Unit = {},
 )
 
 /**
@@ -205,6 +229,10 @@ fun showsGridFooter(ready: PagedGridState.Ready): Boolean = ready.appending || r
  * sits after the pill and is told whether the title row is still interactive; [barActions] is told the same and how far the bar has
  * collapsed (both change at [BAR_HANDOVER_COLLAPSE]). [failedContent] replaces the default failure plate.
  *
+ * @param chipRow a permanent, selectable row of chips between the bar and the grid ([GridChipRow]; taps arrive at [PagedGridCallbacks.onSelectChip]). It
+ *   is part of the bar's header, so it collapses and scrims with it, and it is drawn in the loading, empty and failed states too, so pass it in every
+ *   state. Null, the default, draws none. With a [filterBar] that has chips in force, the two stack: the selectable row first, the quick-clear chips
+ *   under it. It is a plain-data input like [filterBar], rather than a slot, so the template owns the one [BingeFilterChipRow] layout every app shares.
  * @param refreshing whether a pull-to-refresh is in flight; used only when [PagedGridCallbacks.onRefresh] is set.
  * @param reselectKey the tab this grid is the root of, as the shell emits it on the reselect signal (compared by equality, so
  *   pass the same value); tapping it again scrolls to the top. Null for a grid with no tab.
@@ -254,6 +282,7 @@ fun PagedGridScreen(
     onVisitEnded: ((deepestIndex: Int?) -> Unit)? = null,
     staleMessage: String = stringResource(R.string.paged_grid_stale),
     staleRetrying: Boolean = false,
+    chipRow: GridChipRow? = null,
 ) {
     val small = bar == ScreenBar.Small
     // The grid's state lives only while it is Ready; the visit spans the whole screen, so the depth reads whichever grid is up.
@@ -321,7 +350,7 @@ fun PagedGridScreen(
             }
             barActions(!pillInteractive, collapsed)
         },
-        header = filterBar?.chips?.takeIf { it.isNotEmpty() }?.let { chips -> { ActiveFilterChips(chips, callbacks.onClearChip) } },
+        header = gridHeader(chipRow, filterBar?.chips.orEmpty(), callbacks),
     ) { padding ->
         // The bar's height and the navigation bar go inside the grid's own scroll, so posters pass under the one and run down to the
         // window's edge under the other; only the sides stay outside it.
@@ -380,6 +409,35 @@ fun PagedGridScreen(
     }
     if (filtersOpen && filterSheet != null) filterSheet { filtersOpen = false }
     overlays()
+}
+
+/** The header under the bar: the selectable chip row, then the filters in force. Null when there is neither, so the grid reaches the bar. */
+private fun gridHeader(
+    chipRow: GridChipRow?,
+    activeChips: List<GridFilterChip>,
+    callbacks: PagedGridCallbacks,
+): (@Composable () -> Unit)? {
+    if (chipRow == null && activeChips.isEmpty()) return null
+    return {
+        Column(Modifier.fillMaxWidth()) {
+            if (chipRow != null) SelectableChipRow(chipRow, callbacks.onSelectChip)
+            if (activeChips.isNotEmpty()) ActiveFilterChips(activeChips, callbacks.onClearChip)
+        }
+    }
+}
+
+@Composable
+private fun SelectableChipRow(row: GridChipRow, onSelect: (String) -> Unit) {
+    val items =
+        remember(row.chips) {
+            row.chips.map { FilterChipItem(label = it.label, count = it.count, icon = it.icon, contentDescription = it.contentDescription) }
+        }
+    BingeFilterChipRow(
+        items = items,
+        selectedIndex = row.chips.indexOfFirst { it.key == row.selectedKey },
+        onSelect = { index -> row.chips.getOrNull(index)?.let { onSelect(it.key) } },
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 /** The filters in force, each removable, in one scrolling row under the bar. */
