@@ -519,4 +519,9 @@
     <dimen name="labelled_icon_button_trailing_icon_size">12dp</dimen>
     <!-- ServerCardUpdate: the open-in-new mark after the action text, sized to its labelMedium text -->
     <dimen name="server_card_update_trailing_icon">12dp</dimen>
+
+    <!-- BingeTooltip: the gap between the anchor and the bubble, and the text inset added on top of the 8dp by 4dp that Material 3's PlainTooltip already pads with, which makes 12dp by 6dp in all -->
+    <dimen name="tooltip_anchor_gap">4dp</dimen>
+    <dimen name="tooltip_padding_h">4dp</dimen>
+    <dimen name="tooltip_padding_v">2dp</dimen>
 </resources>

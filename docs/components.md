@@ -229,6 +229,7 @@ sample to copy and what it replaces. If a need is not here, check `catalog/` bef
 | --- | --- | --- | --- | --- |
 | hold a loading season's place with episode-shaped placeholders | `EpisodeBrowseRowSkeleton` | A row-shaped placeholder for an episode of a season still loading | `EpisodeBrowseRowSkeletonSample` | a hand-built shimmer plate for an episode row |
 | keep a save-failed snackbar up with Retry | `FormSaveFailureSnackbar` | Keeps the failure snackbar up for as long as status is FormSaveStatus.Failed | — | a hand-built snackbar effect for failed saves |
+| name an icon-only action with a tooltip on long press or hover | `BingeTooltip` | Names an icon-only action | `BingeTooltipSample` | a hand-built TooltipBox with a PlainTooltip and its own spacing and colours |
 | preview an avatar without a network | `WithPreviewAvatarImage` | WithPreviewImage at avatar size and colour: a square teal stand-in for a profile photo | — | — |
 | preview images without a network | `WithPreviewImage` | Wraps content so every Coil AsyncImage inside it resolves to a deterministic solid image of widthPx × heightPx, instead of hitting a network a screenshot does not have | — | — |
 | refresh a screen of server data by pulling down | `BingePullToRefresh` | Pull down on content to re-read it: past the threshold, a release calls onRefresh | `BingePullToRefreshSample` | a raw PullToRefreshBox with its indicator set by hand |
