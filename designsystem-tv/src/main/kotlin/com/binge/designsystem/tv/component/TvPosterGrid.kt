@@ -181,7 +181,11 @@ fun TvPosterGrid(
                     modifier = cellModifier(index)
                         .then(entryModifier(entry, index == entryCell && (stablePlates || !loading)))
                         .then(verticalRouting(layout, requesters, index, headingsShown.isNotEmpty()))
-                        .then(upRouting(layout, requesters, index, state, scope)),
+                        .then(
+                            upRouting(layout, requesters, index, state, scope) { cell ->
+                                stablePlates || (!loading && cell < count && posterAt(cell) != null)
+                            },
+                        ),
                 )
             }
         }
@@ -204,7 +208,10 @@ private fun verticalRouting(
 /**
  * ↑ from [index] goes to the cell one row above in the same column. The grid pins the focused row to its top edge, so the row above is
  * never composed, and the grid's own search would step back one item in index order (the last cell of that row) and keep the wrong column.
- * So the row is scrolled in first, and focus follows once the target is composed. Nothing on the first row: ↑ leaves the grid as usual.
+ * So the row is scrolled in first (a snap, because focus has to wait for the cell to be composed, which [LazyGridState] reports), and
+ * focus follows. A cell that cannot take focus, a plate with no poster yet, is stepped over in the same column; with none left, or on the
+ * first row, the key is left to the grid's own search. Holding ↑ repeats the key before focus has moved, so the repeats collapse into the
+ * one move.
  */
 private fun upRouting(
     layout: TvPosterGridItems,
@@ -212,17 +219,21 @@ private fun upRouting(
     index: Int,
     state: LazyGridState,
     scope: CoroutineScope,
+    canFocus: (Int) -> Boolean,
 ): Modifier =
     Modifier.onPreviewKeyEvent { event ->
         if (event.key != Key.DirectionUp) return@onPreviewKeyEvent false
-        val target = layout.upTarget(index) ?: return@onPreviewKeyEvent false
+        var target = layout.upTarget(index)
+        while (target != null && !canFocus(target)) target = layout.upTarget(target)
+        if (target == null) return@onPreviewKeyEvent false
+        val cell: Int = target
         // A key-down moves focus; the key-up of the same press is swallowed with it so nothing else acts on half a press.
         if (event.type == KeyEventType.KeyDown) {
             scope.launch {
-                state.scrollToItem(layout.pinItem(target))
-                val item = layout.itemOfCell(target)
+                state.scrollToItem(layout.pinItem(cell))
+                val item = layout.itemOfCell(cell)
                 snapshotFlow { state.layoutInfo.visibleItemsInfo.any { it.index == item } }.first { it }
-                requesters[target].tryRequestFocus()
+                requesters[cell].tryRequestFocus()
             }
         }
         true

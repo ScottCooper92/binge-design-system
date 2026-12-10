@@ -49,7 +49,8 @@ internal class TvPosterGridItems(
         }
 
     /**
-     * The cell ↓ ([delta] = 1) or ↑ ([delta] = -1) from [cell] should land on when the geometric search cannot find it: the row the move
+     * The cell ↓ ([delta] = 1) from [cell] should land on when the geometric search cannot find it (the grid decides ↑ with [upTarget]
+     * and calls this with 1 only; a [delta] of -1 still answers for the row above): the row the move
      * goes to is short and [cell]'s column is past its end, so no cell lies in the beam. It is that row's last cell. Null when the search
      * finds one itself, there is no such row, or the grid has no headings (a part-filled last row there is as it always was).
      */

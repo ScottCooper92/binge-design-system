@@ -9,6 +9,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.isFocusable
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onFirst
@@ -60,6 +61,7 @@ class TvPosterGridTest {
     private val entry = FocusRequester()
     private val focusedCells = mutableListOf<Int>()
     private val opened = mutableListOf<Int>()
+    private val dropped = mutableStateOf<Set<Int>>(emptySet())
 
     @Test
     fun `entry focus lands on the entry cell`() {
@@ -116,6 +118,39 @@ class TvPosterGridTest {
         composeTestRule.waitForIdle()
 
         assertEquals(listOf(2), focusedCells)
+    }
+
+    @Test
+    fun `up steps over a plate with no poster yet and keeps the column`() {
+        setGrid(entryIndex = 5, cells = WALK_CELLS)
+        composeTestRule.runOnIdle { entry.requestFocus() }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Title 5").performKeyInput { pressKey(Key.DirectionDown) }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Title 9").assertIsFocused()
+        composeTestRule.onNodeWithText("Title 9").performKeyInput { pressKey(Key.DirectionDown) }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Title 13").assertIsFocused()
+        // Cell 9's poster goes away (a page dropped): it is a plate now, and Up steps over it.
+        composeTestRule.runOnIdle { dropped.value = setOf(9) }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Title 13").performKeyInput { pressKey(Key.DirectionUp) }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Title 5").assertIsFocused()
+    }
+
+    @Test
+    fun `up with no focusable cell above leaves focus to the grid's own search instead of stranding it`() {
+        setGrid(entryIndex = 5, cells = WALK_CELLS, missing = setOf(1))
+        composeTestRule.runOnIdle { entry.requestFocus() }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Title 5").performKeyInput { pressKey(Key.DirectionUp) }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Title 5").assertIsNotFocused()
     }
 
     /** Down [WALK_ROWS] rows from [column], then Up the same: each step must stay in the column, and Up must land where Down came from. */
@@ -229,7 +264,10 @@ class TvPosterGridTest {
                 TvPosterGrid(
                     count = cells,
                     posterAt = { index ->
-                        TvPosterCell(imageUrl = null, title = "Title $index", onClick = { opened += index }).takeIf { index !in missing }
+                        TvPosterCell(imageUrl = null, title = "Title $index", onClick = { opened += index }).takeIf {
+                            index !in missing &&
+                                index !in dropped.value
+                        }
                     },
                     loading = loading,
                     entry = remember { entry },
