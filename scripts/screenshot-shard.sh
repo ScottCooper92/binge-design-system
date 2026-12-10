@@ -36,7 +36,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 
 # One line per class: "<module> <fully.qualified.Class>". A class is a top-level `class` in a file under
-# src/screenshotTest that holds a @PreviewTest function; its package comes from the file's `package` line.
+# src/screenshotTest that holds a @PreviewTest function (the generated ones are added below); its package comes from the file's `package` line.
 list_classes() {
   local file module package
   while IFS= read -r file; do
@@ -50,7 +50,19 @@ list_classes() {
   done < <(find . -path '*/src/screenshotTest/*' -name '*.kt' -not -path '*/build/*' | sed 's|^\./||' | LC_ALL=C sort)
 }
 
-selected="$(list_classes | LC_ALL=C sort -k2 | awk -v shard="$shard" -v count="$count" '(NR - 1) % count == shard - 1')"
+# The classes generated from `@Frame` annotations exist only in a module's build directory, so they are listed from the sample
+# files that declare them: "<module> <package>.<File>ScreenshotTest", the name the generator gives each class.
+list_frame_classes() {
+  local file module package
+  while IFS= read -r file; do
+    grep -q '^@Frame\b' "$file" || continue
+    module="${file%%/src/*}"
+    package="$(sed -n 's/^package \(.*\)$/\1/p' "$file" | head -n 1)"
+    echo "$module $package.$(basename "$file" .kt)ScreenshotTest"
+  done < <(find . -path '*/src/main/*' -name '*.kt' -not -path '*/build/*' | sed 's|^\./||' | LC_ALL=C sort)
+}
+
+selected="$({ list_classes; list_frame_classes; } | LC_ALL=C sort -k2 | awk -v shard="$shard" -v count="$count" '(NR - 1) % count == shard - 1')"
 [ -n "$selected" ] || exit 0
 
 for module in $(echo "$selected" | cut -d' ' -f1 | LC_ALL=C sort -u); do
