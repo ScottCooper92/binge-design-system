@@ -54,6 +54,8 @@
       matchPackageNames: ["/^com\\.android\\.(tools\\.build|application|library)/"],
       groupName: "android gradle plugin",
       automerge: false,
+      // `hold` keeps the review bot from merging it: a maintainer lands it with the four consumer bumps.
+      addLabels: ["hold"],
       prBodyNotes: [
         "**Moves in lockstep with `Binge`, `binge-seerr`, `binge-archive` and `ephyra`.** Gradle rejects two AGP versions in one build, so the consumers' `consumer-check` stays red until each one bumps `agp` to the same version in its own catalog. Merge this together with those bumps, not before.",
       ],
