@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.zIndex
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -329,17 +330,20 @@ internal fun TvAccountMenuContent(
             anchorPlaceable.placeRelative(0, 0)
             // Below the anchor, with a small gap, level with its end (or its start): the menu drops down over the page and leaves
             // the bar as it was. Over the avatar, its header avatar is on the bar's.
-            panel?.placeRelative(
-                x = when {
-                    // The header avatar's end edge is the bar avatar's, counted from the same start edge the bar's inset is, so an odd
-                    // remainder in the slot cannot put the two a pixel apart.
-                    overAvatar && atEnd -> avatarInsetX + avatarSizePx + panelPadding - panel.width
-                    overAvatar -> avatarInsetX - panelPadding
-                    atEnd -> anchorPlaceable.width - panel.width
-                    else -> 0
-                },
-                y = panelY,
-            )
+            if (panel != null) {
+                if (overAvatar) {
+                    // The bar avatar's inset is absolute (Box places its child without mirroring), so the panel is placed in absolute
+                    // coordinates too, on the side the anchor is on in this layout direction. An odd remainder in the slot then cannot
+                    // put the two avatars a pixel apart in either direction.
+                    val avatarOnRight = atEnd == (layoutDirection == LayoutDirection.Ltr)
+                    panel.place(
+                        x = if (avatarOnRight) avatarInsetX + avatarSizePx + panelPadding - panel.width else avatarInsetX - panelPadding,
+                        y = panelY,
+                    )
+                } else {
+                    panel.placeRelative(x = if (atEnd) anchorPlaceable.width - panel.width else 0, y = panelY)
+                }
+            }
             // A seeded confirm sits over the panel, a third of the way down it, level with the panel's own end.
             confirmCard?.placeRelative(
                 x = if (atEnd) anchorPlaceable.width - confirmCard.width else 0,

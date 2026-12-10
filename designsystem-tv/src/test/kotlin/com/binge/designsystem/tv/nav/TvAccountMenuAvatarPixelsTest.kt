@@ -16,6 +16,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isFocusable
@@ -23,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
 import com.binge.designsystem.tv.theme.BingeTvTheme
 import org.junit.Assert.assertEquals
@@ -73,6 +75,9 @@ abstract class TvAccountMenuAvatarPixelsTest {
     @Test
     fun `at the end with a doubled font, the menu's avatar disc is drawn where the bar's was`() =
         assertDiscDrawnOnBars(TvAccountMenuAnchor.End, 2f)
+
+    /** The layout direction the bar is set in; the right-to-left class overrides it. */
+    protected open val layoutDirection = LayoutDirection.Ltr
 
     private fun assertPixelBounds(anchor: TvAccountMenuAnchor, fontScale: Float) {
         setBar(anchor, fontScale)
@@ -125,7 +130,10 @@ abstract class TvAccountMenuAvatarPixelsTest {
     private fun setBar(anchor: TvAccountMenuAnchor, fontScale: Float) {
         composeTestRule.setContent {
             val base = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(base.density, fontScale)) {
+            CompositionLocalProvider(
+                LocalDensity provides Density(base.density, fontScale),
+                LocalLayoutDirection provides layoutDirection,
+            ) {
                 BingeTvTheme(reduceMotion = true) {
                     val content = remember { FocusRequester() }
                     TvTopBarScaffold(
@@ -176,3 +184,9 @@ class TvAccountMenuAvatarPixels2625Test : TvAccountMenuAvatarPixelsTest()
 /** 2.75x. */
 @Config(sdk = [34], application = android.app.Application::class, qualifiers = "w960dp-h540dp-television-440dpi")
 class TvAccountMenuAvatarPixels2750Test : TvAccountMenuAvatarPixelsTest()
+
+/** 2.333x right to left: the density where the slot's remainder is odd, which mirroring used to put a pixel off. */
+@Config(sdk = [34], application = android.app.Application::class, qualifiers = "w1080dp-h608dp-television-373dpi")
+class TvAccountMenuAvatarPixels2333RtlTest : TvAccountMenuAvatarPixelsTest() {
+    override val layoutDirection = LayoutDirection.Rtl
+}
