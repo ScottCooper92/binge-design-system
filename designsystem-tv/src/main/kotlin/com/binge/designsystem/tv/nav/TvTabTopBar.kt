@@ -65,7 +65,7 @@ internal class TvTopBarAccount(
 /**
  * The tab bar across the top of a TV shell: [slots] with the account avatar at the start, the tabs centred and a button at the end.
  * A tab commits on click, not on focus. Entering the bar returns to the tab focus last left, [entryOverride] naming another
- * once. [accountAnchor] puts the avatar at the end, beside the gear, with Left and Right running tabs, avatar, gear. [holdOpen] keeps the tabs at full size and the bar above the page while the avatar's menu is open. Every key in
+ * once. [accountAnchor] puts the avatar at the end, beside the gear, with Left and Right running tabs, avatar, gear. [accountPlacement] opens the menu below the avatar or over it. [holdOpen] keeps the tabs at full size and the bar above the page while the avatar's menu is open. Every key in
  * [iconOnlyKeys] draws its icon without a label. Down from any item lands on [down]. A signed-in header needs at least one
  * shown item, since Right out of the avatar goes to the first. A key in [pendingKeys] is a tab the host has not yet resolved:
  * it is neither drawn nor focusable, and the selection is not changed meanwhile.
@@ -84,6 +84,7 @@ internal fun TvTabTopBar(
     iconOnlyKeys: Set<Any> = emptySet(),
     pendingKeys: Set<Any> = emptySet(),
     accountAnchor: TvAccountMenuAnchor = TvAccountMenuAnchor.Start,
+    accountPlacement: TvAccountMenuPlacement = TvAccountMenuPlacement.Below,
 ) {
     val avatarAtEnd = accountAnchor == TvAccountMenuAnchor.End
     // The tabs not yet known to be the account's are neither drawn nor focusable, and the selected one is kept while they are.
@@ -139,6 +140,7 @@ internal fun TvTabTopBar(
                     initiallyConfirmingRowKey = account.initiallyConfirmingRowKey,
                     down = down,
                     anchor = accountAnchor,
+                    placement = accountPlacement,
                     avatarFocusRequester = requesters.getValue(header.key),
                     onOpenChange = account.onOpenChange,
                     selected = header.key == selectedKey,
