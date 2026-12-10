@@ -15,6 +15,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * Covers the signed-in prompt (no rating yet), a recorded rating, and the signed-out variant whose
  * footer surfaces the community review count, each with and without reviews to show.
  */
+@Frame("Unrated")
 @Composable
 fun RatingCardUnratedSample() {
     var rating by remember { mutableStateOf<Float?>(null) }
@@ -32,6 +33,7 @@ fun RatingCardUnratedSample() {
 }
 
 /** A recorded user rating — the star row collapses to the rated summary with an edit affordance. */
+@Frame("Rated")
 @Composable
 fun RatingCardRatedSample() {
     var rating by remember { mutableStateOf<Float?>(9f) }
@@ -49,6 +51,7 @@ fun RatingCardRatedSample() {
 }
 
 /** Signed-out with reviews — no rating affordance, just the tappable community-reviews footer. */
+@Frame("SignedOut")
 @Composable
 fun RatingCardSignedOutSample() {
     ScreenshotTheme {
@@ -65,6 +68,7 @@ fun RatingCardSignedOutSample() {
 }
 
 /** [RatingCard.rateable] false — a title that can't yet be rated, stars non-interactive. */
+@Frame("NotYetRateable")
 @Composable
 fun RatingCardNotYetRateableSample() {
     ScreenshotTheme {
@@ -82,6 +86,7 @@ fun RatingCardNotYetRateableSample() {
 }
 
 /** Signed in with nothing rated and no reviews yet: the star prompt alone, with no footer. */
+@Frame("NoReviews")
 @Composable
 fun RatingCardNoReviewsSample() {
     var rating by remember { mutableStateOf<Float?>(null) }
@@ -99,6 +104,7 @@ fun RatingCardNoReviewsSample() {
 }
 
 /** A recorded rating above the reviews footer, with no community average to show. */
+@Frame("RatedWithReviews")
 @Composable
 fun RatingCardRatedWithReviewsSample() {
     var rating by remember { mutableStateOf<Float?>(9f) }
@@ -116,6 +122,7 @@ fun RatingCardRatedWithReviewsSample() {
 }
 
 /** Signed out, with reviews but no average: the footer gives the count alone. */
+@Frame("SignedOutNoAverage")
 @Composable
 fun RatingCardSignedOutNoAverageSample() {
     ScreenshotTheme {

@@ -18,6 +18,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * [WholeWordText] in a narrow column. The first line is made of short words, so it wraps at its spaces. The second holds a word
  * wider than the column, so it stays on one line and ends in an ellipsis, where `Text` would break the word across lines.
  */
+@Frame(matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun WholeWordTextSample() {
     ScreenshotTheme {

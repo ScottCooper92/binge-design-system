@@ -16,6 +16,7 @@ private val sampleRows =
     listOf(ListItem(icon = Icons.Filled.Home, label = "Home screen", detail = "Your libraries’ order", clickable = false))
 
 /** A one-line intro above a group: it, the heading and the card edge share a left edge. */
+@Frame("Short", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun PageIntroSample() {
     ScreenshotTheme {
@@ -27,6 +28,7 @@ fun PageIntroSample() {
 }
 
 /** An intro long enough to wrap to a second line, which keeps the same inset and the same gap below it. */
+@Frame("Long", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun PageIntroLongSample() {
     ScreenshotTheme {

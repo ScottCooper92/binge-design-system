@@ -22,12 +22,14 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * two lines, centred. A short label keeps the narrow floor width; a large font widens the button rather than cutting "Trailer" to "Trail…".
  * The words are the sample's own, since the caller owns them in the app.
  */
+@Frame("Row", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun LabelledIconButtonRowSample() {
     LabelledIconButtonRow(trailer = "Trailer", share = "Share", longLabel = "Add to a list with friends")
 }
 
 /** The same row in Spanish, whose words run longer than English: the buttons widen to read them in full, then wrap. */
+@Frame("SpanishRow", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun LabelledIconButtonSpanishRowSample() {
     LabelledIconButtonRow(trailer = "Tráiler", share = "Compartir", longLabel = "Añadir a una lista con amigos")
@@ -38,12 +40,14 @@ fun LabelledIconButtonSpanishRowSample() {
  * 2x, on one line and never broken across two lines in the middle. A word wider than even the scaled cap, or than the row leaves it, stays
  * whole and ends in an ellipsis.
  */
+@Frame("LongWord", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun LabelledIconButtonLongWordSample() {
     LabelledIconButtonRow(trailer = "Trailer", share = "Share", longLabel = "Subscribe")
 }
 
 /** The same in Spanish, whose long word "Suscribirse" also reads whole at 2x as the cap scales with the font. */
+@Frame("SpanishLongWord", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun LabelledIconButtonSpanishLongWordSample() {
     LabelledIconButtonRow(trailer = "Tráiler", share = "Compartir", longLabel = "Suscribirse")
@@ -53,6 +57,7 @@ fun LabelledIconButtonSpanishLongWordSample() {
  * A row whose first button leaves the app: a small open-in-new mark at the end of its label, announced with the button ("Trailer, Opens
  * outside the app"). The other two draw as they always have, so the row shows the marked button beside plain ones.
  */
+@Frame("TrailingMark", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun LabelledIconButtonTrailingMarkSample() {
     ScreenshotTheme {
@@ -73,6 +78,7 @@ fun LabelledIconButtonTrailingMarkSample() {
 }
 
 /** The same in Spanish, whose longer word still reads whole beside the mark. */
+@Frame("SpanishTrailingMark", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun LabelledIconButtonSpanishTrailingMarkSample() {
     ScreenshotTheme {
@@ -93,6 +99,7 @@ fun LabelledIconButtonSpanishTrailingMarkSample() {
 }
 
 /** The row with every button disabled: the circles and labels dim, and nothing takes a tap. */
+@Frame("Disabled")
 @Composable
 fun LabelledIconButtonDisabledSample() {
     LabelledIconButtonRow(trailer = "Trailer", share = "Share", longLabel = "Add to a list with friends", enabled = false)

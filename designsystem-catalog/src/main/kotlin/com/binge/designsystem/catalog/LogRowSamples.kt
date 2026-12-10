@@ -42,6 +42,7 @@ private fun LogRowColumn(content: @Composable () -> Unit) {
 }
 
 /** The four levels in their tones. A line with no attached data and a short message has nothing to open. */
+@Frame("levels", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun LogRowLevelsSample() {
     LogRowColumn {
@@ -52,24 +53,28 @@ fun LogRowLevelsSample() {
 }
 
 /** A line carrying data, closed: it shows the chevron that opens it. */
+@Frame("withData", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun LogRowWithDataSample() {
     LogRowColumn { LogRow(sampleEntry(LogRowLevel.Warn, data = SAMPLE_DATA), onCopy = {}) }
 }
 
 /** The same line opened to what it carried, with its copy button. */
+@Frame("opened", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun LogRowOpenedSample() {
     LogRowColumn { LogRow(sampleEntry(LogRowLevel.Error, data = SAMPLE_DATA), onCopy = {}, initiallyExpanded = true) }
 }
 
 /** A long message is held to three lines. The chevron that opens it appears after the first layout, which a static frame never reaches. */
+@Frame("longMessage", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun LogRowLongMessageSample() {
     LogRowColumn { LogRow(sampleEntry(LogRowLevel.Error, message = SAMPLE_LONG_MESSAGE), onCopy = {}) }
 }
 
 /** A line with no label and a time that did not parse shows the source's own timestamp. */
+@Frame("unlabelled", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun LogRowUnlabelledSample() {
     LogRowColumn { LogRow(sampleEntry(LogRowLevel.Info, label = null, message = "Server started"), onCopy = {}) }

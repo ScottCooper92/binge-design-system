@@ -47,36 +47,42 @@ private fun NumberSliderSampleFrame(
 }
 
 /** A value inside the range, with the open end past its top. */
+@Frame("Value")
 @Composable
 fun BingeNumberSliderValueSample() {
     NumberSliderSampleFrame(10)
 }
 
 /** The thumb on the open end: no limit, read as the open end's label. */
+@Frame("OpenEnd")
 @Composable
 fun BingeNumberSliderOpenEndSample() {
     NumberSliderSampleFrame(null)
 }
 
 /** At the bottom of the range: − is spent and dims. */
+@Frame("Minimum")
 @Composable
 fun BingeNumberSliderMinimumSample() {
     NumberSliderSampleFrame(1)
 }
 
 /** A closed range, whose top is a value like any other and is named under the track. */
+@Frame("Closed")
 @Composable
 fun BingeNumberSliderClosedSample() {
     NumberSliderSampleFrame(50, openEndLabel = null)
 }
 
 /** Not enabled: the readout, track and steppers dim and take no input. */
+@Frame("Disabled")
 @Composable
 fun BingeNumberSliderDisabledSample() {
     NumberSliderSampleFrame(10, enabled = false)
 }
 
 /** The row that opens the slider in a sheet, its value as the detail. */
+@Frame("Item")
 @Composable
 fun BingeNumberItemSample() {
     ScreenshotTheme {

@@ -40,6 +40,7 @@ private fun qualityRow(toggled: Boolean, onToggle: () -> Unit) =
     ListItem(icon = Icons.Filled.Movie, label = "Request in 4K", toggled = toggled, onClick = onToggle)
 
 /** Shut: the header's chevron points down and its detail hints at what opening it offers. */
+@Frame("closed")
 @Composable
 fun BingeExpandableGroupClosedSample() {
     ScreenshotTheme {
@@ -61,6 +62,7 @@ fun BingeExpandableGroupClosedSample() {
 }
 
 /** Open with its rows read: they hang from the header as its children, each a row that opens its own picker. */
+@Frame("open")
 @Composable
 fun BingeExpandableGroupOpenSample() {
     ScreenshotTheme {
@@ -82,6 +84,7 @@ fun BingeExpandableGroupOpenSample() {
 }
 
 /** Open while its rows are read, then with the read failed and its retry. */
+@Frame("loadingAndFailed")
 @Composable
 fun BingeExpandableGroupStatesSample() {
     ScreenshotTheme {

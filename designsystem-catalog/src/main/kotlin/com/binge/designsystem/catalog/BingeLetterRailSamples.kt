@@ -15,6 +15,7 @@ import com.binge.designsystem.component.BingeLetterRail
 import com.binge.designsystem.preview.ScreenshotTheme
 
 /** The rail on its own, with M lit as the letter at the top of its list. A tap in the catalog lights another. */
+@Frame("Rail")
 @Composable
 fun BingeLetterRailSample() {
     ScreenshotTheme {
@@ -29,6 +30,7 @@ fun BingeLetterRailSample() {
 }
 
 /** The rail in a short sheet: too short for every letter, so it shows every second one with a dot for each left out. */
+@Frame("ShortRail")
 @Composable
 fun BingeLetterRailShortSample() {
     ScreenshotTheme {

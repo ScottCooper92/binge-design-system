@@ -57,6 +57,7 @@ import com.binge.designsystem.theme.tonalContainer
  * of plain rows, and an untitled group with tinted icons and count badges. See the convention KDoc
  * on [MediaCardRatedSample].
  */
+@Frame("titled")
 @Composable
 fun ItemGroupTitledSample() {
     ScreenshotTheme {
@@ -72,6 +73,7 @@ fun ItemGroupTitledSample() {
 }
 
 /** An untitled group whose rows carry sentiment-tinted icons and trailing count badges. */
+@Frame("tinted")
 @Composable
 fun ItemGroupTintedSample() {
     ScreenshotTheme {
@@ -103,6 +105,7 @@ fun ItemGroupTintedSample() {
  * The two badge forms on the default badge: a count, and the uncounted alert for something that
  * wants the user with nothing to count. Each sits before the row's own trailing control.
  */
+@Frame("badges")
 @Composable
 fun ItemGroupBadgesSample() {
     ScreenshotTheme {
@@ -130,6 +133,7 @@ fun ItemGroupBadgesSample() {
  * A group standing in as a navigation list beside a detail pane: the open row carries the selected
  * wash, the rest do not. The wash is the only difference — the row keeps its chevron and its badge.
  */
+@Frame("selected")
 @Composable
 fun ItemGroupSelectedSample() {
     // Seeded on Requests; tapping a row opens it, as a navigation list beside a pane would.
@@ -172,6 +176,7 @@ fun ItemGroupSelectedSample() {
  * A row that leaves the app carries ↗ instead of the chevron — shown beside an ordinary
  * in-app row so the two read as distinct promises at a glance.
  */
+@Frame("external")
 @Composable
 fun ItemGroupExternalSample() {
     ScreenshotTheme {
@@ -193,6 +198,7 @@ fun ItemGroupExternalSample() {
  * Rows that act where they are carry no chevron and read as buttons: an ordinary action in the primary colour, one
  * running with its spinner, and a destructive one in its icon's red, beside an in-app row for contrast.
  */
+@Frame("action")
 @Composable
 fun ItemGroupActionSample() {
     ScreenshotTheme {
@@ -223,6 +229,7 @@ fun ItemGroupActionSample() {
  * The same rows as [ItemGroupTitledSample] with [ItemGroup]'s `rowVerticalPadding` raised
  * one rung on the padding ramp, for a caller whose rows are its main content.
  */
+@Frame("tallRows")
 @Composable
 fun ItemGroupTallRowsSample() {
     ScreenshotTheme {
@@ -242,6 +249,7 @@ fun ItemGroupTallRowsSample() {
  * The same rows as [ItemGroupTitledSample] with [ItemGroup]'s `titleSpacing` dropped one
  * rung on the padding ramp, for a sheet whose titled groups sit close together.
  */
+@Frame("tightTitle")
 @Composable
 fun ItemGroupTightTitleSample() {
     ScreenshotTheme {
@@ -262,6 +270,7 @@ fun ItemGroupTightTitleSample() {
  * rather than a glyph. `icon` is still supplied (the parameter has no default) but never drawn,
  * since [leadingContent] wins when set.
  */
+@Frame("leadingContent")
 @Composable
 fun ItemGroupLeadingContentSample() {
     ScreenshotTheme {
@@ -300,6 +309,7 @@ fun ItemGroupLeadingContentSample() {
  * another call are dimmed and inert. A row that does not touch the same resource, here the link out,
  * stays live.
  */
+@Frame("busy")
 @Composable
 fun ItemGroupBusySample() {
     ScreenshotTheme {
@@ -327,6 +337,7 @@ fun ItemGroupBusySample() {
  * [ListItem.detailLoading]: a row whose summary is still on its way holds a skeleton line where it will land, beside
  * one that has arrived. Both rows stay tappable.
  */
+@Frame("detailLoading")
 @Composable
 fun ItemGroupDetailLoadingSample() {
     ScreenshotTheme {
@@ -344,6 +355,7 @@ fun ItemGroupDetailLoadingSample() {
  * [ListItem.note]: a line of its own under the detail, so a long label cannot crowd it out. A plain note, and a
  * [ListItemNote.warning] one in the error colour, each led by its icon.
  */
+@Frame("note")
 @Composable
 fun ItemGroupNoteSample() {
     ScreenshotTheme {
@@ -371,6 +383,7 @@ fun ItemGroupNoteSample() {
  * [ItemRows] with no surface of its own, drawn inside a card the caller supplies — the request
  * quota readout living on the account card, rather than [ItemGroup]'s own clipped surface.
  */
+@Frame("noSurface")
 @Composable
 fun ItemRowsNoSurfaceSample() {
     ScreenshotTheme {
@@ -395,6 +408,7 @@ fun ItemRowsNoSurfaceSample() {
  * A parent row with its children joined to it by [ListItem.connector]: the first children
  * continue the line, the last one stops at the curve. Each child keeps its own icon box.
  */
+@Frame("connector")
 @Composable
 fun ItemGroupConnectorSample() {
     ScreenshotTheme {
@@ -429,6 +443,7 @@ fun ItemGroupConnectorSample() {
  * Switch rows ([ListItem.toggled]): on, off, disabled, and read-only, each drawing its own switch and no chevron. A
  * read-only row (`clickable = false`) greys its switch without dimming the row, as a disabled one does.
  */
+@Frame("switches")
 @Composable
 fun ItemGroupSwitchSample() {
     var trustProxy by remember { mutableStateOf(true) }
@@ -456,6 +471,7 @@ fun ItemGroupSwitchSample() {
  * A bulk editor's switch rows ([ListItem.toggleState]): a setting every selected user has, one none has, and one only
  * some have, drawn off with a dash. Tapping the mixed row cycles it on, off, and back to mixed.
  */
+@Frame("mixedSwitches")
 @Composable
 fun ItemGroupMixedSwitchSample() {
     var requests by remember { mutableStateOf(ToggleableState.Indeterminate) }
@@ -484,6 +500,7 @@ fun ItemGroupMixedSwitchSample() {
 }
 
 /** Labels long enough to reach the end of their rows: the text stops the trailing gap short of the switch and the chevron. */
+@Frame("longLabels")
 @Composable
 fun ItemGroupLongLabelSample() {
     var partial by remember { mutableStateOf(true) }
@@ -509,6 +526,7 @@ fun ItemGroupLongLabelSample() {
 }
 
 /** A row whose detail has to be read in full: [ListItem.supportingMaxLines] lets it take three lines, ellipsized after that. */
+@Frame("supportingLines")
 @Composable
 fun ItemGroupSupportingLinesSample() {
     ScreenshotTheme {
@@ -534,6 +552,7 @@ fun ItemGroupSupportingLinesSample() {
  * place of the destination one and tells a screen reader which state it is in. The first row starts open
  * and the second closed; tapping flips each.
  */
+@Frame("expanded")
 @Composable
 fun ItemGroupExpandedSample() {
     var advancedOpen by remember { mutableStateOf(true) }
@@ -560,6 +579,7 @@ fun ItemGroupExpandedSample() {
 }
 
 /** [ItemGroup]'s `belowRows` slot: content under the rows sits on the same surface as them, not on a card of its own. */
+@Frame("BelowRows")
 @Composable
 fun ItemGroupBelowRowsSample() {
     ScreenshotTheme {
@@ -575,6 +595,7 @@ fun ItemGroupBelowRowsSample() {
 }
 
 /** An untitled group with a non-clickable row (`clickable = false`): no chevron, and the row reads as information. */
+@Frame("UntitledNonClickable")
 @Composable
 fun ItemGroupUntitledNonClickableSample() {
     ScreenshotTheme {
@@ -593,6 +614,7 @@ fun ItemGroupUntitledNonClickableSample() {
 }
 
 /** [ListItem.iconPainter] wins over [ListItem.icon]: the row draws the star, never the bell it names as fallback. */
+@Frame("PainterIcon")
 @Composable
 fun ItemGroupPainterIconSample() {
     ScreenshotTheme {
@@ -614,6 +636,7 @@ fun ItemGroupPainterIconSample() {
  * Rows whose text wraps: the leading icon stays level with the first line, at two lines and at three, and a
  * [ListItem.connector] child row's curve still meets its icon.
  */
+@Frame("wrappingRows", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun ItemGroupWrappingRowsSample() {
     ScreenshotTheme {
@@ -651,6 +674,7 @@ fun ItemGroupWrappingRowsSample() {
  * A screen that opened on one of its rows, as a search result does: [ProvideRowFocus] has scrolled to the row with the key and
  * washed it. Drawn at the wash's peak. The catalog's live version is [ItemGroupRowFocusDemo].
  */
+@Frame("rowFocus")
 @Composable
 fun ItemGroupRowFocusSample() {
     ScreenshotTheme {

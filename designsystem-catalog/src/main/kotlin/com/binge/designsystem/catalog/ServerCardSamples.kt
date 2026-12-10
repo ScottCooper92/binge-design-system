@@ -32,6 +32,7 @@ private val threeStats =
     )
 
 /** A server card with every pill: the flags and the health pill in the header's top row, and four totals. */
+@Frame("AllChips", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont, FrameMatrix.FontScale])
 @Composable
 fun ServerCardAllChipsSample() {
     ScreenshotTheme {
@@ -48,6 +49,7 @@ fun ServerCardAllChipsSample() {
 }
 
 /** A server card whose "Update available" pill is a button beside a plain "Demo" pill: both are the same size, and the button has the touch target around it. */
+@Frame("TappableChip", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont, FrameMatrix.FontScale])
 @Composable
 fun ServerCardTappableChipSample() {
     ScreenshotTheme {
@@ -70,6 +72,7 @@ fun ServerCardTappableChipSample() {
  * A server with an update and requests waiting: the full-width update row under the header, and the pending total in the
  * caution accent while the other totals stay plain.
  */
+@Frame("Update", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont, FrameMatrix.FontScale])
 @Composable
 fun ServerCardUpdateSample() {
     ScreenshotTheme {
@@ -96,6 +99,7 @@ fun ServerCardUpdateSample() {
  * The update row whose action leaves the app: a small open-in-new mark after "Release notes", announced with the row ("Opens outside the
  * app"). The words are the sample's own, since the caller owns them.
  */
+@Frame("UpdateExternal", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun ServerCardUpdateExternalSample() {
     ScreenshotTheme {
@@ -120,6 +124,7 @@ fun ServerCardUpdateExternalSample() {
 }
 
 /** A server card with no pill beside the logo and three totals: the health pill alone. */
+@Frame("Plain", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun ServerCardPlainSample() {
     ScreenshotTheme {
@@ -135,6 +140,7 @@ fun ServerCardPlainSample() {
 }
 
 /** A name and an address too long for the card: each holds to one line and ends in an ellipsis. */
+@Frame("Long", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont, FrameMatrix.FontScale])
 @Composable
 fun ServerCardLongSample() {
     ScreenshotTheme {
@@ -150,6 +156,7 @@ fun ServerCardLongSample() {
 }
 
 /** Totals still loading: a null value shows the placeholder, and the labels hold their place. */
+@Frame("LoadingStats")
 @Composable
 fun ServerCardLoadingStatsSample() {
     ScreenshotTheme {
@@ -165,12 +172,14 @@ fun ServerCardLoadingStatsSample() {
 }
 
 /** A card with no subtitle, address, pill or totals: just the logo and the name. */
+@Frame("Bare")
 @Composable
 fun ServerCardBareSample() {
     ScreenshotTheme { ServerCard(title = "Home server", logo = logo()) }
 }
 
 /** A hub card holding plain content: the surface, the side inset and the section spacing, with the caller's own slot. */
+@Frame("Hub")
 @Composable
 fun HubCardSample() {
     ScreenshotTheme {
@@ -182,6 +191,7 @@ fun HubCardSample() {
 }
 
 /** Three pills beside the logo: they flow onto a second line, end-aligned, with the logo held at the top and no label broken. */
+@Frame("ManyChips", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun ServerCardManyChipsSample() {
     ScreenshotTheme {

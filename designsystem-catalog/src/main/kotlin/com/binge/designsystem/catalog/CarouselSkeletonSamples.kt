@@ -19,6 +19,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
 import com.binge.designsystem.theme.BingeShapes
 
 /** The media carousel while its titles load: a row of poster placeholders under a title bar. */
+@Frame
 @Composable
 fun CarouselSkeletonSample() {
     ScreenshotTheme {
@@ -27,6 +28,7 @@ fun CarouselSkeletonSample() {
 }
 
 /** Skeleton plates, the blocks a hand-built loading skeleton is made of: a line, a short line and a rounded poster. */
+@Frame("SkeletonPlates")
 @Composable
 fun SkeletonPlateSample() {
     ScreenshotTheme {

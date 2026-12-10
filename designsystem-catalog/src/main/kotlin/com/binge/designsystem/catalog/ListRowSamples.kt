@@ -25,6 +25,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * public fixture. A row stretches
  * to the canvas, so the samples let it fill the preview width rather than bounding it.
  */
+@Frame("poster")
 @Composable
 fun ListRowPosterSample() {
     ScreenshotTheme {
@@ -62,6 +63,7 @@ fun ListRowPosterSample() {
  * The bottom-anchoring pattern from [ListRow]'s doc: a short title leaves the trailing
  * `Spacer(weight(1f))` room to push the meta line down to the poster's bottom edge.
  */
+@Frame("anchoredShortTitle")
 @Composable
 fun ListRowAnchoredShortTitleSample() {
     ScreenshotTheme {
@@ -93,6 +95,7 @@ fun ListRowAnchoredShortTitleSample() {
  * height: the spacer has nothing left to give, so the title and the meta line simply stack with
  * no overlap and no clipping.
  */
+@Frame("anchoredLongTitle")
 @Composable
 fun ListRowAnchoredLongTitleSample() {
     ScreenshotTheme {
@@ -122,6 +125,7 @@ fun ListRowAnchoredLongTitleSample() {
 }
 
 /** A list row whose [ListRowHeader] title wraps to its two-line cap while the trailing action stays put. */
+@Frame("header")
 @Composable
 fun ListRowHeaderSample() {
     ScreenshotTheme {

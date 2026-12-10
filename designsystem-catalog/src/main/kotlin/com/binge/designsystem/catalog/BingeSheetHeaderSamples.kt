@@ -20,6 +20,7 @@ private const val HEADER_SUBTITLE = "The Expanse"
 private const val HEADER_CAPTION = "Marking one watched also marks every episode before it."
 
 /** The full header: title, what it is for, an action at the end, and the caption across the width below. */
+@Frame("Full")
 @Composable
 fun BingeSheetHeaderSample() {
     ScreenshotTheme {
@@ -32,6 +33,7 @@ fun BingeSheetHeaderSample() {
 }
 
 /** The smallest header: a title alone. */
+@Frame("TitleOnly")
 @Composable
 fun BingeSheetHeaderTitleOnlySample() {
     ScreenshotTheme {

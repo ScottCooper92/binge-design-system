@@ -16,6 +16,7 @@ import com.binge.designsystem.component.HintCard
 import com.binge.designsystem.preview.ScreenshotTheme
 
 /** A usage hint over a reorderable list — the default lightbulb icon, wrapping to two lines. */
+@Frame("Standard")
 @Composable
 fun HintCardSample() {
     ScreenshotTheme {
@@ -27,6 +28,7 @@ fun HintCardSample() {
 }
 
 /** A one-line note about scope, with an info icon in place of the default. */
+@Frame("Info")
 @Composable
 fun HintCardInfoSample() {
     ScreenshotTheme {
@@ -35,6 +37,7 @@ fun HintCardInfoSample() {
 }
 
 /** The opt-in dismissible form — a close control in the top-right corner, over wrapping text. */
+@Frame("Dismissible")
 @Composable
 fun HintCardDismissibleSample() {
     var visible by remember { mutableStateOf(true) }
@@ -52,6 +55,7 @@ fun HintCardDismissibleSample() {
 }
 
 /** A dismissible hint with an action beneath it, trailed by an open-in-new glyph for an outside destination. */
+@Frame("Action")
 @Composable
 fun HintCardActionSample() {
     var visible by remember { mutableStateOf(true) }

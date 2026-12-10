@@ -18,6 +18,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * Public samples for [EpisodeListRow] — a `ListRow`-based episode item with a still, number, title,
  * rating and air date, plus its loading skeleton. See the convention KDoc on [MediaCardRatedSample].
  */
+@Frame("ready")
 @Composable
 fun EpisodeListRowSample() {
     ScreenshotTheme {
@@ -33,6 +34,7 @@ fun EpisodeListRowSample() {
 }
 
 /** A display-only row, with no `onClick`: the same layout, but not a button, so no ripple or focus target. */
+@Frame("displayOnly")
 @Composable
 fun EpisodeListRowDisplayOnlySample() {
     ScreenshotTheme {
@@ -48,6 +50,7 @@ fun EpisodeListRowDisplayOnlySample() {
 }
 
 /** The episode row's loading placeholder — shimmering still, number, and meta lines. */
+@Frame("skeleton")
 @Composable
 fun EpisodeListRowSkeletonSample() {
     ScreenshotTheme {
@@ -59,6 +62,7 @@ fun EpisodeListRowSkeletonSample() {
  * An episode part way through, with a bar along the foot of the row, and a mark at the end of the row the caller owns, here a check for a
  * watched episode. The row is display-only, so neither is a button.
  */
+@Frame("marks", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun EpisodeListRowMarksSample() {
     ScreenshotTheme {
@@ -95,6 +99,7 @@ fun EpisodeListRowMarksSample() {
  * A special, which has no episode number, so the row draws no "EP" overline, with a runtime after the date as its supporting fact. The row
  * can be tapped, so it is a button; tapping it in the catalog counts a tap.
  */
+@Frame("special", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun EpisodeListRowSpecialSample() {
     ScreenshotTheme {

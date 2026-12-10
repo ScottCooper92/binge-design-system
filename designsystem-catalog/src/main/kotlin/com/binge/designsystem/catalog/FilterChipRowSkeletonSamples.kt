@@ -10,6 +10,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * Public sample for [FilterChipRowSkeleton] — see the convention on
  * [MediaCardRatedSample].
  */
+@Frame("Skeleton")
 @Composable
 fun FilterChipRowSkeletonSample() {
     ScreenshotTheme {

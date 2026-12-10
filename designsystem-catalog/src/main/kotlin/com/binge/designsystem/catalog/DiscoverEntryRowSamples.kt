@@ -11,6 +11,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * A full-width entry row (icon + title/subtitle + trailing chevron) — it spans its parent, so the
  * sample lets the canvas bound its width.
  */
+@Frame("Row")
 @Composable
 fun DiscoverEntryRowSample() {
     ScreenshotTheme {

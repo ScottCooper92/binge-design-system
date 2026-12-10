@@ -33,6 +33,7 @@ internal class CounterModel : ViewModel() {
  * A counter whose view model lives in [KeyedViewModelScope]. Add to Scope A, switch to Scope B and it starts at zero: A's view model went
  * with its scope. Switch back and A starts again at zero too, since it was cleared when it left. The words are the sample's own.
  */
+@Frame("scope")
 @Composable
 fun KeyedViewModelScopeSample() {
     var key by remember { mutableStateOf("Scope A") }

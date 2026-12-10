@@ -29,6 +29,7 @@ private fun described(count: Int) = if (count == 0) "Filters" else "Filters, $co
  * [FilterPill] with no filter applied, three and twelve, side by side. Tap one to apply another: its count goes up and the
  * announcement follows. The words are the sample's own, since each app words its own.
  */
+@Frame("Pill", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun FilterPillSample() {
     ScreenshotTheme {
@@ -57,6 +58,7 @@ fun FilterPillSample() {
  * [CollapsedFilterAction] with no filter applied and with three, each hidden (a collapsed fraction of 0) and fully shown (1). A hidden
  * action draws nothing and takes no taps; the captions say which is which. Tap a shown one to apply another filter.
  */
+@Frame("CollapsedAction", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun CollapsedFilterActionSample() {
     ScreenshotTheme {
@@ -85,6 +87,7 @@ fun CollapsedFilterActionSample() {
  * [CountBadge] with one digit, two, and three (which reads "99+"), in the pill's colours and the action's. The number stays at the
  * same size at any font scale, so the badge never outgrows the control it sits on.
  */
+@Frame("Badge", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun CountBadgeSample() {
     ScreenshotTheme {

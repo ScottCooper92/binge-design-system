@@ -24,6 +24,7 @@ private const val FAVOURITE_LABEL = "Favourite"
  * The four tones render side by side so the catalog cell shows the container-colour scale in one
  * shot; each tone supplies its own background (`Glass` paints a scrim), so the row is self-contained.
  */
+@Frame("Tones")
 @Composable
 fun IconButtonToneSample() {
     ScreenshotTheme {
@@ -61,6 +62,7 @@ fun IconButtonToneSample() {
 }
 
 /** Disabled icon button — the tonal container at reduced emphasis with taps suppressed. */
+@Frame("Disabled")
 @Composable
 fun IconButtonDisabledSample() {
     ScreenshotTheme {
@@ -75,6 +77,7 @@ fun IconButtonDisabledSample() {
 }
 
 /** Loading icon button — the spinner stands in for the glyph at the same size, and taps are swallowed. */
+@Frame("Loading")
 @Composable
 fun IconButtonLoadingSample() {
     ScreenshotTheme {

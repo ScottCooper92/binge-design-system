@@ -14,6 +14,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * Public sample for [BingeCodeBadge] — the bordered short-code badge (language / country /
  * certification codes). Catalog under `"Badges"`; see [MediaCardRatedSample] for the convention.
  */
+@Frame("Codes")
 @Composable
 fun BingeCodeBadgeSample() {
     ScreenshotTheme {

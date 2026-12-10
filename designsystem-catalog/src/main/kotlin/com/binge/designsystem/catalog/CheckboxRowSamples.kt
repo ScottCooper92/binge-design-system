@@ -25,6 +25,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * Public sample for [CheckboxRow] — a single row, unchecked, no supporting line. See the convention KDoc
  * on [MediaCardRatedSample].
  */
+@Frame("row")
 @Composable
 fun CheckboxRowSample() {
     var checked by remember { mutableStateOf(false) }
@@ -38,6 +39,7 @@ fun CheckboxRowSample() {
  * supporting line on one, and a checked-but-disabled row with a trailing status — the "already have this
  * one" case a season picker or a candidate list both need.
  */
+@Frame("list")
 @Composable
 fun CheckboxRowListSample() {
     // Season 4 is disabled, so it keeps its seeded tick whatever is tapped.
@@ -87,6 +89,7 @@ fun CheckboxRowListSample() {
 }
 
 /** A label long enough to reach the trailing slot: the text stops the trailing gap short of it. */
+@Frame("longLabel")
 @Composable
 fun CheckboxRowLongLabelSample() {
     var checked by remember { mutableStateOf(true) }
@@ -105,6 +108,7 @@ fun CheckboxRowLongLabelSample() {
 }
 
 /** A row whose second line has to be read in full: [supportingMaxLines] lets it take three lines, ellipsized after that. */
+@Frame("supportingLines")
 @Composable
 fun CheckboxRowSupportingLinesSample() {
     var checked by remember { mutableStateOf(false) }
@@ -122,6 +126,7 @@ fun CheckboxRowSupportingLinesSample() {
 }
 
 /** A checklist of people: each row carries the person's avatar between the checkbox and the name. */
+@Frame("people")
 @Composable
 fun CheckboxRowPeopleSample() {
     val people = listOf("Noah Kim" to "noah@example.com", "Sana Ito" to "sana@example.com", "Raj Patel" to "raj@example.com")
@@ -153,6 +158,7 @@ fun CheckboxRowPeopleSample() {
  * [TriStateCheckboxRow] heading three [CheckboxRow]s: two are ticked, so the group's box shows a dash. Tap the group to tick
  * all (from Off or the dash) or clear all (from On), or tick the seasons one at a time and watch the group follow.
  */
+@Frame("triState")
 @Composable
 fun TriStateCheckboxRowSample() {
     val checked = remember { mutableStateListOf(true, true, false) }

@@ -22,6 +22,7 @@ import com.binge.designsystem.theme.LightColorScheme
  * Each name hashes to a deterministic tone, so the sample shows a row of distinct names to
  * cover the tone derivation rather than a single avatar.
  */
+@Frame("Avatars")
 @Composable
 fun BingeInitialsAvatarSample() {
     ScreenshotTheme {
@@ -35,6 +36,7 @@ fun BingeInitialsAvatarSample() {
 }
 
 /** The image branch: a non-blank `avatarUrl` renders the profile photo (a deterministic stand-in). */
+@Frame("AvatarImage")
 @Composable
 fun BingeInitialsAvatarImageSample() {
     ScreenshotTheme {
@@ -47,6 +49,7 @@ fun BingeInitialsAvatarImageSample() {
 }
 
 /** One name at each avatar size the components use, from the small list avatar up to the cast avatar. */
+@Frame("AvatarSizes")
 @Composable
 fun BingeInitialsAvatarSizesSample() {
     ScreenshotTheme {
@@ -63,6 +66,7 @@ fun BingeInitialsAvatarSizesSample() {
 }
 
 /** One name for each of the eight tones, in the order the name's hash picks them, under Binge's own accent. */
+@Frame("AvatarTones")
 @Composable
 fun BingeInitialsAvatarTonesSample() {
     ScreenshotTheme {
@@ -74,6 +78,7 @@ fun BingeInitialsAvatarTonesSample() {
  * The same eight names in an app whose accent is indigo: the tones lean to it, so the row reads as the app's own
  * containers and not as Binge's.
  */
+@Frame("AvatarBrandTones")
 @Composable
 fun BingeInitialsAvatarBrandTonesSample() {
     ScreenshotTheme(brand = IndigoBrand) {

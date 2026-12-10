@@ -24,6 +24,7 @@ private const val SEARCH_PLACEHOLDER = "Search services"
  * Empty shows the placeholder and no trailing affordance; with-query shows the clear button — the two
  * states that branch the field's trailing layout.
  */
+@Frame("Empty")
 @Composable
 fun SearchFieldEmptySample() {
     var query by remember { mutableStateOf("") }
@@ -38,6 +39,7 @@ fun SearchFieldEmptySample() {
 }
 
 /** Populated field — the trailing clear button appears once the query is non-empty. */
+@Frame("WithQuery")
 @Composable
 fun SearchFieldWithQuerySample() {
     var query by remember { mutableStateOf("Netflix") }
@@ -52,6 +54,7 @@ fun SearchFieldWithQuerySample() {
 }
 
 /** Transparent container: the pill drops its fill, for a field sitting on a surface that already supplies one. */
+@Frame("TransparentContainer")
 @Composable
 fun SearchFieldTransparentContainerSample() {
     var query by remember { mutableStateOf("") }
@@ -67,6 +70,7 @@ fun SearchFieldTransparentContainerSample() {
 }
 
 /** Outlined: a hairline edge round the pill, for a field in a sheet whose own colour is too close to the pill's fill to show its edge. */
+@Frame("Outlined")
 @Composable
 fun SearchFieldOutlinedSample() {
     var query by remember { mutableStateOf("") }
@@ -86,6 +90,7 @@ fun SearchFieldOutlinedSample() {
  * Read-only form: the same pill as the field above with its placeholder, one tap target and no input. It sits in the header wrapper the Search screen
  * gives its field. Tapping it counts the taps below, which stands in for opening the search page.
  */
+@Frame("Button")
 @Composable
 fun SearchFieldButtonSample() {
     var taps by remember { mutableIntStateOf(0) }

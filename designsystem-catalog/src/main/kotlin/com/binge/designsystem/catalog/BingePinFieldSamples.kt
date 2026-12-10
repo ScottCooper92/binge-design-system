@@ -14,6 +14,8 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * Public sample for [BingePinField]: two digits of a four-digit PIN typed, the third box next. Typing finishes it, and
  * backspace walks back through the boxes.
  */
+@Frame("Typing")
+@Frame("TypingLargestFont", matrix = [FrameMatrix.LargestFont])
 @Composable
 fun BingePinFieldSample() {
     var pin by remember { mutableStateOf("48") }
@@ -23,6 +25,7 @@ fun BingePinFieldSample() {
 }
 
 /** Public sample for [BingePinField] after a wrong PIN: every box is marked, and backspace edits the code and clears the mark. */
+@Frame("Wrong")
 @Composable
 fun BingePinFieldErrorSample() {
     var pin by remember { mutableStateOf("4821") }

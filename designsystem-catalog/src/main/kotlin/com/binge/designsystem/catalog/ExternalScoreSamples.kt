@@ -40,6 +40,7 @@ private val Stats = listOf(
 )
 
 /** The score row on its own: a fresh tomato, popcorn and the IMDb-style badge, each with its value. */
+@Frame("Line", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun ExternalScoreLineSample() {
     ScreenshotTheme {
@@ -51,6 +52,7 @@ fun ExternalScoreLineSample() {
 }
 
 /** The score row with a rotten critics score (the splat), and Spanish descriptions. */
+@Frame("LineRottenSpanish", matrix = [FrameMatrix.Locale])
 @Composable
 fun ExternalScoreLineRottenSample() {
     ScreenshotTheme {
@@ -62,6 +64,7 @@ fun ExternalScoreLineRottenSample() {
 }
 
 /** [DetailHero] with the scores on their own line after the tagline and the meta text. */
+@Frame("Hero", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun DetailHeroScoresSample() {
     ScreenshotTheme {
@@ -78,6 +81,7 @@ fun DetailHeroScoresSample() {
 }
 
 /** [DetailHero] with Spanish genres and a rotten critics score. */
+@Frame("HeroSpanish", matrix = [FrameMatrix.Locale])
 @Composable
 fun DetailHeroScoresSpanishSample() {
     ScreenshotTheme {
@@ -97,6 +101,7 @@ fun DetailHeroScoresSpanishSample() {
  * [DetailHero] whose genre list alone fills the line, with scores on their own line below. At a large font the genres
  * wrap and the scores stay on the line after the meta text.
  */
+@Frame("HeroLongGenres", matrix = [FrameMatrix.Locale, FrameMatrix.WorstCaseFont])
 @Composable
 fun DetailHeroLongGenresSample() {
     ScreenshotTheme {
@@ -113,6 +118,7 @@ fun DetailHeroLongGenresSample() {
 }
 
 /** [DetailCinematicHeader] with the scores on their own line after the tagline. */
+@Frame("CinematicHeader", matrix = [FrameMatrix.TabletScreen])
 @Composable
 fun DetailCinematicHeaderScoresSample() {
     ScreenshotTheme {
@@ -130,6 +136,8 @@ fun DetailCinematicHeaderScoresSample() {
 }
 
 /** [HeroCarousel] whose slide carries an Available status after the genres, and the rating with the scores together on their own last line. */
+@Frame("Carousel", matrix = [FrameMatrix.TabletScreen])
+@Frame("CarouselPhone", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun HeroCarouselScoresSample() {
     ScreenshotTheme {
@@ -154,6 +162,7 @@ fun HeroCarouselScoresSample() {
 }
 
 /** [HeroCarousel] with a status and no scores: the status follows the rating and the genres. */
+@Frame("CarouselStatus", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun HeroCarouselStatusSample() {
     ScreenshotTheme {

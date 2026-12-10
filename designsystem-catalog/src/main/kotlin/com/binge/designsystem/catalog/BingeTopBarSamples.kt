@@ -22,6 +22,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
 import com.binge.designsystem.theme.BingeTheme
 
 /** Standard top bar, opaque on the app background (the explicit `Color.Unspecified`): a back button, title, and a trailing plain search action. */
+@Frame("Standard")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingeTopBarSample() {
@@ -41,6 +42,7 @@ fun BingeTopBarSample() {
  * The bar with nothing but a title and a behaviour: transparent over the content, at rest, so no scrim yet. This is
  * the gallery chrome by default; see [BingeTopBarDefaultsOverlappedSample] for content scrolled under it.
  */
+@Frame("Defaults")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingeTopBarDefaultsSample() {
@@ -54,6 +56,7 @@ fun BingeTopBarDefaultsSample() {
 }
 
 /** [BingeTopBarDefaultsSample] with content scrolled under it: the scrim has faded in with the bar's overlap. */
+@Frame("DefaultsOverlapped")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingeTopBarDefaultsOverlappedSample() {
@@ -67,6 +70,7 @@ fun BingeTopBarDefaultsOverlappedSample() {
 }
 
 /** Hero treatment — a transparent bar with Glass nav/action buttons over imagery. */
+@Frame("Transparent")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingeTopBarTransparentSample() {
@@ -76,6 +80,7 @@ fun BingeTopBarTransparentSample() {
 }
 
 /** The hero treatment with its scrim fully in: the always-black scrim behind the bar and the title stepped to its scrimmed colour. */
+@Frame("Scrimmed")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingeTopBarScrimmedSample() {
@@ -90,6 +95,7 @@ fun BingeTopBarScrimmedSample() {
  * title colour under the old blend and the new step, by construction, so neither proves the switch
  * actually lands at 0.75.
  */
+@Frame("TitleBeforeScrimSwitch")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingeTopBarTitleBeforeScrimSwitchSample() {
@@ -99,6 +105,7 @@ fun BingeTopBarTitleBeforeScrimSwitchSample() {
 }
 
 /** Just past `scrimmedTitleColor`'s 0.75 switch fraction: the title has stepped to the scrimmed colour. */
+@Frame("TitleAfterScrimSwitch")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingeTopBarTitleAfterScrimSwitchSample() {
@@ -112,6 +119,7 @@ fun BingeTopBarTitleAfterScrimSwitchSample() {
  * edge — proving `TopBarScrim`'s tail fades gradually into that room instead of cutting off at the
  * bar's boundary (#94).
  */
+@Frame("ScrimTailFade")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingeTopBarScrimTailFadeSample() {
@@ -141,6 +149,7 @@ fun BingeTopBarScrimTailFadeSample() {
  * default-flip is about actually renders legibly in both themes, since every other transparent
  * fixture in this catalog explicitly opts back into black-always.
  */
+@Frame("ThemeFollowingScrim")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingeTopBarThemeFollowingScrimSample() {

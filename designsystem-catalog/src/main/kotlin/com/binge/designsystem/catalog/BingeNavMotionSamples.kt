@@ -28,6 +28,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * the second, which run the forward and pop transitions. It rests on the first screen. Under reduce motion, as the screenshot theme sets,
  * the transitions are crossfades.
  */
+@Frame("resting")
 @Composable
 fun BingeNavMotionSample() {
     ScreenshotTheme {

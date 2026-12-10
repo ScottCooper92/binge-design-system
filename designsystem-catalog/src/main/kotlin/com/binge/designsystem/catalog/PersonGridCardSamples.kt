@@ -31,6 +31,7 @@ private fun CellFrame(content: @Composable () -> Unit) {
 }
 
 /** A person in a grid cell: a portrait photo over the name and the role. Tapping it in the catalog counts a tap. */
+@Frame("Default", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun PersonGridCardSample() {
     ScreenshotTheme {
@@ -45,6 +46,7 @@ fun PersonGridCardSample() {
 }
 
 /** A name and a role too long for the cell: each stays on one line and ellipsizes. */
+@Frame("LongText", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun PersonGridCardLongTextSample() {
     ScreenshotTheme {
@@ -62,6 +64,7 @@ fun PersonGridCardLongTextSample() {
 }
 
 /** No photo: a neutral plate with an image glyph stands in, and the name and role are unchanged. */
+@Frame("NoPhoto")
 @Composable
 fun PersonGridCardNoPhotoSample() {
     ScreenshotTheme {
@@ -70,6 +73,7 @@ fun PersonGridCardNoPhotoSample() {
 }
 
 /** No role: the caption still takes the room of two lines, so a row of people stays one height. */
+@Frame("NoRole")
 @Composable
 fun PersonGridCardNoRoleSample() {
     ScreenshotTheme {
@@ -82,6 +86,7 @@ fun PersonGridCardNoRoleSample() {
 }
 
 /** The loading stand-in: a portrait plate and a caption that takes the card's own room. */
+@Frame("Skeleton", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun PersonGridCardSkeletonSample() {
     ScreenshotTheme {

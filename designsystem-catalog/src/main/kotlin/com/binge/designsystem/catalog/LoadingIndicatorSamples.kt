@@ -17,6 +17,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * is centred in a bounded box (a bare wrap-content layout can freeze at a near-zero sweep). The
  * sample mirrors how `LoadingScreen` hosts it so the catalogued cell is never blank.
  */
+@Frame
 @Composable
 fun LoadingIndicatorSample() {
     ScreenshotTheme {
@@ -30,6 +31,7 @@ fun LoadingIndicatorSample() {
 }
 
 /** A caller-supplied colour, for a spinner drawn against a background the primary colour does not suit. */
+@Frame("CustomColor")
 @Composable
 fun LoadingIndicatorCustomColorSample() {
     ScreenshotTheme {

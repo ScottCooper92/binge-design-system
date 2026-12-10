@@ -16,6 +16,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * `R.dimen.card_width` rather than letting it stretch to the canvas — matching how it renders in a
  * poster cell while an image loads.
  */
+@Frame("Placeholder")
 @Composable
 fun ImagePlaceholderSample() {
     ScreenshotTheme {

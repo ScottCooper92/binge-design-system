@@ -15,6 +15,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * The trailing "see all" tile is sized like a poster cell, so each sample pins a poster width and 2:3
  * aspect ratio rather than stretching to the canvas.
  */
+@Frame("Default")
 @Composable
 fun SeeAllTileSample() {
     ScreenshotTheme {
@@ -28,6 +29,7 @@ fun SeeAllTileSample() {
 }
 
 /** Custom-label form — the trailing tile can name its destination. */
+@Frame("Labelled")
 @Composable
 fun SeeAllTileLabelledSample() {
     ScreenshotTheme {

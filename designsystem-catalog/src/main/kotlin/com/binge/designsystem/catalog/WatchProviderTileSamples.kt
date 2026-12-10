@@ -19,6 +19,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * stretching to the canvas; with no network image the logo falls back to the provider name, keeping
  * the render deterministic. Tapping a tile toggles it, starting from the state the frame shows.
  */
+@Frame("Selected")
 @Composable
 fun WatchProviderTileSelectedSample() {
     var selected by rememberSaveable { mutableStateOf(true) }
@@ -33,6 +34,7 @@ fun WatchProviderTileSelectedSample() {
 }
 
 /** Unselected — no border or check badge; the provider name fills the cell. */
+@Frame("Unselected")
 @Composable
 fun WatchProviderTileUnselectedSample() {
     var selected by rememberSaveable { mutableStateOf(false) }

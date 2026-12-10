@@ -27,6 +27,22 @@ class SampleScannerTest {
     }
 
     @Test
+    fun `reads a sample that carries Frame annotations above its composable`() {
+        val result = scan(
+            """
+            /** A plate in three forms. */
+            @Frame("Plates")
+            @Frame("PlatesLarge", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
+            @Composable
+            fun IconPlateSample() {}
+            """,
+        )
+
+        assertTrue(result.problems.isEmpty())
+        assertEquals(listOf("IconPlateSample"), result.samples.map { it.function })
+    }
+
+    @Test
     fun `takes the first sentence of a multi-line KDoc and tidies links`() {
         val result = scan(
             """

@@ -30,6 +30,7 @@ private val cast = listOf(
 )
 
 /** A cast tile: a round photo over the name and a one-line subtitle. Tapping it in the catalog counts a tap. */
+@Frame("Default")
 @Composable
 fun PersonCardSample() {
     ScreenshotTheme {
@@ -44,6 +45,7 @@ fun PersonCardSample() {
 }
 
 /** A name too long for one line: it wraps to two lines and then ellipsizes. */
+@Frame("LongName")
 @Composable
 fun PersonCardLongNameSample() {
     ScreenshotTheme {
@@ -61,6 +63,7 @@ fun PersonCardLongNameSample() {
 }
 
 /** A subtitle too long for the tile: it stays on one line and ellipsizes. */
+@Frame("LongSubtitle")
 @Composable
 fun PersonCardLongSubtitleSample() {
     ScreenshotTheme {
@@ -78,6 +81,7 @@ fun PersonCardLongSubtitleSample() {
 }
 
 /** No photo: the person's initials on a neutral surface. */
+@Frame("NoPhoto")
 @Composable
 fun PersonCardNoPhotoSample() {
     ScreenshotTheme {
@@ -88,6 +92,7 @@ fun PersonCardNoPhotoSample() {
 }
 
 /** No subtitle: the caption still takes the same room, so a row of people stays one height. */
+@Frame("NoSubtitle")
 @Composable
 fun PersonCardNoSubtitleSample() {
     ScreenshotTheme {
@@ -100,6 +105,7 @@ fun PersonCardNoSubtitleSample() {
 }
 
 /** A row of people in a [MediaCarousel]: some with a photo, some on their initials, and one name that wraps. */
+@Frame("Row")
 @Composable
 fun PersonCardRowSample() {
     ScreenshotTheme {
@@ -120,6 +126,7 @@ fun PersonCardRowSample() {
  * A short row of people with its see-all tile. The tile is as tall as the cards, which `endTileHeight = Dp.Unspecified` takes from the
  * tallest card the row has composed, so it follows the font scale; see the worst-case frames at 1.3x and 2x.
  */
+@Frame("RowEndTile", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun PersonCardRowEndTileSample() {
     ScreenshotTheme {
@@ -138,6 +145,7 @@ fun PersonCardRowEndTileSample() {
 }
 
 /** The loading stand-in: a round plate and a caption that takes the card's own room. */
+@Frame("Skeleton")
 @Composable
 fun PersonCardSkeletonSample() {
     ScreenshotTheme {
@@ -146,6 +154,7 @@ fun PersonCardSkeletonSample() {
 }
 
 /** The compact cast tile, as a detail page's cast row draws it: a round photo at the cast avatar size, the name on one line and the role on one. */
+@Frame("CompactDefault")
 @Composable
 fun PersonCardCompactSample() {
     ScreenshotTheme {
@@ -166,6 +175,7 @@ fun PersonCardCompactSample() {
 }
 
 /** A name and a role too long for the compact tile: each stays on one line and ellipsizes. */
+@Frame("CompactLongName", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun PersonCardCompactLongNameSample() {
     ScreenshotTheme {
@@ -184,6 +194,7 @@ fun PersonCardCompactLongNameSample() {
 }
 
 /** No photo: the person's initials on a neutral surface, in the compact tile. */
+@Frame("CompactNoPhoto", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun PersonCardCompactNoPhotoSample() {
     ScreenshotTheme {
@@ -194,6 +205,7 @@ fun PersonCardCompactNoPhotoSample() {
 }
 
 /** A cast row of compact tiles in a [MediaCarousel]: some with a photo, some on their initials. See the worst-case frames at 1.3x and 2x. */
+@Frame("CompactRow", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun PersonCardCompactRowSample() {
     ScreenshotTheme {
@@ -212,6 +224,7 @@ fun PersonCardCompactRowSample() {
 }
 
 /** The compact tile's loading stand-in: a round plate at the cast avatar size and a two-line caption, the tile's own room. */
+@Frame("CompactSkeleton")
 @Composable
 fun PersonCardCompactSkeletonSample() {
     ScreenshotTheme {

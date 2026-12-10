@@ -19,6 +19,7 @@ import com.binge.designsystem.component.BingeTextField
 import com.binge.designsystem.preview.ScreenshotTheme
 
 /** A plain field, one with a placeholder, one with a supporting line and one in error: the four states of a field's text. */
+@Frame("States", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun BingeTextFieldSample() {
     var name by remember { mutableStateOf("Living room") }
@@ -41,6 +42,7 @@ fun BingeTextFieldSample() {
 }
 
 /** Required, with a leading icon, disabled, read-only and multi-line. */
+@Frame("Decorated", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun BingeTextFieldDecoratedSample() {
     var url by remember { mutableStateOf("https://requests.example.com") }
@@ -63,6 +65,7 @@ fun BingeTextFieldDecoratedSample() {
 }
 
 /** A secret, masked, with the eye that reveals it: tap it on a device. */
+@Frame("Secret")
 @Composable
 fun BingeTextFieldSecretSample() {
     var key by remember { mutableStateOf("4f9c2a7e1b") }
@@ -72,6 +75,7 @@ fun BingeTextFieldSecretSample() {
 }
 
 /** A secret whose reveal state the caller owns, here shown: the eye reads "hide". */
+@Frame("Revealed")
 @Composable
 fun BingeTextFieldRevealedSample() {
     var key by remember { mutableStateOf("4f9c2a7e1b") }
