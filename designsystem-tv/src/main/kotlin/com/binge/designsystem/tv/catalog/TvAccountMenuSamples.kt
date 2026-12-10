@@ -30,6 +30,7 @@ import com.binge.designsystem.tv.component.TvIconButton
 import com.binge.designsystem.tv.nav.TvAccountMenu
 import com.binge.designsystem.tv.nav.TvAccountMenuAnchor
 import com.binge.designsystem.tv.nav.TvAccountMenuConfirm
+import com.binge.designsystem.tv.nav.TvAccountMenuPlacement
 import com.binge.designsystem.tv.nav.TvAccountMenuRow
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
@@ -46,6 +47,27 @@ fun TvAccountMenuSample() {
 @Composable
 fun TvAccountMenuOpenSample() {
     AccountMenuBar(initiallyOpen = true)
+}
+
+/** The menu opened over the avatar at a bar's end: the header's avatar sits exactly on the bar's, and the panel grows toward the start. */
+@Composable
+fun TvAccountMenuOverAvatarSample() {
+    AccountMenuBar(initiallyOpen = true, placement = TvAccountMenuPlacement.OverAvatar)
+}
+
+/** The menu opened over the avatar at a leading corner: the header's avatar sits exactly on the bar's, and the panel grows toward the end. */
+@Composable
+fun TvAccountMenuOverAvatarStartSample() {
+    val down = remember { FocusRequester() }
+    Box(modifier = Modifier.fillMaxSize()) {
+        AccountMenu(
+            down = down,
+            initiallyOpen = true,
+            anchor = TvAccountMenuAnchor.Start,
+            placement = TvAccountMenuPlacement.OverAvatar,
+            modifier = Modifier.align(Alignment.TopStart).padding(dimensionResource(DesR.dimen.padding_l)),
+        ) {}
+    }
 }
 
 /** The menu anchored at the start of a leading corner instead of a bar's end: the panel is level with the avatar's start and grows toward the end. */
@@ -114,6 +136,7 @@ private fun AccountMenuBar(
     selected: Boolean = false,
     focusedRowKey: Any? = null,
     confirmingRowKey: Any? = null,
+    placement: TvAccountMenuPlacement = TvAccountMenuPlacement.Below,
 ) {
     val down = remember { FocusRequester() }
     var lastAction by remember { mutableStateOf("") }
@@ -148,6 +171,7 @@ private fun AccountMenuBar(
                 selected = selected,
                 focusedRowKey = focusedRowKey,
                 confirmingRowKey = confirmingRowKey,
+                placement = placement,
             ) { action ->
                 lastAction = action
             }
@@ -166,6 +190,7 @@ private fun AccountMenu(
     selected: Boolean = false,
     focusedRowKey: Any? = null,
     confirmingRowKey: Any? = null,
+    placement: TvAccountMenuPlacement = TvAccountMenuPlacement.Below,
     onAction: (String) -> Unit,
 ) {
     TvAccountMenu(
@@ -179,6 +204,7 @@ private fun AccountMenu(
         initiallyFocusedRowKey = focusedRowKey,
         initiallyConfirmingRowKey = confirmingRowKey,
         anchor = anchor,
+        placement = placement,
         extraContent = {
             Text(
                 text = "12 of 20 requests used",
