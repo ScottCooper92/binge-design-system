@@ -1,4 +1,6 @@
+import org.gradle.process.ExecOperations
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import javax.inject.Inject
 
 plugins {
     alias(libs.plugins.android.library)
@@ -94,4 +96,66 @@ dependencies {
     screenshotTestImplementation(composeBom)
     screenshotTestImplementation(libs.compose.ui.tooling)
     screenshotTestImplementation(libs.screenshot.validation.api)
+}
+
+/**
+ * Writes the `@PreviewTest` class of every sample file that carries `@Frame` annotations, by running `:catalog-registry`, into the
+ * `screenshotTest` source set. The class is `<File>ScreenshotTest` and each function is a `@Frame`, so the baselines keep the names
+ * the hand-written wrappers gave them. A file with a wrapper that no `@Frame` can describe keeps its hand-written class in
+ * `src/screenshotTest`.
+ */
+abstract class GenerateScreenshotFrames
+    @Inject
+    constructor(
+        private val exec: ExecOperations,
+    ) : DefaultTask() {
+        @get:InputFiles
+        @get:PathSensitive(PathSensitivity.RELATIVE)
+        abstract val samples: ConfigurableFileCollection
+
+        @get:Classpath
+        abstract val generator: ConfigurableFileCollection
+
+        @get:OutputDirectory
+        abstract val outputDir: DirectoryProperty
+
+        @get:Internal
+        abstract val samplesDir: DirectoryProperty
+
+        @TaskAction
+        fun generate() {
+            val out = outputDir.get().asFile.also { it.deleteRecursively() }
+            exec.javaexec {
+                classpath = generator
+                mainClass.set("com.binge.designsystem.catalogregistry.FrameGenerator")
+                args(out.absolutePath, "com.binge.designsystem.catalog", samplesDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
+val frameGenerator = configurations.create("frameGenerator") {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+}
+
+dependencies {
+    frameGenerator(project(":catalog-registry"))
+}
+
+val catalogSampleSources = layout.projectDirectory.dir("src/main/kotlin/com/binge/designsystem/catalog")
+
+androidComponents {
+    onVariants { variant ->
+        variant.nestedComponents.filter { it.name.contains("creenshotTest") }.forEach { nested ->
+            val generate = tasks.register<GenerateScreenshotFrames>(
+                "generate${variant.name.replaceFirstChar { it.uppercase() }}ScreenshotFrames",
+            ) {
+                samples.from(fileTree(catalogSampleSources) { include("**/*.kt") })
+                samplesDir.set(catalogSampleSources)
+                generator.from(configurations.named("frameGenerator"))
+                outputDir.set(layout.buildDirectory.dir("generated/screenshotFrames/${variant.name}"))
+            }
+            nested.sources.kotlin?.addGeneratedSourceDirectory(generate, GenerateScreenshotFrames::outputDir)
+        }
+    }
 }
