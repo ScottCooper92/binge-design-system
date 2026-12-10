@@ -83,4 +83,27 @@ class TvPosterGridItemsTest {
     fun aGridWithNoHeadingsRoutesNothing() {
         assertNull(TvPosterGridItems(emptyList(), cellCount = 6).verticalTarget(3, 1))
     }
+
+    @Test
+    fun upKeepsTheColumnOneRowUp() {
+        val items = TvPosterGridItems(emptyList(), cellCount = 10)
+
+        assertEquals(1, items.upTarget(5))
+        assertEquals(5, items.upTarget(9))
+    }
+
+    @Test
+    fun upFromTheFirstRowLeavesTheGrid() {
+        assertNull(TvPosterGridItems(emptyList(), cellCount = 10).upTarget(3))
+    }
+
+    @Test
+    fun upToAPartFilledRowLandsOnItsLastCell() {
+        // Runs of 0..5 (rows 0-3 and 4-5) and 6..10 (rows 6-9 and 10).
+        val items = TvPosterGridItems(listOf(0, 6), cellCount = 11)
+
+        assertEquals(5, items.upTarget(9))
+        assertEquals(5, items.upTarget(8))
+        assertEquals(6, items.upTarget(10))
+    }
 }
