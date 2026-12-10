@@ -15,6 +15,7 @@ import com.binge.designsystem.component.BingeLinkChip
 import com.binge.designsystem.preview.ScreenshotTheme
 
 /** Two chips that open outside the app, a film database and a website: each ends in the open-in-new arrow. */
+@Frame("Links", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun BingeLinkChipSample() {
     ScreenshotTheme {

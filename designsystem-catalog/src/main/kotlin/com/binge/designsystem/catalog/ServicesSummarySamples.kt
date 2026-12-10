@@ -6,6 +6,7 @@ import com.binge.designsystem.component.WatchProviderUi
 import com.binge.designsystem.preview.ScreenshotTheme
 
 /** Streaming-services summary with a few providers picked — lead text plus a row of logo tiles. */
+@Frame("Selected")
 @Composable
 fun ServicesSummarySelectedSample() {
     ScreenshotTheme {
@@ -22,6 +23,7 @@ fun ServicesSummarySelectedSample() {
 }
 
 /** Empty state — nothing picked yet, so the hint shows at the component's fixed minimum height. */
+@Frame("Empty")
 @Composable
 fun ServicesSummaryEmptySample() {
     ScreenshotTheme {
@@ -37,6 +39,7 @@ fun ServicesSummaryEmptySample() {
  * A region-sized selection — more providers than the row has slots for, so it caps the logos and
  * folds the rest into a trailing "+N" badge instead of overflowing the row.
  */
+@Frame("Overflow")
 @Composable
 fun ServicesSummaryOverflowSample() {
     ScreenshotTheme {

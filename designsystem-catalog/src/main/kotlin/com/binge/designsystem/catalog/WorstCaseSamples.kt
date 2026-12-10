@@ -70,6 +70,7 @@ private const val LONG_LINE =
         "password that is sent. Set both under General and Notifications first."
 
 /** A [ListRow] with a poster, a title that wraps, a header badge, a status line that wraps, a season line, a requester, a trailing action and a footer. */
+@Frame("ListRow", matrix = [FrameMatrix.WorstCaseFont])
 @Composable
 fun ListRowWorstCaseSample() {
     ScreenshotTheme {
@@ -120,6 +121,7 @@ fun ListRowWorstCaseSample() {
 }
 
 /** An [ItemGroup] with a long title and rows that fill the label, the detail, a count, an alert, an external destination and a selected state. */
+@Frame("ItemGroup", matrix = [FrameMatrix.WorstCaseFont])
 @Composable
 fun ItemGroupWorstCaseSample() {
     ScreenshotTheme {
@@ -152,6 +154,7 @@ fun ItemGroupWorstCaseSample() {
  * every font scale and the chevron stays; a name too long to leave the slot room is asserted on its own in `ItemGroupTrailingSlotTest`. The trailing
  * slot used to be measured before the label, so at a large font the name got no width and wrapped a character a line.
  */
+@Frame("ItemGroupWideTrailing", matrix = [FrameMatrix.WorstCaseFont])
 @Composable
 fun ItemGroupWideTrailingWorstCaseSample() {
     ScreenshotTheme {
@@ -191,6 +194,7 @@ fun ItemGroupWideTrailingWorstCaseSample() {
  * wraps by character, and the button keeps its full size at every font scale. It is not in `WorstCaseFixturesTest`, which
  * forbids a broken word; `ItemGroupLongWordTrailingTest` asserts the button's size.
  */
+@Frame("ItemGroupLongWord", matrix = [FrameMatrix.WorstCaseFont])
 @Composable
 fun ItemGroupLongWordWorstCaseSample() {
     ScreenshotTheme {
@@ -213,6 +217,7 @@ fun ItemGroupLongWordWorstCaseSample() {
 }
 
 /** A [CheckboxRow] whose label and supporting line run long, with an icon and a trailing status. */
+@Frame("CheckboxRow", matrix = [FrameMatrix.WorstCaseFont])
 @Composable
 fun CheckboxRowWorstCaseSample() {
     ScreenshotTheme {
@@ -235,6 +240,7 @@ fun CheckboxRowWorstCaseSample() {
 }
 
 /** A choice sheet whose choices carry a long label, three lines of support, a mark, an avatar and a trailing count. */
+@Frame("BingeChoice", matrix = [FrameMatrix.WorstCaseFont])
 @Composable
 fun BingeChoiceWorstCaseSample() {
     ScreenshotTheme {
@@ -268,6 +274,7 @@ fun BingeChoiceWorstCaseSample() {
 }
 
 /** A [MediaCard] with a long title, a rating, a type badge, a long status, a top-end action and the viewer's own rating. */
+@Frame("MediaCard", matrix = [FrameMatrix.WorstCaseFont])
 @Composable
 fun MediaCardWorstCaseSample() {
     ScreenshotTheme {
@@ -286,6 +293,7 @@ fun MediaCardWorstCaseSample() {
 }
 
 /** A [PersonCard] with a long name, a long subtitle and no photo, so the initials stand in, the caption is full and nothing may clip. */
+@Frame("PersonCard", matrix = [FrameMatrix.WorstCaseFont, FrameMatrix.Locale])
 @Composable
 fun PersonCardWorstCaseSample() {
     ScreenshotTheme {
@@ -301,6 +309,7 @@ fun PersonCardWorstCaseSample() {
 }
 
 /** A [FormFooter] whose secondary label wraps further than the primary's, so the two buttons are asked for different heights. */
+@Frame("FormFooter", matrix = [FrameMatrix.WorstCaseFont])
 @Composable
 fun FormFooterWorstCaseSample() {
     ScreenshotTheme {

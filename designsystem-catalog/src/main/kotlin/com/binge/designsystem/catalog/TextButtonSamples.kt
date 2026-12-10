@@ -20,6 +20,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * with a trailing one (the glyph for a destination outside the app), and the icon-only collapse that
  * `showLabel = false` switches to.
  */
+@Frame("States")
 @Composable
 fun TextButtonSample() {
     ScreenshotTheme {

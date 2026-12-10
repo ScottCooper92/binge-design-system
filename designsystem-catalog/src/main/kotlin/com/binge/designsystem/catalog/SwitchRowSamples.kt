@@ -14,6 +14,7 @@ import com.binge.designsystem.component.SwitchRow
 import com.binge.designsystem.preview.ScreenshotTheme
 
 /** A [SwitchRow] off, then on with a supporting line, then disabled: the three states of one toggle. */
+@Frame("Default")
 @Composable
 fun SwitchRowSample() {
     var first by remember { mutableStateOf(false) }
@@ -33,6 +34,7 @@ fun SwitchRowSample() {
 }
 
 /** A long label and a two-line supporting line, for the large-font frames: the row grows past its minimum height, nothing clips. */
+@Frame("WorstCase", matrix = [FrameMatrix.WorstCaseFont])
 @Composable
 fun SwitchRowWorstCaseSample() {
     var checked by remember { mutableStateOf(true) }

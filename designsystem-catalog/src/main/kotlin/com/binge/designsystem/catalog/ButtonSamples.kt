@@ -21,6 +21,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * destructive (the tone only reads against the enabled one above it) and loading, where a spinner
  * replaces the label and taps are swallowed.
  */
+@Frame("Filled")
 @Composable
 fun FilledButtonSample() {
     ScreenshotTheme {
@@ -38,6 +39,7 @@ fun FilledButtonSample() {
  * Every state of [BingeOutlinedButton] in one list, each labelled with its state: enabled, with a
  * leading icon, disabled, destructive, loading, and the icon-only collapse `showLabel = false` gives.
  */
+@Frame("Outlined")
 @Composable
 fun OutlinedButtonSample() {
     ScreenshotTheme {

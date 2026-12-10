@@ -16,6 +16,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * wrapper that labels Movie / TV / Episode with the matching glyph. Catalog under `"Tags"`; see
  * [MediaCardRatedSample] for the convention.
  */
+@Frame("Types")
 @Composable
 fun MediaTypeTagSample() {
     ScreenshotTheme {

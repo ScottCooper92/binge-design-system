@@ -37,6 +37,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * each carrying an optional count. Catalog under `"Chips"`; see [MediaCardRatedSample] for the
  * convention.
  */
+@Frame("Row")
 @Composable
 fun BingeFilterChipRowSample() {
     var selected by remember { mutableIntStateOf(0) }
@@ -55,6 +56,7 @@ fun BingeFilterChipRowSample() {
 }
 
 /** [BingeFilterChipRow] with several chips on at once: tap a chip to add it to the filter or drop it again. */
+@Frame("MultiChips")
 @Composable
 fun BingeFilterChipRowMultiSample() {
     var selected by remember { mutableStateOf(setOf(0, 2)) }
@@ -77,6 +79,7 @@ fun BingeFilterChipRowMultiSample() {
  * A selection past the first chip, over a request-status set whose last chip carries no count — the
  * filled chip sitting between outlined ones, each with its count sub-pill.
  */
+@Frame("FilterChips")
 @Composable
 fun BingeFilterChipRowMidSelectionSample() {
     var selected by remember { mutableIntStateOf(1) }
@@ -99,6 +102,7 @@ fun BingeFilterChipRowMidSelectionSample() {
  * A row whose chips carry a leading icon, one without, and a count on the first — the icon sits before
  * the label and the row stays a single scrolling line.
  */
+@Frame("IconChips")
 @Composable
 fun BingeFilterChipRowIconsSample() {
     var selected by remember { mutableIntStateOf(0) }
@@ -124,6 +128,7 @@ fun BingeFilterChipRowIconsSample() {
  * Bounded to [R.dimen.catalog_filter_chip_pager_height] because the pager is otherwise
  * `fillMaxSize`; the page content is a plain filled box standing in for a screen.
  */
+@Frame("Pager")
 @Composable
 fun BingeFilterChipPagerSample() {
     var selected by remember { mutableIntStateOf(0) }
@@ -174,6 +179,7 @@ fun BingeFilterChipPagerSample() {
  * transparent header. Bounded to [R.dimen.catalog_filter_chip_pager_height] like
  * [BingeFilterChipPagerSample].
  */
+@Frame("ScrimmedPager")
 @Composable
 fun BingeFilterChipPagerScrimmedSample() {
     var selected by remember { mutableIntStateOf(0) }

@@ -42,6 +42,7 @@ private val genres = listOf("Action")
 private val studios = listOf("Sample Pictures")
 
 /** A genre tile: a backdrop with the name on its scrim. Tapping it in the catalog counts a tap. */
+@Frame("Backdrop", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun BackdropTileSample() {
     ScreenshotTheme {
@@ -59,6 +60,7 @@ fun BackdropTileSample() {
  * The same tile with `showTitle = false`: the picture alone, for artwork that already has its name drawn in. The name is still the
  * accessibility label.
  */
+@Frame("BackdropPictureOnly", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun BackdropTilePictureOnlySample() {
     ScreenshotTheme {
@@ -71,6 +73,7 @@ fun BackdropTilePictureOnlySample() {
 }
 
 /** A name too long for one line: it wraps to two lines and then ellipsises, over the same scrim. */
+@Frame("BackdropLongTitle", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun BackdropTileLongTitleSample() {
     ScreenshotTheme {
@@ -87,6 +90,7 @@ fun BackdropTileLongTitleSample() {
 }
 
 /** No image URL: a solid surface tile that still carries the name. */
+@Frame("BackdropNoImage", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun BackdropTileNoImageSample() {
     ScreenshotTheme {
@@ -97,6 +101,7 @@ fun BackdropTileNoImageSample() {
 }
 
 /** A studio or network tile: the logo fitted inside the tile, never cropped. */
+@Frame("Logo")
 @Composable
 fun LogoTileSample() {
     ScreenshotTheme {
@@ -109,6 +114,7 @@ fun LogoTileSample() {
 }
 
 /** No logo URL: the tile shows the name as text, so it is never blank. */
+@Frame("LogoNoLogo")
 @Composable
 fun LogoTileNoLogoSample() {
     ScreenshotTheme {
@@ -119,6 +125,7 @@ fun LogoTileNoLogoSample() {
 }
 
 /** A row of each kind in a [MediaCarousel], with its trailing tile, to show the rhythm and spacing. */
+@Frame("TileRows")
 @Composable
 fun CategoryTileRowSample() {
     ScreenshotTheme {

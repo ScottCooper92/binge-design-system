@@ -19,6 +19,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
 import com.binge.designsystem.resolvedContentInset
 
 /** Scrollable tab strip with the second tab active — the caller owns the selected index. */
+@Frame("TabRow")
 @Composable
 fun BingeTabRowSample() {
     var selected by remember { mutableIntStateOf(1) }
@@ -36,6 +37,7 @@ fun BingeTabRowSample() {
  * starts at the text's left edge, and the label sits inside it by the tab's own padding. With the default padding the
  * row would indent by the inset a second time.
  */
+@Frame("TabRowFlush")
 @Composable
 fun BingeTabRowFlushSample() {
     var selected by remember { mutableIntStateOf(0) }

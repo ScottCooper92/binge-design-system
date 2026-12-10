@@ -18,6 +18,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * the convention). Every [IncludeExcludeState] gets a cell: Neutral (outlined), Include (check,
  * filled) and Exclude (cross, strikethrough).
  */
+@Frame("States")
 @Composable
 fun IncludeExcludeChipStatesSample() {
     // Seeded with one chip per state. A tap toggles Include and a long press toggles Exclude, as

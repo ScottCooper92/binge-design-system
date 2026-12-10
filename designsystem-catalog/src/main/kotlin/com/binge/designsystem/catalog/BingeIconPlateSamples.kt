@@ -21,6 +21,7 @@ import com.binge.designsystem.theme.accent
  * The plate a row leads with, in the three forms a caller gives it: a glyph on the primary wash, a glyph tinted
  * with a sentiment, and text (a flag, say) in the content slot.
  */
+@Frame("Plates")
 @Composable
 fun BingeIconPlateSample() {
     ScreenshotTheme {

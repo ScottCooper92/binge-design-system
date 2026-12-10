@@ -22,6 +22,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * for the convention). Both [QuickClearTone]s share the cell: Include (secondary container) and
  * Exclude (error wash), each with its trailing clear affordance.
  */
+@Frame("Tones")
 @Composable
 fun DiscoverQuickClearChipSample() {
     // Clearing a chip removes it, so once both are gone a button puts them back.

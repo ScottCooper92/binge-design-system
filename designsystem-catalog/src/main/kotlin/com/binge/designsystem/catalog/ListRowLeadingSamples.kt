@@ -19,6 +19,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * other. The person has no photo, because a frame cannot load one, so the avatar draws initials; a second person with
  * no name draws the person glyph.
  */
+@Frame("Avatar", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun ListRowAvatarSample() {
     ScreenshotTheme {
@@ -33,6 +34,7 @@ fun ListRowAvatarSample() {
 }
 
 /** A studio row led by a [ListRowLogo], under a title row led by a poster. The image is a placeholder. */
+@Frame("Logo", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun ListRowLogoSample() {
     ScreenshotTheme {

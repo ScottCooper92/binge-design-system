@@ -17,6 +17,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * the convention). Two ranked entries show the zero-padded rank prefix, and a third the unranked
  * history form the same row uses for the user's own past searches.
  */
+@Frame("Ranked")
 @Composable
 fun TrendingSearchChipSample() {
     ScreenshotTheme {

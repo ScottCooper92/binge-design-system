@@ -22,6 +22,7 @@ private const val FIXED_NOW_MILLIS = 1_718_000_000_000L
  * given, so the sample says what it shows. A fixed [FIXED_NOW_MILLIS] keeps the spans stable, and UTC
  * keeps the absolute dates on the same day wherever the frame is rendered.
  */
+@Frame
 @Composable
 fun RelativeDateSample() {
     ScreenshotTheme {

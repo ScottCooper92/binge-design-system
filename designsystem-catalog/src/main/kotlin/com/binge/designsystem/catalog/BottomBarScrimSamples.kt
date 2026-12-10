@@ -28,6 +28,7 @@ private const val SCRIM_SAMPLE_ROWS = 30
  * first child of the box the element sits in, so the rows fade out above the element and behind it instead of running sharp to the edge. A screen
  * whose content only sometimes runs under the element passes `fraction` to bring the scrim in once it does.
  */
+@Frame("Scrim")
 @Composable
 fun BottomBarScrimSample() {
     ScreenshotTheme {

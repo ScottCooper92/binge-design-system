@@ -84,6 +84,8 @@ private fun SectionedGrid(state: LazyGridState, modifier: Modifier = Modifier) {
  * [BingeFastScrollbar] on a sectioned grid with the thumb held a third of the way down, so the bubble names the department the grid is in. A frame
  * cannot hold a drag, so this draws the held scrollbar directly; in the catalog the thumb drags the grid, and the bubble follows it.
  */
+@Frame("Grid")
+@Frame("GridLargeFont", matrix = [FrameMatrix.WorstCaseFont])
 @Composable
 fun BingeFastScrollbarSample() {
     ScreenshotTheme {
@@ -123,6 +125,7 @@ private fun PlainList(state: LazyListState, modifier: Modifier = Modifier) {
 }
 
 /** [BingeFastScrollbar] on a plain list with no bubble, the thumb held a third of the way down. Drawn directly, as the grid sample is. */
+@Frame("List")
 @Composable
 fun BingeFastScrollbarListSample() {
     ScreenshotTheme {

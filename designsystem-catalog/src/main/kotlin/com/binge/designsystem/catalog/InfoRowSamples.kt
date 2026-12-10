@@ -13,6 +13,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * list, and the linkable variants (single link + a wrapping list of links). See the convention KDoc
  * on [MediaCardRatedSample].
  */
+@Frame("single")
 @Composable
 fun InfoRowSingleSample() {
     ScreenshotTheme {
@@ -21,6 +22,7 @@ fun InfoRowSingleSample() {
 }
 
 /** A stack of plain key-value rows — labels share a fixed left column so values align. */
+@Frame("list")
 @Composable
 fun InfoRowListSample() {
     ScreenshotTheme {
@@ -35,6 +37,7 @@ fun InfoRowListSample() {
 }
 
 /** The linkable variants — a single [InfoValue.Link] and a wrapping [InfoValue.Links] alongside plain text. */
+@Frame("linked")
 @Composable
 fun InfoRowLinkedSample() {
     ScreenshotTheme {

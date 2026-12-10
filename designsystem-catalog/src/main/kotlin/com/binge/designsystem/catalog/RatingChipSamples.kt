@@ -17,6 +17,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * convention). The two visually distinct axes get a cell each: the three [RatingChipTone]s, and the
  * three [RatingChipSize]s.
  */
+@Frame("Tones")
 @Composable
 fun RatingChipToneSample() {
     ScreenshotTheme {
@@ -29,6 +30,7 @@ fun RatingChipToneSample() {
 }
 
 /** The three [RatingChipSize]s (Sm / Md / Lg) at the default Glass tone. */
+@Frame("Sizes")
 @Composable
 fun RatingChipSizeSample() {
     ScreenshotTheme {

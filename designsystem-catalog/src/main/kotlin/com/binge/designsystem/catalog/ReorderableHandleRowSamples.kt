@@ -22,6 +22,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * `longPressDraggableHandle()`: these samples show the row's static appearance, not live drag, which
  * needs a `ReorderableCollectionItemScope` only a real reorderable `LazyColumn` provides.
  */
+@Frame("row")
 @Composable
 fun ReorderableHandleRowSample() {
     ScreenshotTheme {
@@ -42,6 +43,7 @@ fun ReorderableHandleRowSample() {
 }
 
 /** The list-start case: no Move up action, since there is nothing above this row to trade places with. */
+@Frame("firstRow")
 @Composable
 fun ReorderableHandleRowFirstSample() {
     ScreenshotTheme {
@@ -66,6 +68,7 @@ fun ReorderableHandleRowFirstSample() {
  * switch changes it. The second, a built-in item, has no editor, so the whole row toggles. The first row is at the top
  * of the list, so it has no Move up. The drag handle is a plain modifier here, as in [ReorderableHandleRowSample].
  */
+@Frame("switchRows")
 @Composable
 fun ReorderableSwitchRowSample() {
     var first by remember { mutableStateOf(true) }
@@ -100,6 +103,8 @@ fun ReorderableSwitchRowSample() {
  * [ReorderableSwitchRow] with `captionMaxLines = 3` and a caption long enough to use all three: the caption wraps under the
  * label, the switch and handle stay centred on the taller row, and nothing is cut.
  */
+@Frame("switchRowLongCaption")
+@Frame("switchRowLongCaptionLargeFont", matrix = [FrameMatrix.WorstCaseFont])
 @Composable
 fun ReorderableSwitchRowLongCaptionSample() {
     var checked by remember { mutableStateOf(true) }

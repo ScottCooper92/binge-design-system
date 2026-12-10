@@ -17,6 +17,7 @@ import com.binge.designsystem.theme.BingeTheme
  * The card has two forms: tappable (an `onClick` is wired, so it shows the trailing chevron)
  * and static (no `onClick`, used as a plain header).
  */
+@Frame("Interactive")
 @Composable
 fun AccountProfileCardInteractiveSample() {
     ScreenshotTheme {
@@ -31,6 +32,7 @@ fun AccountProfileCardInteractiveSample() {
 }
 
 /** Static header form — no `onClick`, so the trailing chevron is omitted. */
+@Frame("Static")
 @Composable
 fun AccountProfileCardStaticSample() {
     ScreenshotTheme {
@@ -43,6 +45,7 @@ fun AccountProfileCardStaticSample() {
 }
 
 /** Square, vertically stacked form for the left column of an expanded two-pane screen. */
+@Frame("Column")
 @Composable
 fun AccountProfileCardColumnSample() {
     ScreenshotTheme {
@@ -57,6 +60,7 @@ fun AccountProfileCardColumnSample() {
 }
 
 /** A card carrying a role tag beside the name, as a server's account list shows Admin, Owner or User. */
+@Frame("Tagged")
 @Composable
 fun AccountProfileCardTaggedSample() {
     ScreenshotTheme {
@@ -73,6 +77,7 @@ fun AccountProfileCardTaggedSample() {
 }
 
 /** The square column form with a role tag stacked under the name. */
+@Frame("ColumnTagged")
 @Composable
 fun AccountProfileCardColumnTaggedSample() {
     ScreenshotTheme {
@@ -90,6 +95,7 @@ fun AccountProfileCardColumnTaggedSample() {
 }
 
 /** The avatar drawn from an image rather than initials; the preview image stands in for the loaded URL. */
+@Frame("WithImage")
 @Composable
 fun AccountProfileCardWithImageSample() {
     ScreenshotTheme {

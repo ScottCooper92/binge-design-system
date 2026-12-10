@@ -9,6 +9,8 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * Public sample for [AccountStatsRow] — a full-width row of equal-weight stat tiles (value over
  * label). See the convention KDoc on [MediaCardRatedSample].
  */
+@Frame("stats")
+@Frame("statsLargeFont", matrix = [FrameMatrix.WorstCaseFont])
 @Composable
 fun AccountStatsRowSample() {
     ScreenshotTheme {

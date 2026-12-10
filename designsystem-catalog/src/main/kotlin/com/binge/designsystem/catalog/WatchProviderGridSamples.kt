@@ -15,6 +15,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * a tile toggles it, so the catalog app can try the selection for real; the first frame, which is all
  * a screenshot sees, always starts from the same two.
  */
+@Frame
 @Composable
 fun WatchProviderGridSample() {
     var selected by remember { mutableStateOf(catalogSelectedWatchProviderIds()) }
@@ -28,6 +29,7 @@ fun WatchProviderGridSample() {
 }
 
 /** The provider grid while the services load: a grid of tile placeholders. */
+@Frame("Skeleton")
 @Composable
 fun WatchProviderGridSkeletonSample() {
     ScreenshotTheme {
@@ -41,6 +43,7 @@ private const val PARTIAL_ROW_COLUMNS = 4
  * A short last row: two tiles in a four-column row, one selected. The trailing spacers keep its tiles the width of a
  * full row's. Tapping a tile toggles it; the first frame always starts from the same one.
  */
+@Frame("PartialRow")
 @Composable
 fun WatchProviderGridPartialRowSample() {
     var selected by remember { mutableStateOf(catalogPartialRowSelectedIds()) }

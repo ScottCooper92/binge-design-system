@@ -27,6 +27,7 @@ import kotlin.math.roundToInt
  * Two variants: the compact read-only display row across the scale, and the larger interactive picker.
  * Each row shows its value beside it, so the samples say what they show.
  */
+@Frame("Display")
 @Composable
 fun StarRatingDisplaySample() {
     ScreenshotTheme {
@@ -57,14 +58,17 @@ private fun RatingLine(rating: Float, stars: @Composable () -> Unit) {
 private fun Float.label(): String = if (this % 1f == 0f) roundToInt().toString() else toString()
 
 /** Interactive picker at the larger tap size, on a half-star landing point. */
+@Frame("Interactive")
 @Composable
 fun StarRatingInteractiveSample() = InteractiveLine(initial = 5f)
 
 /** The picker with nothing chosen yet. */
+@Frame("InteractiveEmpty")
 @Composable
 fun StarRatingInteractiveEmptySample() = InteractiveLine(initial = 0f)
 
 /** The lowest rating TMDB accepts, in the picker: a half star rather than an empty row that reads as unrated. */
+@Frame("InteractiveLowest")
 @Composable
 fun StarRatingInteractiveLowestSample() = InteractiveLine(initial = LOWEST_RATING)
 

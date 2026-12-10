@@ -47,12 +47,16 @@ private val SpanishFacts = listOf(
 )
 
 /** The facts grid at the end of a detail page: 2 columns on a phone (one at a large font), 2 at medium width and 3 at expanded. */
+@Frame("Phone", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
+@Frame("Tablet", matrix = [FrameMatrix.TabletScreen])
 @Composable
 fun DetailInfoGridSample() {
     ScreenshotTheme { DetailInfoGrid(entries = EnglishFacts) }
 }
 
 /** The same facts in Spanish, whose labels and values run longer. The phone frame shows one column and the tablet frame three. */
+@Frame("Spanish", matrix = [FrameMatrix.Locale])
+@Frame("SpanishTablet", matrix = [FrameMatrix.TabletScreen])
 @Composable
 fun DetailInfoGridSpanishSample() {
     ScreenshotTheme { DetailInfoGrid(entries = SpanishFacts) }
@@ -62,6 +66,7 @@ fun DetailInfoGridSpanishSample() {
  * A fact whose value is one long word, beside a short one. The line with the long word stacks its facts at the full
  * width, so the word is not broken mid-word, and the line below keeps its two columns.
  */
+@Frame("LongWord", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun DetailInfoGridLongWordSample() {
     ScreenshotTheme {

@@ -22,30 +22,35 @@ private const val LONG_TO_LABEL = "Released on or before this month"
  * fields keep their own state, so in the catalog app a field opens its picker, a pick sets it and the clear button
  * empties it. The fields bound each other, so From cannot be picked past To nor To before From.
  */
+@Frame("Empty", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun DateBoundFieldsEmptySample() {
     DateBoundFieldsSample(from = null, to = null)
 }
 
 /** One bound set: the From field shows its month and year with a clear button, To is still empty. */
+@Frame("OneSet", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun DateBoundFieldsOneSetSample() {
     DateBoundFieldsSample(from = SAMPLE_FROM, to = null)
 }
 
 /** Both bounds set, each with its clear button. */
+@Frame("BothSet", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun DateBoundFieldsBothSetSample() {
     DateBoundFieldsSample(from = SAMPLE_FROM, to = SAMPLE_TO)
 }
 
 /** Long labels with both bounds set: the text wraps and the two fields grow together rather than clip. */
+@Frame("LongLabels", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun DateBoundFieldsLongLabelsSample() {
     DateBoundFieldsSample(from = SAMPLE_FROM, to = SAMPLE_TO, fromLabel = LONG_FROM_LABEL, toLabel = LONG_TO_LABEL)
 }
 
 /** Long labels with nothing set, the other state where a label is the whole field. */
+@Frame("LongLabelsEmpty", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun DateBoundFieldsLongLabelsEmptySample() {
     DateBoundFieldsSample(from = null, to = null, fromLabel = LONG_FROM_LABEL, toLabel = LONG_TO_LABEL)

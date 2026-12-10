@@ -43,6 +43,7 @@ private val ISSUE_TYPES = listOf("Video", "Audio", "Other")
  * its state is (the masked one's title, since its text is hidden), so the sample needs no caption, and
  * each keeps its own text after that, so the field can be typed in on a device.
  */
+@Frame("Default")
 @Composable
 fun TextEntrySurfaceSample() {
     var value by remember { mutableStateOf("Default: type here to try the field. Save turns on once there is text.") }
@@ -60,6 +61,7 @@ fun TextEntrySurfaceSample() {
 }
 
 /** Error state — an inline error message replaces the support slot and the field outline reddens. */
+@Frame("Error")
 @Composable
 fun TextEntrySurfaceErrorSample() {
     var value by remember { mutableStateOf("Error: the message below replaces the support line and the outline turns red.") }
@@ -78,6 +80,7 @@ fun TextEntrySurfaceErrorSample() {
 }
 
 /** Counter state — a `maxLength` adds the trailing `n / max` character counter under the field. */
+@Frame("Counter")
 @Composable
 fun TextEntrySurfaceCounterSample() {
     var value by remember { mutableStateOf("Counter: the count below tracks this text against its limit.") }
@@ -99,6 +102,7 @@ fun TextEntrySurfaceCounterSample() {
  * Masked state: a secret's value is drawn as dots, on one line, with the password keyboard. The title says what is
  * masked, since the value itself cannot.
  */
+@Frame("Masked")
 @Composable
 fun TextEntrySurfaceMaskedSample() {
     var value by remember { mutableStateOf("4f9c2a7e1b") }
@@ -122,6 +126,7 @@ fun TextEntrySurfaceMaskedSample() {
  * Secret mode: the surface masks the value, asks for the password keyboard and draws the eye, so the value can be checked
  * before it is saved. Tap the eye on a device to reveal it.
  */
+@Frame("Secret")
 @Composable
 fun TextEntrySurfaceSecretSample() {
     var value by remember { mutableStateOf("4f9c2a7e1b") }
@@ -140,6 +145,7 @@ fun TextEntrySurfaceSecretSample() {
 }
 
 /** Empty state: only the hint shows, and the submit button stays disabled until there is text. */
+@Frame("Empty")
 @Composable
 fun TextEntrySurfaceEmptySample() {
     var value by remember { mutableStateOf("") }
@@ -157,6 +163,7 @@ fun TextEntrySurfaceEmptySample() {
 }
 
 /** Submitting state: the field is disabled and the submit button shows its progress while the call is in flight. */
+@Frame("Submitting")
 @Composable
 fun TextEntrySurfaceSubmittingSample() {
     ScreenshotTheme {
@@ -173,6 +180,7 @@ fun TextEntrySurfaceSubmittingSample() {
 }
 
 /** Long content: the field grows to its capped line count and scrolls the rest. */
+@Frame("LongContent")
 @Composable
 fun TextEntrySurfaceLongContentSample() {
     var value by remember { mutableStateOf("Long content: the field grows to its line cap, then scrolls the rest. $COMMENT_LONG_TAIL") }
@@ -189,6 +197,7 @@ fun TextEntrySurfaceLongContentSample() {
 }
 
 /** The header slot carrying a row of type chips between the title and the field, as an issue report uses it. */
+@Frame("WithTypePicker")
 @Composable
 fun TextEntrySurfaceWithTypePickerSample() {
     var value by remember { mutableStateOf("") }
@@ -214,6 +223,7 @@ fun TextEntrySurfaceWithTypePickerSample() {
 }
 
 /** Collapsed with an `onExpandToggle`: the title row carries the expand affordance. Tapping it flips to the expanded form. */
+@Frame("Collapsible")
 @Composable
 fun TextEntrySurfaceCollapsibleSample() {
     var value by remember { mutableStateOf(COMMENT_COLLAPSIBLE) }
@@ -236,6 +246,7 @@ fun TextEntrySurfaceCollapsibleSample() {
  * Expanded: the surface fills its host's bounded height, here a phone-sized one, and the field takes the
  * space left. The title row's affordance collapses it again.
  */
+@Frame("Expanded")
 @Composable
 fun TextEntrySurfaceExpandedSample() {
     var value by remember {
@@ -257,6 +268,7 @@ fun TextEntrySurfaceExpandedSample() {
 }
 
 /** Single line, a plain name: one value in a one-line field, with no line floor, and no expand toggle. */
+@Frame("SingleLine", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun TextEntrySurfaceSingleLineSample() {
     var value by remember { mutableStateOf("Living room TV") }
@@ -274,6 +286,7 @@ fun TextEntrySurfaceSingleLineSample() {
 }
 
 /** Single line with [TextEntrySurface]'s supporting text under the title for the unit, and a number keyboard. */
+@Frame("SingleLineUnit", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun TextEntrySurfaceSingleLineUnitSample() {
     var value by remember { mutableStateOf("2500") }
@@ -293,6 +306,7 @@ fun TextEntrySurfaceSingleLineUnitSample() {
 }
 
 /** Single line, error state: the message replaces the support line under the field and the outline turns red. */
+@Frame("SingleLineError", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun TextEntrySurfaceSingleLineErrorSample() {
     var value by remember { mutableStateOf("0") }
@@ -313,6 +327,7 @@ fun TextEntrySurfaceSingleLineErrorSample() {
 }
 
 /** Single line with an empty field: only the hint shows and submit, and the keyboard's Done, do nothing until there is text. */
+@Frame("SingleLineEmpty", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun TextEntrySurfaceSingleLineEmptySample() {
     var value by remember { mutableStateOf("") }
@@ -331,6 +346,7 @@ fun TextEntrySurfaceSingleLineEmptySample() {
 }
 
 /** Single line with a value longer than the field: it stays on one line and scrolls sideways instead of wrapping. */
+@Frame("SingleLineLongValue", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun TextEntrySurfaceSingleLineLongValueSample() {
     var value by remember {

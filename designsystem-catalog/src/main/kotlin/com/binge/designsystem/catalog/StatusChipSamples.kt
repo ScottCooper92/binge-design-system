@@ -13,6 +13,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
 import com.binge.designsystem.theme.BingeSentiment
 
 /** A status chip in every sentiment, each labelled with a state it suits: waiting, in motion, done, refused, unknown. */
+@Frame("Sentiments")
 @Composable
 fun StatusChipSample() {
     ScreenshotTheme {
@@ -27,6 +28,7 @@ fun StatusChipSample() {
 }
 
 /** A status chip without its dot, for a row that already shows a state glyph of its own. */
+@Frame("NoDot")
 @Composable
 fun StatusChipNoDotSample() {
     ScreenshotTheme {

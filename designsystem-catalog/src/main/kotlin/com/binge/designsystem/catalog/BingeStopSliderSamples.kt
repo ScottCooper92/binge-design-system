@@ -56,24 +56,28 @@ private fun StopSliderSampleFrame(
 }
 
 /** A normal stop selected: the track and thumb in the primary colour. */
+@Frame("Default")
 @Composable
 fun BingeStopSliderSample() {
     StopSliderSampleFrame(sampleStops, selected = 1)
 }
 
 /** The warning stop selected: the track, thumb and that stop's icon and name in the error colour. */
+@Frame("Warning")
 @Composable
 fun BingeStopSliderWarningSample() {
     StopSliderSampleFrame(sampleStops, selected = 3)
 }
 
 /** The thumb held on the warning stop while the caller asks about it, though the saved stop is another. */
+@Frame("Held")
 @Composable
 fun BingeStopSliderHeldSample() {
     StopSliderSampleFrame(sampleStops, selected = 1, holdIndex = 3)
 }
 
 /** The longest names a stop should carry, at large fonts: they wrap by word under their icons inside the room each stop owns. */
+@Frame("WorstCase", matrix = [FrameMatrix.WorstCaseFont])
 @Composable
 fun BingeStopSliderWorstCaseSample() {
     StopSliderSampleFrame(longStops, selected = 1)

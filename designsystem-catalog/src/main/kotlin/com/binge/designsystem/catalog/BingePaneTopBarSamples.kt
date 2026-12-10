@@ -21,6 +21,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * so it is not the same as calling [com.binge.designsystem.component.BingeMediumTopBar] directly with an
  * unspecified colour.
  */
+@Frame("Alone")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingePaneTopBarAloneSample() {
@@ -35,6 +36,7 @@ fun BingePaneTopBarAloneSample() {
  * colour when given an explicit `containerColor`. Nothing drove `collapsedFraction` above 0 here, so
  * the regression shipped with CI green throughout.
  */
+@Frame("AloneScrolled")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingePaneTopBarAloneScrolledSample() {
@@ -52,6 +54,7 @@ fun BingePaneTopBarAloneScrolledSample() {
  * Alone, with nothing but a title and a behaviour: transparent over the content, at rest, so no scrim yet. This
  * is the gallery chrome by default; see [BingePaneTopBarDefaultsCollapsedSample] for it scrolled.
  */
+@Frame("Defaults")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingePaneTopBarDefaultsSample() {
@@ -65,6 +68,7 @@ fun BingePaneTopBarDefaultsSample() {
 }
 
 /** [BingePaneTopBarDefaultsSample] scrolled past the title: the scrim has faded in with the bar's own collapse. */
+@Frame("DefaultsCollapsed")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingePaneTopBarDefaultsCollapsedSample() {
@@ -78,6 +82,7 @@ fun BingePaneTopBarDefaultsCollapsedSample() {
 }
 
 /** A list pane with a detail pane beside it, opaque: the large, expanded title on the list's content inset. */
+@Frame("ListPane")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingePaneTopBarListPaneSample() {
@@ -93,6 +98,7 @@ fun BingePaneTopBarListPaneSample() {
  * starts on the narrow inner-edge inset, below the row the button sits in. Also the only sample to
  * pass `actions`, so the two-row layout's actions Row renders at least once.
  */
+@Frame("DetailPane")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingePaneTopBarDetailPaneSample() {

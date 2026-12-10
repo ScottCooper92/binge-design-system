@@ -30,6 +30,7 @@ import com.binge.designsystem.resolvedContentInset
  *
  * Bounded to [R.dimen.catalog_tabbed_pager_height], because the pager is otherwise `fillMaxSize`.
  */
+@Frame("Pager")
 @Composable
 fun BingeTabbedPagerSample() {
     TabbedPagerBox(tabs = listOf("Requests", "Library", "Activity"))
@@ -39,6 +40,7 @@ fun BingeTabbedPagerSample() {
  * The same pager with five tabs as long as a real screen's, scrolling past the edge: the row scrolls rather than
  * shrinking a tab, so every label stays whole at any font size.
  */
+@Frame("ManyTabsLargeFont", matrix = [FrameMatrix.WorstCaseFont])
 @Composable
 fun BingeTabbedPagerManyTabsSample() {
     TabbedPagerBox(tabs = listOf("All (42)", "Pending (4)", "Downloading (5)", "Available (28)", "Declined (2)"))
@@ -48,6 +50,7 @@ fun BingeTabbedPagerManyTabsSample() {
  * The pager inside a column that already carries the screen inset, with no edge padding: the first tab's cell starts at the page text's left edge
  * instead of indenting by the inset a second time.
  */
+@Frame("FlushPager")
 @Composable
 fun BingeTabbedPagerFlushSample() {
     TabbedPagerBox(

@@ -23,6 +23,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * The chip's variants — selected (primary fill), unselected (outlined), an optional leading icon and
  * a trailing count sub-pill — sit in one row so the contrast is catalogued in a single cell.
  */
+@Frame("Family")
 @Composable
 fun BingeFilterChipFamilySample() {
     // Seeded with the frame's selection, then each chip toggles on its own.
@@ -47,6 +48,7 @@ fun BingeFilterChipFamilySample() {
  * The chip while its form is saving: selected and unselected both dim, and neither takes a tap.
  * Its own cell, because a chip that swallows a tap silently looks the same as one that took it.
  */
+@Frame("Disabled")
 @Composable
 fun BingeFilterChipDisabledSample() {
     ScreenshotTheme {

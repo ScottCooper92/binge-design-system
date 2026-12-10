@@ -13,6 +13,7 @@ import com.binge.designsystem.component.BingeLargeTopBar
 import com.binge.designsystem.preview.ScreenshotTheme
 
 /** Large collapsing top bar, opaque on the app background (the explicit `Color.Unspecified`): the title with its summary line. */
+@Frame("Opaque")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingeLargeTopBarSample() {
@@ -31,6 +32,7 @@ fun BingeLargeTopBarSample() {
  * The bar with a title, a summary and a behaviour: transparent over the content, at rest, so no scrim yet. This is
  * the gallery chrome by default; see [BingeLargeTopBarDefaultsCollapsedSample] for it scrolled.
  */
+@Frame("Defaults")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingeLargeTopBarDefaultsSample() {
@@ -48,6 +50,7 @@ fun BingeLargeTopBarDefaultsSample() {
 }
 
 /** [BingeLargeTopBarDefaultsSample] scrolled past the title: the scrim has faded in with the bar's own collapse. */
+@Frame("DefaultsCollapsed")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingeLargeTopBarDefaultsCollapsedSample() {

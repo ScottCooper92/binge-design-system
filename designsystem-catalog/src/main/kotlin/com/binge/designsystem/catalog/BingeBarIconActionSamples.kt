@@ -16,6 +16,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * Three [BingeBarIconAction]s in a transparent top bar: Search, Add, and a Sort that is disabled. Each takes the bar's
  * tone, tint and glass fade, so they are scrim-backed circles beside Back.
  */
+@Frame("Actions")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BingeBarIconActionSample() {

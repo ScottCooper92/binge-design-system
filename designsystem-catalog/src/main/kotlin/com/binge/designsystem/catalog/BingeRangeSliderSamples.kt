@@ -37,42 +37,49 @@ private fun RangeSliderSampleFrame(values: ClosedFloatingPointRange<Float>, enab
 }
 
 /** Both thumbs parked at the ends: nothing is constrained, and the open end reads "240+ min". */
+@Frame("Unset")
 @Composable
 fun BingeRangeSliderUnsetSample() {
     RangeSliderSampleFrame(0f..SAMPLE_MAX)
 }
 
 /** Only the start thumb moved: a floor with no ceiling. */
+@Frame("MinOnly")
 @Composable
 fun BingeRangeSliderMinOnlySample() {
     RangeSliderSampleFrame(90f..SAMPLE_MAX)
 }
 
 /** Only the end thumb moved: a ceiling with no floor. */
+@Frame("MaxOnly")
 @Composable
 fun BingeRangeSliderMaxOnlySample() {
     RangeSliderSampleFrame(0f..90f)
 }
 
 /** Both thumbs moved into the track: a bounded range. */
+@Frame("Range")
 @Composable
 fun BingeRangeSliderRangeSample() {
     RangeSliderSampleFrame(60f..150f)
 }
 
 /** The thumbs one step apart, the closest they can sit without crossing. */
+@Frame("Adjacent")
 @Composable
 fun BingeRangeSliderAdjacentSample() {
     RangeSliderSampleFrame(120f..(120f + SAMPLE_STEP))
 }
 
 /** Not enabled: the track and thumbs dim and take no drag. */
+@Frame("Disabled")
 @Composable
 fun BingeRangeSliderDisabledSample() {
     RangeSliderSampleFrame(60f..150f, enabled = false)
 }
 
 /** A closed track, where the top is a value like any other: a rating from 0 to 10 in half points. */
+@Frame("Closed")
 @Composable
 fun BingeRangeSliderClosedSample() {
     var current by remember { mutableStateOf(6.5f..9f) }

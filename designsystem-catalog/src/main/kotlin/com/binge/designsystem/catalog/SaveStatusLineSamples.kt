@@ -12,18 +12,21 @@ import com.binge.designsystem.preview.ScreenshotTheme
 import com.binge.designsystem.template.FormSaveStatus
 
 /** A switch that saves as it is flipped, under which the line says the write is on its way. */
+@Frame("Saving")
 @Composable
 fun SaveStatusLineSavingSample() {
     SaveStatusSampleFrame(on = true, status = FormSaveStatus.Saving)
 }
 
 /** The write landed. The line stays until the next change starts. */
+@Frame("Saved")
 @Composable
 fun SaveStatusLineSavedSample() {
     SaveStatusSampleFrame(on = true, status = FormSaveStatus.Saved)
 }
 
 /** The write could not be sent. The change stays on screen, and Retry sends it again. */
+@Frame("Failed")
 @Composable
 fun SaveStatusLineFailedSample() {
     SaveStatusSampleFrame(on = true, status = FormSaveStatus.Failed(onRetry = {}))

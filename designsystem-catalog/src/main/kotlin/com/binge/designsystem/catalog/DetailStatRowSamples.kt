@@ -12,6 +12,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * Public sample for [DetailStatRow] — divided icon/value/label cells spread across the detail header.
  * See the convention KDoc on [MediaCardRatedSample].
  */
+@Frame("stats")
 @Composable
 fun DetailStatRowSample() {
     ScreenshotTheme {

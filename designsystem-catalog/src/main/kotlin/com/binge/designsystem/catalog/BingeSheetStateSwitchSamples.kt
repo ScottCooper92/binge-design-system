@@ -29,6 +29,7 @@ private enum class SwitchState { Loading, Failed, Ready }
  * A sheet's middle region swapping between loading, failed and ready. The buttons change the state: in the catalog app the old content
  * fades out as the new fades in and the height eases between them; the frame shows the ready state.
  */
+@Frame("StateSwitch")
 @Composable
 fun BingeSheetStateSwitchSample() {
     ScreenshotTheme {

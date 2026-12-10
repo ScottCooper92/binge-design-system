@@ -19,6 +19,7 @@ internal val SampleDecisionPoints =
     )
 
 /** The points a decision rests on: an icon, a title and a line of detail each, hairlines between. */
+@Frame("Default")
 @Composable
 fun DecisionPointsCardSample() {
     ScreenshotTheme { DecisionPointsCard(points = SampleDecisionPoints) }

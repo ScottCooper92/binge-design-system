@@ -153,6 +153,7 @@ internal val SampleCountries =
         }.sortedBy { it.label }
 
 /** A single-choice sheet as it opens part-way: the title over radio rows, the current pick marked. */
+@Frame("SingleChoice")
 @Composable
 fun BingeChoiceSheetSample() {
     ScreenshotTheme {
@@ -166,6 +167,7 @@ fun BingeChoiceSheetSample() {
  * A choice list under a header of the caller's own: a [BingeSheetPageHeader] names the pick, and the content takes a null title so
  * it draws the list alone. Picking a row marks it.
  */
+@Frame("NoHeader")
 @Composable
 fun BingeChoiceSheetNoHeaderSample() {
     ScreenshotTheme {
@@ -185,6 +187,7 @@ fun BingeChoiceSheetNoHeaderSample() {
 }
 
 /** The multi-choice list under a header of the caller's own: a null title draws the rows alone. Ticking a row toggles it. */
+@Frame("MultiNoHeader")
 @Composable
 fun BingeMultiChoiceSheetNoHeaderSample() {
     ScreenshotTheme {
@@ -207,6 +210,7 @@ fun BingeMultiChoiceSheetNoHeaderSample() {
 }
 
 /** A pick that needs context: which copy is being marked under the title, and what the change reaches below it. */
+@Frame("Subtitled")
 @Composable
 fun BingeChoiceSheetSubtitledSample() {
     ScreenshotTheme {
@@ -231,6 +235,7 @@ fun BingeChoiceSheetSubtitledSample() {
 }
 
 /** The same sheet dragged to full height: its header has docked into a top bar with a close button. */
+@Frame("SingleChoiceDocked")
 @Composable
 fun BingeChoiceSheetDockedSample() {
     ScreenshotTheme {
@@ -241,6 +246,7 @@ fun BingeChoiceSheetDockedSample() {
 }
 
 /** A long single-choice list with its filter above the rows: the field, then the sectioned list as it reads with nothing typed. */
+@Frame("SingleChoiceFiltered")
 @Composable
 fun BingeChoiceSheetFilteredSample() {
     ScreenshotTheme {
@@ -259,6 +265,7 @@ fun BingeChoiceSheetFilteredSample() {
  * A multi-choice sheet with its filter in use: Clear and Done in the header, the rows narrowed to those matching "an",
  * and what was already chosen first.
  */
+@Frame("MultiChoiceFiltered")
 @Composable
 fun BingeMultiChoiceSheetSample() {
     ScreenshotTheme {
@@ -280,6 +287,7 @@ fun BingeMultiChoiceSheetSample() {
  * A filter that matches nothing, in the single-choice list and the multi-choice list: a search-off glyph over one line where
  * the rows were. The first says the design system's own "No matches"; the second says the words its caller gave.
  */
+@Frame("NoMatch", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun BingeChoiceSheetNoMatchSample() {
     ScreenshotTheme {
@@ -312,6 +320,7 @@ fun BingeChoiceSheetNoMatchSample() {
  * A multi-choice sheet that applies each tick as it is made, for a setting saved as it changes: Clear in the header and
  * no Done, since there is nothing left to confirm.
  */
+@Frame("MultiChoiceApplied")
 @Composable
 fun BingeMultiChoiceSheetAppliedSample() {
     ScreenshotTheme {
@@ -330,6 +339,7 @@ fun BingeMultiChoiceSheetAppliedSample() {
 }
 
 /** A list read when its sheet opens: loading, then failed with the consumer's message and a retry. */
+@Frame("LoadingAndFailed")
 @Composable
 fun BingeChoiceSheetStatesSample() {
     ScreenshotTheme {
@@ -350,6 +360,7 @@ fun BingeChoiceSheetStatesSample() {
 }
 
 /** The rows that open these sheets, in a group: one value, several values, and one with nothing chosen. */
+@Frame("Rows")
 @Composable
 fun BingeChoiceItemSample() {
     ScreenshotTheme {
@@ -425,6 +436,7 @@ private fun SampleActions() {
  * A long list sectioned: Current, then Suggested (here the device's region and two popular ones), then All under a
  * letter per header with the rail down the edge. Each region carries its flag as a mark, its radio at the row's end.
  */
+@Frame("Lettered")
 @Composable
 fun BingeChoiceSheetLetteredSample() {
     ScreenshotTheme {
@@ -440,6 +452,7 @@ fun BingeChoiceSheetLetteredSample() {
 }
 
 /** A shorter list, sectioned without letters: Current, Suggested, then All in the list's own order, with icons. */
+@Frame("Sectioned")
 @Composable
 fun BingeChoiceSheetSectionedSample() {
     ScreenshotTheme {
@@ -475,6 +488,7 @@ private val SampleSpokenLanguages =
  * A long multi-choice list sectioned: Selected (what was chosen when the sheet opened), Suggested, then All, each row with
  * its language code as a mark and its checkbox at the end. Clear and Done stay in the header.
  */
+@Frame("MultiSectioned")
 @Composable
 fun BingeMultiChoiceSheetSectionedSample() {
     ScreenshotTheme {
@@ -497,6 +511,7 @@ fun BingeMultiChoiceSheetSectionedSample() {
  * A short multi-choice list whose choices carry marks: each row has its mark first and its checkbox at the end, as a
  * sectioned list's do. "Original language" is pinned, so it leads even the language already chosen.
  */
+@Frame("MultiMarked")
 @Composable
 fun BingeMultiChoiceSheetMarkedSample() {
     ScreenshotTheme {
@@ -522,6 +537,7 @@ fun BingeMultiChoiceSheetMarkedSample() {
  * A pick of people: each row shows the person's avatar where a mark goes, and their initials where there is no image, as
  * a list of users does. A frame cannot load the images, so here every avatar shows its initials.
  */
+@Frame("MultiPeople")
 @Composable
 fun BingeMultiChoiceSheetPeopleSample() {
     ScreenshotTheme {
@@ -548,6 +564,7 @@ fun BingeMultiChoiceSheetPeopleSample() {
  * A sectioned list with a pinned option: "Worldwide" leads with no header, ahead of Current, Suggested and All. It has no
  * flag, so its mark's place is empty, and its label lines up with the flagged regions'.
  */
+@Frame("Pinned")
 @Composable
 fun BingeChoiceSheetPinnedSample() {
     ScreenshotTheme {
@@ -568,6 +585,7 @@ fun BingeChoiceSheetPinnedSample() {
 }
 
 /** Marked choices whose labels reach the end of their rows: the text stops the trailing gap short of the radio. */
+@Frame("LongLabel")
 @Composable
 fun BingeChoiceSheetLongLabelSample() {
     ScreenshotTheme {
@@ -595,6 +613,7 @@ fun BingeChoiceSheetLongLabelSample() {
 }
 
 /** A choice whose supporting line has to be read in full: [BingeChoice.supportingMaxLines] lets it take three lines. */
+@Frame("SupportingLines")
 @Composable
 fun BingeChoiceSheetSupportingLinesSample() {
     ScreenshotTheme {
@@ -622,6 +641,7 @@ fun BingeChoiceSheetSupportingLinesSample() {
 }
 
 /** Choices that carry a count beside the label, as a filter sheet offers: a long label still leaves the count its room. */
+@Frame("Counts")
 @Composable
 fun BingeChoiceSheetCountsSample() {
     ScreenshotTheme {
@@ -656,6 +676,7 @@ fun BingeChoiceSheetCountsSample() {
 }
 
 /** The multi-choice sheet's rows with counts, ticked and unticked, with the count at each row's end. */
+@Frame("MultiCounts")
 @Composable
 fun BingeMultiChoiceSheetCountsSample() {
     ScreenshotTheme {

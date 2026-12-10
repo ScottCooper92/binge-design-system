@@ -15,6 +15,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * Public sample for [MediaCarousel] — a titled, horizontally-scrolling row of
  * poster cards with a trailing "see all" tile. See the convention on [MediaCardRatedSample].
  */
+@Frame("Carousel")
 @Composable
 fun MediaCarouselSample() {
     ScreenshotTheme {
@@ -40,6 +41,7 @@ fun MediaCarouselSample() {
  * posters, not with the captions under them, and at 1.3x and 2x only the captions grow. The row passes no `endTileHeight`. A row that wants
  * the tile to span the captions as well passes `Dp.Unspecified`.
  */
+@Frame("PosterAlignedEndTile", matrix = [FrameMatrix.Component, FrameMatrix.WorstCaseFont])
 @Composable
 fun MediaCarouselPosterAlignedEndTileSample() {
     ScreenshotTheme {

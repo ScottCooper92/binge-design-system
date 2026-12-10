@@ -8,6 +8,7 @@ import com.binge.designsystem.preview.ScreenshotTheme
  * Copy longer than the collapsed three lines: collapsed, with the Show more toggle, which the overview finds by measuring the text in the same
  * pass that places it.
  */
+@Frame
 @Composable
 fun ExpandableOverviewSample() {
     ScreenshotTheme {
@@ -21,6 +22,7 @@ fun ExpandableOverviewSample() {
 }
 
 /** Copy that fits in the collapsed three lines: no toggle, since there is nothing more to show. */
+@Frame
 @Composable
 fun ExpandableOverviewShortSample() {
     ScreenshotTheme {
