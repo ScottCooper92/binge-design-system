@@ -319,8 +319,9 @@ internal fun TvAccountMenuContent(
         // The bar avatar is centred in the anchor's slot; over the avatar, the panel is placed so the header's avatar (a panel padding
         // in from its top and its start or end edge) lands on it.
         // Rounded as Alignment.Center rounds it, so an odd remainder lands on the same pixel as the bar's avatar.
-        val avatarInsetX = ((anchorPlaceable.width - avatarSizeDp.roundToPx()) / 2f).roundToInt()
-        val avatarInsetY = ((anchorPlaceable.height - avatarSizeDp.roundToPx()) / 2f).roundToInt()
+        val avatarSizePx = avatarSizeDp.roundToPx()
+        val avatarInsetX = ((anchorPlaceable.width - avatarSizePx) / 2f).roundToInt()
+        val avatarInsetY = ((anchorPlaceable.height - avatarSizePx) / 2f).roundToInt()
         val panelPadding = panelPaddingDp.roundToPx()
         val atEnd = anchor == TvAccountMenuAnchor.End
         val panelY = if (overAvatar) avatarInsetY - panelPadding else anchorPlaceable.height + panelGap
@@ -330,7 +331,9 @@ internal fun TvAccountMenuContent(
             // the bar as it was. Over the avatar, its header avatar is on the bar's.
             panel?.placeRelative(
                 x = when {
-                    overAvatar && atEnd -> anchorPlaceable.width - avatarInsetX + panelPadding - panel.width
+                    // The header avatar's end edge is the bar avatar's, counted from the same start edge the bar's inset is, so an odd
+                    // remainder in the slot cannot put the two a pixel apart.
+                    overAvatar && atEnd -> avatarInsetX + avatarSizePx + panelPadding - panel.width
                     overAvatar -> avatarInsetX - panelPadding
                     atEnd -> anchorPlaceable.width - panel.width
                     else -> 0
@@ -459,6 +462,8 @@ private fun AccountPanel(
                         .testTag(ACCOUNT_HEADER_AVATAR_TAG)
                         .then(headerRing)
                         .padding(ring),
+                    // Centred as the bar's avatar is, so an odd pixel left in the ring's padding falls on the same side in both.
+                    contentAlignment = Alignment.Center,
                 ) {
                     BingeTvInitialsAvatar(name = name, size = avatarSize - ring * 2, avatarUrl = avatarUrl)
                 }
