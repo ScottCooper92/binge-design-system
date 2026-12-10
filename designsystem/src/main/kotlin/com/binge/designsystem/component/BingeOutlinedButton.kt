@@ -2,8 +2,6 @@ package com.binge.designsystem.component
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -14,9 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.tooling.preview.Preview
 import com.binge.designsystem.R
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeShapes
 
 /**
@@ -85,40 +81,3 @@ private const val DISABLED_OUTLINE_ALPHA = 0.12f
 @Composable
 private fun outlineColor(enabled: Boolean, colors: ButtonColors): Color =
     if (enabled) colors.contentColor else MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_OUTLINE_ALPHA)
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewBingeOutlinedButton() {
-    BingeExpressiveTheme {
-        BingeOutlinedButton(label = "Cancel request", onClick = {})
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewBingeOutlinedButtonWithIcon() {
-    BingeExpressiveTheme {
-        BingeOutlinedButton(label = "Report a problem", onClick = {}, leadingIcon = Icons.Filled.Flag)
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewBingeOutlinedButtonIconOnly() {
-    BingeExpressiveTheme {
-        BingeOutlinedButton(
-            label = "Report a problem",
-            onClick = {},
-            leadingIcon = Icons.Filled.Flag,
-            showLabel = false,
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewBingeOutlinedButtonLoading() {
-    BingeExpressiveTheme {
-        BingeOutlinedButton(label = "Cancel request", onClick = {}, loading = true)
-    }
-}

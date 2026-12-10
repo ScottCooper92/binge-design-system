@@ -17,10 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import com.binge.designsystem.R
 import com.binge.designsystem.resolvedContentPadding
-import com.binge.designsystem.theme.BingeExpressiveTheme
 
 /**
  * The value side of an [InfoRow]: plain text, a single tappable link, or a list of tappable
@@ -170,29 +168,5 @@ fun InfoRowList(entries: List<InfoRowEntry>, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.info_row_spacing_v)),
     ) {
         visible.forEach { InfoRow(label = it.label, value = it.value) }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewInfoRowList() {
-    BingeExpressiveTheme {
-        InfoRowList(
-            entries =
-                listOf(
-                    InfoRowEntry("Director", InfoValue.Link("Christopher Nolan") {}),
-                    InfoRowEntry(
-                        "Studios",
-                        InfoValue.Links(
-                            listOf(
-                                InfoLink("Warner Bros.") {},
-                                InfoLink("Legendary") {},
-                            ),
-                        ),
-                    ),
-                    InfoRowEntry("Released", "2008"),
-                    InfoRowEntry("Original language", "English"),
-                ),
-        )
     }
 }

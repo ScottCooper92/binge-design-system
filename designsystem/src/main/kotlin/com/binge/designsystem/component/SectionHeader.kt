@@ -19,13 +19,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.binge.designsystem.R
 import com.binge.designsystem.navOverlayEnd
 import com.binge.designsystem.navOverlayStart
 import com.binge.designsystem.resolvedContentInset
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeShapes
 
 /**
@@ -114,21 +112,5 @@ fun SectionHeader(
                 }
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewSectionHeader() {
-    BingeExpressiveTheme {
-        SectionHeader(title = "Trending Movies", onMoreClick = {})
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewSectionHeaderNoMore() {
-    BingeExpressiveTheme {
-        SectionHeader(title = "Cast")
     }
 }

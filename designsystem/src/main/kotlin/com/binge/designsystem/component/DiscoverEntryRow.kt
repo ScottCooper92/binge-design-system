@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -19,14 +18,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.binge.designsystem.BingeIcons
 import com.binge.designsystem.R
 import com.binge.designsystem.navOverlayEnd
 import com.binge.designsystem.navOverlayStart
 import com.binge.designsystem.resolvedContentInset
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.theme.titleMediumEmphasis
 
@@ -116,19 +113,6 @@ private fun DiscoverEntryGlyph() {
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.size(dimensionResource(R.dimen.discover_entry_icon_glyph)),
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewDiscoverEntryRow() {
-    BingeExpressiveTheme {
-        DiscoverEntryRow(
-            title = "Browse all movies",
-            subtitle = "Filter by genre, decade, provider and more",
-            onClick = {},
-            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

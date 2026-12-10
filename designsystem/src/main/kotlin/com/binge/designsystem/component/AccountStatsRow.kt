@@ -17,9 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import com.binge.designsystem.R
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.uppercaseLocalised
 
@@ -72,20 +70,6 @@ private fun AccountStatTile(stat: AccountStat, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewAccountStatsRow() {
-    BingeExpressiveTheme {
-        AccountStatsRow(
-            stats = listOf(
-                AccountStat("42", "Watchlist"),
-                AccountStat("186", "Watched"),
-                AccountStat("23", "Reviews"),
-            ),
         )
     }
 }

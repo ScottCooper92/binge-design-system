@@ -52,6 +52,9 @@ list_classes() {
 
 # The classes generated from `@Frame` annotations exist only in a module's build directory, so they are listed from the sample
 # files that declare them: "<module> <package>.<File>ScreenshotTest", the name the generator gives each class.
+# This must mirror what `FrameScanner` and `FrameGenerator` in :catalog-registry decide: a `@Frame` line, at the start of the line,
+# in a file directly under a module's `catalog/` source directory. An indented `@Frame`, or one elsewhere, would generate a class
+# here that no shard lists, or list a class that is never generated.
 list_frame_classes() {
   local file module package
   while IFS= read -r file; do

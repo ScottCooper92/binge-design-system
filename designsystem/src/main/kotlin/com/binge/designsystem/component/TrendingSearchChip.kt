@@ -17,9 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import com.binge.designsystem.R
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeShapes
 
 /**
@@ -77,13 +75,5 @@ fun TrendingSearchChip(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewTrendingSearchChip() {
-    BingeExpressiveTheme {
-        TrendingSearchChip(rank = 1, label = "Severance", onClick = {})
     }
 }

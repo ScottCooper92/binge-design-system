@@ -35,12 +35,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.view.WindowInsetsControllerCompat
 import coil3.compose.SubcomposeAsyncImage
 import com.binge.designsystem.R
 import com.binge.designsystem.resolvedContentPadding
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeTheme
 
 private const val HERO_SCRIM_TOP_ALPHA = 0.55f
@@ -332,20 +330,5 @@ private fun HeroTextColumn(
             Spacer(Modifier.height(lineGap))
             metaContent()
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewDetailHero() {
-    BingeExpressiveTheme {
-        DetailHero(
-            title = "The Dark Knight",
-            backdropUrl = null,
-            tagline = "Why So Serious?",
-            metaText = "9.0 · 2008 · 2h 32m",
-            genres = listOf("Action", "Crime", "Drama"),
-            onBack = {},
-        )
     }
 }

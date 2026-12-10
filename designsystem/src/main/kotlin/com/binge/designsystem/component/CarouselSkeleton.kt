@@ -13,13 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.tooling.preview.Preview
 import com.binge.designsystem.R
 import com.binge.designsystem.modifier.describedAs
 import com.binge.designsystem.navOverlayEnd
 import com.binge.designsystem.navOverlayStart
 import com.binge.designsystem.resolvedContentInset
-import com.binge.designsystem.theme.BingeExpressiveTheme
 
 private const val SKELETON_CARD_COUNT = 6
 
@@ -84,12 +82,4 @@ fun CarouselSkeleton(
 internal fun carouselSkeletonSidePadding(): PaddingValues {
     val inset = resolvedContentInset()
     return PaddingValues(start = inset + navOverlayStart(), end = inset + navOverlayEnd())
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewCarouselSkeleton() {
-    BingeExpressiveTheme {
-        CarouselSkeleton()
-    }
 }

@@ -17,10 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.tooling.preview.Preview
 import com.binge.designsystem.R
 import com.binge.designsystem.modifier.describedAs
-import com.binge.designsystem.theme.BingeExpressiveTheme
 import com.binge.designsystem.theme.BingeShapes
 
 /** All, plus the two categories a filtered screen most often has — enough to fill the measure, not overrun it. */
@@ -66,13 +64,5 @@ fun FilterChipRowSkeleton(modifier: Modifier = Modifier, description: String? = 
                 SkeletonPlate(Modifier.matchParentSize(), shape = BingeShapes.Pill)
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewFilterChipRowSkeleton() {
-    BingeExpressiveTheme {
-        FilterChipRowSkeleton()
     }
 }

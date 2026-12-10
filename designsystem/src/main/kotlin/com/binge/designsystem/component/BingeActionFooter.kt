@@ -2,8 +2,6 @@ package com.binge.designsystem.component
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -14,10 +12,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.binge.designsystem.R
-import com.binge.designsystem.theme.BingeExpressiveTheme
 
 /**
  * A primary full-width CTA pinned below a sheet's content, in a band of the sheet's own colour.
@@ -89,26 +85,6 @@ fun BingeActionFooter(
                     .then(if (failed) Modifier.semantics { error(label) } else Modifier)
                     .padding(horizontal = horizontalPadding)
                     .padding(top = dimensionResource(R.dimen.padding_sm), bottom = bottomPadding),
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewBingeActionFooter() {
-    BingeExpressiveTheme {
-        BingeActionFooter(label = "Show results", onClick = {})
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewBingeActionFooterWithIcon() {
-    BingeExpressiveTheme {
-        BingeActionFooter(
-            label = "Open on your server",
-            onClick = {},
-            leadingIcon = Icons.AutoMirrored.Filled.OpenInNew,
         )
     }
 }

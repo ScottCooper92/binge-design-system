@@ -18,9 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import com.binge.designsystem.R
-import com.binge.designsystem.theme.BingeExpressiveTheme
 
 /**
  * Dialog for naming and creating a new list. The caller drives [isSubmitting] from the in-flight signal, so the
@@ -141,28 +139,6 @@ private fun CreateListActions(
             onClick = { if (canSubmit) onConfirm(trimmed) },
             enabled = canSubmit,
             loading = isSubmitting,
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewCreateListDialog() {
-    BingeExpressiveTheme {
-        CreateListDialogContent(name = "", onNameChange = {}, onConfirm = {}, onDismissRequest = {})
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewCreateListDialogSubmitting() {
-    BingeExpressiveTheme {
-        CreateListDialogContent(
-            name = "Weekend watchlist",
-            onNameChange = {},
-            onConfirm = {},
-            onDismissRequest = {},
-            isSubmitting = true,
         )
     }
 }

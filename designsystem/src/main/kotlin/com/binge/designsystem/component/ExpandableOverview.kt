@@ -17,10 +17,8 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import com.binge.designsystem.R
-import com.binge.designsystem.theme.BingeExpressiveTheme
 
 private const val OVERVIEW_COLLAPSED_LINES = 3
 
@@ -90,26 +88,5 @@ fun ExpandableOverview(
                 }
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewExpandableOverviewShort() {
-    BingeExpressiveTheme {
-        ExpandableOverview(text = "A short overview that fits in three lines.")
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewExpandableOverviewLong() {
-    BingeExpressiveTheme {
-        ExpandableOverview(
-            text = "A billionaire dons a bat costume and wages a one-man war on crime in Gotham City. " +
-                "When a new criminal known as the Joker emerges, Batman must confront chaos itself. " +
-                "The Dark Knight faces his greatest test as moral lines blur. " +
-                "This long overview overflows the collapsed state to show the 'Show more' button.",
-        )
     }
 }

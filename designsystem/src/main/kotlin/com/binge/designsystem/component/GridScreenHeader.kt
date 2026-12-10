@@ -15,9 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import com.binge.designsystem.R
-import com.binge.designsystem.theme.BingeExpressiveTheme
 
 /**
  * A grid screen's header: a back button above a large [title]. A null [onBack] drops the back button, for a grid in a pane
@@ -66,13 +64,5 @@ fun GridScreenHeader(
                     bottom = dimensionResource(R.dimen.grid_header_title_padding_bottom),
                 ).semantics { heading() },
         )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewGridScreenHeader() {
-    BingeExpressiveTheme {
-        GridScreenHeader(title = "Action", onBack = {})
     }
 }
