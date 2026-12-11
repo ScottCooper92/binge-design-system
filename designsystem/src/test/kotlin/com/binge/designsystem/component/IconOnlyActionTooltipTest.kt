@@ -1,12 +1,16 @@
 package com.binge.designsystem.component
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import com.binge.designsystem.template.FilterControlUi
@@ -93,6 +97,28 @@ class IconOnlyActionTooltipTest {
                 onClick = {},
             )
         }
+
+    @Test
+    fun `the hidden collapsed filter action shows no tooltip on long press`() {
+        rule.setContent {
+            TestTheme {
+                Box(Modifier.testTag("slot")) {
+                    CollapsedFilterAction(
+                        activeCount = 0,
+                        enabled = true,
+                        collapsedFraction = 0f,
+                        contentDescription = "Filters",
+                        onClick = {},
+                    )
+                }
+            }
+        }
+
+        rule.onNodeWithTag("slot").performTouchInput { longClick() }
+        rule.waitForIdle()
+
+        rule.onNodeWithText("Filters").assertDoesNotExist()
+    }
 
     @Test
     fun `the year stepper shows its description on long press`() =
