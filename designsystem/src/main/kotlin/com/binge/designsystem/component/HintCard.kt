@@ -100,11 +100,14 @@ fun HintCard(
             }
         }
         if (onDismissRequest != null) {
-            IconButton(onClick = onDismissRequest, modifier = Modifier.align(Alignment.TopEnd)) {
-                Icon(
-                    imageVector = Icons.Filled.Close,
-                    contentDescription = stringResource(R.string.hint_card_dismiss),
-                )
+            val dismissLabel = stringResource(R.string.hint_card_dismiss)
+            // The tooltip's own box would take the align as parent data for itself, so the corner is placed by a box around it.
+            Box(modifier = Modifier.align(Alignment.TopEnd)) {
+                BingeTooltip(text = dismissLabel) {
+                    IconButton(onClick = onDismissRequest) {
+                        Icon(imageVector = Icons.Filled.Close, contentDescription = dismissLabel)
+                    }
+                }
             }
         }
     }

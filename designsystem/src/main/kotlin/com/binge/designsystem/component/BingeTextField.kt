@@ -218,10 +218,10 @@ internal fun RevealToggle(
     enabled: Boolean = true,
     onToggle: () -> Unit,
 ) {
-    IconButton(onClick = onToggle, enabled = enabled, modifier = Modifier.focusProperties { canFocus = false }) {
-        Icon(
-            imageVector = if (revealed) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-            contentDescription = stringResource(if (revealed) R.string.field_secret_hide else R.string.field_secret_show),
-        )
+    val label = stringResource(if (revealed) R.string.field_secret_hide else R.string.field_secret_show)
+    BingeTooltip(text = label) {
+        IconButton(onClick = onToggle, enabled = enabled, modifier = Modifier.focusProperties { canFocus = false }) {
+            Icon(imageVector = if (revealed) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, contentDescription = label)
+        }
     }
 }

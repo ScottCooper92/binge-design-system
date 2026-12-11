@@ -83,13 +83,14 @@ fun BingeSnackbar(
                         )
                     }
 
-                showDismissAction ->
-                    IconButton(onClick = onDismissRequest) {
-                        Icon(
-                            imageVector = Icons.Filled.Close,
-                            contentDescription = stringResource(R.string.binge_snackbar_dismiss),
-                        )
+                showDismissAction -> {
+                    val dismissLabel = stringResource(R.string.binge_snackbar_dismiss)
+                    BingeTooltip(text = dismissLabel) {
+                        IconButton(onClick = onDismissRequest) {
+                            Icon(imageVector = Icons.Filled.Close, contentDescription = dismissLabel)
+                        }
                     }
+                }
             }
         }
     }

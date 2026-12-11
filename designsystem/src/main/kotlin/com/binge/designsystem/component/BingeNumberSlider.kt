@@ -97,11 +97,14 @@ fun BingeNumberSlider(
             modifier = Modifier.fillMaxWidth(),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = {
-                pick(previous)
-                finish()
-            }, enabled = enabled && position > range.first) {
-                Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.number_slider_decrease, description))
+            val decreaseLabel = stringResource(R.string.number_slider_decrease, description)
+            BingeTooltip(text = decreaseLabel) {
+                IconButton(onClick = {
+                    pick(previous)
+                    finish()
+                }, enabled = enabled && position > range.first) {
+                    Icon(Icons.Filled.Remove, contentDescription = decreaseLabel)
+                }
             }
             // The state follows the position below, and every drag or key step is handed to the caller rather than kept,
             // as it was with the value-and-callback overload: the position stays the one truth.
@@ -135,11 +138,14 @@ fun BingeNumberSlider(
                         stateDescription = readout
                     },
             )
-            IconButton(onClick = {
-                pick(next)
-                finish()
-            }, enabled = enabled && position < top) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.number_slider_increase, description))
+            val increaseLabel = stringResource(R.string.number_slider_increase, description)
+            BingeTooltip(text = increaseLabel) {
+                IconButton(onClick = {
+                    pick(next)
+                    finish()
+                }, enabled = enabled && position < top) {
+                    Icon(Icons.Filled.Add, contentDescription = increaseLabel)
+                }
             }
         }
         // The track's two ends named, inset by the steppers so each label sits under its end.

@@ -161,9 +161,13 @@ fun CollapsedFilterAction(
                 }
             },
         ) {
-            IconButton(onClick = onClick, enabled = enabled && visible) {
-                Icon(imageVector = BingeIcons.Discover, contentDescription = contentDescription, tint = tint)
+            val button: @Composable () -> Unit = {
+                IconButton(onClick = onClick, enabled = enabled && visible) {
+                    Icon(imageVector = BingeIcons.Discover, contentDescription = contentDescription, tint = tint)
+                }
             }
+            // While hidden the slot stays laid out, so a tooltip there would name an action nobody can see or press.
+            if (visible) BingeTooltip(text = contentDescription, content = button) else button()
         }
     }
 }

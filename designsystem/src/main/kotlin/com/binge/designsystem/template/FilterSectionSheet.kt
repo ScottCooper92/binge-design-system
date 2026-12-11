@@ -24,6 +24,7 @@ import com.binge.designsystem.component.BingeBottomSheet
 import com.binge.designsystem.component.BingeFilledButton
 import com.binge.designsystem.component.BingeSheetFooter
 import com.binge.designsystem.component.BingeTextButton
+import com.binge.designsystem.component.BingeTooltip
 import com.binge.designsystem.component.HintCard
 import com.binge.designsystem.component.LocalSheetFooterHost
 import com.binge.designsystem.component.bingeSheetScroll
@@ -149,12 +150,15 @@ private fun SectionSheetHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.cd_navigate_back),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
+            val backLabel = stringResource(R.string.cd_navigate_back)
+            BingeTooltip(text = backLabel) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = backLabel,
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
             }
         }
         Text(

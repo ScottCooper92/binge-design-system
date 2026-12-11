@@ -224,14 +224,15 @@ private fun TextEntryTitleRow(
             }
         }
         if (onExpandToggle != null) {
-            IconButton(onClick = onExpandToggle) {
-                Icon(
-                    imageVector = if (expanded) Icons.Filled.CloseFullscreen else Icons.Filled.OpenInFull,
-                    contentDescription = stringResource(
-                        if (expanded) R.string.text_entry_collapse else R.string.text_entry_expand,
-                    ),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            val expandLabel = stringResource(if (expanded) R.string.text_entry_collapse else R.string.text_entry_expand)
+            BingeTooltip(text = expandLabel) {
+                IconButton(onClick = onExpandToggle) {
+                    Icon(
+                        imageVector = if (expanded) Icons.Filled.CloseFullscreen else Icons.Filled.OpenInFull,
+                        contentDescription = expandLabel,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
