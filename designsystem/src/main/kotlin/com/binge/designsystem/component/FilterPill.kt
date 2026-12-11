@@ -161,8 +161,10 @@ fun CollapsedFilterAction(
                 }
             },
         ) {
-            IconButton(onClick = onClick, enabled = enabled && visible) {
-                Icon(imageVector = BingeIcons.Discover, contentDescription = contentDescription, tint = tint)
+            BingeTooltip(text = contentDescription) {
+                IconButton(onClick = onClick, enabled = enabled && visible) {
+                    Icon(imageVector = BingeIcons.Discover, contentDescription = contentDescription, tint = tint)
+                }
             }
         }
     }

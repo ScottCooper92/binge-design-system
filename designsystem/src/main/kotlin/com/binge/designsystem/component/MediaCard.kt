@@ -357,13 +357,15 @@ private fun MediaCardActionButton(action: MediaCardAction, modifier: Modifier = 
             .background(BingeTheme.colors.scrim.copy(alpha = ACTION_SCRIM_ALPHA)),
         contentAlignment = Alignment.Center,
     ) {
-        IconButton(onClick = action.onClick, modifier = Modifier.fillMaxSize()) {
-            Icon(
-                imageVector = action.icon,
-                contentDescription = action.contentDescription,
-                tint = BingeTheme.colors.onScrim,
-                modifier = Modifier.size(dimensionResource(R.dimen.card_action_icon_size)),
-            )
+        BingeTooltip(text = action.contentDescription, modifier = Modifier.fillMaxSize()) {
+            IconButton(onClick = action.onClick, modifier = Modifier.fillMaxSize()) {
+                Icon(
+                    imageVector = action.icon,
+                    contentDescription = action.contentDescription,
+                    tint = BingeTheme.colors.onScrim,
+                    modifier = Modifier.size(dimensionResource(R.dimen.card_action_icon_size)),
+                )
+            }
         }
     }
 }

@@ -47,8 +47,11 @@ fun BingeSheetPageHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (backLabel == null) {
-            IconButton(onClick = onBack, enabled = enabled) {
-                Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_navigate_back))
+            val backDescription = stringResource(R.string.cd_navigate_back)
+            BingeTooltip(text = backDescription) {
+                IconButton(onClick = onBack, enabled = enabled) {
+                    Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = backDescription)
+                }
             }
         } else {
             Row(

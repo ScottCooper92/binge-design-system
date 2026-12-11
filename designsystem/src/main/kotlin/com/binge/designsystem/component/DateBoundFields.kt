@@ -264,12 +264,14 @@ private fun DateBoundField(
                 }
             }
             if (value != null) {
-                IconButton(onClick = onClear) {
-                    Icon(
-                        imageVector = Icons.Filled.Close,
-                        contentDescription = clearDescription,
-                        modifier = Modifier.size(dimensionResource(R.dimen.icon_size_l)),
-                    )
+                BingeTooltip(text = clearDescription) {
+                    IconButton(onClick = onClear) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = clearDescription,
+                            modifier = Modifier.size(dimensionResource(R.dimen.icon_size_l)),
+                        )
+                    }
                 }
             } else if (!outlined) {
                 Spacer(Modifier.width(dimensionResource(R.dimen.padding_m)))

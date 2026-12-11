@@ -57,8 +57,11 @@ fun BingeSheetTopBar(
         },
         modifier = modifier,
         navigationIcon = {
-            IconButton(onClick = onClose) {
-                Icon(imageVector = Icons.Filled.Close, contentDescription = stringResource(R.string.cd_close_sheet))
+            val closeLabel = stringResource(R.string.cd_close_sheet)
+            BingeTooltip(text = closeLabel) {
+                IconButton(onClick = onClose) {
+                    Icon(imageVector = Icons.Filled.Close, contentDescription = closeLabel)
+                }
             }
         },
         actions = actions,

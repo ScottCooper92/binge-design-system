@@ -219,8 +219,11 @@ private fun YearStepper(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = { onStep(-1) }, enabled = !yearsOpen && canStepYear(year, -1, yearRange)) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.month_year_picker_previous_year))
+        val previousLabel = stringResource(R.string.month_year_picker_previous_year)
+        BingeTooltip(text = previousLabel) {
+            IconButton(onClick = { onStep(-1) }, enabled = !yearsOpen && canStepYear(year, -1, yearRange)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = previousLabel)
+            }
         }
         Row(
             modifier = Modifier
@@ -234,8 +237,11 @@ private fun YearStepper(
                 contentDescription = stringResource(R.string.month_year_picker_choose_year),
             )
         }
-        IconButton(onClick = { onStep(1) }, enabled = !yearsOpen && canStepYear(year, 1, yearRange)) {
-            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = stringResource(R.string.month_year_picker_next_year))
+        val nextLabel = stringResource(R.string.month_year_picker_next_year)
+        BingeTooltip(text = nextLabel) {
+            IconButton(onClick = { onStep(1) }, enabled = !yearsOpen && canStepYear(year, 1, yearRange)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = nextLabel)
+            }
         }
     }
 }
