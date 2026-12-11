@@ -157,7 +157,7 @@ internal fun TvExpandingRow(
     heldOpen: Boolean,
     settleIn: Boolean,
     focusable: Boolean,
-    extras: TvTitleExtrasCache,
+    extras: TvExtrasSource,
     entryRequester: FocusRequester?,
     onRowFocused: () -> Unit,
     onItemClick: (Int, TvHubItem) -> Unit,
@@ -254,7 +254,7 @@ internal fun TvExpandingRow(
 @Composable
 private fun TvExpandingExtrasPrefetch(
     titles: TvExpandingTitles,
-    extras: TvTitleExtrasCache,
+    extras: TvExtrasSource,
     position: Int,
     expanded: Boolean,
 ) {
@@ -263,7 +263,7 @@ private fun TvExpandingExtrasPrefetch(
         if (!expanded || titles.tiles) return@LaunchedEffect
         for (ahead in 0..EXTRAS_PREFETCH) {
             val aheadIndex = if (titles.loops) (position + ahead) % titles.count else position + ahead
-            extras.ensure((if (aheadIndex < titles.count) titles.at(aheadIndex) else null) ?: break)
+            extras.request((if (aheadIndex < titles.count) titles.at(aheadIndex) else null) ?: break)
         }
     }
 }

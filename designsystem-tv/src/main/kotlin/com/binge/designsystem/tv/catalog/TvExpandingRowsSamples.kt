@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.dimensionResource
@@ -200,11 +202,14 @@ fun TvExpandingHubLoadingSkeletonSample() {
 @Composable
 fun TvExpandingHubLoadingSample() {
     SampleColumn {
+        val sample = rememberSampleExtras()
         TvExpandingRowsHub(
             rows = emptyList<TvHubRow<TvHubItem>>(),
             item = { it },
             onItemClick = {},
             onRowItemClick = { _, _ -> },
+            extras = sample::get,
+            onNeedExtras = sample::need,
             loading = true,
         )
     }
@@ -290,6 +295,25 @@ fun TvExpandingHeroSeriesSample() {
     }
 }
 
+/**
+ * Title extras the way an app keeps them: in its own state, filled when the hub asks. [seed] is there from the first frame, which a
+ * screenshot needs since a frame runs no effect; the rest arrive through [need], as a real app's load would land.
+ */
+private class SampleExtras(
+    seed: Map<String, TvTitleExtras>,
+) {
+    private val held = mutableStateMapOf<String, TvTitleExtras>().apply { putAll(seed) }
+
+    fun get(key: String): TvTitleExtras? = held[key]
+
+    fun need(key: String) {
+        held[key] = Extras
+    }
+}
+
+@Composable
+private fun rememberSampleExtras(seed: Map<String, TvTitleExtras> = emptyMap()) = remember { SampleExtras(seed) }
+
 /** The hero before its extras land: no logo, no name, no synopsis, only the meta the list entry already carries. */
 @Composable
 fun TvExpandingHeroExtrasLoadingSample() {
@@ -300,27 +324,32 @@ fun TvExpandingHeroExtrasLoadingSample() {
 @Composable
 fun TvExpandingHubWithHeroSample() {
     SampleColumn {
+        val sample = rememberSampleExtras()
         TvExpandingRowsHub(
             rows = PopularThenPending,
             item = { it },
             onItemClick = {},
             onRowItemClick = { _, _ -> },
+            extras = sample::get,
+            onNeedExtras = sample::need,
             heroItems = listOf(Hero),
         )
     }
 }
 
-/** The hub with the hero's copy seeded through `initialExtras`: a frame runs no effect, so this is how one shows the hero's title and synopsis. */
+/** The hub with the hero's copy already in the app's extras: a frame runs no effect, so this is how one shows the hero's title and synopsis. */
 @Composable
 fun TvExpandingHubHeroSeededSample() {
     SampleColumn {
+        val sample = rememberSampleExtras(mapOf("hero_${Hero.id}" to Extras.copy(logoUrl = null)))
         TvExpandingRowsHub(
             rows = PopularThenPending,
             item = { it },
             onItemClick = {},
             onRowItemClick = { _, _ -> },
+            extras = sample::get,
+            onNeedExtras = sample::need,
             heroItems = listOf(Hero),
-            initialExtras = mapOf("hero_${Hero.id}" to Extras.copy(logoUrl = null)),
         )
     }
 }
@@ -328,7 +357,17 @@ fun TvExpandingHubHeroSeededSample() {
 /** Without a hero the rows lead: a populated row, then one still loading that holds its slot. */
 @Composable
 fun TvExpandingHubRowsOnlySample() {
-    SampleColumn { TvExpandingRowsHub(rows = PopularThenPending, item = { it }, onItemClick = {}, onRowItemClick = { _, _ -> }) }
+    SampleColumn {
+        val sample = rememberSampleExtras()
+        TvExpandingRowsHub(
+            rows = PopularThenPending,
+            item = { it },
+            onItemClick = {},
+            onRowItemClick = { _, _ -> },
+            extras = sample::get,
+            onNeedExtras = sample::need,
+        )
+    }
 }
 
 /** A row that ends in a See all card, on its last title: the card waits beside the slot, poster-sized, where the next title would be. */
@@ -369,12 +408,14 @@ fun TvExpandingSeeAllFocusedSample() {
 @Composable
 fun TvExpandingSingleRowSample() {
     SampleColumn {
+        val sample = rememberSampleExtras()
         TvExpandingSingleRow(
             title = "More like this",
             items = List(SHORT_COUNT) { hubItem(it) },
             item = { it },
             onItemClick = { _, _ -> },
-            titleExtras = { Extras },
+            extras = sample::get,
+            onNeedExtras = sample::need,
         )
     }
 }
@@ -383,12 +424,14 @@ fun TvExpandingSingleRowSample() {
 @Composable
 fun TvExpandingSingleRowSeeAllSample() {
     SampleColumn {
+        val sample = rememberSampleExtras()
         TvExpandingSingleRow(
             title = "Collection",
             items = List(SEE_ALL_ITEMS) { hubItem(it) },
             item = { it },
             onItemClick = { _, _ -> },
-            titleExtras = { Extras },
+            extras = sample::get,
+            onNeedExtras = sample::need,
             onSeeAll = {},
             seeAllCount = SEE_ALL_COUNT,
         )
@@ -446,6 +489,7 @@ private fun TileRow(
 @Composable
 fun TvExpandingHubSeeAllRowSample() {
     SampleColumn {
+        val sample = rememberSampleExtras()
         TvExpandingRowsHub(
             rows = listOf(
                 TvHubRow(
@@ -462,6 +506,8 @@ fun TvExpandingHubSeeAllRowSample() {
             item = { it },
             onItemClick = {},
             onRowItemClick = { _, _ -> },
+            extras = sample::get,
+            onNeedExtras = sample::need,
         )
     }
 }

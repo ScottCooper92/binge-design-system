@@ -62,6 +62,8 @@ private fun CollectionSample(
             state = state,
             closer = closer,
             onPartClick = { _, _ -> },
+            extras = { null },
+            onNeedExtras = {},
             initialFocusedRowKey = initialFocusedRowKey,
             initiallyReading = initiallyReading,
         )
@@ -140,7 +142,13 @@ fun TvCollectionPageDemo() {
     }
     if (open) {
         CompositionLocalProvider(LocalTvHostedAsOverlay provides true) {
-            TvCollectionPage(state = ready(FullCollection), closer = closer, onPartClick = { _, _ -> })
+            TvCollectionPage(
+                state = ready(FullCollection),
+                closer = closer,
+                onPartClick = { _, _ -> },
+                extras = { null },
+                onNeedExtras = {},
+            )
         }
     }
 }

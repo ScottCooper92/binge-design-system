@@ -82,14 +82,13 @@ internal fun TvHeaderRowsPage(
     onRowItemClick: (rowKey: String, index: Int, item: TvHubItem) -> Unit,
     modifier: Modifier = Modifier,
     hosting: TvPageHosting = currentTvPageHosting(),
-    titleExtras: suspend (TvHubItem) -> TvTitleExtras? = { null },
+    extras: TvExtrasSource,
     onRowVisible: (key: String) -> Unit = {},
     onVisitEnded: (deepestIndex: Int?) -> Unit = {},
     initialFocusedRowKey: String? = null,
     initiallyReading: Boolean = false,
 ) {
     val depth = rememberTvVisitDepth(onVisitEnded)
-    val extras = rememberTvTitleExtrasCache(titleExtras)
     val entry = remember { FocusRequester() }
     var reading by rememberSaveable { mutableStateOf(initiallyReading) }
     var summaryFocused by remember { mutableStateOf(false) }

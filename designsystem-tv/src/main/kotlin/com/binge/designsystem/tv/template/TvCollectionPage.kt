@@ -72,7 +72,8 @@ private const val PARTS_KEY = "parts"
  *
  * @param closer closes the overlay the page is in; Back calls it, and the page reports its disposal to it.
  * @param onPartClick a title was opened: its position in the row and the item.
- * @param titleExtras loads a title's logo and certification once it is open; null until they arrive.
+ * @param extras a title's logo and certification by [TvHubItem.key], or null while the app has none.
+ * @param onNeedExtras a title's extras are wanted and [extras] has none; load them and put them where [extras] reads. Not called again once it has them.
  * @param onVisitEnded how far down the page the visit got, as the index of the deepest part focus reached (the header is 0, the row
  *   1), once as the page leaves; null when focus never reached any.
  */
@@ -81,9 +82,91 @@ fun TvCollectionPage(
     state: TvCollectionPageState,
     closer: TvOverlayCloser,
     onPartClick: (index: Int, item: TvHubItem) -> Unit,
+    extras: (key: String) -> TvTitleExtras?,
+    onNeedExtras: (key: String) -> Unit,
+    modifier: Modifier = Modifier,
+    hosting: TvPageHosting = currentTvPageHosting(),
+    onVisitEnded: (deepestIndex: Int?) -> Unit = {},
+    loadingDescription: String? = null,
+    initialFocusedRowKey: String? = null,
+    initiallyReading: Boolean = false,
+) {
+    TvCollectionPageOf(
+        state = state,
+        closer = closer,
+        onPartClick = onPartClick,
+        extras = rememberTvExtrasSource(extras, onNeedExtras),
+        modifier = modifier,
+        hosting = hosting,
+        onVisitEnded = onVisitEnded,
+        loadingDescription = loadingDescription,
+        initialFocusedRowKey = initialFocusedRowKey,
+        initiallyReading = initiallyReading,
+    )
+}
+
+/**
+ * A collection's page: a backdrop header with its name and overview, then its titles as one row of posters that open under focus,
+ * in the order the app gives them (release order). A collection of one is one poster. The app supplies the data, already worded;
+ * nothing here loads anything.
+ *
+ * Host it as a full-screen overlay and hand it the [closer] built with the `restoreTo` of the card that opened it: Back closes the
+ * page through it, so focus returns to that card. Back with the overview open closes the overview first. First focus is the
+ * overview (OK opens it whole), or the row when there is no overview.
+ *
+ * @need show a collection with its backdrop, overview and titles in release order on a tv screen
+ * @group tv
+ * @replaces a hand-built tv collection page with its own header, row and Back focus return
+ * @sample TvCollectionPageSample
+ *
+ * @param closer closes the overlay the page is in; Back calls it, and the page reports its disposal to it.
+ * @param onPartClick a title was opened: its position in the row and the item.
+ * @param titleExtras loads a title's logo and certification once it is open; null until they arrive.
+ * @param onVisitEnded how far down the page the visit got, as the index of the deepest part focus reached (the header is 0, the row
+ *   1), once as the page leaves; null when focus never reached any.
+ */
+@Composable
+@Deprecated(
+    "The page caches what the loader returns; keep extras in your own state and pass extras and onNeedExtras instead.",
+    ReplaceWith(
+        "TvCollectionPage(state, closer, onPartClick, extras, onNeedExtras, " +
+            "modifier, hosting, onVisitEnded, loadingDescription, initialFocusedRowKey, initiallyReading)",
+    ),
+)
+fun TvCollectionPage(
+    state: TvCollectionPageState,
+    closer: TvOverlayCloser,
+    onPartClick: (index: Int, item: TvHubItem) -> Unit,
     modifier: Modifier = Modifier,
     hosting: TvPageHosting = currentTvPageHosting(),
     titleExtras: suspend (TvHubItem) -> TvTitleExtras? = { null },
+    onVisitEnded: (deepestIndex: Int?) -> Unit = {},
+    loadingDescription: String? = null,
+    initialFocusedRowKey: String? = null,
+    initiallyReading: Boolean = false,
+) {
+    TvCollectionPageOf(
+        state = state,
+        closer = closer,
+        onPartClick = onPartClick,
+        modifier = modifier,
+        hosting = hosting,
+        extras = rememberTvLoaderExtrasSource(titleExtras),
+        onVisitEnded = onVisitEnded,
+        loadingDescription = loadingDescription,
+        initialFocusedRowKey = initialFocusedRowKey,
+        initiallyReading = initiallyReading,
+    )
+}
+
+@Composable
+private fun TvCollectionPageOf(
+    state: TvCollectionPageState,
+    closer: TvOverlayCloser,
+    onPartClick: (index: Int, item: TvHubItem) -> Unit,
+    modifier: Modifier = Modifier,
+    hosting: TvPageHosting = currentTvPageHosting(),
+    extras: TvExtrasSource,
     onVisitEnded: (deepestIndex: Int?) -> Unit = {},
     loadingDescription: String? = null,
     initialFocusedRowKey: String? = null,
@@ -131,7 +214,7 @@ fun TvCollectionPage(
                 onRowItemClick = { _, index, item -> onPartClick(index, item) },
                 modifier = modifier,
                 hosting = hosting,
-                titleExtras = titleExtras,
+                extras = extras,
                 onVisitEnded = onVisitEnded,
                 initialFocusedRowKey = initialFocusedRowKey,
                 initiallyReading = initiallyReading,

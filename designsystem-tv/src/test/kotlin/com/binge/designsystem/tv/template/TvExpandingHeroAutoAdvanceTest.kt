@@ -1,7 +1,6 @@
 package com.binge.designsystem.tv.template
 
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.test.onNodeWithText
 import com.binge.designsystem.component.HeroItem
@@ -39,7 +38,7 @@ class TvExpandingHeroAutoAdvanceTest {
         composeTestRule.setContent {
             BingeTvTheme {
                 val extras =
-                    remember { TvTitleExtrasCache { TvTitleExtras(logoUrl = null, certification = null, overview = "Shows ${it.title}") } }
+                    rememberTvLoaderExtrasSource({ TvTitleExtras(logoUrl = null, certification = null, overview = "Shows ${it.title}") })
                 TvExpandingHero(
                     items = items,
                     heroKey = { "hero_${it.id}" },

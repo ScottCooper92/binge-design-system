@@ -76,7 +76,7 @@ private const val EXTRAS_AHEAD = 1
 internal fun TvExpandingHero(
     items: List<HeroItem>,
     heroKey: (HeroItem) -> String,
-    extras: TvTitleExtrasCache,
+    extras: TvExtrasSource,
     onItemClick: (Int) -> Unit,
     onItemTapped: (index: Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -96,7 +96,7 @@ internal fun TvExpandingHero(
     // This slide's extras and the next one's, so the next logo is in hand before the slide changes.
     LaunchedEffect(current, items.size) {
         if (items.isEmpty()) return@LaunchedEffect
-        for (offset in 0..EXTRAS_AHEAD) extras.ensure(items[(current + offset) % items.size].toTvHubItem(heroKey))
+        for (offset in 0..EXTRAS_AHEAD) extras.request(items[(current + offset) % items.size].toTvHubItem(heroKey))
     }
     TvExpandingHeroCard(
         hero = items.getOrNull(current),

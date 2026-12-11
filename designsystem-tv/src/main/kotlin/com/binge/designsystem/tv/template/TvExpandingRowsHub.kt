@@ -54,10 +54,10 @@ private val LOADING_ROWS =
 internal fun TvExpandingRowsHubContent(
     rows: List<TvHubRow<TvHubItem>>,
     onItemClick: (Int) -> Unit,
+    extras: TvExtrasSource,
     modifier: Modifier = Modifier,
     onRowVisible: (key: String) -> Unit = {},
     onItemTapped: (key: String, index: Int) -> Unit = { _, _ -> },
-    titleExtras: suspend (TvHubItem) -> TvTitleExtras? = { null },
     rowPages: @Composable (rowKey: String) -> TvRowPages<TvHubItem>? = { null },
     heroItems: List<HeroItem> = emptyList(),
     heroKey: (HeroItem) -> String = { "hero_${it.id}" },
@@ -72,13 +72,10 @@ internal fun TvExpandingRowsHubContent(
     heroPaused: Boolean = false,
     // Seeds focus onto one row for a screenshot, which runs no coroutines and so dispatches no focus events. Production passes null.
     initialFocusedKey: String? = null,
-    // Extras the cache starts with, by item key and the hero's key, for a screenshot: a frame renders once and runs no effect that loads them.
-    initialExtras: Map<String, TvTitleExtras> = emptyMap(),
 ) {
     val depth = rememberTvVisitDepth(onVisitEnded)
     val hero = heroItems.takeIf { it.isNotEmpty() }
     val hasHeroSlot = hero != null || loading
-    val extras = rememberTvTitleExtrasCache(titleExtras, initialExtras)
     val seeAllDefault = stringResource(DesR.string.gallery_see_all)
     // A loading row keeps its slot, so a row arriving late cannot push in above the one focus already took.
     val candidateRows = hubVisibleRows(rows, loading)
@@ -217,7 +214,7 @@ private fun HeroSlot(
     hero: List<HeroItem>,
     heroKey: (HeroItem) -> String,
     backdropModel: (String?) -> String?,
-    extras: TvTitleExtrasCache,
+    extras: TvExtrasSource,
     focus: TvExpandingHubFocus,
     isEntry: Boolean,
     onRowVisible: (key: String) -> Unit,
@@ -269,6 +266,87 @@ private fun HeroSlot(
  *
  * @param item what the hub draws for a title; its key must be stable across reloads, as focus position and extras follow it.
  * @param onItemClick the hero's id, as [HeroItem] has one; [onRowItemClick] is the row titles' click.
+ * @param extras a title's logo and certification by [TvHubItem.key], or null while the app has none; the hub draws what it returns. A hero
+ * slide is asked for by its [heroKey], so a slide that shares a row title's key shares its extras. The hub caches nothing: keep them in your own state.
+ * @param onNeedExtras a title's extras are wanted and [extras] has none: its row is open on it, or the hero is on or about to reach it. Called when
+ * the title comes into play, not every frame, and not again once [extras] returns something for the key. Load them and put them where [extras] reads.
+ * @param heroKey the [TvHubItem.key] a hero slide shares with a row title.
+ * @param backdropModel maps the hero's backdrop URL to what the image loader is given, for an app that wants a larger size.
+ * @param overlayOpen true while a sheet the caller opened over the hub is up; when it goes, focus returns to the hub's entry. The hero's
+ * auto-advance holds while it is up and starts a fresh interval when it goes.
+ * @param heroPaused true to hold the hero's auto-advance with no focus return, for a caller that puts focus back itself after a sheet or
+ * menu. It composes with [overlayOpen]: the hero holds while either is set, and starts a fresh interval once neither is.
+ * @param initialFocusedKey seeds focus onto one row for a screenshot, which dispatches no focus events; null in production.
+ *
+ * A row whose [TvRowPages] has a [TvRowPages.failure] ends in a focusable "Try again" card instead, one step right of its last loaded
+ * title, in place: OK calls [TvRowPagesFailure.onRetry], and once the caller passes pages with no failure the row carries on from where it
+ * was. A row with [TvHubRow.onSeeAll] ends in a See-all card, one step right of its last title, saying [TvHubRow.seeAllLabel] ("See all"
+ * when the row has none) over the row's [TvHubRow.seeAllPeek]. It is a position of the row like a title: focus memory, scroll and
+ * the visit depth are the row's, so OK opens the caller's page and coming back lands on the card. A row that sets none of these
+ * draws as before. A row with [TvHubRow.tiles] draws its titles as tiles, at the row's own height.
+ *
+ * [onRowVisible] and [onItemTapped] report the hero as `binge:tv-expanding-hero`; an app's own row keys must not use it.
+ *
+ * @sample TvExpandingHubWithHeroSample
+ * @need show titles as rows that expand under focus into a backdrop slot, with a hero above, on a tv screen
+ * @group tv
+ * @replaces a hand-built tv home hub with its own expanding rows, hero and focus hand-off
+ */
+@Composable
+fun <T : Any> TvExpandingRowsHub(
+    rows: List<TvHubRow<T>>,
+    item: (T) -> TvHubItem,
+    onItemClick: (Int) -> Unit,
+    onRowItemClick: (rowKey: String, item: T) -> Unit,
+    extras: (key: String) -> TvTitleExtras?,
+    onNeedExtras: (key: String) -> Unit,
+    modifier: Modifier = Modifier,
+    onRowVisible: (key: String) -> Unit = {},
+    onItemTapped: (key: String, index: Int) -> Unit = { _, _ -> },
+    rowPages: @Composable (rowKey: String) -> TvRowPages<T>? = { null },
+    heroItems: List<HeroItem> = emptyList(),
+    heroKey: (HeroItem) -> String = { "hero_${it.id}" },
+    backdropModel: (String?) -> String? = { it },
+    onVisitEnded: (deepestIndex: Int?) -> Unit = {},
+    loading: Boolean = false,
+    takeFocusOnEntry: Boolean = false,
+    overlayOpen: Boolean = false,
+    heroPaused: Boolean = false,
+    initialFocusedKey: String? = null,
+) {
+    TvExpandingRowsHubOf(
+        rows = rows,
+        item = item,
+        onItemClick = onItemClick,
+        onRowItemClick = onRowItemClick,
+        extras = rememberTvExtrasSource(extras, onNeedExtras),
+        modifier = modifier,
+        onRowVisible = onRowVisible,
+        onItemTapped = onItemTapped,
+        rowPages = rowPages,
+        heroItems = heroItems,
+        heroKey = heroKey,
+        backdropModel = backdropModel,
+        onVisitEnded = onVisitEnded,
+        loading = loading,
+        takeFocusOnEntry = takeFocusOnEntry,
+        overlayOpen = overlayOpen,
+        heroPaused = heroPaused,
+        initialFocusedKey = initialFocusedKey,
+    )
+}
+
+/**
+ * The hub as Netflix-style rows: bare posters at rest, and under focus a row opens a backdrop slot that ←/→ crossfade through the
+ * row's titles, with the details below. The focused row scrolls to the top of the pane.
+ *
+ * The items are the caller's own: [item] words each one for the hub, and every callback hands the caller's item back. With [loading]
+ * the hero is its plate and the rows are placeholders in the same list, so focus placed on the plate stays on the same node when
+ * the slides arrive. [takeFocusOnEntry] is for a hub mounted over the plate that held focus (an error or empty plate a retry
+ * replaced): it puts focus on the entry once.
+ *
+ * @param item what the hub draws for a title; its key must be stable across reloads, as focus position and extras follow it.
+ * @param onItemClick the hero's id, as [HeroItem] has one; [onRowItemClick] is the row titles' click.
  * @param titleExtras loads a title's logo and certification once it is open; null until they arrive.
  * @param heroExtras the same for a hero slide, which has no row item behind it.
  * @param heroKey the [TvHubItem.key] a hero slide shares with a row title, so the two share one extras load.
@@ -296,6 +374,13 @@ private fun HeroSlot(
  * @replaces a hand-built tv home hub with its own expanding rows, hero and focus hand-off
  */
 @Composable
+@Deprecated(
+    "The hub caches what the loaders return; keep extras in your own state and pass extras and onNeedExtras instead.",
+    ReplaceWith(
+        "TvExpandingRowsHub(rows, item, onItemClick, onRowItemClick, extras, onNeedExtras, modifier, onRowVisible, onItemTapped, " +
+            "rowPages, heroItems, heroKey, backdropModel, onVisitEnded, loading, takeFocusOnEntry, overlayOpen, heroPaused, initialFocusedKey)",
+    ),
+)
 fun <T : Any> TvExpandingRowsHub(
     rows: List<TvHubRow<T>>,
     item: (T) -> TvHubItem,
@@ -318,17 +403,64 @@ fun <T : Any> TvExpandingRowsHub(
     initialFocusedKey: String? = null,
     initialExtras: Map<String, TvTitleExtras> = emptyMap(),
 ) {
+    val source = rememberTvLoaderExtrasSource(
+        load = { shown ->
+            val hero = shown.heroSource
+            if (hero != null) heroExtras(hero) else titleExtras(shown.sourceAs())
+        },
+        initial = initialExtras,
+    )
+    TvExpandingRowsHubOf(
+        rows = rows,
+        item = item,
+        onItemClick = onItemClick,
+        onRowItemClick = onRowItemClick,
+        extras = source,
+        modifier = modifier,
+        onRowVisible = onRowVisible,
+        onItemTapped = onItemTapped,
+        rowPages = rowPages,
+        heroItems = heroItems,
+        heroKey = heroKey,
+        backdropModel = backdropModel,
+        onVisitEnded = onVisitEnded,
+        loading = loading,
+        takeFocusOnEntry = takeFocusOnEntry,
+        overlayOpen = overlayOpen,
+        heroPaused = heroPaused,
+        initialFocusedKey = initialFocusedKey,
+    )
+}
+
+@Composable
+private fun <T : Any> TvExpandingRowsHubOf(
+    rows: List<TvHubRow<T>>,
+    item: (T) -> TvHubItem,
+    onItemClick: (Int) -> Unit,
+    onRowItemClick: (rowKey: String, item: T) -> Unit,
+    extras: TvExtrasSource,
+    modifier: Modifier,
+    onRowVisible: (key: String) -> Unit,
+    onItemTapped: (key: String, index: Int) -> Unit,
+    rowPages: @Composable (rowKey: String) -> TvRowPages<T>?,
+    heroItems: List<HeroItem>,
+    heroKey: (HeroItem) -> String,
+    backdropModel: (String?) -> String?,
+    onVisitEnded: (deepestIndex: Int?) -> Unit,
+    loading: Boolean,
+    takeFocusOnEntry: Boolean,
+    overlayOpen: Boolean,
+    heroPaused: Boolean,
+    initialFocusedKey: String?,
+) {
     val shown = remember(rows, item) { rows.map { row -> row.mapItems { item(it).copy(source = it) } } }
     TvExpandingRowsHubContent(
         rows = shown,
         onItemClick = onItemClick,
+        extras = extras,
         modifier = modifier,
         onRowVisible = onRowVisible,
         onItemTapped = onItemTapped,
-        titleExtras = { shown ->
-            val hero = shown.heroSource
-            if (hero != null) heroExtras(hero) else titleExtras(shown.sourceAs())
-        },
         rowPages = { key ->
             rowPages(key)?.let { pages ->
                 TvRowPages(pages.count, pages.endReached, pages.failure) { index ->
@@ -348,7 +480,6 @@ fun <T : Any> TvExpandingRowsHub(
         overlayOpen = overlayOpen,
         heroPaused = heroPaused,
         initialFocusedKey = initialFocusedKey,
-        initialExtras = initialExtras,
     )
 }
 
@@ -372,6 +503,45 @@ private fun <T : Any> TvHubItem.sourceAs(): T = source as T
 
 /**
  * One of the hub's expanding rows on its own, for a page that shows a single set of titles (a detail page's More like this). It
+ * opens already expanded, at the detail page's taller height, and the logo and certification come from [extras] as in the
+ * hub. A [title] of "" draws no heading, for a tab that already names the set.
+ *
+ * With [onSeeAll] the row ends in a See-all card, one step right of the last title, for a set whose full list is another screen
+ * (a collection). It reads "All [seeAllCount]" when the caller knows how many that set holds, else "See all".
+ *
+ * @param extras a title's logo and certification by [TvHubItem.key], or null while the app has none.
+ * @param onNeedExtras the open title's extras are wanted and [extras] has none; load them and put them where [extras] reads. Not called again once it has them.
+ *
+ * @need show one set of titles as a single row that opens already expanded, for a tab or page section
+ * @group tv
+ * @replaces a hand-built single titles row with its own expanding slot
+ */
+@Composable
+fun <T : Any> TvExpandingSingleRow(
+    title: String,
+    items: List<T>,
+    item: (T) -> TvHubItem,
+    onItemClick: (index: Int, item: T) -> Unit,
+    extras: (key: String) -> TvTitleExtras?,
+    onNeedExtras: (key: String) -> Unit,
+    modifier: Modifier = Modifier,
+    onSeeAll: (() -> Unit)? = null,
+    seeAllCount: Int? = null,
+) {
+    val shown = remember(items, item) { items.map { item(it).copy(source = it) } }
+    TvExpandingSingleRowContent(
+        title = title,
+        items = shown,
+        onItemClick = { index, shownItem -> onItemClick(index, shownItem.sourceAs()) },
+        extras = rememberTvExtrasSource(extras, onNeedExtras),
+        modifier = modifier,
+        onSeeAll = onSeeAll,
+        seeAllCount = seeAllCount,
+    )
+}
+
+/**
+ * One of the hub's expanding rows on its own, for a page that shows a single set of titles (a detail page's More like this). It
  * opens already expanded, at the detail page's taller height, and the logo and certification come from [titleExtras] as in the
  * hub. A [title] of "" draws no heading, for a tab that already names the set.
  *
@@ -383,6 +553,10 @@ private fun <T : Any> TvHubItem.sourceAs(): T = source as T
  * @replaces a hand-built single titles row with its own expanding slot
  */
 @Composable
+@Deprecated(
+    "The row caches what the loader returns; keep extras in your own state and pass extras and onNeedExtras instead.",
+    ReplaceWith("TvExpandingSingleRow(title, items, item, onItemClick, extras, onNeedExtras, modifier, onSeeAll, seeAllCount)"),
+)
 fun <T : Any> TvExpandingSingleRow(
     title: String,
     items: List<T>,
@@ -398,8 +572,8 @@ fun <T : Any> TvExpandingSingleRow(
         title = title,
         items = shown,
         onItemClick = { index, shownItem -> onItemClick(index, shownItem.sourceAs()) },
+        extras = rememberTvLoaderExtrasSource({ titleExtras(it.sourceAs()) }),
         modifier = modifier,
-        titleExtras = { titleExtras(it.sourceAs()) },
         onSeeAll = onSeeAll,
         seeAllCount = seeAllCount,
     )
@@ -410,13 +584,12 @@ internal fun TvExpandingSingleRowContent(
     title: String,
     items: List<TvHubItem>,
     onItemClick: (index: Int, item: TvHubItem) -> Unit,
+    extras: TvExtrasSource,
     modifier: Modifier = Modifier,
-    titleExtras: suspend (TvHubItem) -> TvTitleExtras? = { null },
     onSeeAll: (() -> Unit)? = null,
     seeAllCount: Int? = null,
 ) {
     if (items.isEmpty()) return
-    val extras = rememberTvTitleExtrasCache(titleExtras)
     val seeAllLabel = seeAllCount?.let { stringResource(TvR.string.tv_see_all_count, it) } ?: stringResource(DesR.string.gallery_see_all)
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
         TvExpandingRow(
