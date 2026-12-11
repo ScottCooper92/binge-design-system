@@ -5,7 +5,9 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import kotlinx.coroutines.launch
 
 /**
  * The extras loaded so far for the titles the expanding hub has shown, kept while the hub lives so moving back to a title shows its
@@ -37,4 +39,53 @@ internal fun rememberTvTitleExtrasCache(
 ): TvTitleExtrasCache {
     val latest by rememberUpdatedState(load)
     return remember { TvTitleExtrasCache(initial) { latest(it) } }
+}
+
+/**
+ * What the expanding hub's rows and hero read and ask for: [get] returns a title's extras by key, or null while the caller has none, and
+ * [need] is called when a row or the hero wants one it does not have. It holds nothing itself: the caller owns where extras live.
+ */
+@Stable
+internal class TvExtrasSource(
+    private val read: (String) -> TvTitleExtras?,
+    private val need: (TvHubItem) -> Unit,
+) {
+    operator fun get(key: String): TvTitleExtras? = read(key)
+
+    /** Asks the caller for [item]'s extras unless it already has them. Never called again for a title that has them. */
+    fun request(item: TvHubItem) {
+        if (read(item.key) == null) need(item)
+    }
+}
+
+/** A source over the caller's own state: [extras] is read as state, [onNeedExtras] is called with a title's key. The latest of both is used. */
+@Composable
+internal fun rememberTvExtrasSource(extras: (String) -> TvTitleExtras?, onNeedExtras: (String) -> Unit): TvExtrasSource {
+    val latestExtras by rememberUpdatedState(extras)
+    val latestNeed by rememberUpdatedState(onNeedExtras)
+    return remember { TvExtrasSource({ latestExtras(it) }, { latestNeed(it.key) }) }
+}
+
+/** The loader shape on top of the same source, for the deprecated overloads: loads each requested title once into a [TvTitleExtrasCache]. */
+@Composable
+internal fun rememberTvLoaderExtrasSource(
+    load: suspend (TvHubItem) -> TvTitleExtras?,
+    initial: Map<String, TvTitleExtras> = emptyMap(),
+): TvExtrasSource {
+    val cache = rememberTvTitleExtrasCache(load, initial)
+    val scope = rememberCoroutineScope()
+    return remember(cache, scope) {
+        val inFlight = mutableSetOf<String>()
+        TvExtrasSource(cache::get) { item ->
+            if (inFlight.add(item.key)) {
+                scope.launch {
+                    try {
+                        cache.ensure(item)
+                    } finally {
+                        inFlight.remove(item.key)
+                    }
+                }
+            }
+        }
+    }
 }

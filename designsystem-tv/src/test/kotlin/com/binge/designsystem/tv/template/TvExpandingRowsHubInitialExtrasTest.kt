@@ -15,6 +15,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /** `initialExtras` is what a frame uses to show the hero's copy: it draws on the first composition, and a seeded title is never loaded. */
+@Suppress("DEPRECATION")
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class, qualifiers = "w960dp-h540dp-television-xhdpi")
 class TvExpandingRowsHubInitialExtrasTest {

@@ -89,6 +89,8 @@ private fun PersonSample(
             state = state,
             closer = closer,
             onCreditClick = { _, _, _ -> },
+            extras = { null },
+            onNeedExtras = {},
             initialFocusedRowKey = initialFocusedRowKey,
             initiallyReading = initiallyReading,
         )
@@ -169,7 +171,7 @@ fun TvPersonPageDemo() {
     }
     if (open) {
         CompositionLocalProvider(LocalTvHostedAsOverlay provides true) {
-            TvPersonPage(state = ready(FullProfile), closer = closer, onCreditClick = { _, _, _ -> })
+            TvPersonPage(state = ready(FullProfile), closer = closer, onCreditClick = { _, _, _ -> }, extras = { null }, onNeedExtras = {})
         }
     }
 }

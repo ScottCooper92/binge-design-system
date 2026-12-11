@@ -8,6 +8,7 @@ import com.binge.designsystem.component.HeroItem
  * The hub as the moved tests call it: items already are [TvHubItem]s, so the adapter is the identity. A fixture only; no test
  * asserts anything about the adapter. A row click defaults to reporting the title's number, as the hub did before it was generic.
  */
+@Suppress("DEPRECATION")
 @Composable
 fun TvExpandingRowsHub(
     rows: List<TvHubRow<TvHubItem>>,
