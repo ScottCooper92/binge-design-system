@@ -1,5 +1,7 @@
 package com.binge.designsystem.tv.template
 
+import com.binge.designsystem.modifier.SKELETON_HIGHLIGHT_ALPHA
+import com.binge.designsystem.modifier.shimmerSkeleton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -54,6 +56,7 @@ internal fun TvDetailTabStrip(
     onUpFromTop: () -> Unit,
     modifier: Modifier = Modifier,
     focusedKey: String? = null,
+    loading: Boolean = false,
 ) {
     var focused by remember { mutableStateOf(focusedKey) }
     // Resolved here, from the live selection: a requester captured when the movable strip was first made would go stale.
@@ -66,7 +69,7 @@ internal fun TvDetailTabStrip(
         Icon(
             imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
             contentDescription = null,
-            tint = BingeTheme.colors.onScrim,
+            tint = if (loading) Color.Transparent else BingeTheme.colors.onScrim,
             modifier = Modifier.size(dimensionResource(TvR.dimen.tv_button_icon)),
         )
         tabs.forEachIndexed { index, tab ->
@@ -75,6 +78,7 @@ internal fun TvDetailTabStrip(
                     label = tab.label,
                     selected = expanded && tab.key == selectedKey,
                     isFocused = focused == tab.key,
+                    loading = loading,
                     modifier = Modifier
                         .tvLayoutAnchor(TvDetailAnchors.tab(index))
                         .focusRequester(requesters.getValue(tab.key))
@@ -124,9 +128,12 @@ internal fun TvDetailTabItem(
     onFocusChanged: (Boolean) -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    loading: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
+    // While the title loads the tab still holds focus, but draws as a plate like the rest of the skeleton.
     val container = when {
+        loading -> Color.Transparent
         isFocused -> scheme.onSurface
         selected -> scheme.onSurface.copy(alpha = SELECTED_TAB_ALPHA)
         else -> Color.Transparent
@@ -134,12 +141,21 @@ internal fun TvDetailTabItem(
     Text(
         text = label,
         style = MaterialTheme.typography.titleMedium,
-        color = if (isFocused) scheme.surface else scheme.onSurface,
+        color = when {
+            loading -> Color.Transparent
+            isFocused -> scheme.surface
+            else -> scheme.onSurface
+        },
         maxLines = 1,
         modifier = modifier
             .clip(MaterialTheme.shapes.small)
             .background(container)
-            .tvClickable(role = Role.Tab, onFocusChanged = onFocusChanged, onClick = onClick)
+            .shimmerSkeleton(
+                visible = loading,
+                shape = MaterialTheme.shapes.small,
+                base = scheme.surfaceVariant,
+                highlight = scheme.surface.copy(alpha = SKELETON_HIGHLIGHT_ALPHA),
+            ).tvClickable(role = Role.Tab, onFocusChanged = onFocusChanged, onClick = onClick)
             .padding(
                 horizontal = dimensionResource(TvR.dimen.tv_detail_tab_item_padding_horizontal),
                 vertical = dimensionResource(DesR.dimen.padding_s),

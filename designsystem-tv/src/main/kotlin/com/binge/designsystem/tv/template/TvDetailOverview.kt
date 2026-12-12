@@ -1,6 +1,8 @@
 package com.binge.designsystem.tv.template
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -81,6 +83,8 @@ fun TvDetailOverview(
     infoGroups: List<TvInfoGroup>,
     modifier: Modifier = Modifier,
     initialFocusedGroup: Int? = null,
+    keywordsLabel: String? = null,
+    keywords: List<TvKeywordChip> = emptyList(),
 ) {
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
@@ -95,11 +99,16 @@ fun TvDetailOverview(
     val linkRequesters = remember(linkCount) { List(linkCount) { FocusRequester() } }
     // Saved, so a return to a page that was disposed under the one a group opened still lands on that group.
     var lastLink by rememberSaveable { mutableIntStateOf(0) }
+    // The keyword chip that last held focus, or -1 when a group did: a return from a keyword's titles lands back on its chip.
+    var lastChip by rememberSaveable { mutableIntStateOf(-1) }
+    val chipRequesters = remember(keywords.size) { List(keywords.size) { FocusRequester() } }
     Column(
         modifier = modifier
             // An entry from outside goes to the last linked group rather than to the tab's own stop, which would need ↓ to scroll
             // the synopsis before reaching it; with no linked group the entry is left to the search, which finds the tab's stop.
-            .tvLateEntryFocusGroup { linkRequesters.getOrNull(lastLink) ?: linkRequesters.firstOrNull() }
+            .tvLateEntryFocusGroup {
+                chipRequesters.getOrNull(lastChip) ?: linkRequesters.getOrNull(lastLink) ?: linkRequesters.firstOrNull() ?: chipRequesters.firstOrNull()
+            }
             .fillMaxSize()
             .onPreviewKeyEvent { event ->
                 if (!selfFocused || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -133,8 +142,59 @@ fun TvDetailOverview(
             modifier = Modifier.width(dimensionResource(TvR.dimen.tv_overview_text_max_width)),
         )
         Spacer(Modifier.height(dimensionResource(DesR.dimen.padding_s)))
-        TvDetailInfoColumns(shown, initialFocusedGroup, selfRequester, linkRequesters) { lastLink = it }
+        TvDetailInfoColumns(shown, initialFocusedGroup, selfRequester, linkRequesters) { lastLink = it; lastChip = -1 }
+        if (keywords.isNotEmpty()) {
+            Spacer(Modifier.height(dimensionResource(DesR.dimen.padding_s)))
+            keywordsLabel?.let { Text(text = it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            val startGutter = tvContentGutterStart()
+            val endGutter = dimensionResource(TvR.dimen.tv_overscan_horizontal)
+            androidx.compose.foundation.layout.Row(
+                modifier = Modifier
+                    // Breaks out of the column's side padding so the row scrolls to both screen edges; the gutters move inside
+                    // the scroll, so the first chip still lines up with the text above.
+                    .layout { measurable, constraints ->
+                        val start = startGutter.roundToPx()
+                        val end = endGutter.roundToPx()
+                        val wide = constraints.copy(
+                            minWidth = constraints.minWidth + start + end,
+                            maxWidth = if (constraints.hasBoundedWidth) constraints.maxWidth + start + end else constraints.maxWidth,
+                        )
+                        val placeable = measurable.measure(wide)
+                        layout(constraints.maxWidth, placeable.height) { placeable.place(-start, 0) }
+                    }.horizontalScroll(rememberScrollState())
+                    .padding(start = startGutter, end = endGutter)
+                    .padding(vertical = dimensionResource(DesR.dimen.padding_s)),
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
+            ) {
+                keywords.forEachIndexed { index, chip ->
+                    TvKeywordChipCell(chip, chipRequesters[index]) { lastChip = index }
+                }
+            }
+        }
     }
+}
+
+/** A keyword on the Details tab: its [text], and [onClick] to browse it, or null to draw it as plain text. */
+data class TvKeywordChip(val text: String, val onClick: (() -> Unit)? = null)
+
+@Composable
+private fun TvKeywordChipCell(chip: TvKeywordChip, requester: FocusRequester, onFocused: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    val focused = source.collectIsFocusedAsState().value
+    val onClick = chip.onClick
+    val color = if (focused && onClick != null) androidx.compose.ui.graphics.Color.Black else BingeTheme.colors.onScrim
+    val base = Modifier.focusRequester(requester).onFocusChanged { if (it.isFocused) onFocused() }.clip(BingeShapes.TvListItem)
+        .tvFocusFill(isFocused = focused && onClick != null, shape = BingeShapes.TvListItem, fillColor = androidx.compose.ui.graphics.Color.White)
+    val clickable = if (onClick != null) base.clickable(interactionSource = source, indication = null, onClick = onClick) else base
+    Text(
+        text = chip.text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = color,
+        maxLines = 1,
+        modifier = clickable
+            .then(if (onClick == null) Modifier.background(BingeTheme.colors.onScrim.copy(alpha = 0.08f), BingeShapes.TvListItem) else Modifier.background(BingeTheme.colors.onScrim.copy(alpha = 0.12f), BingeShapes.TvListItem))
+            .padding(horizontal = dimensionResource(DesR.dimen.padding_sm), vertical = dimensionResource(DesR.dimen.padding_s)),
+    )
 }
 
 /** The fields across the full width, a fixed number to a line, so a long value wraps in its own column. */
@@ -182,12 +242,12 @@ private fun TvInfoGroupCell(
     val source = remember { MutableInteractionSource() }
     val focused = seeded || source.collectIsFocusedAsState().value
     val active = onClick != null && focused
-    val labelColor = tvFocusContentColor(active, MaterialTheme.colorScheme.onSurfaceVariant)
-    val valueColor = tvFocusContentColor(active, BingeTheme.colors.onScrim)
+    val labelColor = if (active) androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant
+    val valueColor = if (active) androidx.compose.ui.graphics.Color.Black else BingeTheme.colors.onScrim
     val text: @Composable (Modifier) -> Unit = { textModifier ->
         Column(textModifier) {
             Text(text = group.label, style = MaterialTheme.typography.labelMedium, color = labelColor)
-            Text(text = group.value, style = MaterialTheme.typography.bodyMedium, color = valueColor)
+            Text(text = group.value, style = MaterialTheme.typography.bodyMedium, color = valueColor, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
     }
     if (onClick == null) {
@@ -205,7 +265,7 @@ private fun TvInfoGroupCell(
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
             .onFocusChanged { if (it.isFocused) onFocused() }
             .clip(BingeShapes.TvListItem)
-            .tvFocusFill(isFocused = focused, shape = BingeShapes.TvListItem)
+            .tvFocusFill(isFocused = focused, shape = BingeShapes.TvListItem, fillColor = androidx.compose.ui.graphics.Color.White)
             .clickable(interactionSource = source, indication = null, onClick = onClick)
             .padding(horizontal = padH, vertical = padV),
         horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),

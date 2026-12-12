@@ -70,17 +70,18 @@ internal fun <T : Any> TvFilterResults(
         takeFocus = { entry.tryRequestFocus() },
     )
     when {
-        results is TvGridResults.Error -> Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_m))) {
+        results is TvGridResults.Error -> androidx.compose.foundation.layout.Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             // Try again carries the grid's entry requester, so entering the grid from the pane finds a node while it is the only one.
             TvOverlayArrivalFocusEffect(entry)
-            Text(results.message ?: stringResource(results.kind.messageRes), color = MaterialTheme.colorScheme.onSurface)
-            TvCompactButton(
-                label = copy.retry,
-                onClick = {
+            com.binge.designsystem.tv.component.TvErrorPlate(
+                kind = results.kind,
+                onRetry = {
                     retry.begin()
                     onRetry()
                 },
-                modifier = Modifier.focusRequester(entry),
+                message = results.message,
+                alignment = Alignment.Center,
+                retryFocusRequester = entry,
             )
         }
         results is TvGridResults.Empty -> Row(
