@@ -281,6 +281,16 @@ internal fun TvExpandingDetails(
             modifier = Modifier.width(metaWidth),
             failure = item.failure,
         )
+        item.role?.takeIf { it.isNotBlank() }?.let { role ->
+            Text(
+                text = role,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         // Three lines whatever the text, so a short synopsis does not pull the rows below up.
         Text(
             text = item.overview.orEmpty(),

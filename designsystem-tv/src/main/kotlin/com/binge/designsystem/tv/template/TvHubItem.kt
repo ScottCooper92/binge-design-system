@@ -16,6 +16,8 @@ import com.binge.designsystem.tv.component.TvImageKind
  *   draws the name over [backdropUrl], or over a plain plate when that is missing too. A poster row does not read it.
  * @property status where a request for the title stands (requested, pending, available), drawn as a dot at the poster's top-end corner
  *   and on the open slot, and announced as its label; null draws none.
+ * @property role a credit's role on a person's page, "as The Hero" or, for crew, "Director": drawn as its own one-line row above the overview, in secondary text,
+ *   cut with an ellipsis. The app supplies the words, prefix included. Null draws nothing.
  * @property failure a line shown in place of the meta line in the error colour, for a card whose action just failed; null shows the meta.
  */
 data class TvHubItem(
@@ -32,6 +34,7 @@ data class TvHubItem(
     val posterKind: TvImageKind = TvImageKind.Movie,
     val tileLogoUrl: String? = null,
     val status: MediaCardStatus? = null,
+    val role: String? = null,
     /** The caller's own item this was drawn from, handed back by the hub's callbacks; the hub never reads it. */
     internal val source: Any? = null,
 )
