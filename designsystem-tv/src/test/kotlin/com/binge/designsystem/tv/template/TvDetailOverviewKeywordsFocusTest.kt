@@ -119,6 +119,20 @@ class TvDetailOverviewKeywordsFocusTest {
         composeTestRule.onNode(isFocused() and hasText("Heist")).assertExists()
     }
 
+    @Test
+    fun `down from the grid still enters the row after it has scrolled past the first chip`() {
+        setPage((1..30).map { n -> TvKeyword("Keyword $n") { opened += "Keyword $n" } })
+        repeat(DOWNS_TO_TAB + 2) { composeTestRule.pressFocused(Key.DirectionDown) }
+        composeTestRule.onNode(isFocused() and hasText("Keyword 1")).assertExists()
+        repeat(SCROLLED_CHIPS) { composeTestRule.pressFocused(Key.DirectionRight) }
+        composeTestRule.pressFocused(Key.DirectionUp)
+        composeTestRule.onNode(isFocused() and hasText("Studio B")).assertExists()
+
+        composeTestRule.pressFocused(Key.DirectionDown)
+
+        composeTestRule.onNode(isFocused() and hasText("Keyword", substring = true)).assertExists()
+    }
+
     private fun setPage(
         keywords: List<TvKeyword> = listOf("Road trip", "Heist", "Neo-noir", "Chase").map { word -> TvKeyword(word) { opened += word } },
     ) {
@@ -170,6 +184,7 @@ class TvDetailOverviewKeywordsFocusTest {
 
         /** Actions to the tabs, then the tab expands the page onto it and keeps focus. */
         const val DOWNS_TO_TAB = 2
+        const val SCROLLED_CHIPS = 25
         val SLOT = 80.dp
         val TITLE = TvDetailTitle(
             title = "The Long Way Home",

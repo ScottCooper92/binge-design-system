@@ -15,8 +15,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -122,6 +124,7 @@ fun TvDetailOverview(
     // lands on the chip that opened them.
     var lastChip by rememberSaveable { mutableIntStateOf(NO_CHIP) }
     val chipRequesters = remember(keywords.size) { List(keywords.size) { FocusRequester() } }
+    val chipsState = rememberLazyListState()
     Column(
         modifier = modifier
             // An entry from outside goes to the last linked group rather than to the tab's own stop, which would need ↓ to scroll
@@ -166,12 +169,16 @@ fun TvDetailOverview(
             initialFocusedGroup,
             selfRequester,
             linkRequesters,
-            downTo = keywords
-                .indexOfFirst { it.onClick != null }
-                .takeIf {
-                    it >=
-                        0
-                }?.let(chipRequesters::get),
+            // Evaluated when ↓ is pressed: the row is lazy, so only a clickable chip that is composed has a node to take focus.
+            downTo = if (keywords.any { it.onClick != null }) {
+                {
+                    val visible = chipsState.layoutInfo.visibleItemsInfo.map { it.index }
+                    val target = visible.firstOrNull { keywords.getOrNull(it)?.onClick != null }
+                    target?.let(chipRequesters::get) ?: FocusRequester.Default
+                }
+            } else {
+                null
+            },
         ) {
             lastLink = it
             lastChip = NO_CHIP
@@ -181,6 +188,7 @@ fun TvDetailOverview(
                 label = keywordsLabel,
                 keywords = keywords,
                 requesters = chipRequesters,
+                state = chipsState,
                 seeded = initialFocusedKeyword,
                 upTo = linkRequesters.lastOrNull() ?: selfRequester,
                 onChipFocused = { lastChip = it },
@@ -196,7 +204,7 @@ private fun TvDetailInfoColumns(
     seededIndex: Int?,
     tabStop: FocusRequester,
     linkRequesters: List<FocusRequester>,
-    downTo: FocusRequester? = null,
+    downTo: (() -> FocusRequester)? = null,
     onLinkFocused: (Int) -> Unit,
 ) {
     val firstLinkedLine = shown.indexOfFirst { it.onClick != null } / INFO_COLUMNS
@@ -230,7 +238,7 @@ private fun TvInfoGroupCell(
     modifier: Modifier = Modifier,
     seeded: Boolean = false,
     upTo: FocusRequester? = null,
-    downTo: FocusRequester? = null,
+    downTo: (() -> FocusRequester)? = null,
     requester: FocusRequester? = null,
     onFocused: () -> Unit = {},
 ) {
@@ -264,7 +272,7 @@ private fun TvInfoGroupCell(
             // the plain groups beside it; the cell still reports the size of its text.
             .bleed(padH, padV)
             .then(if (upTo != null) Modifier.focusProperties { up = upTo } else Modifier)
-            .then(if (downTo != null) Modifier.focusProperties { down = downTo } else Modifier)
+            .then(if (downTo != null) Modifier.focusProperties { down = downTo() } else Modifier)
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
             .onFocusChanged { if (it.isFocused) onFocused() }
             .clip(BingeShapes.TvListItem)
@@ -290,6 +298,7 @@ private fun TvKeywordsSection(
     label: String,
     keywords: List<TvKeyword>,
     requesters: List<FocusRequester>,
+    state: LazyListState,
     seeded: Int?,
     upTo: FocusRequester,
     onChipFocused: (Int) -> Unit,
@@ -309,6 +318,7 @@ private fun TvKeywordsSection(
             )
         }
         LazyRow(
+            state = state,
             contentPadding = PaddingValues(start = start, end = end),
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
         ) {
