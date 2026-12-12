@@ -30,7 +30,7 @@ import org.robolectric.annotation.GraphicsMode
 /** The [TabShell] composable: per-tab state, reselect, and the cross-fade. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [36])
+@Config(sdk = [34], application = android.app.Application::class)
 class TabShellTest {
     @get:Rule
     val compose = createTakeDownComposeRule()
