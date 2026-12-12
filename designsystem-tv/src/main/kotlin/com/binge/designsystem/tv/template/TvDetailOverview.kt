@@ -161,7 +161,18 @@ fun TvDetailOverview(
             modifier = Modifier.width(dimensionResource(TvR.dimen.tv_overview_text_max_width)),
         )
         Spacer(Modifier.height(dimensionResource(DesR.dimen.padding_s)))
-        TvDetailInfoColumns(shown, initialFocusedGroup, selfRequester, linkRequesters, downTo = chipRequesters.firstOrNull()) {
+        TvDetailInfoColumns(
+            shown,
+            initialFocusedGroup,
+            selfRequester,
+            linkRequesters,
+            downTo = keywords
+                .indexOfFirst { it.onClick != null }
+                .takeIf {
+                    it >=
+                        0
+                }?.let(chipRequesters::get),
+        ) {
             lastLink = it
             lastChip = NO_CHIP
         }
@@ -307,9 +318,17 @@ private fun TvKeywordsSection(
                     onClick = keyword.onClick,
                     initiallyFocused = seeded == index,
                     modifier = Modifier
-                        .focusProperties { up = upTo }
-                        .focusRequester(requesters[index])
-                        .onFocusChanged { if (it.isFocused) onChipFocused(index) },
+                        // A plain chip takes no focus, so a requester on it would have nothing to find.
+                        .then(
+                            if (keyword.onClick != null) {
+                                Modifier
+                                    .focusProperties { up = upTo }
+                                    .focusRequester(requesters[index])
+                                    .onFocusChanged { if (it.isFocused) onChipFocused(index) }
+                            } else {
+                                Modifier
+                            },
+                        ),
                 )
             }
         }

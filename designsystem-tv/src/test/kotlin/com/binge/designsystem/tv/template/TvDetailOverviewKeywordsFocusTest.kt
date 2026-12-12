@@ -108,7 +108,20 @@ class TvDetailOverviewKeywordsFocusTest {
         composeTestRule.onNode(isFocused() and hasText("Studio B")).assertExists()
     }
 
-    private fun setPage() {
+    @Test
+    fun `down from the grid reaches the first clickable chip when the first keyword is plain`() {
+        setPage(listOf(TvKeyword("Plain"), TvKeyword("Heist") { opened += "Heist" }))
+        repeat(DOWNS_TO_TAB + 1) { composeTestRule.pressFocused(Key.DirectionDown) }
+        composeTestRule.onNode(isFocused() and hasText("Studio A")).assertExists()
+
+        composeTestRule.pressFocused(Key.DirectionDown)
+
+        composeTestRule.onNode(isFocused() and hasText("Heist")).assertExists()
+    }
+
+    private fun setPage(
+        keywords: List<TvKeyword> = listOf("Road trip", "Heist", "Neo-noir", "Chase").map { word -> TvKeyword(word) { opened += word } },
+    ) {
         val owner = object : NavigationEventDispatcherOwner {
             override val navigationEventDispatcher: NavigationEventDispatcher = dispatcher
         }
@@ -117,7 +130,6 @@ class TvDetailOverviewKeywordsFocusTest {
             TvInfoGroup("Status", "Released"),
             TvInfoGroup("Studio", "Studio B", onClick = { opened += "Studio B" }),
         )
-        val keywords = listOf("Road trip", "Heist", "Neo-noir", "Chase").map { word -> TvKeyword(word) { opened += word } }
         composeTestRule.setContent {
             CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides owner) {
                 BingeTvTheme(reduceMotion = true) {
