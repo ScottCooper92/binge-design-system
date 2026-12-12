@@ -18,6 +18,7 @@ import com.binge.designsystem.tv.template.TvDetailGalleryImage
 import com.binge.designsystem.tv.template.TvDetailOverview
 import com.binge.designsystem.tv.template.TvDetailSlotCarousel
 import com.binge.designsystem.tv.template.TvDetailTab
+import com.binge.designsystem.tv.template.TvKeyword
 import com.binge.designsystem.tv.template.TvTitleDetailPage
 import com.binge.designsystem.tv.template.mixedForGrid
 
@@ -70,6 +71,45 @@ private val TwoLineInfo = Info + TvInfoGroup("Keywords", "Road trip", onClick = 
 fun TvDetailOverviewLinkedSecondLineFocusedSample() {
     TvDetailOverview(title = DetailSampleTitle, infoGroups = TwoLineInfo, initialFocusedGroup = 6)
 }
+
+private val Keywords = listOf(
+    "Road trip",
+    "Revenge",
+    "Bounty hunter",
+    "Heist",
+    "Neo-noir",
+    "Small town",
+    "Based on a novel",
+    "Chase",
+    "Betrayal",
+    "Redemption",
+).map { TvKeyword(it, onClick = {}) }
+
+/**
+ * The Details tab with a keyword row under the info grid: the label over chips that run off the right edge, the first one in line
+ * with the text above. A long value in the grid is held to two lines.
+ */
+@Composable
+fun TvDetailOverviewKeywordsSample() {
+    TvDetailOverview(title = DetailSampleTitle, infoGroups = KeywordsInfo, keywordsLabel = "Keywords", keywords = Keywords)
+}
+
+/** The same row with the second chip focused: it fills with the style's focus colours and its label takes the fill's content colour. */
+@Composable
+fun TvDetailOverviewKeywordsFocusedSample() {
+    TvDetailOverview(
+        title = DetailSampleTitle,
+        infoGroups = KeywordsInfo,
+        keywordsLabel = "Keywords",
+        keywords = Keywords,
+        initialFocusedKeyword = 1,
+    )
+}
+
+private val KeywordsInfo = LinkedInfo + TvInfoGroup(
+    "Production",
+    "Long Way Pictures, Northern Lights, Harbour Road Films, Second Unit, A Fourth Studio With A Very Long Name",
+)
 
 /** The Cast tab at rest: the first person large in the slot, the rest along the strip, and no ring until the tab is focused. */
 @Composable

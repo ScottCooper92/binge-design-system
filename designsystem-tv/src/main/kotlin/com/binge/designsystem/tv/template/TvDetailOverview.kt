@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -43,6 +46,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.Icon
@@ -51,6 +55,7 @@ import androidx.tv.material3.Text
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.theme.BingeTheme
 import com.binge.designsystem.tv.component.TvInfoGroup
+import com.binge.designsystem.tv.component.TvKeywordChip
 import com.binge.designsystem.tv.focus.tvFocusContentColor
 import com.binge.designsystem.tv.focus.tvFocusFill
 import com.binge.designsystem.tv.focus.tvLateEntryFocusGroup
@@ -60,6 +65,14 @@ import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
 private const val INFO_COLUMNS = 5
+private const val NO_CHIP = -1
+private const val VALUE_MAX_LINES = 2
+
+/** One keyword in a [TvDetailOverview]'s chip row: its [label], and the [onClick] that makes it a focus stop (null: plain text). */
+data class TvKeyword(
+    val label: String,
+    val onClick: (() -> Unit)? = null,
+)
 
 /**
  * The Details tab: the logo, meta and full synopsis, then the [infoGroups] in columns across the width. It is one focus stop with
@@ -71,6 +84,13 @@ private const val INFO_COLUMNS = 5
  * linked groups returns to the tab's own stop, which scrolls back up before the tab is left. [initialFocusedGroup] is the
  * index, among the groups shown, of one to draw focused for a screenshot; production leaves it null.
  *
+ * [keywords] draw a section under the info grid: [keywordsLabel] over a row of [TvKeywordChip]s that scrolls edge to edge, the
+ * gutters becoming padding inside the scroll so the first chip lines up with the text above and the rest scroll off both screen
+ * edges unclipped. A chip with an [TvKeyword.onClick] is a focus stop: ↓ from the last line of the grid enters the row, ←/→ move
+ * between chips, ↓ leaves to the next section and ↑ returns to the grid. Focus entering the tab from outside, such as the return
+ * from the titles a chip opened, lands on the chip that last held focus, and only when none did on the last linked group.
+ * No keywords, the default, draws nothing and leaves the tab as it was. A group's value is held to two lines.
+ *
  * @need show a detail page's full synopsis and info fields in one scrolling focus stop
  * @group tv
  * @replaces a hand-built details tab
@@ -81,6 +101,9 @@ fun TvDetailOverview(
     infoGroups: List<TvInfoGroup>,
     modifier: Modifier = Modifier,
     initialFocusedGroup: Int? = null,
+    keywordsLabel: String = "",
+    keywords: List<TvKeyword> = emptyList(),
+    initialFocusedKeyword: Int? = null,
 ) {
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
@@ -95,12 +118,17 @@ fun TvDetailOverview(
     val linkRequesters = remember(linkCount) { List(linkCount) { FocusRequester() } }
     // Saved, so a return to a page that was disposed under the one a group opened still lands on that group.
     var lastLink by rememberSaveable { mutableIntStateOf(0) }
+    // The chip that last held focus, or -1 once a linked group has since: the entry prefers the chip, so Back from a keyword's titles
+    // lands on the chip that opened them.
+    var lastChip by rememberSaveable { mutableIntStateOf(NO_CHIP) }
+    val chipRequesters = remember(keywords.size) { List(keywords.size) { FocusRequester() } }
     Column(
         modifier = modifier
             // An entry from outside goes to the last linked group rather than to the tab's own stop, which would need ↓ to scroll
             // the synopsis before reaching it; with no linked group the entry is left to the search, which finds the tab's stop.
-            .tvLateEntryFocusGroup { linkRequesters.getOrNull(lastLink) ?: linkRequesters.firstOrNull() }
-            .fillMaxSize()
+            .tvLateEntryFocusGroup {
+                chipRequesters.getOrNull(lastChip) ?: linkRequesters.getOrNull(lastLink) ?: linkRequesters.firstOrNull()
+            }.fillMaxSize()
             .onPreviewKeyEvent { event ->
                 if (!selfFocused || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (event.key) {
@@ -133,7 +161,20 @@ fun TvDetailOverview(
             modifier = Modifier.width(dimensionResource(TvR.dimen.tv_overview_text_max_width)),
         )
         Spacer(Modifier.height(dimensionResource(DesR.dimen.padding_s)))
-        TvDetailInfoColumns(shown, initialFocusedGroup, selfRequester, linkRequesters) { lastLink = it }
+        TvDetailInfoColumns(shown, initialFocusedGroup, selfRequester, linkRequesters, downTo = chipRequesters.firstOrNull()) {
+            lastLink = it
+            lastChip = NO_CHIP
+        }
+        if (keywords.isNotEmpty()) {
+            TvKeywordsSection(
+                label = keywordsLabel,
+                keywords = keywords,
+                requesters = chipRequesters,
+                seeded = initialFocusedKeyword,
+                upTo = linkRequesters.lastOrNull() ?: selfRequester,
+                onChipFocused = { lastChip = it },
+            )
+        }
     }
 }
 
@@ -144,12 +185,14 @@ private fun TvDetailInfoColumns(
     seededIndex: Int?,
     tabStop: FocusRequester,
     linkRequesters: List<FocusRequester>,
+    downTo: FocusRequester? = null,
     onLinkFocused: (Int) -> Unit,
 ) {
     val firstLinkedLine = shown.indexOfFirst { it.onClick != null } / INFO_COLUMNS
     // Each group's place among the linked ones, so the tab can route an entry back to the one that last held focus.
     val linkIndex = shown.runningFold(0) { count, group -> if (group.onClick != null) count + 1 else count }
-    shown.chunked(INFO_COLUMNS).forEachIndexed { lineIndex, line ->
+    val lines = shown.chunked(INFO_COLUMNS)
+    lines.forEachIndexed { lineIndex, line ->
         Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_detail_column_gap))) {
             line.forEachIndexed { column, group ->
                 val index = lineIndex * INFO_COLUMNS + column
@@ -159,6 +202,7 @@ private fun TvDetailInfoColumns(
                     Modifier.weight(1f),
                     seeded = seededIndex != null && index == seededIndex,
                     upTo = if (lineIndex == firstLinkedLine) tabStop else null,
+                    downTo = if (lineIndex == lines.lastIndex) downTo else null,
                     requester = linkRequesters.getOrNull(link),
                     onFocused = { onLinkFocused(link) },
                 )
@@ -175,6 +219,7 @@ private fun TvInfoGroupCell(
     modifier: Modifier = Modifier,
     seeded: Boolean = false,
     upTo: FocusRequester? = null,
+    downTo: FocusRequester? = null,
     requester: FocusRequester? = null,
     onFocused: () -> Unit = {},
 ) {
@@ -187,7 +232,13 @@ private fun TvInfoGroupCell(
     val text: @Composable (Modifier) -> Unit = { textModifier ->
         Column(textModifier) {
             Text(text = group.label, style = MaterialTheme.typography.labelMedium, color = labelColor)
-            Text(text = group.value, style = MaterialTheme.typography.bodyMedium, color = valueColor)
+            Text(
+                text = group.value,
+                style = MaterialTheme.typography.bodyMedium,
+                color = valueColor,
+                maxLines = VALUE_MAX_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
     if (onClick == null) {
@@ -202,6 +253,7 @@ private fun TvInfoGroupCell(
             // the plain groups beside it; the cell still reports the size of its text.
             .bleed(padH, padV)
             .then(if (upTo != null) Modifier.focusProperties { up = upTo } else Modifier)
+            .then(if (downTo != null) Modifier.focusProperties { down = downTo } else Modifier)
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
             .onFocusChanged { if (it.isFocused) onFocused() }
             .clip(BingeShapes.TvListItem)
@@ -220,6 +272,59 @@ private fun TvInfoGroupCell(
         )
     }
 }
+
+/** The labelled chip row. It breaks out of the tab's side padding and puts the gutters back as padding inside the scroll. */
+@Composable
+private fun TvKeywordsSection(
+    label: String,
+    keywords: List<TvKeyword>,
+    requesters: List<FocusRequester>,
+    seeded: Int?,
+    upTo: FocusRequester,
+    onChipFocused: (Int) -> Unit,
+) {
+    val start = tvContentGutterStart()
+    val end = dimensionResource(TvR.dimen.tv_overscan_horizontal)
+    Column(
+        modifier = Modifier.bleedSides(start, end),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
+    ) {
+        if (label.isNotBlank()) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = start),
+            )
+        }
+        LazyRow(
+            contentPadding = PaddingValues(start = start, end = end),
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
+        ) {
+            itemsIndexed(keywords) { index, keyword ->
+                TvKeywordChip(
+                    label = keyword.label,
+                    onClick = keyword.onClick,
+                    initiallyFocused = seeded == index,
+                    modifier = Modifier
+                        .focusProperties { up = upTo }
+                        .focusRequester(requesters[index])
+                        .onFocusChanged { if (it.isFocused) onChipFocused(index) },
+                )
+            }
+        }
+    }
+}
+
+/** Lets the content take [start] and [end] more width than it is offered and sit [start] to the left: the side padding it is under is undone. */
+private fun Modifier.bleedSides(start: Dp, end: Dp): Modifier =
+    layout { measurable, constraints ->
+        val s = start.roundToPx()
+        val e = end.roundToPx()
+        val wide = if (constraints.hasBoundedWidth) constraints.maxWidth + s + e else constraints.maxWidth
+        val placeable = measurable.measure(Constraints(minWidth = 0, maxWidth = wide, minHeight = 0, maxHeight = constraints.maxHeight))
+        layout((placeable.width - s - e).coerceAtLeast(0), placeable.height) { placeable.place(-s, 0) }
+    }
 
 /** Lets the content grow by [horizontal] and [vertical] on every side while reporting the size it would have without them. */
 private fun Modifier.bleed(horizontal: Dp, vertical: Dp): Modifier =
