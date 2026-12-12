@@ -129,7 +129,7 @@ fun TvAccountMenuConfirmingSample() {
 
 /**
  * The real menu on a live bar. Focus the avatar to open it: focus goes straight on to the first row, and Up from it does nothing. OK on the avatar reopens a menu Back held closed. BACK closes it onto the
- * avatar and it stays closed until focus leaves and comes back. Sign out asks first, then closes the menu.
+ * avatar. Sign out asks first, then closes the menu.
  */
 @Composable
 fun TvAccountMenuDemo() {

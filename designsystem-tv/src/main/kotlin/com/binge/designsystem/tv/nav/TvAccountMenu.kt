@@ -98,7 +98,7 @@ enum class TvAccountMenuPlacement { Below, OverAvatar }
  * The menu is open while the avatar is focused or focus is inside it. By default ([TvAccountMenuPlacement.Below]) it drops down
  * below the avatar, level with its end (or its start, for [TvAccountMenuAnchor.Start]), over the page and not over the bar, and it does not change the size the avatar
  * reports, so the bar does not move. The panel has round corners, a thin outline and a soft shadow. Its header is the
- * avatar and the [name], with the [detail] under it and an optional [tag] beside the name (a demo account's "Demo"); [extraContent] sits under the header, for a line such as a quota. The [rows]
+ * avatar and the [name], with the [detail] under it and an optional [tag] beside the name (a demo account's "Demo"); [extraContent] sits under the header, for a line such as a quota (the panel is sized with intrinsic measurement, so it must not use a lazy list or a subcompose layout). The [rows]
  * follow: a plain icon and a label, with a white pill for the focused one and the error colour for a destructive one (its focused pill is the destructive fill).
  *
  * Keys. Focus that arrives on the avatar while the menu is open moves on to the first row. Up from the first row is cancelled, so
