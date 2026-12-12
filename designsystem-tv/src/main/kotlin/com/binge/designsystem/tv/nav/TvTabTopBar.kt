@@ -65,7 +65,7 @@ internal class TvTopBarAccount(
 /**
  * The tab bar across the top of a TV shell: [slots] with the account avatar at the start, the tabs centred and a button at the end.
  * A tab commits on click, not on focus. Entering the bar returns to the tab focus last left, [entryOverride] naming another
- * once. [accountAnchor] puts the avatar at the end, beside the gear, with Left and Right running tabs, avatar, gear. [accountPlacement] opens the menu below the avatar or over it. [holdOpen] keeps the tabs at full size and the bar above the page while the avatar's menu is open. Every key in
+ * once. [accountAnchor] puts the avatar at the end, beside the gear, with Left and Right running tabs, avatar, gear. [accountPlacement] opens the menu below the avatar or over it. [holdOpen] keeps the bar above the page while the avatar's menu is open; the tabs rest while focus is in the menu. Every key in
  * [iconOnlyKeys] draws its icon without a label. Down from any item lands on [down]. A signed-in header needs at least one
  * shown item, since Right out of the avatar goes to the first. A key in [pendingKeys] is a tab the host has not yet resolved:
  * it is neither drawn nor focusable, and the selection is not changed meanwhile.

@@ -101,13 +101,13 @@ enum class TvAccountMenuPlacement { Below, OverAvatar }
  * avatar and the [name], with the [detail] under it and an optional [tag] beside the name (a demo account's "Demo"); [extraContent] sits under the header, for a line such as a quota. The [rows]
  * follow: a plain icon and a label, with a white pill for the focused one and the error colour for a destructive one (its focused pill is the destructive fill).
  *
- * Keys. Down from the avatar enters the first row while the menu is open; while it is closed Down goes to [down], the
- * page below. Up from the first row returns to the avatar. Left and Right are not trapped: leaving the menu sideways closes it
- * because focus left. OK on the avatar enters the first row.
+ * Keys. Focus that arrives on the avatar while the menu is open moves on to the first row. Up from the first row is cancelled, so
+ * it does not return to the avatar. While the menu is closed Down goes to [down], the page below. Left and Right are not trapped:
+ * leaving the menu sideways closes it because focus left. OK on the avatar, while the menu is held closed, opens it again.
  *
  * Back, while the menu is open and focus is on the avatar or in the menu, closes the menu and puts focus on the avatar. The
- * menu then stays closed while the avatar keeps focus, and opens again only after focus has left the avatar and come back,
- * so a closed menu does not reopen at once. A second Back reaches whatever handles Back behind it. Nothing else moves.
+ * menu then stays closed while the avatar keeps focus, and opens again on OK on the avatar or after focus has left the avatar
+ * and come back, so a closed menu does not reopen at once. A second Back reaches whatever handles Back behind it. Nothing else moves.
  *
  * A destructive row asks first, in a dialog over the menu, which stays open under it. Dismissing the dialog puts focus back
  * on the row. Confirming runs the row's action and puts focus on the avatar with the menu held closed, so it never reopens over a
