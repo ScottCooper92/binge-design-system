@@ -30,7 +30,10 @@ import com.binge.designsystem.tv.focus.rememberTvRetryHandoff
 import com.binge.designsystem.tv.focus.tryRequestFocus
 import com.binge.designsystem.R as DesR
 
-/** What the results side of a [TvFilterGridPage] says, supplied as words so the page owns none. */
+/**
+ * What the results side of a [TvFilterGridPage] says, supplied as words so the page owns none. [retry] labels the stale-results button;
+ * the plate for a failed query takes its "Try again" from the library's own copy, as [TvErrorPlate] does everywhere.
+ */
 class TvFilterGridCopy(
     val empty: String,
     val stale: String,

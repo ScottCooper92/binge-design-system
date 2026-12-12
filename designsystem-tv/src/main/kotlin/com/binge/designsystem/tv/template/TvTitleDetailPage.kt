@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +46,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.MaterialTheme
 import coil3.compose.AsyncImage
+import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.theme.LocalReduceMotion
 import com.binge.designsystem.tv.focus.TvOverlayArrivalFocusEffect
 import com.binge.designsystem.tv.focus.tryRequestFocus
@@ -327,7 +327,7 @@ private fun TvDetailResting(
 /** A floating, rounded 2:3 photo on the right of the resting page, clear of the copy on the left. */
 @Composable
 private fun TvDetailInset(url: String) {
-    val shape = RoundedCornerShape(dimensionResource(TvR.dimen.tv_detail_inset_corner))
+    val shape = BingeShapes.MediaCard
     Box(
         Modifier
             .fillMaxSize()
