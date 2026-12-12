@@ -43,6 +43,18 @@ internal val DetailSampleTitle = TvDetailTitle(
     certification = "12A",
 )
 
+private val InsetSampleTitle = TvDetailTitle(
+    title = "Dee Director",
+    logoUrl = null,
+    backdropUrl = null,
+    overview = "Known for slow-burn thrillers shot on location, Dee Director has made nine features in two decades.",
+    genres = listOf("Directing", "Writing"),
+    facts = listOf("Born 1974"),
+    rating = null,
+    certification = null,
+    insetUrl = "https://preview.invalid/person.jpg",
+)
+
 private const val DETAILS = "details"
 private const val CAST = "cast"
 private const val VIDEOS = "videos"
@@ -60,6 +72,7 @@ private fun SamplePage(
     initialTab: String? = null,
     initialFocusedTab: String? = null,
     loading: Boolean = false,
+    inset: Boolean = false,
 ) {
     val actionsFocus = remember { FocusRequester() }
     val tabs = if (loading) {
@@ -72,7 +85,11 @@ private fun SamplePage(
         )
     }
     TvTitleDetailPage(
-        title = if (loading) TV_DETAIL_LOADING_TITLE else DetailSampleTitle,
+        title = when {
+            loading -> TV_DETAIL_LOADING_TITLE
+            inset -> InsetSampleTitle
+            else -> DetailSampleTitle
+        },
         tabs = tabs,
         actionsFocus = actionsFocus,
         hasActions = true,
@@ -119,6 +136,12 @@ fun TvTitleDetailPageExpandedSample() {
 @Composable
 fun TvTitleDetailPageLoadingSample() {
     SamplePage(initialExpanded = false, loading = true)
+}
+
+/** A person's page at rest: the backdrop steps back under a light scrim, and their photo floats as a rounded card on the right. */
+@Composable
+fun TvTitleDetailPageInsetSample() {
+    SamplePage(initialExpanded = false, inset = true)
 }
 
 /** The page expanded onto a tab with another tab focused, as the tab strip draws it: the focused tab filled, the open tab tinted. */

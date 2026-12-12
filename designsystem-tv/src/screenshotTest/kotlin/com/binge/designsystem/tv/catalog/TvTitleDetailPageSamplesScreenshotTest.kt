@@ -76,6 +76,21 @@ class TvTitleDetailPageSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun pageInset() = Frame { TvTitleDetailPageInsetSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun overviewChips() = Frame { TvDetailOverviewChipsSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun overviewChipsFocused() = Frame { TvDetailOverviewChipsFocusedSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun overviewKeywords() = Frame { TvDetailOverviewKeywordsSample() }
 
     @PreviewTest
