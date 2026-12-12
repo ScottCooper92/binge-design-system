@@ -103,6 +103,12 @@ fun TvAccountMenuSelectedOpenSample() {
     AccountMenuBar(initiallyOpen = true, selected = true)
 }
 
+/** A menu with a short name and no extra line: the panel hugs its content and stops at its minimum width, not the full 360dp. */
+@Composable
+fun TvAccountMenuShortSample() {
+    AccountMenuBar(initiallyOpen = true, short = true)
+}
+
 /** The open menu with a row focused: the full-width white pill with dark icon and text. */
 @Composable
 fun TvAccountMenuFocusedRowSample() {
@@ -122,7 +128,7 @@ fun TvAccountMenuConfirmingSample() {
 }
 
 /**
- * The real menu on a live bar. Focus the avatar to open it, Down to enter its rows, Up to return. BACK closes it onto the
+ * The real menu on a live bar. Focus the avatar to open it: focus goes straight on to the first row, and Up from it does nothing. OK on the avatar reopens a menu Back held closed. BACK closes it onto the
  * avatar and it stays closed until focus leaves and comes back. Sign out asks first, then closes the menu.
  */
 @Composable
@@ -137,6 +143,7 @@ private fun AccountMenuBar(
     focusedRowKey: Any? = null,
     confirmingRowKey: Any? = null,
     placement: TvAccountMenuPlacement = TvAccountMenuPlacement.Below,
+    short: Boolean = false,
 ) {
     val down = remember { FocusRequester() }
     var lastAction by remember { mutableStateOf("") }
@@ -172,6 +179,7 @@ private fun AccountMenuBar(
                 focusedRowKey = focusedRowKey,
                 confirmingRowKey = confirmingRowKey,
                 placement = placement,
+                short = short,
             ) { action ->
                 lastAction = action
             }
@@ -191,13 +199,14 @@ private fun AccountMenu(
     focusedRowKey: Any? = null,
     confirmingRowKey: Any? = null,
     placement: TvAccountMenuPlacement = TvAccountMenuPlacement.Below,
+    short: Boolean = false,
     onAction: (String) -> Unit,
 ) {
     TvAccountMenu(
         modifier = modifier,
         avatarLabel = "Account",
-        name = "Alexander Hamilton",
-        detail = "Administrator",
+        name = if (short) "Al" else "Alexander Hamilton",
+        detail = if (short) "Admin" else "Administrator",
         down = down,
         initiallyOpen = initiallyOpen,
         selected = selected,
@@ -205,15 +214,19 @@ private fun AccountMenu(
         initiallyConfirmingRowKey = confirmingRowKey,
         anchor = anchor,
         placement = placement,
-        extraContent = {
-            Text(
-                text = "12 of 20 requests used",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        extraContent = if (short) {
+            null
+        } else {
+            {
+                Text(
+                    text = "12 of 20 requests used",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         },
         rows = listOf(
-            TvAccountMenuRow("switch", "Switch profile", Icons.Filled.SwapHoriz, { onAction("Switch profile") }),
+            TvAccountMenuRow("switch", if (short) "Switch" else "Switch profile", Icons.Filled.SwapHoriz, { onAction("Switch profile") }),
             TvAccountMenuRow(
                 key = "signout",
                 label = "Sign out",

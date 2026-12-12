@@ -7,12 +7,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -21,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -211,6 +214,7 @@ internal fun TvAccountMenuContent(
         ordered.firstOrNull()?.let { rowRequesters.getOrPut(it.key) { FocusRequester() } }
     }
     val panelWidthDp = dimensionResource(TvR.dimen.tv_account_menu_width)
+    val panelMinWidthDp = dimensionResource(TvR.dimen.tv_account_menu_min_width)
     val panelGapDp = dimensionResource(DesR.dimen.padding_s)
     val panelPaddingDp = dimensionResource(DesR.dimen.padding_m)
     val avatarSizeDp = dimensionResource(TvR.dimen.tv_top_bar_avatar_size)
@@ -242,6 +246,13 @@ internal fun TvAccountMenuContent(
         refocusRow?.let { rowRequesters[it]?.tryRequestFocus() }
         refocusRow = null
     }
+    // The avatar is not a stop of its own while the menu is open: focus landing on it goes straight on to the first row.
+    LaunchedEffect(avatarFocused, heldClosed) {
+        if (avatarFocused && !heldClosed) {
+            withFrameNanos { }
+            firstRow?.tryRequestFocus()
+        }
+    }
     BackHandler(enabled = open) {
         heldClosed = true
         avatarRequester.tryRequestFocus()
@@ -257,7 +268,7 @@ internal fun TvAccountMenuContent(
                 focused = avatarFocused,
                 selected = selected,
                 onFocusChanged = { avatarFocused = it },
-                onClick = { if (open) firstRow?.tryRequestFocus() },
+                onClick = { heldClosed = false },
                 modifier = Modifier
                     .layoutId(AccountSlot.Anchor)
                     .focusRequester(avatarRequester)
@@ -315,7 +326,7 @@ internal fun TvAccountMenuContent(
         val panelGap = panelGapDp.roundToPx()
         val panel = measurables
             .firstOrNull { it.layoutId == AccountSlot.Panel }
-            ?.measure(Constraints(minWidth = panelWidth, maxWidth = panelWidth, maxHeight = Constraints.Infinity))
+            ?.measure(Constraints(minWidth = panelMinWidthDp.roundToPx(), maxWidth = panelWidth, maxHeight = Constraints.Infinity))
         val confirmCard = measurables.firstOrNull { it.layoutId == AccountSlot.Confirm }?.measure(loose)
         // The bar avatar is centred in the anchor's slot; over the avatar, the panel is placed so the header's avatar (a panel padding
         // in from its top and its start or end edge) lands on it.
@@ -438,6 +449,7 @@ private fun AccountPanel(
     val shape = BingeTvCorners.Menu
     Column(
         modifier = modifier
+            .width(IntrinsicSize.Max)
             .shadow(dimensionResource(TvR.dimen.tv_account_menu_shadow), shape)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
@@ -485,7 +497,7 @@ private fun AccountPanel(
                 onClick = { onRow(row) },
                 modifier = Modifier
                     .focusRequester(requesterFor(row.key))
-                    .then(if (index == 0) Modifier.focusProperties { up = avatarRequester } else Modifier),
+                    .then(if (index == 0) Modifier.focusProperties { up = FocusRequester.Cancel } else Modifier),
             )
         }
     }
