@@ -51,7 +51,7 @@ class TvExpandingRoleClippingTest {
     }
 
     @Test
-    fun `the details are as tall with a blank role as with a role, and shorter with none`() {
+    fun `the details are as tall with a role or a blank role as with none`() {
         var role by mutableStateOf<String?>("as The Hero")
         composeTestRule.setContent {
             BingeTvTheme(reduceMotion = true) {
@@ -67,7 +67,7 @@ class TvExpandingRoleClippingTest {
         assertTrue("blank role height ${height()} != $withRole", height() == withRole)
         role = null
         composeTestRule.waitForIdle()
-        assertTrue("no role should draw nothing", height() < withRole)
+        assertTrue("no role height ${height()} != $withRole", height() == withRole)
     }
 
     @androidx.compose.runtime.Composable
