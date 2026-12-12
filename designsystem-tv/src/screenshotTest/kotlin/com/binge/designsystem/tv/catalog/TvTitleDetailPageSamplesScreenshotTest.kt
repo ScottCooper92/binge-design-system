@@ -76,6 +76,21 @@ class TvTitleDetailPageSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun overviewKeywords() = Frame { TvDetailOverviewKeywordsSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun overviewKeywordsFocused() = Frame { TvDetailOverviewKeywordsFocusedSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun keywordChips() = Frame { TvKeywordChipSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun castUnfocused() = Frame { TvDetailCastSample() }
 
     @PreviewTest
