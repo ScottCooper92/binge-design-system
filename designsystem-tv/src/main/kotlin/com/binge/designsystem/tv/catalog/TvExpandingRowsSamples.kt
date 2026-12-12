@@ -88,6 +88,7 @@ private fun Row(
     count: Int = LONG_COUNT,
     failure: String? = null,
     role: String? = null,
+    overview: String? = null,
 ) {
     val items = List(count) { hubItem(it) }
     val titles = TvExpandingTitles(count = count, at = { items.getOrNull(it) }, loops = count >= LOOP_MIN)
@@ -95,7 +96,11 @@ private fun Row(
         title = "Popular movies",
         titles = titles,
         position = position,
-        item = items[titles.index(position)].copy(failure = failure, role = role),
+        item = items[
+            titles.index(
+                position,
+            ),
+        ].let { shown -> shown.copy(failure = failure, role = role, overview = overview ?: shown.overview) },
         extras = { extras },
         state = TvExpandingRowState(isFocused = isFocused, expanded = expanded, arrival = { 1f }),
         strip = rememberLazyListState(initialFirstVisibleItemIndex = if (expanded) position + 1 else position),
@@ -145,6 +150,22 @@ fun TvExpandingRowActionFailedSample() {
 @Composable
 fun TvExpandingRowWithRoleSample() {
     SampleColumn { Row(position = 2, expanded = true, isFocused = true, extras = Extras, role = "as The Hero") }
+}
+
+/** A role on a long synopsis: the synopsis gives up its third line to the role, so the open card is as tall as one with no role. */
+@Composable
+fun TvExpandingRowWithRoleLongSynopsisSample() {
+    SampleColumn {
+        Row(
+            position = 2,
+            expanded = true,
+            isFocused = true,
+            extras = Extras,
+            role = "as The Hero",
+            overview = "A washed-up bounty hunter takes one last job, and the job takes the rest of what he had left to lose. " +
+                "Pursued across three countries, he finds the only way out is back through everyone he left behind.",
+        )
+    }
 }
 
 /** Back went to the top bar: the row stays open with no ring, as Netflix leaves it. */

@@ -18,7 +18,8 @@ import com.binge.designsystem.tv.component.TvImageKind
  *   and on the open slot, and announced as its label; null draws none.
  * @property role a credit's role on a person's page, "as The Hero" or, for crew, "Director": drawn as its own one-line row above the overview, in secondary text,
  *   cut with an ellipsis. The app supplies the words, prefix included. Null draws nothing; a blank role holds the line empty, so a row of
- *   credits where some have no role passes "" for those and keeps one height.
+ *   credits where some have no role passes "" for those and keeps one height. The synopsis gives up a line to the role, so the open card is
+ *   as tall with a role as without.
  * @property failure a line shown in place of the meta line in the error colour, for a card whose action just failed; null shows the meta.
  */
 data class TvHubItem(

@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -281,27 +282,33 @@ internal fun TvExpandingDetails(
             modifier = Modifier.width(metaWidth),
             failure = item.failure,
         )
-        // A blank role still holds its line, so a row of credits keeps one height when some have no role; null draws nothing.
-        item.role?.let { role ->
+        // The role line and the synopsis are one block of three lines: a role takes one from the synopsis, so the open card is as
+        // tall with a role (blank ones too, which hold their line) as without, and null draws nothing.
+        Column {
+            item.role?.let { role ->
+                val body = MaterialTheme.typography.bodyMedium
+                // Held to exactly one line of the style, which is what a line of the synopsis adds, so the block stays three lines tall.
+                val lineHeight = with(LocalDensity.current) { body.lineHeight.takeIf { it.isSp }?.toDp() }
+                Text(
+                    text = role,
+                    style = body,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().then(if (lineHeight != null) Modifier.height(lineHeight) else Modifier),
+                )
+            }
+            // Three lines whatever the text, so a short synopsis does not pull the rows below up.
+            val synopsisLines = if (item.role != null) SYNOPSIS_LINES - 1 else SYNOPSIS_LINES
             Text(
-                text = role,
+                text = item.overview.orEmpty(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                minLines = 1,
-                maxLines = 1,
+                minLines = synopsisLines,
+                maxLines = synopsisLines,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth(),
             )
         }
-        // Three lines whatever the text, so a short synopsis does not pull the rows below up.
-        Text(
-            text = item.overview.orEmpty(),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            minLines = SYNOPSIS_LINES,
-            maxLines = SYNOPSIS_LINES,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 

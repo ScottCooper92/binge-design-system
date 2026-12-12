@@ -37,6 +37,11 @@ class TvExpandingRowsSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun rowWithRoleLongSynopsis() = Frame { TvExpandingRowWithRoleLongSynopsisSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun rowHeldOpen() = Frame { TvExpandingRowHeldOpenSample() }
 
     @PreviewTest
