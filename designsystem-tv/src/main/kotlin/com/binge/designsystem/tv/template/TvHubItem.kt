@@ -1,6 +1,5 @@
 package com.binge.designsystem.tv.template
 
-import com.binge.designsystem.component.HeroItem
 import com.binge.designsystem.component.MediaCardStatus
 import com.binge.designsystem.tv.component.TvImageKind
 
@@ -35,8 +34,6 @@ data class TvHubItem(
     val status: MediaCardStatus? = null,
     /** The caller's own item this was drawn from, handed back by the hub's callbacks; the hub never reads it. */
     internal val source: Any? = null,
-    /** Set on the item a hero slide is loaded as, so its extras come from the hero's own loader. */
-    internal val heroSource: HeroItem? = null,
 )
 
 /** What a hub loads about a title once it is open: its logo, certification, synopsis and the facts the hero's meta line shows. */

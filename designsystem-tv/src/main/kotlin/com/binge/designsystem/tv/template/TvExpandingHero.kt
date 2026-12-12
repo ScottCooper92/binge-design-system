@@ -258,7 +258,6 @@ private fun HeroItem.toTvHubItem(heroKey: (HeroItem) -> String) =
         rating = rating,
         backdropUrl = imageUrl,
         genres = genres,
-        heroSource = this,
     )
 
 /** Crops the backdrop mostly from the bottom: a backdrop's faces sit high, and the card is far wider than 16:9. */
