@@ -281,6 +281,18 @@ internal fun TvExpandingDetails(
             modifier = Modifier.width(metaWidth),
             failure = item.failure,
         )
+        // A blank role still holds its line, so a row of credits keeps one height when some have no role; null draws nothing.
+        item.role?.let { role ->
+            Text(
+                text = role,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                minLines = 1,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         // Three lines whatever the text, so a short synopsis does not pull the rows below up.
         Text(
             text = item.overview.orEmpty(),

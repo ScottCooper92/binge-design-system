@@ -87,6 +87,7 @@ private fun Row(
     extras: TvTitleExtras? = null,
     count: Int = LONG_COUNT,
     failure: String? = null,
+    role: String? = null,
 ) {
     val items = List(count) { hubItem(it) }
     val titles = TvExpandingTitles(count = count, at = { items.getOrNull(it) }, loops = count >= LOOP_MIN)
@@ -94,7 +95,7 @@ private fun Row(
         title = "Popular movies",
         titles = titles,
         position = position,
-        item = items[titles.index(position)].let { shown -> if (failure == null) shown else shown.copy(failure = failure) },
+        item = items[titles.index(position)].copy(failure = failure, role = role),
         extras = { extras },
         state = TvExpandingRowState(isFocused = isFocused, expanded = expanded, arrival = { 1f }),
         strip = rememberLazyListState(initialFirstVisibleItemIndex = if (expanded) position + 1 else position),
@@ -138,6 +139,12 @@ fun TvExpandingRowFocusedSample() {
 @Composable
 fun TvExpandingRowActionFailedSample() {
     SampleColumn { Row(position = 2, expanded = true, isFocused = true, extras = Extras, failure = "Couldn't approve") }
+}
+
+/** A credit on a person's page: the role is its own secondary line between the meta line and the synopsis, as the app worded it. */
+@Composable
+fun TvExpandingRowWithRoleSample() {
+    SampleColumn { Row(position = 2, expanded = true, isFocused = true, extras = Extras, role = "as The Hero") }
 }
 
 /** Back went to the top bar: the row stays open with no ring, as Netflix leaves it. */
