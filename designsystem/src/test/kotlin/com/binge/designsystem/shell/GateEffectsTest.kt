@@ -81,4 +81,68 @@ class GateEffectsTest {
         assertEquals(listOf("root"), app.names())
         assertEquals("home", state.selected)
     }
+
+    @Test
+    fun `a gate toggle leaves the app stack and the page on it where they are`() {
+        val state = state()
+        val app = stackOf("root")
+        val resolved = mutableStateOf<Boolean?>(null)
+        rule.setContent { KeepPlaceOnGateChange(resolved.value, state, offTab = "search") }
+        resolved.value = true
+        rule.waitForIdle()
+        app.add(Route("detail"))
+
+        resolved.value = false
+        rule.waitForIdle()
+        resolved.value = true
+        rule.waitForIdle()
+
+        assertEquals(listOf("root", "detail"), app.names())
+        assertEquals("search", state.selected)
+    }
+
+    @Test
+    fun `with both effects present a gate change and a session end in one frame leave the start tab and every root`() {
+        val state = state(initial = 1)
+        val app = stackOf("root")
+        val gate = mutableStateOf<Boolean?>(true)
+        val connected = mutableStateOf<Boolean?>(true)
+        rule.setContent {
+            KeepPlaceOnGateChange(gate.value, state, offTab = "search")
+            RestartOnSessionEnd(connected.value, state, app)
+        }
+        rule.waitForIdle()
+        state.stack("search").add(Route("search-b"))
+        app.add(Route("detail"))
+
+        gate.value = false
+        connected.value = false
+        rule.waitForIdle()
+
+        assertEquals("home", state.selected)
+        tabs.forEach { assertEquals(1, state.stack(it).size) }
+        assertEquals(listOf("root"), app.names())
+    }
+
+    @Test
+    fun `with both effects present a gate change alone keeps the app stack`() {
+        val state = state()
+        val app = stackOf("root")
+        val gate = mutableStateOf<Boolean?>(true)
+        val connected = mutableStateOf<Boolean?>(true)
+        rule.setContent {
+            KeepPlaceOnGateChange(gate.value, state, offTab = "search")
+            RestartOnSessionEnd(connected.value, state, app)
+        }
+        rule.waitForIdle()
+        state.stack("home").add(Route("home-b"))
+        app.add(Route("detail"))
+
+        gate.value = false
+        rule.waitForIdle()
+
+        assertEquals("search", state.selected)
+        tabs.forEach { assertEquals(1, state.stack(it).size) }
+        assertEquals(listOf("root", "detail"), app.names())
+    }
 }
