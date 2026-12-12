@@ -1,7 +1,14 @@
 package com.binge.designsystem.tv.template
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.binge.designsystem.testing.assertNoTextClipped
@@ -43,6 +50,42 @@ class TvExpandingRoleClippingTest {
         assertTrue("only $checked text nodes were checked for the open card with a role", checked >= MIN_CHECKED)
     }
 
+    @Test
+    fun `the details are as tall with a blank role as with a role, and shorter with none`() {
+        var role by mutableStateOf<String?>("as The Hero")
+        composeTestRule.setContent {
+            BingeTvTheme(reduceMotion = true) {
+                androidx.compose.foundation.layout
+                    .Box(Modifier.testTag(DETAILS)) { Details(role) }
+            }
+        }
+
+        fun height() = composeTestRule.onNodeWithTag(DETAILS).getBoundsInRoot().let { it.bottom - it.top }
+        val withRole = height()
+        role = ""
+        composeTestRule.waitForIdle()
+        assertTrue("blank role height ${height()} != $withRole", height() == withRole)
+        role = null
+        composeTestRule.waitForIdle()
+        assertTrue("no role should draw nothing", height() < withRole)
+    }
+
+    @androidx.compose.runtime.Composable
+    private fun Details(role: String?) {
+        TvExpandingDetails(
+            item = TvHubItem(
+                key = "movie_1",
+                title = "Title",
+                posterUrl = null,
+                rating = 7.4f,
+                overview = "A short synopsis.",
+                role = role,
+            ),
+            certification = null,
+            metaWidth = META_WIDTH,
+        )
+    }
+
     private fun show(density: Density.() -> Density) {
         composeTestRule.setContent {
             CompositionLocalProvider(LocalDensity provides LocalDensity.current.density()) {
@@ -68,6 +111,7 @@ class TvExpandingRoleClippingTest {
 
     private companion object {
         const val MIN_CHECKED = 3
+        const val DETAILS = "details"
         const val LARGEST_FONT_SCALE = 2f
         val META_WIDTH = 420.dp
     }
