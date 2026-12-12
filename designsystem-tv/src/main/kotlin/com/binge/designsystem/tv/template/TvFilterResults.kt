@@ -1,6 +1,7 @@
 package com.binge.designsystem.tv.template
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,12 +16,12 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.stringResource
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.binge.designsystem.tv.component.TV_POSTER_GRID_COLUMNS
 import com.binge.designsystem.tv.component.TvCompactButton
+import com.binge.designsystem.tv.component.TvErrorPlate
 import com.binge.designsystem.tv.component.TvPosterCell
 import com.binge.designsystem.tv.component.TvPosterGrid
 import com.binge.designsystem.tv.focus.TvOverlayArrivalFocusEffect
@@ -29,7 +30,10 @@ import com.binge.designsystem.tv.focus.rememberTvRetryHandoff
 import com.binge.designsystem.tv.focus.tryRequestFocus
 import com.binge.designsystem.R as DesR
 
-/** What the results side of a [TvFilterGridPage] says, supplied as words so the page owns none. */
+/**
+ * What the results side of a [TvFilterGridPage] says, supplied as words so the page owns none. [retry] labels the stale-results button;
+ * the plate for a failed query takes its "Try again" from the library's own copy, as [TvErrorPlate] does everywhere.
+ */
 class TvFilterGridCopy(
     val empty: String,
     val stale: String,
@@ -70,17 +74,18 @@ internal fun <T : Any> TvFilterResults(
         takeFocus = { entry.tryRequestFocus() },
     )
     when {
-        results is TvGridResults.Error -> Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_m))) {
+        results is TvGridResults.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             // Try again carries the grid's entry requester, so entering the grid from the pane finds a node while it is the only one.
             TvOverlayArrivalFocusEffect(entry)
-            Text(results.message ?: stringResource(results.kind.messageRes), color = MaterialTheme.colorScheme.onSurface)
-            TvCompactButton(
-                label = copy.retry,
-                onClick = {
+            TvErrorPlate(
+                kind = results.kind,
+                onRetry = {
                     retry.begin()
                     onRetry()
                 },
-                modifier = Modifier.focusRequester(entry),
+                message = results.message,
+                alignment = Alignment.Center,
+                retryFocusRequester = entry,
             )
         }
         results is TvGridResults.Empty -> Row(

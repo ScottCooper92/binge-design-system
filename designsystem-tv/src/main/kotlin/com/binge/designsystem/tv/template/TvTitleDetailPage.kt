@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,16 +28,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.MaterialTheme
 import coil3.compose.AsyncImage
+import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.theme.LocalReduceMotion
 import com.binge.designsystem.tv.focus.TvOverlayArrivalFocusEffect
 import com.binge.designsystem.tv.focus.tryRequestFocus
@@ -84,6 +95,8 @@ class TvDetailTitle(
     val portraitUrl: String? = null,
     /** The photo's left-edge colour when it is already known (a frame's seed); darkened as a sample is, and sampled from the photo when null. */
     val portraitTint: Color? = null,
+    /** A photo floated as a rounded card on the right at rest, over a [backdropUrl]: a person's own face where the backdrop is a film's. */
+    val insetUrl: String? = null,
 )
 
 /**
@@ -198,17 +211,26 @@ fun TvTitleDetailPage(
                 onFocusTab = { key -> if (expandedState) selectedKey = key },
                 onUpFromTop = { fold() },
                 focusedKey = initialFocusedTabKey,
+                loading = isLoadingNow,
             )
         }
     }
     Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         TvDetailBackdrop(title.backdropUrl, expanded, backdropModel)
         title.portraitUrl?.let { TvDetailPortrait(it, title.portraitTint, expanded, portraitFallbackUrl) }
+        if (!expanded) {
+            title.insetUrl?.let { url ->
+                // The backdrop steps back behind the photo: a light scrim (blur is not drawn below Android 12, so the scrim does the work).
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = INSET_BACKDROP_SCRIM)))
+                TvDetailInset(url)
+            }
+        }
         TvDetailLayout(expanded) { isExpanded ->
             if (isExpanded) {
                 // The tabs take the overscan; the content does not, as the rows and sections in it pad themselves to the gutter.
                 Column(
-                    Modifier.fillMaxSize().padding(vertical = dimensionResource(TvR.dimen.tv_overscan_vertical)),
+                    // No bottom padding: the content scrolls up from the screen's edge, and pads its own end inside the scroll.
+                    Modifier.fillMaxSize().padding(top = dimensionResource(TvR.dimen.tv_overscan_vertical)),
                     verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_l)),
                 ) {
                     Box(Modifier.padding(start = tvContentGutterStart())) { strip() }
@@ -216,6 +238,7 @@ fun TvTitleDetailPage(
                         Modifier
                             .weight(1f)
                             .fillMaxWidth()
+                            .tvTopFade(dimensionResource(TvR.dimen.tv_detail_top_fade))
                             .focusRequester(contentFocus)
                             .focusGroup(),
                     ) { selected?.content?.invoke() }
@@ -300,3 +323,48 @@ private fun TvDetailResting(
         strip()
     }
 }
+
+/** A floating, rounded 2:3 photo on the right of the resting page, clear of the copy on the left. */
+@Composable
+private fun TvDetailInset(url: String) {
+    val shape = BingeShapes.MediaCard
+    Box(
+        Modifier
+            .fillMaxSize()
+            .padding(
+                end = dimensionResource(TvR.dimen.tv_overscan_horizontal) + dimensionResource(TvR.dimen.tv_detail_inset_end_extra),
+                top = dimensionResource(TvR.dimen.tv_overscan_vertical),
+                bottom = dimensionResource(TvR.dimen.tv_overscan_vertical),
+            ),
+        contentAlignment = Alignment.CenterEnd,
+    ) {
+        AsyncImage(
+            model = url,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .height(dimensionResource(TvR.dimen.tv_detail_inset_height))
+                .aspectRatio(2f / 3f)
+                .shadow(dimensionResource(TvR.dimen.tv_detail_inset_shadow), shape)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+        )
+    }
+}
+
+private const val INSET_BACKDROP_SCRIM = 0.3f
+
+/** Fades whatever scrolls up to this box's top edge, as the phone's tabs scrim content passing under them, instead of a hard cut. */
+private fun Modifier.tvTopFade(fade: Dp): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            val fadePx = fade.toPx()
+            drawRect(
+                brush = Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    (fadePx / size.height).coerceIn(0f, 1f) to Color.Black,
+                ),
+                blendMode = BlendMode.DstIn,
+            )
+        }

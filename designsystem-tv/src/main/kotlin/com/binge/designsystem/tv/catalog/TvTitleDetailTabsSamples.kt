@@ -7,6 +7,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.dimensionResource
 import com.binge.designsystem.catalog.SelfDescribing
+import com.binge.designsystem.component.ExternalScore
+import com.binge.designsystem.component.ExternalScoreKind
 import com.binge.designsystem.tv.R
 import com.binge.designsystem.tv.component.TvInfoGroup
 import com.binge.designsystem.tv.template.TV_DETAIL_WIDE_ASPECT
@@ -16,6 +18,7 @@ import com.binge.designsystem.tv.template.TvDetailCast
 import com.binge.designsystem.tv.template.TvDetailGalleryGrid
 import com.binge.designsystem.tv.template.TvDetailGalleryImage
 import com.binge.designsystem.tv.template.TvDetailOverview
+import com.binge.designsystem.tv.template.TvDetailOverviewLayout
 import com.binge.designsystem.tv.template.TvDetailSlotCarousel
 import com.binge.designsystem.tv.template.TvDetailTab
 import com.binge.designsystem.tv.template.TvKeyword
@@ -110,6 +113,48 @@ private val KeywordsInfo = LinkedInfo + TvInfoGroup(
     "Production",
     "Long Way Pictures, Northern Lights, Harbour Road Films, Second Unit, A Fourth Studio With A Very Long Name",
 )
+
+private val Genres = listOf("Drama", "Thriller", "Crime").map { TvKeyword(it, onClick = {}) }
+
+private val Scores = listOf(
+    ExternalScore(ExternalScoreKind.CriticsFresh, "92%", "Critics score 92 percent"),
+    ExternalScore(ExternalScoreKind.Audience, "88%", "Audience score 88 percent"),
+    ExternalScore(ExternalScoreKind.Imdb, "8.1", "IMDb rating 8.1"),
+)
+
+/**
+ * The Details tab in its chips layout: the logo, a score row (the amber rating, then the critics, audience and IMDb scores), the
+ * synopsis, a genre chip row, a keyword chip row, and the facts as plain text. Both chip rows run off the right edge.
+ */
+@Composable
+fun TvDetailOverviewChipsSample() {
+    TvDetailOverview(
+        title = DetailSampleTitle,
+        infoGroups = KeywordsInfo,
+        layout = TvDetailOverviewLayout.Chips,
+        scores = Scores,
+        genresLabel = "Genres",
+        genres = Genres,
+        keywordsLabel = "Keywords",
+        keywords = Keywords,
+    )
+}
+
+/** The same tab with a keyword chip focused: it fills with the style's focus colours, and the facts below stay plain text. */
+@Composable
+fun TvDetailOverviewChipsFocusedSample() {
+    TvDetailOverview(
+        title = DetailSampleTitle,
+        infoGroups = KeywordsInfo,
+        layout = TvDetailOverviewLayout.Chips,
+        scores = Scores,
+        genresLabel = "Genres",
+        genres = Genres,
+        keywordsLabel = "Keywords",
+        keywords = Keywords,
+        initialFocusedChip = Genres.size + 1,
+    )
+}
 
 /** The Cast tab at rest: the first person large in the slot, the rest along the strip, and no ring until the tab is focused. */
 @Composable
