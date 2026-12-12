@@ -39,6 +39,12 @@ class TvTopBarSamplesScreenshotTest {
     @Composable
     fun accountMenuOpenLargeFont() = Frame { TvAccountMenuOpenSample() }
 
+    /** A short name and no extra line: the panel hugs its content at the minimum width. */
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun accountMenuShort() = Frame { TvAccountMenuShortSample() }
+
     /** A row focused: the full-width white pill with dark icon and text. */
     @PreviewTest
     @TvPreviews

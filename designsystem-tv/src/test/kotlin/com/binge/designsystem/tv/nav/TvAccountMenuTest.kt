@@ -179,15 +179,28 @@ class TvAccountMenuTest {
     }
 
     @Test
-    fun `Down from the avatar enters the first row, and Up from it returns to the avatar`() {
+    fun `focus on the avatar goes straight to the first row, and Up from it is cancelled`() {
         setMenu()
         focusAvatar()
-        key(Key.DirectionDown)
         composeTestRule.onNodeWithText("Switch profile").assertIsFocused()
         assertTrue(menuIsOpen())
         key(Key.DirectionUp)
-        composeTestRule.onNodeWithContentDescription("Account").assertIsFocused()
+        composeTestRule.onNodeWithText("Switch profile").assertIsFocused()
         assertTrue(menuIsOpen())
+    }
+
+    @Test
+    fun `OK on the avatar held closed by Back reopens the menu`() {
+        setMenu()
+        focusAvatar()
+        pressBack()
+        assertTrue(!menuIsOpen())
+        composeTestRule.onNodeWithContentDescription("Account").assertIsFocused()
+
+        key(Key.DirectionCenter)
+
+        assertTrue(menuIsOpen())
+        composeTestRule.onNodeWithText("Switch profile").assertIsFocused()
     }
 
     @Test
@@ -217,7 +230,6 @@ class TvAccountMenuTest {
     fun `Back from inside the menu closes it onto the avatar without reaching the shell`() {
         setMenu()
         focusAvatar()
-        key(Key.DirectionDown)
         composeTestRule.onNodeWithText("Switch profile").assertIsFocused()
         pressBack()
         assertTrue(!menuIsOpen())
@@ -283,15 +295,13 @@ class TvAccountMenuTest {
     }
 
     @Test
-    fun `a supplied requester focuses the avatar`() {
+    fun `a supplied requester opens the menu, and focus goes on to its first row`() {
         val requester = FocusRequester()
         setMenu(avatarRequester = requester)
         composeTestRule.onNodeWithContentDescription("Account").assertIsNotFocused()
         composeTestRule.runOnIdle { requester.requestFocus() }
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithContentDescription("Account").assertIsFocused()
         assertTrue("The avatar did not open the menu", menuIsOpen())
-        key(Key.DirectionDown)
         composeTestRule.onNodeWithText("Switch profile").assertIsFocused()
     }
 

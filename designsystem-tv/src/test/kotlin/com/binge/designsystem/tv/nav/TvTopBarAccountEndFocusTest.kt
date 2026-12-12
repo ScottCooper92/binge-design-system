@@ -49,12 +49,13 @@ class TvTopBarAccountEndFocusTest {
         setBar()
         focusInBar("TV shows")
 
+        // The avatar is not a stop: arriving on it lands on the menu's first row.
         press(Key.DirectionRight)
-        avatar().assertIsFocused()
+        composeTestRule.onNodeWithText("My lists").assertIsFocused()
         press(Key.DirectionRight)
         composeTestRule.onNodeWithContentDescription("Settings").assertIsFocused()
         press(Key.DirectionLeft)
-        avatar().assertIsFocused()
+        composeTestRule.onNodeWithText("My lists").assertIsFocused()
         press(Key.DirectionLeft)
         composeTestRule.onNodeWithContentDescription("TV shows").assertIsFocused()
     }

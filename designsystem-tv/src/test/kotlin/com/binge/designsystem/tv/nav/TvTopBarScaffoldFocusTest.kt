@@ -448,7 +448,6 @@ class TvTopBarScaffoldFocusTest {
         selected.value = KEY_TV
         setBar(signedIn = true)
         focusAvatarFrom(KEY_TV)
-        press(Key.DirectionDown)
         composeTestRule.onNodeWithText(MY_LISTS).assertIsFocused()
 
         pressBack()
@@ -482,14 +481,11 @@ class TvTopBarScaffoldFocusTest {
     }
 
     @Test
-    fun `signed in, OK on the avatar enters the menu and does not open Account`() {
+    fun `signed in, arriving on the avatar lands on the first row and does not open Account`() {
         setBar(signedIn = true)
         focusAvatar()
-        composeTestRule.onNodeWithContentDescription(ACCOUNT).assertIsFocused()
 
-        press(Key.DirectionCenter)
-
-        assertTrue("The avatar is a label: OK must not open Account", selections.isEmpty())
+        assertTrue("The avatar is not a stop: arriving on it must not open Account", selections.isEmpty())
         composeTestRule.onNodeWithText(MY_LISTS).assertIsFocused()
     }
 
@@ -498,7 +494,6 @@ class TvTopBarScaffoldFocusTest {
         setBar(signedIn = true)
         focusAvatar()
 
-        press(Key.DirectionDown)
         composeTestRule.onNodeWithText(MY_LISTS).assertIsFocused()
         press(Key.DirectionCenter)
 
@@ -510,7 +505,6 @@ class TvTopBarScaffoldFocusTest {
     fun `My lists from another tab puts focus in Account's content`() {
         setBar(signedIn = true, remountContent = true)
         focusAvatar()
-        press(Key.DirectionDown)
         composeTestRule.onNodeWithText(MY_LISTS).assertIsFocused()
 
         press(Key.DirectionCenter)
@@ -524,7 +518,6 @@ class TvTopBarScaffoldFocusTest {
         selected.value = KEY_ACCOUNT
         setBar(signedIn = true, remountContent = true)
         focusAvatar()
-        press(Key.DirectionDown)
         composeTestRule.onNodeWithText(MY_LISTS).assertIsFocused()
 
         composeTestRule.mainClock.autoAdvance = false
@@ -539,7 +532,6 @@ class TvTopBarScaffoldFocusTest {
     fun `the avatar's menu opens again after My lists`() {
         setBar(signedIn = true, remountContent = true)
         focusAvatar()
-        press(Key.DirectionDown)
         composeTestRule.onNodeWithText(MY_LISTS).assertIsFocused()
         press(Key.DirectionCenter)
         composeTestRule.onNodeWithText(MY_LISTS).assertDoesNotExist()
@@ -553,7 +545,6 @@ class TvTopBarScaffoldFocusTest {
     fun `right out of My lists folds the menu and focuses the first tab`() {
         setBar(signedIn = true)
         focusAvatar()
-        press(Key.DirectionDown)
         composeTestRule.onNodeWithText(MY_LISTS).assertIsFocused()
 
         press(Key.DirectionRight)
@@ -565,7 +556,6 @@ class TvTopBarScaffoldFocusTest {
     fun `right out of Sign out folds the menu and focuses the first tab`() {
         setBar(signedIn = true)
         focusAvatar()
-        press(Key.DirectionDown)
         press(Key.DirectionDown)
         composeTestRule.onNode(hasText(SIGN_OUT) and isFocusable()).assertIsFocused()
 
@@ -632,7 +622,6 @@ class TvTopBarScaffoldFocusTest {
         setBar(signedIn = true)
         val contentTop = composeTestRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot().top
         focusAvatar()
-        press(Key.DirectionCenter)
 
         listOf(MY_LISTS, SIGN_OUT).forEach { label ->
             val row = composeTestRule.onNode(hasText(label) and isFocusable())
@@ -683,7 +672,6 @@ class TvTopBarScaffoldFocusTest {
 
     private fun openSignOutConfirm() {
         focusAvatar()
-        press(Key.DirectionDown)
         press(Key.DirectionDown)
         composeTestRule.onNode(hasText(SIGN_OUT) and isFocusable()).assertIsFocused()
         press(Key.DirectionCenter)

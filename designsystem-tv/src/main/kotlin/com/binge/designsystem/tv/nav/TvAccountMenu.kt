@@ -7,12 +7,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -21,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -95,16 +98,16 @@ enum class TvAccountMenuPlacement { Below, OverAvatar }
  * The menu is open while the avatar is focused or focus is inside it. By default ([TvAccountMenuPlacement.Below]) it drops down
  * below the avatar, level with its end (or its start, for [TvAccountMenuAnchor.Start]), over the page and not over the bar, and it does not change the size the avatar
  * reports, so the bar does not move. The panel has round corners, a thin outline and a soft shadow. Its header is the
- * avatar and the [name], with the [detail] under it and an optional [tag] beside the name (a demo account's "Demo"); [extraContent] sits under the header, for a line such as a quota. The [rows]
+ * avatar and the [name], with the [detail] under it and an optional [tag] beside the name (a demo account's "Demo"); [extraContent] sits under the header, for a line such as a quota (the panel is sized with intrinsic measurement, so it must not use a lazy list or a subcompose layout). The [rows]
  * follow: a plain icon and a label, with a white pill for the focused one and the error colour for a destructive one (its focused pill is the destructive fill).
  *
- * Keys. Down from the avatar enters the first row while the menu is open; while it is closed Down goes to [down], the
- * page below. Up from the first row returns to the avatar. Left and Right are not trapped: leaving the menu sideways closes it
- * because focus left. OK on the avatar enters the first row.
+ * Keys. Focus that arrives on the avatar while the menu is open moves on to the first row. Up from the first row is cancelled, so
+ * it does not return to the avatar. While the menu is closed Down goes to [down], the page below. Left and Right are not trapped:
+ * leaving the menu sideways closes it because focus left. OK on the avatar, while the menu is held closed, opens it again.
  *
  * Back, while the menu is open and focus is on the avatar or in the menu, closes the menu and puts focus on the avatar. The
- * menu then stays closed while the avatar keeps focus, and opens again only after focus has left the avatar and come back,
- * so a closed menu does not reopen at once. A second Back reaches whatever handles Back behind it. Nothing else moves.
+ * menu then stays closed while the avatar keeps focus, and opens again on OK on the avatar or after focus has left the avatar
+ * and come back, so a closed menu does not reopen at once. A second Back reaches whatever handles Back behind it. Nothing else moves.
  *
  * A destructive row asks first, in a dialog over the menu, which stays open under it. Dismissing the dialog puts focus back
  * on the row. Confirming runs the row's action and puts focus on the avatar with the menu held closed, so it never reopens over a
@@ -211,6 +214,7 @@ internal fun TvAccountMenuContent(
         ordered.firstOrNull()?.let { rowRequesters.getOrPut(it.key) { FocusRequester() } }
     }
     val panelWidthDp = dimensionResource(TvR.dimen.tv_account_menu_width)
+    val panelMinWidthDp = dimensionResource(TvR.dimen.tv_account_menu_min_width)
     val panelGapDp = dimensionResource(DesR.dimen.padding_s)
     val panelPaddingDp = dimensionResource(DesR.dimen.padding_m)
     val avatarSizeDp = dimensionResource(TvR.dimen.tv_top_bar_avatar_size)
@@ -242,6 +246,13 @@ internal fun TvAccountMenuContent(
         refocusRow?.let { rowRequesters[it]?.tryRequestFocus() }
         refocusRow = null
     }
+    // The avatar is not a stop of its own while the menu is open: focus landing on it goes straight on to the first row.
+    LaunchedEffect(avatarFocused, heldClosed) {
+        if (avatarFocused && !heldClosed) {
+            withFrameNanos { }
+            firstRow?.tryRequestFocus()
+        }
+    }
     BackHandler(enabled = open) {
         heldClosed = true
         avatarRequester.tryRequestFocus()
@@ -257,7 +268,7 @@ internal fun TvAccountMenuContent(
                 focused = avatarFocused,
                 selected = selected,
                 onFocusChanged = { avatarFocused = it },
-                onClick = { if (open) firstRow?.tryRequestFocus() },
+                onClick = { heldClosed = false },
                 modifier = Modifier
                     .layoutId(AccountSlot.Anchor)
                     .focusRequester(avatarRequester)
@@ -315,7 +326,7 @@ internal fun TvAccountMenuContent(
         val panelGap = panelGapDp.roundToPx()
         val panel = measurables
             .firstOrNull { it.layoutId == AccountSlot.Panel }
-            ?.measure(Constraints(minWidth = panelWidth, maxWidth = panelWidth, maxHeight = Constraints.Infinity))
+            ?.measure(Constraints(minWidth = panelMinWidthDp.roundToPx(), maxWidth = panelWidth, maxHeight = Constraints.Infinity))
         val confirmCard = measurables.firstOrNull { it.layoutId == AccountSlot.Confirm }?.measure(loose)
         // The bar avatar is centred in the anchor's slot; over the avatar, the panel is placed so the header's avatar (a panel padding
         // in from its top and its start or end edge) lands on it.
@@ -438,6 +449,7 @@ private fun AccountPanel(
     val shape = BingeTvCorners.Menu
     Column(
         modifier = modifier
+            .width(IntrinsicSize.Max)
             .shadow(dimensionResource(TvR.dimen.tv_account_menu_shadow), shape)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
@@ -485,7 +497,7 @@ private fun AccountPanel(
                 onClick = { onRow(row) },
                 modifier = Modifier
                     .focusRequester(requesterFor(row.key))
-                    .then(if (index == 0) Modifier.focusProperties { up = avatarRequester } else Modifier),
+                    .then(if (index == 0) Modifier.focusProperties { up = FocusRequester.Cancel } else Modifier),
             )
         }
     }

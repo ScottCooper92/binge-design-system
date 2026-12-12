@@ -65,7 +65,7 @@ internal class TvTopBarAccount(
 /**
  * The tab bar across the top of a TV shell: [slots] with the account avatar at the start, the tabs centred and a button at the end.
  * A tab commits on click, not on focus. Entering the bar returns to the tab focus last left, [entryOverride] naming another
- * once. [accountAnchor] puts the avatar at the end, beside the gear, with Left and Right running tabs, avatar, gear. [accountPlacement] opens the menu below the avatar or over it. [holdOpen] keeps the tabs at full size and the bar above the page while the avatar's menu is open. Every key in
+ * once. [accountAnchor] puts the avatar at the end, beside the gear, with Left and Right running tabs, avatar, gear. [accountPlacement] opens the menu below the avatar or over it. [holdOpen] keeps the bar above the page while the avatar's menu is open; the tabs rest while focus is in the menu. Every key in
  * [iconOnlyKeys] draws its icon without a label. Down from any item lands on [down]. A signed-in header needs at least one
  * shown item, since Right out of the avatar goes to the first. A key in [pendingKeys] is a tab the host has not yet resolved:
  * it is neither drawn nor focusable, and the selection is not changed meanwhile.
@@ -90,8 +90,10 @@ internal fun TvTabTopBar(
     // The tabs not yet known to be the account's are neither drawn nor focusable, and the selected one is kept while they are.
     val shownItems = slots.items.filter { it.key !in pendingKeys }
     var barFocused by remember { mutableStateOf(false) }
+    // Focus in the account menu is not focus in the tabs: they rest under the open menu.
+    var accountFocused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
-        targetValue = if (barFocused || holdOpen) 1f else TAB_RESTING_SCALE,
+        targetValue = if (barFocused && !accountFocused) 1f else TAB_RESTING_SCALE,
         animationSpec = if (LocalReduceMotion.current) snap() else tween(TAB_SCALE_MILLIS),
         label = "tvTopBarTabScale",
     )
@@ -146,7 +148,10 @@ internal fun TvTabTopBar(
                     selected = header.key == selectedKey,
                     modifier = avatarSlot
                         .reportingSize(dimensionResource(TvR.dimen.tv_top_bar_avatar_size))
-                        .onFocusChanged { if (it.hasFocus) lastFocusedKey = header.key }
+                        .onFocusChanged {
+                            accountFocused = it.hasFocus
+                            if (it.hasFocus) lastFocusedKey = header.key
+                        }
                         // Right out of the menu goes to the first tab (the gear, at the end), from the avatar and from every
                         // row alike; Left out of an end avatar goes to the last tab.
                         .focusProperties {
@@ -182,6 +187,7 @@ internal fun TvTabTopBar(
                     onClick = { onSelect(entry.key) },
                     modifier = item(entry),
                     iconOnly = entry.key in iconOnlyKeys,
+                    showCurrent = !accountFocused,
                 )
             }
         }
@@ -245,12 +251,13 @@ private fun TopBarItem(
     onClick: () -> Unit,
     iconOnly: Boolean,
     modifier: Modifier = Modifier,
+    showCurrent: Boolean = true,
 ) {
     var focused by remember { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
     val container = when {
         focused -> scheme.onSurface
-        selected == true -> scheme.onSurface.copy(alpha = CURRENT_TAB_ALPHA)
+        selected == true && showCurrent -> scheme.onSurface.copy(alpha = CURRENT_TAB_ALPHA)
         else -> Color.Transparent
     }
     val tint = if (focused) scheme.surface else scheme.onSurface
