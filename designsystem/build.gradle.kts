@@ -160,9 +160,7 @@ dependencies {
     // ListDetailSceneStrategy/BackNavigationBehavior/PaneScaffoldDirective all flow into a consumer's
     // own scene-strategy call, so the types are api too.
     api(libs.compose.material3.adaptive.navigation3)
-    // The paged-list phase takes load states, so the paging types are part of its signature.
-    api(libs.paging.common)
-    // RefreshTracker's `isRefreshing` is a Flow, so the type is part of its signature.
+    // LocalTabReselectSignal is a SharedFlow, so the type is part of its signature.
     api(libs.kotlinx.coroutines.core)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)

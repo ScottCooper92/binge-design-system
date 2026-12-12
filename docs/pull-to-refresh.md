@@ -32,11 +32,11 @@ Most screens reload by setting `Loading`, which swaps the content for a skeleton
 re-collected flow) expose no in-progress signal. A pull would then flash the skeleton, or finish at once. Two rules fix that:
 
 1. **Keep the last content while a reload runs.** The reload is a refresh of the `Ready` state, not a new `Loading`.
-2. **Report the reload with `RefreshTracker`.** It owns no content and no trigger: wrap whatever the view model already calls.
+2. **Report the reload with a tracker.** The library holds no tracker: it is state, not drawing, so each app takes one from its own shared code. It owns no content and no trigger: it wraps whatever the view model already calls, and exposes `isRefreshing` as a `StateFlow<Boolean>`.
 
 ```kotlin
 class ThingsViewModel(private val repository: ThingsRepository) : ViewModel() {
-    private val refreshTracker = RefreshTracker()
+    private val refreshTracker = RefreshTracker() // your app's own tracker, not part of this library
     private val reloadFailures = Channel<Unit>(Channel.BUFFERED)
 
     /** One event per failed reload; the screen shows its usual message. */

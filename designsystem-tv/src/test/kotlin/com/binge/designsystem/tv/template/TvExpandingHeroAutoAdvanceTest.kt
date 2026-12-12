@@ -38,7 +38,14 @@ class TvExpandingHeroAutoAdvanceTest {
         composeTestRule.setContent {
             BingeTvTheme {
                 val extras =
-                    rememberTvLoaderExtrasSource({ TvTitleExtras(logoUrl = null, certification = null, overview = "Shows ${it.title}") })
+                    rememberTvExtrasSource(
+                        { key ->
+                            items
+                                .firstOrNull { "hero_${it.id}" == key }
+                                ?.let { TvTitleExtras(logoUrl = null, certification = null, overview = "Shows ${it.title}") }
+                        },
+                        {},
+                    )
                 TvExpandingHero(
                     items = items,
                     heroKey = { "hero_${it.id}" },

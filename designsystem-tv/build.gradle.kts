@@ -174,6 +174,8 @@ dependencies {
     // platform, exactly as :designsystem arranges it. The focus units are the reason this module needs the
     // Compose test stack at all: their contracts are about where focus lands, which is only observable by
     // driving a real composition.
+    // TvFilterGridPageStaleResultsTest drives the grid with a LoadState; the library's main code no longer uses paging.
+    testImplementation(libs.paging.common)
     testImplementation(libs.junit.jupiter.api)
     testRuntimeOnly(libs.junit.jupiter.engine)
     testImplementation(libs.junit4)

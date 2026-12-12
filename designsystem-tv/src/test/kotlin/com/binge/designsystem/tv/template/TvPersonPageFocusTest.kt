@@ -156,6 +156,8 @@ class TvPersonPageFocusTest {
             TvPersonPage(
                 state = TvPersonPageState.Failed(TvFailure(ErrorKind.Network)) { retries++ },
                 closer = closer,
+                extras = { null },
+                onNeedExtras = {},
                 onCreditClick = { _, _, _ -> },
             )
         }
@@ -172,7 +174,13 @@ class TvPersonPageFocusTest {
     @Test
     fun `Back while the page loads closes it and returns focus to the card that opened it`() {
         harness.setPage { closer ->
-            TvPersonPage(state = TvPersonPageState.Loading, closer = closer, onCreditClick = { _, _, _ -> })
+            TvPersonPage(
+                state = TvPersonPageState.Loading,
+                closer = closer,
+                onCreditClick = { _, _, _ -> },
+                extras = { null },
+                onNeedExtras = {},
+            )
         }
 
         harness.pressBack()
@@ -187,6 +195,8 @@ class TvPersonPageFocusTest {
             TvPersonPage(
                 state = TvPersonPageState.Ready(TvPersonProfile(NAME, biography = biography), credits, NO_CREDITS),
                 closer = closer,
+                extras = { null },
+                onNeedExtras = {},
                 onCreditClick = { row, index, item -> clicked += Triple(row, index, item.key) },
             )
         }
