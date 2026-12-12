@@ -26,7 +26,6 @@ private const val BAR = "bar"
  * A row held open, as the first row is when focus sits in the top bar, fetches its title's extras without waiting for focus
  * to arrive, so its logo is already there when it does.
  */
-@Suppress("DEPRECATION")
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class, qualifiers = "w960dp-h540dp-television-xhdpi")
 class TvExpandingRowExtrasTest {
@@ -48,7 +47,7 @@ class TvExpandingRowExtrasTest {
     }
 
     @Test
-    fun `the loader path still loads each requested title once and draws what it returns`() {
+    fun `a title the hub asks for is requested once and draws what the caller then supplies`() {
         loaded = TvTitleExtras(logoUrl = null, certification = "TV-MA")
         setHub()
         composeTestRule.onNodeWithText("TV-MA").assertExists()

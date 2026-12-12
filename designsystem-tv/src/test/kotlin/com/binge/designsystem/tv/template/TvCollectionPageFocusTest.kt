@@ -135,6 +135,8 @@ class TvCollectionPageFocusTest {
             TvCollectionPage(
                 state = TvCollectionPageState.Failed(TvFailure(ErrorKind.Network)) { retries++ },
                 closer = closer,
+                extras = { null },
+                onNeedExtras = {},
                 onPartClick = { _, _ -> },
             )
         }
@@ -151,7 +153,13 @@ class TvCollectionPageFocusTest {
     @Test
     fun `Back while the page loads closes it and returns focus to the card that opened it`() {
         harness.setPage { closer ->
-            TvCollectionPage(state = TvCollectionPageState.Loading, closer = closer, onPartClick = { _, _ -> })
+            TvCollectionPage(
+                state = TvCollectionPageState.Loading,
+                closer = closer,
+                onPartClick = { _, _ -> },
+                extras = { null },
+                onNeedExtras = {},
+            )
         }
 
         harness.pressBack()
@@ -169,6 +177,8 @@ class TvCollectionPageFocusTest {
                     noPartsMessage = NO_PARTS,
                 ),
                 closer = closer,
+                extras = { null },
+                onNeedExtras = {},
                 onPartClick = { index, item -> clicked += index to item.key },
             )
         }

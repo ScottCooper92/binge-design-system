@@ -98,6 +98,8 @@ class TvDetailTabsFocusTest {
                 title = "",
                 items = items,
                 item = { it },
+                extras = { null },
+                onNeedExtras = {},
                 onItemClick = { _, item -> opened += item.key.removePrefix("movie_").toInt() },
             )
         }
