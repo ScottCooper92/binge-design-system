@@ -466,6 +466,40 @@ fun TvExpandingSingleRowSeeAllSample() {
     }
 }
 
+/** One set of names as a single row of tiles, open at the detail page's height: each studio's logo whole on a plate. */
+@Composable
+fun TvExpandingSingleRowTilesSample() {
+    SampleColumn {
+        WithPreviewImage(TILE_LOGO_WIDTH_PX, TILE_LOGO_HEIGHT_PX) {
+            TvExpandingSingleRow(
+                title = "",
+                items = List(TILE_COUNT) { tileItem(it, logo = true, backdrop = false) },
+                item = { it },
+                onItemClick = { _, _ -> },
+                extras = { null },
+                onNeedExtras = {},
+                tiles = true,
+            )
+        }
+    }
+}
+
+/** The same single row of tiles for names with no logo: the name alone on the plate, so no tile is blank. */
+@Composable
+fun TvExpandingSingleRowTilesNoLogoSample() {
+    SampleColumn {
+        TvExpandingSingleRow(
+            title = "",
+            items = List(TILE_COUNT) { tileItem(it, logo = false, backdrop = false) },
+            item = { it },
+            onItemClick = { _, _ -> },
+            extras = { null },
+            onNeedExtras = {},
+            tiles = true,
+        )
+    }
+}
+
 private const val TILE_COUNT = 5
 private const val TILE_BACKDROP_WIDTH_PX = 1280
 private const val TILE_BACKDROP_HEIGHT_PX = 720

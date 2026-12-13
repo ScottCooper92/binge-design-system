@@ -112,6 +112,30 @@ class TvDetailTabsFocusTest {
     }
 
     @Test
+    fun `a tile single row takes focus, steps along, and never asks for extras`() {
+        val items = List(TITLES) { TvHubItem(key = "studio_$it", posterUrl = null, title = "Studio $it", rating = null) }
+        var asked = 0
+        setContent {
+            TvExpandingSingleRow(
+                title = "",
+                items = items,
+                item = { it },
+                extras = { null },
+                onNeedExtras = { asked++ },
+                onItemClick = { _, item -> opened += item.key.removePrefix("studio_").toInt() },
+                tiles = true,
+            )
+        }
+        enter()
+        press(Key.DirectionCenter)
+        press(Key.DirectionRight)
+        press(Key.DirectionCenter)
+
+        assertEquals(listOf(0, 1), opened)
+        assertEquals(0, asked)
+    }
+
+    @Test
     fun `the cast's See all card follows the last person, and OK opens it`() {
         val people = List(2) { TvCastCell(key = "cast-$it", name = "Actor $it", role = "Role $it", profileUrl = null) }
         var seeAll = 0
