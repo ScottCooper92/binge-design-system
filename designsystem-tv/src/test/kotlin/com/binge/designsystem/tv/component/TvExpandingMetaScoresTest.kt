@@ -7,7 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -77,11 +76,20 @@ class TvExpandingMetaScoresTest {
     fun `no badges, 520dp - every shown score ends inside the width`() = noBadgesInside(520.dp)
 
     @Test
+    fun `no badges and facts that fill the line - the last score still ends inside the width`() {
+        val long = listOf("A very long fact that takes every pixel the scores leave it, and then some more")
+        setLine(WIDE, rating = null, certification = null, genres = emptyList(), trailing = long)
+
+        assertScoresInside(WIDE)
+    }
+
+    @Test
     fun `with nothing before them the first score starts at the left edge`() {
         setLine(WIDE, rating = null, certification = null, genres = emptyList(), trailing = emptyList())
 
-        val first = composeTestRule.onAllNodesWithContentDescription(scores.first().contentDescription).onFirst().getBoundsInRoot()
-        assertEquals(0.dp, first.left)
+        // Measuring leaves an unplaced copy of each score at the origin, so read every match, not the first.
+        val lefts = boundsOf(scores.first()).map { it.left }
+        assertTrue("Expected every copy at the left edge, was $lefts", lefts.isNotEmpty() && lefts.all { it == 0.dp })
     }
 
     /** The facts fill what the scores leave: the case where a badge gap that is not there would push the last score out. */
@@ -90,39 +98,18 @@ class TvExpandingMetaScoresTest {
         assertScoresInside(width)
     }
 
-    private fun assertScoresInside(width: Dp) {
-        for (score in scores) {
-            val nodes = composeTestRule.onAllNodesWithContentDescription(score.contentDescription).fetchSemanticsNodes()
-            if (nodes.isEmpty()) continue
-            val right = composeTestRule
-                .onAllNodesWithContentDescription(score.contentDescription)
-                .onFirst()
-                .getBoundsInRoot()
-                .right
-            assertTrue("${score.contentDescription} ends at $right, past $width", right <= width)
-        }
+    /** The bounds of every node that reads as [score]: the placed one and the copy measuring leaves at the origin. */
+    private fun boundsOf(score: ExternalScore): List<androidx.compose.ui.unit.DpRect> {
+        val matches = composeTestRule.onAllNodesWithContentDescription(score.contentDescription)
+        return matches.fetchSemanticsNodes().indices.map { matches[it].getBoundsInRoot() }
     }
 
-    @Test
-    fun `scores with no badges end inside the width they are given`() {
-        composeTestRule.setContent {
-            BingeTvTheme {
-                TvExpandingMeta(
-                    genres = listOf("Drama", "Thriller"),
-                    trailingFacts = listOf("2024", "2h 11m"),
-                    rating = null,
-                    certification = null,
-                    modifier = Modifier.width(NARROW).testTag(SCORED),
-                    scores = scores,
-                )
-            }
+    private fun assertScoresInside(width: Dp) {
+        for (score in scores) {
+            // The rightmost match, which is the placed score: the measuring copy sits at the origin and always fits.
+            val right = boundsOf(score).maxOfOrNull { it.right } ?: continue
+            assertTrue("${score.contentDescription} ends at $right, past $width", right <= width)
         }
-        composeTestRule.waitForIdle()
-
-        // The measuring pass leaves a copy of each score at the origin, so the placed one is the rightmost.
-        val nodes = composeTestRule.onAllNodesWithContentDescription("IMDb 8.1", useUnmergedTree = true)
-        val right = (0 until nodes.fetchSemanticsNodes().size).maxOf { nodes[it].getBoundsInRoot().right }
-        assertTrue(right <= NARROW)
     }
 
     private fun heightOf(tag: String): Dp = composeTestRule.onNodeWithTag(tag).getBoundsInRoot().let { it.bottom - it.top }
