@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.tv.material3.MaterialTheme
@@ -40,6 +41,7 @@ import com.binge.designsystem.tv.component.TvSkeletonParagraph
 import com.binge.designsystem.tv.component.tvDetailHeroBand
 import com.binge.designsystem.tv.focus.TvOverlayCloser
 import com.binge.designsystem.tv.focus.tryRequestFocus
+import com.binge.designsystem.tv.focus.tvExitFocusGroup
 import com.binge.designsystem.tv.nav.tvContentGutterStart
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
@@ -62,6 +64,13 @@ internal class TvHeaderRowsHeader(
     val readerPosterUrl: String?,
     val readerBackdropUrl: String?,
     val readerStillKind: TvImageKind = TvImageKind.Photo,
+    /**
+     * A header that draws itself in place of the hero band, handed the page's entry requester: the header attaches it to the one
+     * focus stop it has (an action row) and the page's first focus is that stop. Null draws the hero band from the fields above.
+     */
+    val custom: (@Composable (entry: FocusRequester) -> Unit)? = null,
+    /** Whether [custom] has a focus stop to attach the entry to. False sends the entry to the first row. */
+    val customHasEntry: Boolean = false,
 )
 
 /**
@@ -95,7 +104,8 @@ internal fun TvHeaderRowsPage(
     val summary = header.summary?.takeIf { it.isNotBlank() }
     val shown = rows.filter { it.items.isNotEmpty() || it.isLoading || it.failure != null }
     val firstFocusableKey = shown.firstOrNull { it.items.isNotEmpty() || it.failure != null }?.key
-    val hasEntry = summary != null || firstFocusableKey != null
+    val headerEntry = header.custom != null && header.customHasEntry
+    val hasEntry = headerEntry || summary != null || firstFocusableKey != null
     closer.ReportDisposal()
     BackHandler(enabled = reading && summary != null) { reading = false }
     BackHandler(enabled = !(reading && summary != null)) { closer.close() }
@@ -106,13 +116,21 @@ internal fun TvHeaderRowsPage(
         wasReading = reading
     }
     val showMore = stringResource(DesR.string.detail_show_more)
-    Box(modifier.fillMaxSize()) {
+    // A page with its own header is held in place while it is an overlay over a still-composed screen: ↑ from the first row, with no
+    // stop above it, stays on it rather than leaking onto what the page covers. A shell destination leaves upward to its top bar.
+    val traps = header.custom != null && hosting != TvPageHosting.Destination
+    Box(modifier.fillMaxSize().then(if (traps) Modifier.tvExitFocusGroup { closer.trapping } else Modifier)) {
         TvDetailPage(
             entryFocus = entry.takeIf { hasEntry },
             hosting = hosting,
             initialFocusedSectionKey = initialFocusedRowKey,
         ) {
             hero {
+                val custom = header.custom
+                if (custom != null) {
+                    Box(Modifier.onFocusChanged { if (it.hasFocus) depth.reach(0) }) { custom(entry) }
+                    return@hero
+                }
                 TvDetailHero(
                     item = TvDetailHeroItem(title = header.title, overline = header.overline, overview = summary),
                     artwork = header.artwork,
@@ -146,7 +164,7 @@ internal fun TvHeaderRowsPage(
             }
             shown.forEachIndexed { index, row ->
                 section(row.key) { onFocused ->
-                    val entryRequester = entry.takeIf { summary == null && row.key == firstFocusableKey }
+                    val entryRequester = entry.takeIf { summary == null && !headerEntry && row.key == firstFocusableKey }
                     val reach = {
                         depth.reach(index + 1)
                         onFocused(row.key)

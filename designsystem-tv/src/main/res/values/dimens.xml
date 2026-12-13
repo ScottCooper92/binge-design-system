@@ -194,6 +194,11 @@
     <dimen name="tv_detail_page_section_gap">32dp</dimen>
     <dimen name="tv_detail_page_section_anchor_top">64dp</dimen>
     <dimen name="tv_detail_page_content_bottom">240dp</dimen>
+    <!-- Profile page header: the avatar, the gap between its blocks, and the fixed width of a meter and the widest a stat takes. -->
+    <dimen name="tv_profile_avatar_size">144dp</dimen>
+    <dimen name="tv_profile_block_gap">16dp</dimen>
+    <dimen name="tv_profile_meter_width">220dp</dimen>
+    <dimen name="tv_profile_stat_width">140dp</dimen>
     <!-- TvDetailInfoFooter's Table layout: the label column's width and the gap between rows -->
     <dimen name="tv_detail_info_label_width">170dp</dimen>
     <dimen name="tv_detail_info_row_gap">10dp</dimen>
