@@ -92,6 +92,10 @@ class MediaResult(
  * @param end drawn at the row's end, after the text, in [ListRow]'s trailing slot. Null, the default, draws none.
  * @param footer drawn under the whole row, below the picture and the text, in [ListRow]'s footer slot (a download's progress). Null, the default,
  * draws none and takes no room.
+ * @param blurbWrapsBelowPicture off by default, so a row keeps its blurb to three lines beside the picture. On, the blurb is one
+ * paragraph: its first lines sit beside a poster or still, and the lines that fall below the picture's bottom edge (and the row's gap) use the full
+ * row width from the picture's start edge. It runs to [blurbMaxLines] lines in all, and a blurb that fits beside the picture takes no room below it.
+ * Avatars and logos, which are centred on the text, ignore it. A screen reader reads the blurb as one text.
  * @param onPosterClick when set, a poster or still is its own tap target with its own ripple, apart from [onClick], which the rest of the row
  * keeps. The picture is never smaller than the minimum touch target. An avatar or a logo is not tappable by itself, so this does not apply to them.
  * @param posterClickLabel what a screen reader announces for the poster's tap, such as "Open title"; the row's own tap is announced as the row.
@@ -111,10 +115,22 @@ fun MediaResultRow(
     footer: (@Composable () -> Unit)? = null,
     onPosterClick: (() -> Unit)? = null,
     posterClickLabel: String? = null,
+    blurbWrapsBelowPicture: Boolean = false,
+    blurbMaxLines: Int = WRAPPED_BLURB_MAX_LINES,
 ) {
     val topAligned = result.kind == MediaResultKind.Poster || result.kind == MediaResultKind.Still
+    val gapForBlurb = dimensionResource(R.dimen.detail_cast_avatar_label_spacing)
+    val blurbStyle = MaterialTheme.typography.bodyMedium
+    val blurbColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val flow =
+        if (blurbWrapsBelowPicture && topAligned && result.blurb != null) {
+            ListRowFlowText(result.blurb, blurbStyle, blurbColor, blurbMaxLines, gapForBlurb)
+        } else {
+            null
+        }
     ListRow(
         modifier = modifier,
+        flowText = flow,
         onClick = onClick,
         verticalAlignment = if (topAligned) Alignment.Top else Alignment.CenterVertically,
         trailingContent = end,
@@ -190,7 +206,14 @@ fun MediaResultRow(
                             )
                         }
                     }
-                    result.rating?.let { RatingChip(rating = it, tone = RatingChipTone.Surface) }
+                    result.rating?.let {
+                        // First on its line the chip draws no plate, so its inner padding would only set the star in from the title.
+                        if (trailing == null && !(inline && result.subtitle != null)) {
+                            RatingChipFlush(rating = it)
+                        } else {
+                            RatingChip(rating = it, tone = RatingChipTone.Surface)
+                        }
+                    }
                     result.meta?.let {
                         Text(
                             text = it,
@@ -202,7 +225,7 @@ fun MediaResultRow(
                     }
                 }
             }
-            result.blurb?.let {
+            result.blurb?.takeIf { flow == null }?.let {
                 Spacer(Modifier.height(gap))
                 Text(
                     text = it,
@@ -287,7 +310,8 @@ private fun ResultMarks(favourite: Boolean, watched: Boolean) {
  * name and the status line, at the picture's size, so the loading to content swap does not jump. [kind] picks the picture's shape, its box and the text's alignment as the row does.
  * [description] names the loading state for a screen reader; without one it stays silent. The text plates always follow the row's own text (the name and the
  * status line, each at its own font size), so the rows below do not shift down when the list loads. [blurbLines] is for a list whose rows
- * carry a blurb, which runs up to three lines: it adds that many blurb lines.
+ * carry a blurb, which runs up to three lines: it adds that many blurb lines. [blurbWrapsBelowPicture] is the row's own option of that name: the
+ * [blurbLines] plates then fall beside the picture and below it as the loaded blurb does, the last one short.
  *
  * What the name takes depends on its words, which a loading state does not have, so it is one line unless the caller hints. [expectedName] is a string
  * the loaded name is expected to look like (the longest typical title): the plate lays it out invisibly in the row's own style and width, up to the
@@ -316,10 +340,24 @@ fun MediaResultRowSkeleton(
     byline: Boolean = false,
     statusInline: Boolean = false,
     expectedMeta: String? = null,
+    blurbWrapsBelowPicture: Boolean = false,
 ) {
     val topAligned = kind == MediaResultKind.Poster || kind == MediaResultKind.Still
+    val flow =
+        if (blurbWrapsBelowPicture && topAligned && blurbLines > 0) {
+            ListRowFlowText(
+                text = null,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = blurbLines,
+                topGap = dimensionResource(R.dimen.detail_cast_avatar_label_spacing),
+            )
+        } else {
+            null
+        }
     ListRow(
         modifier = modifier.describedAs(description),
+        flowText = flow,
         // The same alignment as the row, so the plates sit where the text will.
         verticalAlignment = if (topAligned) Alignment.Top else Alignment.CenterVertically,
         leading = { SkeletonPicture(kind) },
@@ -327,7 +365,20 @@ fun MediaResultRowSkeleton(
         val top = if (topAligned) dimensionResource(R.dimen.detail_meta_spacing) else dimensionResource(R.dimen.zero)
         // The row's own text at its own font sizes, whether or not it carries a blurb: fixed-height plates stayed as they were at a large font
         // while the loaded row's text grew, and the rows below shifted down when the list loaded.
-        BlurbRowPlates(blurbLines, contentModifier.padding(top = top), expectedName, byline, statusInline, expectedMeta)
+        BlurbRowPlates(
+            if (flow ==
+                null
+            ) {
+                blurbLines
+            } else {
+                0
+            },
+            contentModifier.padding(top = top),
+            expectedName,
+            byline,
+            statusInline,
+            expectedMeta,
+        )
     }
 }
 
@@ -427,6 +478,9 @@ private fun SkeletonPicture(kind: MediaResultKind) {
 }
 
 private const val BLURB_MAX_LINES = 3
+
+/** How many lines in total a blurb that wraps below the picture runs to before it ellipsizes: about what a usual overview takes. */
+private const val WRAPPED_BLURB_MAX_LINES = 8
 
 /** How many lines a long name suffix wraps to before it ellipsizes. */
 private const val SUFFIX_MAX_LINES = 2

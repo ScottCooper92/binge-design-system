@@ -142,6 +142,68 @@ fun MediaResultRowSkeletonBlurbSample() =
         }
     }
 
+private const val WRAPPED_BLURB_LONG =
+    "A keeper of a quiet lighthouse finds a chart that matches no coast he has sailed. He follows it " +
+        "north, past the last charted light, and finds a harbour that was built for him. Nobody there " +
+        "will say who lit its lamps, and the tide tables kept in its office no longer agree with the " +
+        "sea. The longer he stays, the more the town resembles the one he left, down to the names above " +
+        "the doors. When the supply boat finally comes, he has to decide which of the two harbours he is " +
+        "sailing home to, and whether it matters."
+
+/**
+ * A blurb that wraps below the poster: the first lines sit beside it, the rest run the row's full width from the poster's start edge and end in an ellipsis at
+ * eight lines. The short blurb above it fits beside the poster and takes no room below. This is how a collection's parts read.
+ */
+@Composable
+fun MediaResultRowWrappedBlurbSample() =
+    ScreenshotTheme {
+        Column(
+            Modifier.padding(dimensionResource(R.dimen.screen_content_inset)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_s)),
+        ) {
+            MediaResultRow(
+                result = MediaResult(
+                    "w0",
+                    MediaResultKind.Poster,
+                    null,
+                    "Dead Reckoning",
+                    rating = 6.9f,
+                    meta = "2023",
+                    blurb = "A keeper finds a chart.",
+                ),
+                onClick = {},
+                blurbWrapsBelowPicture = true,
+            )
+            MediaResultRow(
+                result = MediaResult(
+                    "w1",
+                    MediaResultKind.Poster,
+                    null,
+                    "Past Lives",
+                    rating = 7.8f,
+                    meta = "2023",
+                    blurb = WRAPPED_BLURB_LONG,
+                ),
+                onClick = {},
+                trailing = { StatusChip(label = "Available", sentiment = BingeSentiment.Positive) },
+                blurbWrapsBelowPicture = true,
+            )
+        }
+    }
+
+/** The loading stand-in for a row whose blurb wraps below the poster: eight plate lines, the first beside the poster and the rest under it, the last one short. */
+@Composable
+fun MediaResultRowSkeletonWrappedBlurbSample() =
+    ScreenshotTheme {
+        Column(
+            Modifier.padding(dimensionResource(R.dimen.screen_content_inset)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_s)),
+        ) {
+            MediaResultRowSkeleton(blurbLines = 8, blurbWrapsBelowPicture = true)
+            MediaResultRowSkeleton(blurbLines = 8, blurbWrapsBelowPicture = true)
+        }
+    }
+
 /**
  * The row's loading stand-in hinted at a long title, over the row it becomes: the name plate takes the lines the title takes (up to the row's two), at
  * every font size, so the rows below do not shift when the list loads.

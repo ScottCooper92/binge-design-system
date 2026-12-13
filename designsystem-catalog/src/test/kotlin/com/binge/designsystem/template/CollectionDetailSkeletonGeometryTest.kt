@@ -61,7 +61,8 @@ class CollectionDetailSkeletonGeometryTest {
                         "Part $it",
                         rating = 7f,
                         meta = "200$it",
-                        blurb = MEDIA_PAGE_OVERVIEW,
+                        // Long enough to run to the row's line limit: the placeholder holds the most, as it cannot know the length.
+                        blurb = List(PART_BLURB_COPIES) { MEDIA_PAGE_OVERVIEW }.joinToString(" "),
                     )
                 },
             ),
@@ -88,6 +89,7 @@ class CollectionDetailSkeletonGeometryTest {
 
     private companion object {
         const val PARTS = 4
+        const val PART_BLURB_COPIES = 6
         val LONG_OVERVIEW = MEDIA_PAGE_OVERVIEW + " " + MEDIA_PAGE_OVERVIEW
 
         // An overview that fills the three collapsed lines and no more, so the loaded page has no expand toggle. How much text that is depends on the font,
