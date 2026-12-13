@@ -56,6 +56,26 @@ class TvFilterGridPageSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun noCategories() = Frame { TvFilterGridPageNoCategoriesSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun noCategoriesLoading() = Frame { TvFilterGridPageNoCategoriesLoadingSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun noCategoriesEmpty() = Frame { TvFilterGridPageNoCategoriesEmptySample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun noCategoriesFailed() = Frame { TvFilterGridPageNoCategoriesFailedSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun noStateYet() = Frame { TvFilterGridPageNoStateYetSample() }
 
     @Composable

@@ -26,8 +26,10 @@ import com.binge.designsystem.tv.component.TvPosterCell
 import com.binge.designsystem.tv.component.TvPosterGrid
 import com.binge.designsystem.tv.focus.TvOverlayArrivalFocusEffect
 import com.binge.designsystem.tv.focus.TvRetryHold
+import com.binge.designsystem.tv.focus.TvShellArrivalNone
 import com.binge.designsystem.tv.focus.rememberTvRetryHandoff
 import com.binge.designsystem.tv.focus.tryRequestFocus
+import com.binge.designsystem.tv.focus.tvShellArrivalClaims
 import com.binge.designsystem.R as DesR
 
 /**
@@ -57,6 +59,7 @@ internal fun <T : Any> TvFilterResults(
     onCellFocused: (Int) -> Unit,
     onRetry: () -> Unit,
     onRetryStale: () -> Unit,
+    claimsShellArrival: Boolean = false,
 ) {
     val loading = results is TvGridResults.Loading
     val failed = results is TvGridResults.Error
@@ -74,9 +77,13 @@ internal fun <T : Any> TvFilterResults(
         takeFocus = { entry.tryRequestFocus() },
     )
     when {
-        results is TvGridResults.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        results is TvGridResults.Error -> Box(
+            Modifier.fillMaxSize().then(if (claimsShellArrival) Modifier.tvShellArrivalClaims(entry) else Modifier),
+            contentAlignment = Alignment.Center,
+        ) {
             // Try again carries the grid's entry requester, so entering the grid from the pane finds a node while it is the only one.
-            TvOverlayArrivalFocusEffect(entry)
+            // With no pane the plate's placing claims the shell's arrival instead, once: a later failure does not pull focus again.
+            if (!claimsShellArrival) TvOverlayArrivalFocusEffect(entry)
             TvErrorPlate(
                 kind = results.kind,
                 onRetry = {
@@ -89,6 +96,7 @@ internal fun <T : Any> TvFilterResults(
             )
         }
         results is TvGridResults.Empty -> Row(
+            // Nothing in the empty message takes focus, so with no pane the shell's arrival is settled, not left owing.
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_m)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -133,7 +141,9 @@ internal fun <T : Any> TvFilterResults(
                     }
                     // Only the entry cell, once results are in, can take `entry`; a loading plate placing says nothing.
                     if (!loading && index == entryIndex) {
-                        base.onGloballyPositioned {
+                        // With no pane the first card is the page's one focus stop, so its placing claims the shell's arrival, whenever
+                        // the results land.
+                        base.then(if (claimsShellArrival) Modifier.tvShellArrivalClaims(entry) else Modifier).onGloballyPositioned {
                             retry.cellPlaced()
                             staleClaim.onEntryPlaced { entry.tryRequestFocus() }
                         }
@@ -145,6 +155,7 @@ internal fun <T : Any> TvFilterResults(
             )
         }
     }
+    if (claimsShellArrival && results is TvGridResults.Empty) TvShellArrivalNone()
     TvRetryHold(retry)
 }
 

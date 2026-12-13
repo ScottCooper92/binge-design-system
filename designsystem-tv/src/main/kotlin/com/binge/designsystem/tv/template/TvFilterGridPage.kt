@@ -2,9 +2,11 @@ package com.binge.designsystem.tv.template
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -17,12 +19,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
 import com.binge.designsystem.tv.component.TvFilterCategory
 import com.binge.designsystem.tv.component.TvFilterValue
 import com.binge.designsystem.tv.component.TvPosterCell
 import com.binge.designsystem.tv.component.TvPosterGrid
 import com.binge.designsystem.tv.focus.tvEntryFocusGroup
 import com.binge.designsystem.tv.nav.tvContentGutterStart
+import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
 
 /**
@@ -41,6 +47,11 @@ import com.binge.designsystem.tv.R as TvR
  * [onVisitEnded] reports the deepest cell focus reached, once as the page leaves. [loadingShell] draws the page's shell, the pane and the
  * grid as plates, for the moment there is no state yet: the visit is held above it, so a filter change that reloads the page is the
  * same visit and keeps its depth. What a cell does on OK is its own [TvPosterCell.onClick], which [cell] builds from the position and the whole item.
+ *
+ * With no [categories] (a list that has nothing to filter by, such as a watchlist) there is no pane: the grid takes the full width under
+ * [heading], which the app supplies since nothing else says what the page shows. First focus goes to the first card once the results
+ * arrive, or to Try again on a failure, once per visit; while the results load, or when there are none, nothing takes focus and Back
+ * is the host's. A card opened and returned from is returned to.
  *
  * The page draws no copy of its own: [paneCopy] and [gridCopy] carry every word. The rest of the parameters are [TvFilterPaneHost]'s.
  *
@@ -82,6 +93,7 @@ fun <T : Any> TvFilterGridPage(
     seed: TvFilterSeed = TvFilterSeed(),
     rangeSeed: TvFilterRangeSeed = TvFilterRangeSeed(),
     loadingShell: Boolean = false,
+    heading: String? = null,
 ) {
     val visitDepth = rememberTvVisitDepth(onVisitEnded)
     if (loadingShell) return TvFilterGridPageLoading(modifier)
@@ -92,6 +104,29 @@ fun <T : Any> TvFilterGridPage(
     // The empty plate carries no node for the grid's entry requester, so the page routes entry there only while something can take it:
     // results, or the failed plate's Try again. A loading grid's plates do not carry it either.
     val gridTakesFocus = (results as? TvGridResults.Items)?.let { it.count > 0 } == true || results is TvGridResults.Error
+    if (categories.isEmpty()) {
+        TvUnfilteredGrid(
+            heading = heading,
+            results = results,
+            refreshing = refreshing,
+            cell = cell,
+            gridCopy = gridCopy,
+            listKey = listKey,
+            entry = gridEntry,
+            entryIndex = cellIndex ?: 0,
+            onCellFocused = {
+                cellIndex = it
+                visitDepth.reach(it)
+            },
+            onRetry = {
+                cellIndex = null
+                onRetry()
+            },
+            onRetryStale = onRetryStale,
+            modifier = modifier,
+        )
+        return
+    }
     Row(
         modifier = modifier
             .fillMaxSize()
@@ -174,5 +209,58 @@ fun TvFilterGridPageLoading(modifier: Modifier = Modifier) {
             modifier = Modifier.weight(1f),
             cellModifier = ::tvFilterCellModifier,
         )
+    }
+}
+
+/** The page with no categories: [heading] over the results, which take the whole width. */
+@Composable
+private fun <T : Any> TvUnfilteredGrid(
+    heading: String?,
+    results: TvGridResults<T>,
+    refreshing: Boolean,
+    cell: (index: Int, item: T) -> TvPosterCell,
+    gridCopy: TvFilterGridCopy,
+    listKey: Any?,
+    entry: FocusRequester,
+    entryIndex: Int,
+    onCellFocused: (Int) -> Unit,
+    onRetry: () -> Unit,
+    onRetryStale: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .tvEntryFocusGroup(entry)
+            .padding(start = tvContentGutterStart(), top = dimensionResource(TvR.dimen.tv_overscan_vertical)),
+    ) {
+        heading?.takeIf { it.isNotBlank() }?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(
+                    end = dimensionResource(TvR.dimen.tv_overscan_horizontal),
+                    bottom = dimensionResource(DesR.dimen.padding_m),
+                ),
+            )
+        }
+        Box(Modifier.weight(1f).fillMaxWidth().tvEntryFocusGroup(entry)) {
+            TvFilterResults(
+                results = results,
+                refreshing = refreshing,
+                cell = cell,
+                copy = gridCopy,
+                listKey = listKey,
+                entry = entry,
+                entryIndex = entryIndex,
+                onCellFocused = onCellFocused,
+                onRetry = onRetry,
+                onRetryStale = onRetryStale,
+                claimsShellArrival = true,
+            )
+        }
     }
 }
