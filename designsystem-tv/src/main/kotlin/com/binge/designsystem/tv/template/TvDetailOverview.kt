@@ -141,6 +141,7 @@ fun TvDetailOverview(
         return
     }
     val scroll = rememberScrollState()
+    TvTopFadeSource { scroll.value.toFloat() }
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val step = with(LocalDensity.current) { dimensionResource(TvR.dimen.tv_detail_scroll_step).toPx() }
@@ -244,6 +245,7 @@ private fun TvDetailOverviewChips(
     modifier: Modifier,
 ) {
     val scroll = rememberScrollState()
+    TvTopFadeSource { scroll.value.toFloat() }
     val scope = rememberCoroutineScope()
     val step = with(LocalDensity.current) { dimensionResource(TvR.dimen.tv_detail_scroll_step).toPx() }
     var selfFocused by remember { mutableStateOf(false) }

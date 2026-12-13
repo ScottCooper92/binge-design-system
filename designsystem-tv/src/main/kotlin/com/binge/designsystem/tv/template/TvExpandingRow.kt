@@ -77,6 +77,8 @@ internal class TvExpandingTitles(
     val trailing: Boolean = false,
     /** Whether the row's titles are tiles, which are wider than posters and have no extras to load. */
     val tiles: Boolean = false,
+    /** Whether the row's open titles reserve a role line, for a row of credits. */
+    val roles: Boolean = false,
 ) {
     /** The width of a cell in the strip over its height. */
     val cellAspect: Float get() = if (tiles) EXPANDING_TILE_ASPECT else EXPANDING_POSTER_ASPECT
@@ -136,7 +138,7 @@ internal fun tvExpandingTitles(
     val paged = pages?.takeIf { it.count > 0 }
     val count = paged?.count ?: row.items.size
     val loops = !trailing && row.loops && (paged == null || paged.endReached) && count >= LOOP_MIN_ITEMS
-    return TvExpandingTitles(count, paged?.at ?: { index -> row.items.getOrNull(index) }, loops, trailing, row.tiles)
+    return TvExpandingTitles(count, paged?.at ?: { index -> row.items.getOrNull(index) }, loops, trailing, row.tiles, row.roles)
 }
 
 /**
@@ -359,7 +361,7 @@ internal fun TvExpandingRowBody(
             }
         }
         // Composed only while open, so it goes in the frame the row closes rather than lingering beneath it.
-        if (state.expanded) TvExpandingOpenDetails(item, extras, state, slotWidth, readable = !atSeeAll)
+        if (state.expanded) TvExpandingOpenDetails(item, extras, state, slotWidth, readable = !atSeeAll, roles = titles.roles)
     }
 }
 
@@ -395,12 +397,13 @@ private fun TvExpandingOpenDetails(
     state: TvExpandingRowState,
     width: Dp,
     readable: Boolean,
+    roles: Boolean,
 ) {
     Box(Modifier.graphicsLayer { alpha = state.arrival() }.unreadWhen(!readable)) {
         if (item != null) {
-            TvExpandingDetails(item, extras(item.key)?.certification, width)
+            TvExpandingDetails(item, extras(item.key)?.certification, width, roles)
         } else {
-            TvExpandingDetailsPlate(width)
+            TvExpandingDetailsPlate(width, roles)
         }
     }
 }
