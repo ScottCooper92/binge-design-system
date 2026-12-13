@@ -46,6 +46,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.MaterialTheme
 import coil3.compose.AsyncImage
+import com.binge.designsystem.component.ExternalScore
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.theme.LocalReduceMotion
 import com.binge.designsystem.tv.focus.TvOverlayArrivalFocusEffect
@@ -97,6 +98,8 @@ class TvDetailTitle(
     val portraitTint: Color? = null,
     /** A photo floated as a rounded card on the right at rest, over a [backdropUrl]: a person's own face where the backdrop is a film's. */
     val insetUrl: String? = null,
+    /** The review scores drawn after the rating on the meta line, as the hub hero draws them; an empty list leaves the line as it was. */
+    val scores: List<ExternalScore> = emptyList(),
 )
 
 /**
