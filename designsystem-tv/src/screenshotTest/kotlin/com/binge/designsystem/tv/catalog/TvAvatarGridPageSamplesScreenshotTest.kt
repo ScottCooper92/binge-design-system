@@ -7,6 +7,7 @@ import com.android.tools.screenshot.PreviewTest
 import com.binge.designsystem.tv.preview.TvPreviews
 import com.binge.designsystem.tv.preview.TvPreviewsOnBlack
 import com.binge.designsystem.tv.preview.TvScreenshotTheme
+import com.binge.designsystem.tv.preview.TvWorstCaseFontPreviews
 
 /**
  * The avatar grid page: the heading over the faces, the uncredited face focused, loading, a failure with and without Try again,
@@ -22,6 +23,17 @@ class TvAvatarGridPageSamplesScreenshotTest {
     @TvPreviewsOnBlack
     @Composable
     fun blankRoleCellFocused() = Frame { TvAvatarGridPageBlankRoleSample() }
+
+    @PreviewTest
+    @TvPreviewsOnBlack
+    @Composable
+    fun sectionsWithFocusedCell() = Frame { TvAvatarGridPageSectionsSample() }
+
+    /** The same frame at font scales 1.3 and 2.0: the headings and captions must not clip. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun sectionsLargeText() = Frame { TvAvatarGridPageSectionsSample() }
 
     @PreviewTest
     @TvPreviewsOnBlack

@@ -29,15 +29,21 @@ import com.binge.designsystem.tv.component.TvCastCard
 import com.binge.designsystem.tv.component.TvErrorPlate
 import com.binge.designsystem.tv.component.TvFailure
 import com.binge.designsystem.tv.component.TvMediaGridSkeleton
+import com.binge.designsystem.tv.component.tvCardGridPosition
 import com.binge.designsystem.tv.focus.rememberTvRowEntry
 import com.binge.designsystem.tv.R as TvR
 
-/** One face in a [TvAvatarGridPage]: [key] names it stably, and [role] is the caption line under the [name]. */
+/**
+ * One face in a [TvAvatarGridPage]: [key] names it stably, and [role] is the caption line under the [name]. A [section] heads the
+ * run of faces it starts: the page draws it each time the section changes from the item before, so items of one section sit together
+ * in the order given. Null draws no heading.
+ */
 data class TvAvatarGridItem<out K : Any>(
     val key: K,
     val name: String,
     val role: String?,
     val imageUrl: String?,
+    val section: String? = null,
 )
 
 /** What a [TvAvatarGridPage] shows. A caller translates its source into one of these at the screen's edge. */
@@ -69,6 +75,10 @@ sealed interface TvAvatarGridState<out K : Any> {
  * A heading over a grid of circular faces, each with a name and a role beneath: a cast list or a people list, with no backdrop to
  * paint. A lean page rather than [TvGridPage], which is built around poster cells that drive an immersive backdrop, but with the
  * same loading, failure and empty vocabulary. Entry routes to the cell last focused (the first on a fresh grid).
+ *
+ * Items with a [TvAvatarGridItem.section] are drawn under a heading each time the section changes (a crew list by department). The
+ * headings are not focus stops: Down and Up move to the next or previous section in reading order, and entry still lands on the cell
+ * last focused.
  *
  * [gridEntryFocusRequester] is the screen's arrival request: an overlay entry has no rail to enter the grid from, so the screen
  * aims a requester at the grid's entry group. [initialFocusedKey] seeds a focused cell for a frame, and [errorRetryFocused] the
@@ -131,17 +141,22 @@ private fun <K : Any> AvatarGrid(
     // The shared remembered-cell contract: entry routes to the cell last focused (the first on a fresh grid) instead of a
     // geometric pick. The grid tracks the ring; this outlives it, since the ring clears on the blur that starts the round trip.
     val entry = rememberTvRowEntry(items.size)
+    // A heading opens each run of one section: the text where it changes from the item before, else none.
+    val sectionHeading: (Int) -> String? = { index ->
+        items[index].section?.takeIf { it != items.getOrNull(index - 1)?.section }
+    }
     TvCardGrid(
         itemCount = items.size,
         itemKey = { items[it].key },
         columns = AVATAR_GRID_COLUMNS,
-        state = rememberLazyGridState(initialFirstVisibleItemIndex = entry.entryIndex),
+        state = rememberLazyGridState(initialFirstVisibleItemIndex = tvCardGridPosition(entry.entryIndex, sectionHeading)),
         // Seeded so a frame can render a focused cell inside the grid, the only way to prove the content padding protects the ring.
         initialFocusedIndex = initialFocusedKey?.let { key -> items.indexOfFirst { it.key == key } }?.takeIf { it >= 0 },
         contentPadding = avatarGridPadding(),
         onItemFocused = { index -> entry.rememberFocused(index) },
         entryFocusRequester = entryFocusRequester,
         rememberedIndex = entry.entryIndex,
+        sectionHeading = sectionHeading,
     ) { index, isFocused, onFocusChanged, cellModifier ->
         val item = items[index]
         TvCastCard(
