@@ -90,3 +90,32 @@ fun IconButtonLoadingSample() {
         )
     }
 }
+
+/** A large Glass button for a transport control: a 36dp glyph in a 56dp circle, and the same button loading, the spinner at the glyph's size. */
+@Frame("LargeGlyph")
+@Composable
+fun IconButtonLargeGlyphSample() {
+    ScreenshotTheme {
+        Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_s))) {
+            ExpressiveIconButton(
+                onClick = {},
+                icon = Icons.Filled.Favorite,
+                contentDescription = FAVOURITE_LABEL,
+                tone = IconButtonTone.Glass,
+                tint = BingeTheme.colors.onScrim,
+                size = dimensionResource(R.dimen.icon_button_large_size),
+                glyphSize = dimensionResource(R.dimen.icon_button_large_glyph_size),
+            )
+            ExpressiveIconButton(
+                onClick = {},
+                icon = Icons.Filled.Favorite,
+                contentDescription = FAVOURITE_LABEL,
+                tone = IconButtonTone.Glass,
+                tint = BingeTheme.colors.onScrim,
+                size = dimensionResource(R.dimen.icon_button_large_size),
+                glyphSize = dimensionResource(R.dimen.icon_button_large_glyph_size),
+                loading = true,
+            )
+        }
+    }
+}

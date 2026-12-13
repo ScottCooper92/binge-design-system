@@ -43,6 +43,9 @@ private const val GLASS_BACKGROUND_ALPHA = 0.4f
  * the button keeps its size and an in-flight action cannot be re-triggered. It is independent of
  * [enabled], as on [BingeTextButton]: disabled dims, loading spins. The [contentDescription] stays.
  *
+ * [glyphSize] is the size of the glyph and of the loading spinner, which is not the circle's [size]: a large transport button
+ * takes a large glyph in a large circle. It defaults to the standard glyph size, so a caller that does not pass it is unchanged.
+ *
  * [tint] is read at the call site, outside [IconButton], so the button's own disabled content colour
  * never reaches the glyph; a disabled button dims [tint] itself by [DISABLED_ALPHA].
  *
@@ -63,6 +66,7 @@ fun ExpressiveIconButton(
     tint: Color = LocalContentColor.current,
     tone: IconButtonTone = IconButtonTone.Default,
     size: Dp = dimensionResource(R.dimen.button_tonal_size),
+    glyphSize: Dp = dimensionResource(R.dimen.icon_button_glyph_size),
     glassBackgroundAlpha: Float = 1f,
     loading: Boolean = false,
 ) {
@@ -87,7 +91,7 @@ fun ExpressiveIconButton(
             if (loading) {
                 CircularProgressIndicator(
                     modifier = Modifier
-                        .size(dimensionResource(R.dimen.icon_button_glyph_size))
+                        .size(glyphSize)
                         .semantics { contentDescription?.let { this.contentDescription = it } },
                     color = glyphTint,
                     strokeWidth = dimensionResource(R.dimen.progress_stroke_width),
@@ -96,6 +100,7 @@ fun ExpressiveIconButton(
                 Icon(
                     imageVector = icon,
                     contentDescription = contentDescription,
+                    modifier = Modifier.size(glyphSize),
                     tint = glyphTint,
                 )
             }
