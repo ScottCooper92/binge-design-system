@@ -28,6 +28,12 @@ private val SampleGridCopy = TvFilterGridCopy(
     retry = "Try again",
 )
 
+private val UnfilteredGridCopy = TvFilterGridCopy(
+    empty = "Nothing in your watchlist yet",
+    stale = "Couldn't update your watchlist.",
+    retry = "Try again",
+)
+
 private fun sampleResults(count: Int = SAMPLE_RESULTS, stale: Boolean = false): TvGridResults<String> =
     TvGridResults.Items(count = count, key = { it }, at = { "Title ${it + 1}" }, stale = stale)
 
@@ -84,6 +90,49 @@ fun TvFilterGridPageResultsSample() {
 @Composable
 fun TvFilterGridPageNoFiltersSample() {
     SamplePage(results = sampleResults(), initial = FilterFixture())
+}
+
+/** The page with no categories to filter by, such as a watchlist: no pane, so the grid takes the full width under the app's heading. */
+@Composable
+private fun UnfilteredPage(results: TvGridResults<String>) {
+    TvFilterGridPage(
+        categories = emptyList(),
+        paneCopy = SamplePaneCopy,
+        gridCopy = UnfilteredGridCopy,
+        filterCount = 0,
+        results = results,
+        cell = ::plain,
+        listKey = null,
+        onClearAll = {},
+        onToggle = { _, _ -> },
+        onClearCategory = {},
+        onRetry = {},
+        heading = "Your watchlist",
+    )
+}
+
+/** A list with nothing to filter by and its results in: no pane, the grid across the page under its heading. */
+@Composable
+fun TvFilterGridPageNoCategoriesSample() {
+    UnfilteredPage(sampleResults())
+}
+
+/** The same page while its results load: the heading over plates across the full width. */
+@Composable
+fun TvFilterGridPageNoCategoriesLoadingSample() {
+    UnfilteredPage(TvGridResults.Loading)
+}
+
+/** The same page with nothing in the list: the empty message under the heading. */
+@Composable
+fun TvFilterGridPageNoCategoriesEmptySample() {
+    UnfilteredPage(TvGridResults.Empty)
+}
+
+/** The same page when the list could not be read: the reason and Try again, which takes first focus. */
+@Composable
+fun TvFilterGridPageNoCategoriesFailedSample() {
+    UnfilteredPage(TvGridResults.Error(ErrorKind.Generic))
 }
 
 /** The grid while a query loads: the pane is live and the results are plates the posters will fill. */
