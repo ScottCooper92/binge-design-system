@@ -103,7 +103,9 @@ internal fun TvExpandingMeta(
             facts.forEach { it.placeRelative(0, (height - it.height) / 2) }
             val badgesX = if (factsWidth > 0) factsWidth + gapPx else 0
             badges.forEach { it.placeRelative(badgesX, (height - it.height) / 2) }
-            var scoreX = badgesX + badgesWidth + scoreGapPx
+            // Start where the facts and badges end, and leave a gap only after something that was placed, as the measure step does.
+            val contentEnd = if (badgesWidth > 0) badgesX + badgesWidth else factsWidth
+            var scoreX = if (contentEnd > 0) contentEnd + scoreGapPx else 0
             shownScores.forEach {
                 it.placeRelative(scoreX, (height - it.height) / 2)
                 scoreX += it.width + scoreGapPx
