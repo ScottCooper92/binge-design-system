@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -126,13 +127,17 @@ fun <T : Any> TvImmersiveGrid(
     }
     var ringIndex by remember(queryKey) { mutableStateOf(initialFocusedIndex) }
     val shownRing = ringIndex ?: seededIndex
-    val remembered = memory.resolveIn(results)
+    // The memory followed through edits to the content, so a removal moves it rather than retiring it.
+    val trail = remember(queryKey) { TvGridKeyTrail() }
+    val followed = trail.resolve(memory, results)
+    SideEffect { trail.note(results) }
+    val remembered = followed.resolveIn(results)
     val gridState =
         rememberSaveable(queryKey, saver = LazyGridState.Saver) {
             LazyGridState(firstVisibleItemIndex = anchorOf(initialFocusedIndex ?: 0, columns))
         }
     val reduceMotion = LocalReduceMotion.current
-    ResetScrollWhenStale(memory.isStaleIn(results), gridState, reduceMotion)
+    ResetScrollWhenStale(followed.isStaleIn(results), gridState, reduceMotion)
 
     // In place, loading keeps the cell focus was last on, which `remembered` cannot name once the items are
     // gone; the body keeps that cell composed, so it holds even past the plate rows.
@@ -149,6 +154,9 @@ fun <T : Any> TvImmersiveGrid(
         entryFocusRequester.takeIf { inPlaceBody == null },
         waitsForCells = results is TvGridResults.Items,
     )
+    // The focused card left the content while focus was in the grid: its neighbour owes it focus, once, when placed.
+    val entry = remember { FocusRequester() }
+    if (memory?.key != null && followed != null && followed.key != memory?.key) keepBodyFocused.focusedCellRemoved(entry)
     val reportBodyFocus =
         rememberAnchorKeeper(entryIndex, alsoReport = keepBodyFocused::onFocusChanged) {
             if (reduceMotion) gridState.scrollToItem(anchor) else gridState.animateScrollToItem(anchor)
@@ -159,7 +167,6 @@ fun <T : Any> TvImmersiveGrid(
     val backdropItem = items?.takeIf { it.count > 0 }?.let { it.at(settled?.takeIf { s -> s < it.count } ?: 0) ?: it.at(0) }
     ReportBackdropItem(backdropItem, onBackdropItemChanged)
 
-    val entry = remember { FocusRequester() }
     val ringLoaded = ringIndex?.takeIf { items != null && it < items.count && items.at(it) != null }
     // A plate that had focus when its item arrived is now the remembered cell, though focus never changed.
     LaunchedEffect(ringLoaded) {
