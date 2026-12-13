@@ -103,6 +103,28 @@ class TvExpandingMetaScoresTest {
         }
     }
 
+    @Test
+    fun `scores with no badges end inside the width they are given`() {
+        composeTestRule.setContent {
+            BingeTvTheme {
+                TvExpandingMeta(
+                    genres = listOf("Drama", "Thriller"),
+                    trailingFacts = listOf("2024", "2h 11m"),
+                    rating = null,
+                    certification = null,
+                    modifier = Modifier.width(NARROW).testTag(SCORED),
+                    scores = scores,
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        // The measuring pass leaves a copy of each score at the origin, so the placed one is the rightmost.
+        val nodes = composeTestRule.onAllNodesWithContentDescription("IMDb 8.1", useUnmergedTree = true)
+        val right = (0 until nodes.fetchSemanticsNodes().size).maxOf { nodes[it].getBoundsInRoot().right }
+        assertTrue(right <= NARROW)
+    }
+
     private fun heightOf(tag: String): Dp = composeTestRule.onNodeWithTag(tag).getBoundsInRoot().let { it.bottom - it.top }
 
     /** The same line twice, with and without scores, so one composition compares their heights. */
