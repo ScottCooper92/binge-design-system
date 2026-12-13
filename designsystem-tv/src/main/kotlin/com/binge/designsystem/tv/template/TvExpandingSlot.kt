@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -97,20 +98,23 @@ internal fun TvExpandingCell(
     modifier: Modifier = Modifier,
 ) {
     if (tile) {
-        TvExpandingTile(
-            item,
-            width,
-            height,
-            MaterialTheme.typography.titleMedium,
-            modifier,
-        )
+        TvExpandingTile(item, width, height, MaterialTheme.typography.titleMedium, modifier)
     } else {
         TvExpandingPoster(item, width, height, modifier)
     }
 }
 
+/** The name's style on a tile [height] tall: the display size on a title page's large tiles, a headline on the hub's smaller ones. */
+@Composable
+private fun tileNameStyle(height: Dp): TextStyle =
+    if (height >= dimensionResource(TvR.dimen.tv_expanding_tile_large_height)) {
+        MaterialTheme.typography.displaySmall
+    } else {
+        MaterialTheme.typography.headlineSmall
+    }
+
 /**
- * A tile of a tile row: the name over the backdrop, or the logo whole on a plate when the item has one. With neither image the plate
+ * A tile of a tile row: the name over the backdrop, in [nameStyle], or the logo whole on a plate when the item has one. With neither image the plate
  * carries the name alone, so a missing image leaves a tile that still reads and keeps the row's height.
  */
 @Composable
@@ -145,16 +149,28 @@ internal fun TvExpandingTile(
                         .background(Brush.verticalGradient(SCRIM_START to Color.Transparent, 1f to Color.Black.copy(alpha = SCRIM_ALPHA))),
                 )
             }
-            Text(
-                text = item.title,
-                style = nameStyle,
-                color = if (backdrop != null) BingeTheme.colors.onScrim else MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .align(if (backdrop != null) Alignment.BottomStart else Alignment.Center)
-                    .padding(dimensionResource(TvR.dimen.tv_expanding_tile_logo_inset)),
-            )
+            val inset = dimensionResource(TvR.dimen.tv_expanding_tile_logo_inset)
+            if (backdrop != null) {
+                Text(
+                    text = item.title,
+                    style = nameStyle,
+                    color = BingeTheme.colors.onScrim,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.BottomStart).padding(inset),
+                )
+            } else {
+                // Sized for the plate so the name carries the weight a logo does, the same open or not.
+                Text(
+                    text = item.title,
+                    style = tileNameStyle(height),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(inset),
+                )
+            }
         }
     }
 }
