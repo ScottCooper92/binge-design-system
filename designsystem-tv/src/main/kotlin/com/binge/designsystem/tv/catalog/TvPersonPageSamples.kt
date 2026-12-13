@@ -34,6 +34,7 @@ private const val MOVIES_KEY = "movies"
 private const val SERIES_KEY = "series"
 private const val MOVIE_COUNT = 9
 private const val SERIES_COUNT = 5
+private const val SEE_ALL_COUNT = 2
 
 internal fun sampleCredit(prefix: String, index: Int) =
     TvHubItem(
@@ -110,6 +111,19 @@ fun TvPersonPageSample() {
 @Composable
 fun TvPersonPageRowFocusedSample() {
     PersonSample(ready(FullProfile), initialFocusedRowKey = MOVIES_KEY)
+}
+
+/** A short credits row that ends in its See-all card, one step right of the last title, in view in the open row. */
+@Composable
+fun TvPersonPageSeeAllSample() {
+    val movies = TvHubRow(
+        key = MOVIES_KEY,
+        title = "Movies",
+        items = List(SEE_ALL_COUNT) { sampleCredit("movie", it) },
+        onSeeAll = {},
+        seeAllLabel = "See all",
+    )
+    PersonSample(ready(FullProfile, listOf(movies, SampleCredits[1])), initialFocusedRowKey = MOVIES_KEY)
 }
 
 /** The biography open whole in the reader, over the page. */

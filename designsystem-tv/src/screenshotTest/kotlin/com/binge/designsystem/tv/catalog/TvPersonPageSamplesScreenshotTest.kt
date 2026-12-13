@@ -8,7 +8,7 @@ import com.binge.designsystem.tv.preview.TvPreviews
 import com.binge.designsystem.tv.preview.TvScreenshotTheme
 import com.binge.designsystem.tv.preview.TvWorstCaseFontPreviews
 
-/** Screenshot coverage for the person page: at rest, a row focused, the reader, every optional field absent, no credits, loading and failed, and the longest copy at font scales 1.3 and 2.0. */
+/** Screenshot coverage for the person page: at rest, a row focused, a row ending in See all, the reader, every optional field absent, no credits, loading and failed, and the longest copy at font scales 1.3 and 2.0. */
 class TvPersonPageSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
@@ -19,6 +19,11 @@ class TvPersonPageSamplesScreenshotTest {
     @TvPreviews
     @Composable
     fun rowFocused() = Frame { TvPersonPageRowFocusedSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun seeAll() = Frame { TvPersonPageSeeAllSample() }
 
     @PreviewTest
     @TvPreviews
