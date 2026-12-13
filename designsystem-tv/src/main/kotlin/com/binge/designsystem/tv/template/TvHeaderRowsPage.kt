@@ -80,6 +80,10 @@ internal class TvHeaderRowsHeader(
  * A header band over rows of titles, the shape of a person's page and a collection's page: the hero band at the top, then each
  * row of [rows] as an expanding-hub row, the focused one pulled to a fixed rest as the detail page does it.
  *
+ * A row with `onSeeAll` ends in its See-all card, one step right of its last title, as the expanding hub's does; the row keeps the
+ * position it was left on, the card included, so Back from the page it opens lands on the card. Every other [TvHubRow] field is
+ * read: `loops`, `tiles`, `failure`, `seeAllLabel` and `seeAllPeek`.
+ *
  * Entry is the summary when there is one, the first row that has titles (or a retry) otherwise, and nothing when the page has
  * neither: a page of only a header is reached with Back alone. OK on the summary opens it whole in the full-screen reader, and
  * Back closes the reader before it closes the page. Back on the page itself is [closer]'s: it releases the page and returns focus to
@@ -119,6 +123,7 @@ internal fun TvHeaderRowsPage(
         wasReading = reading
     }
     val showMore = stringResource(DesR.string.detail_show_more)
+    val seeAllDefault = stringResource(DesR.string.gallery_see_all)
     // A page with its own header is held in place while it is an overlay over a still-composed screen: ↑ from the first row, with no
     // stop above it, stays on it rather than leaking onto what the page covers. A shell destination leaves upward to its top bar.
     // Only D-pad moves are held: a request for focus from a layer the app opens above the page (a sheet) is let through.
@@ -186,6 +191,7 @@ internal fun TvHeaderRowsPage(
                             onRowFocused = reach,
                             onItemClick = { itemIndex, item -> onRowItemClick(row.key, itemIndex, item) },
                             headingAnchor = TvExpandingAnchors.heading(index),
+                            seeAll = row.onSeeAll?.let { TvExpandingSeeAll(row.seeAllLabel ?: seeAllDefault, it, row.seeAllPeek) },
                             initiallyFocused = row.key == initialFocusedRowKey,
                         )
                         row.failure != null -> TvExpandingFailedRow(
