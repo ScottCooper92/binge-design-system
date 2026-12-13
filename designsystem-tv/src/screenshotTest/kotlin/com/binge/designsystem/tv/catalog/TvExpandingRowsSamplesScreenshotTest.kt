@@ -167,6 +167,17 @@ class TvExpandingRowsSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun singleRowRole() = Frame { TvExpandingSingleRowRoleSample() }
+
+    /** The same frame at font scales 1.3 and 2.0: the role and every synopsis line stay whole. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun singleRowRoleLargeText() = Frame { TvExpandingSingleRowRoleSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun singleRowSeeAll() = Frame { TvExpandingSingleRowSeeAllSample() }
 
     @PreviewTest
