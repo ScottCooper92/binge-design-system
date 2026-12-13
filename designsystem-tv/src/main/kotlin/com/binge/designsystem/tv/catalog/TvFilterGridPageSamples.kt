@@ -28,11 +28,10 @@ private val SampleGridCopy = TvFilterGridCopy(
     retry = "Try again",
 )
 
-/** The words for a list with nothing to filter by: an empty list is not a filter that matched nothing. */
 private val UnfilteredGridCopy = TvFilterGridCopy(
     empty = "Nothing in your watchlist yet",
-    stale = SampleGridCopy.stale,
-    retry = SampleGridCopy.retry,
+    stale = "Couldn't update your watchlist.",
+    retry = "Try again",
 )
 
 private fun sampleResults(count: Int = SAMPLE_RESULTS, stale: Boolean = false): TvGridResults<String> =
