@@ -60,6 +60,7 @@ internal fun <T : Any> TvFilterResults(
     onRetry: () -> Unit,
     onRetryStale: () -> Unit,
     claimsShellArrival: Boolean = false,
+    pageClaimsArrival: Boolean = false,
 ) {
     val loading = results is TvGridResults.Loading
     val failed = results is TvGridResults.Error
@@ -83,7 +84,7 @@ internal fun <T : Any> TvFilterResults(
         ) {
             // Try again carries the grid's entry requester, so entering the grid from the pane finds a node while it is the only one.
             // With no pane the plate's placing claims the shell's arrival instead, once: a later failure does not pull focus again.
-            if (!claimsShellArrival) TvOverlayArrivalFocusEffect(entry)
+            if (!claimsShellArrival && !pageClaimsArrival) TvOverlayArrivalFocusEffect(entry)
             TvErrorPlate(
                 kind = results.kind,
                 onRetry = {

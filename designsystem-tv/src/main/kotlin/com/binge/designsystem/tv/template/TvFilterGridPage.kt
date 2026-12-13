@@ -228,10 +228,16 @@ private fun <T : Any> TvUnfilteredGrid(
     onRetryStale: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // In a shell destination the shell's arrival is claimed by the first card or the failed plate. Full-screen above the shell there is
+    // no such arrival, so the page claims it once itself, when there is a card or a Try again to take it: after the results land, never
+    // again in the visit, and not if the user has moved first. The two never both claim.
+    val hosting = currentTvPageHosting()
+    val destination = hosting == TvPageHosting.Destination
+    val takesFocus = (results as? TvGridResults.Items)?.let { it.count > 0 } == true || results is TvGridResults.Error
     Column(
         modifier = modifier
             .fillMaxSize()
-            .tvEntryFocusGroup(entry)
+            .then(tvPageArrival(hosting, entry, enabled = takesFocus, key = null))
             .padding(start = tvContentGutterStart(), top = dimensionResource(TvR.dimen.tv_overscan_vertical)),
     ) {
         heading?.takeIf { it.isNotBlank() }?.let {
@@ -259,7 +265,8 @@ private fun <T : Any> TvUnfilteredGrid(
                 onCellFocused = onCellFocused,
                 onRetry = onRetry,
                 onRetryStale = onRetryStale,
-                claimsShellArrival = true,
+                claimsShellArrival = destination,
+                pageClaimsArrival = !destination,
             )
         }
     }
