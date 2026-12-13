@@ -448,6 +448,25 @@ fun TvExpandingSingleRowSample() {
     }
 }
 
+/**
+ * A credit with a role: the role line over a two-line synopsis, as tall as the three-line synopsis of a card with no role, so the row
+ * is the same height with or without one and every line drawn is whole.
+ */
+@Composable
+fun TvExpandingSingleRowRoleSample() {
+    SampleColumn {
+        val sample = rememberSampleExtras()
+        TvExpandingSingleRow(
+            title = "",
+            items = List(SHORT_COUNT) { hubItem(it).copy(role = "as The Hero") },
+            item = { it },
+            onItemClick = { _, _ -> },
+            extras = sample::get,
+            onNeedExtras = sample::need,
+        )
+    }
+}
+
 /** The single row of a set whose full list is another screen: its See-all card reads "All 24" once the caller knows the count. */
 @Composable
 fun TvExpandingSingleRowSeeAllSample() {

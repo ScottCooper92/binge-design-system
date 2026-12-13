@@ -22,13 +22,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -50,6 +52,8 @@ private const val SCRIM_START = 0.5f
 private const val SCRIM_ALPHA = 0.85f
 private const val LOGO_MAX_WIDTH = 0.55f
 private const val LOGO_MAX_HEIGHT = 0.35f
+private const val REFERENCE_SLOT = "reference"
+private const val CONTENT_SLOT = "content"
 private const val SYNOPSIS_LINES = 3
 private const val PLATE_META_FRACTION = 0.7f
 private const val PLATE_LAST_LINE_FRACTION = 0.6f
@@ -284,31 +288,54 @@ internal fun TvExpandingDetails(
         )
         // The role line and the synopsis are one block of three lines: a role takes one from the synopsis, so the open card is as
         // tall with a role (blank ones too, which hold their line) as without, and null draws nothing.
-        Column {
-            item.role?.let { role ->
-                val body = MaterialTheme.typography.bodyMedium
-                // Held to exactly one line of the style, which is what a line of the synopsis adds, so the block stays three lines tall.
-                val lineHeight = with(LocalDensity.current) { body.lineHeight.takeIf { it.isSp }?.toDp() }
+        if (item.role == null) {
+            Column { TvExpandingSynopsis(item) }
+        } else {
+            TvExpandingRoleBlock(item, role = item.role)
+        }
+    }
+}
+
+/** The synopsis held to [lines] lines whatever the text, so a short one does not pull the rows below up. */
+@Composable
+private fun TvExpandingSynopsis(item: TvHubItem, lines: Int = SYNOPSIS_LINES) {
+    Text(
+        text = item.overview.orEmpty(),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        minLines = lines,
+        maxLines = lines,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+/**
+ * A role line over a two-line synopsis, laid out as tall as the three-line synopsis the same card has without a role. The height is
+ * measured from the very synopsis the card draws without a role, not computed from line heights, so pixel rounding between a role line and a
+ * text line cannot make the card a pixel taller or shorter than the one without, and nothing below the row moves.
+ */
+@Composable
+private fun TvExpandingRoleBlock(item: TvHubItem, role: String) {
+    val body = MaterialTheme.typography.bodyMedium
+    SubcomposeLayout { constraints ->
+        val reference = subcompose(REFERENCE_SLOT) {
+            // A measuring copy only: it is not placed, and says nothing to a screen reader.
+            Box(Modifier.clearAndSetSemantics {}) { TvExpandingSynopsis(item) }
+        }.maxOf { it.measure(constraints).height }
+        val content = subcompose(CONTENT_SLOT) {
+            Column {
                 Text(
                     text = role,
                     style = body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.fillMaxWidth().then(if (lineHeight != null) Modifier.height(lineHeight) else Modifier),
+                    modifier = Modifier.fillMaxWidth(),
                 )
+                TvExpandingSynopsis(item, SYNOPSIS_LINES - 1)
             }
-            // Three lines whatever the text, so a short synopsis does not pull the rows below up.
-            val synopsisLines = if (item.role != null) SYNOPSIS_LINES - 1 else SYNOPSIS_LINES
-            Text(
-                text = item.overview.orEmpty(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                minLines = synopsisLines,
-                maxLines = synopsisLines,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        }.map { it.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)) }
+        layout(content.maxOf { it.width }, reference) { content.forEach { it.placeRelative(0, 0) } }
     }
 }
 
