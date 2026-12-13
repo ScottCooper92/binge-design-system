@@ -126,6 +126,9 @@
     <dimen name="button_filled_icon_spacing">8dp</dimen>
     <dimen name="button_tonal_size">52dp</dimen>
     <dimen name="icon_button_glyph_size">24dp</dimen>
+    <!-- The large icon button the catalog frames: a 36dp glyph in a 56dp circle, as a video player's transport wants. -->
+    <dimen name="icon_button_large_size">56dp</dimen>
+    <dimen name="icon_button_large_glyph_size">36dp</dimen>
     <dimen name="top_bar_icon_size">48dp</dimen>
     <!-- Extra start inset the medium bar's title ramps to as it collapses, on top of the content-inset
          gap both rows already carry (see BingeMediumTopBar), so the collapsed single-line title also
