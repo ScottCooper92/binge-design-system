@@ -29,6 +29,18 @@ private val Faces = listOf(
     TvAvatarGridItem(key = index + 1, name = name, role = role.ifBlank { null }, imageUrl = null)
 }
 
+private val CrewDepartments = listOf(
+    "Directing" to listOf("Wes Anderson"),
+    "Writing" to listOf("Stefan Zweig", "Hugo Guinness", "Wes Anderson", "Jason Schwartzman"),
+    "Costume & Make-Up" to listOf("Milena Canonero", "Frances Hannon", "Mark Coulier", "Julie Dartnell", "Gloria Pasqua Casny"),
+)
+
+private val CrewFaces = CrewDepartments
+    .flatMap { (department, people) -> people.map { department to it } }
+    .mapIndexed { index, (department, name) ->
+        TvAvatarGridItem(key = index + 1, name = name, role = "Role $index", imageUrl = null, section = department)
+    }
+
 @Composable
 private fun SampleAvatarGrid(
     state: TvAvatarGridState<Int>,
@@ -55,6 +67,16 @@ fun TvAvatarGridPageSample() {
 fun TvAvatarGridPageBlankRoleSample() {
     SampleAvatarGrid(TvAvatarGridState.Ready(Faces), initialFocusedKey = UNCREDITED_ID)
 }
+
+/**
+ * A crew list in departments: each heading opens its run of faces, and the first face under Writing has the focus ring. Headings are not focus stops.
+ */
+@Composable
+fun TvAvatarGridPageSectionsSample() {
+    SampleAvatarGrid(TvAvatarGridState.Ready(CrewFaces), initialFocusedKey = SECTION_FOCUSED_KEY)
+}
+
+private const val SECTION_FOCUSED_KEY = 2
 
 /** Loading: two rows of six circle plates with their caption lines, the shape the grid resolves to. */
 @Composable

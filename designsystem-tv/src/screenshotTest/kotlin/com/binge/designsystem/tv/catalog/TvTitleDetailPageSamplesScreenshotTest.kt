@@ -19,6 +19,17 @@ class TvTitleDetailPageSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun pageScores() = Frame { TvTitleDetailPageScoresSample() }
+
+    /** The same frame at font scales 1.3 and 2.0: the scores that no longer fit are dropped whole, and the line keeps its height. */
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun pageScoresLargeText() = Frame { TvTitleDetailPageScoresSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun pageExpanded() = Frame { TvTitleDetailPageExpandedSample() }
 
     @PreviewTest

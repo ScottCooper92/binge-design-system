@@ -20,6 +20,8 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.binge.designsystem.catalog.SelfDescribing
+import com.binge.designsystem.component.ExternalScore
+import com.binge.designsystem.component.ExternalScoreKind
 import com.binge.designsystem.tv.R
 import com.binge.designsystem.tv.component.TvButton
 import com.binge.designsystem.tv.component.TvIconButton
@@ -41,6 +43,22 @@ internal val DetailSampleTitle = TvDetailTitle(
     facts = listOf("2024", "2h 11m"),
     rating = 8.1f,
     certification = "12A",
+)
+
+private val ScoresSampleTitle = TvDetailTitle(
+    title = DetailSampleTitle.title,
+    logoUrl = null,
+    backdropUrl = null,
+    overview = DetailSampleTitle.overview,
+    genres = DetailSampleTitle.genres,
+    facts = DetailSampleTitle.facts,
+    rating = DetailSampleTitle.rating,
+    certification = DetailSampleTitle.certification,
+    scores = listOf(
+        ExternalScore(ExternalScoreKind.CriticsFresh, "92%", "Critics 92 percent"),
+        ExternalScore(ExternalScoreKind.Audience, "88%", "Audience 88 percent"),
+        ExternalScore(ExternalScoreKind.Imdb, "8.1", "IMDb 8.1"),
+    ),
 )
 
 private val InsetSampleTitle = TvDetailTitle(
@@ -73,6 +91,7 @@ private fun SamplePage(
     initialFocusedTab: String? = null,
     loading: Boolean = false,
     inset: Boolean = false,
+    scores: Boolean = false,
 ) {
     val actionsFocus = remember { FocusRequester() }
     val tabs = if (loading) {
@@ -88,6 +107,7 @@ private fun SamplePage(
         title = when {
             loading -> TV_DETAIL_LOADING_TITLE
             inset -> InsetSampleTitle
+            scores -> ScoresSampleTitle
             else -> DetailSampleTitle
         },
         tabs = tabs,
@@ -124,6 +144,12 @@ private fun SamplePage(
 @Composable
 fun TvTitleDetailPageSample() {
     SamplePage(initialExpanded = false)
+}
+
+/** The meta line with the critics, audience and IMDb scores after the rating and certification, as the hub hero draws them. */
+@Composable
+fun TvTitleDetailPageScoresSample() {
+    SamplePage(initialExpanded = false, scores = true)
 }
 
 /** The page expanded onto a tab: the tabs move to the top over the tab's content, and Up or Back folds it. */
