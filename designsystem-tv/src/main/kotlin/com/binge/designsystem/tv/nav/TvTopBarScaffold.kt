@@ -114,7 +114,9 @@ class TvTopBarSlots(
  * if it leaves the composition while open), so a host need not infer it from [accountExtraContent]. [pendingKeys] are tabs the host has not yet resolved (which the account gets, from a server): hidden and unfocusable, with the
  * selection kept. All of these default to the behaviour without them. [iconOnlyKeys] are the tabs drawn as an icon alone. [rootModifier] is applied to
  * the scaffold's root after the shell's own key handling, for an app's debug hook. [gearReturnEpoch] moving puts focus on the end
- * button once, for the sheet it opened closing.
+ * button once, for the sheet it opened closing. [accountReturnEpoch] does the same for the avatar, for a page the avatar's menu
+ * opened closing; it names the avatar (the header's key) as the bar's entry, so a signed-out header, a plain tab, takes focus too.
+ * Both default to 0, which changes nothing.
  *
  * With [contentBehindBar] the page fills the whole screen and the bar is drawn over it, on a scrim that fades to clear, for pages
  * whose art runs behind the bar. The bar's measured height is provided as [LocalTvTopInset], which the page templates add to their
@@ -155,6 +157,7 @@ fun TvTopBarScaffold(
     pendingKeys: Set<Any> = emptySet(),
     rootModifier: Modifier = Modifier,
     gearReturnEpoch: Int = 0,
+    accountReturnEpoch: Int = 0,
     contentBehindBar: Boolean = false,
     accountAnchor: TvAccountMenuAnchor = TvAccountMenuAnchor.Start,
     accountPlacement: TvAccountMenuPlacement = TvAccountMenuPlacement.Below,
@@ -181,7 +184,8 @@ fun TvTopBarScaffold(
         onChoseBar = choices::noteChoice,
     )
 
-    GearReturnEffect(gearReturnEpoch, slots.footer.key) { barEntryOverride = it }
+    BarReturnEffect(gearReturnEpoch, slots.footer.key, slots.footer.key in pendingKeys) { barEntryOverride = it }
+    BarReturnEffect(accountReturnEpoch, slots.header.key, slots.header.key in pendingKeys) { barEntryOverride = it }
     BarEntryEffect(barEntryOverride, requesters, barHasFocus = { barHasFocus }) { barEntryOverride = null }
 
     val currentOnAccountOpenChange by rememberUpdatedState(onAccountOpenChange)
@@ -288,20 +292,23 @@ private object BarSlot
 private object PageSlot
 
 /**
- * Names the gear as the bar's entry each time [epoch] moves, which it does when the Settings sheet the gear opened has closed. A
- * page the sheet opened in between took focus away, and the bar routes entry to its last tab; [BarEntryEffect] makes the request.
+ * Names [itemKey] as the bar's entry each time [epoch] moves, which it does when the sheet or page that item opened has closed (the
+ * gear's Settings sheet, the avatar's page). What was opened in between took focus away, and the bar routes entry to its last tab;
+ * [BarEntryEffect] makes the request. An item still in `pendingKeys` is not named. The last epoch seen is remembered, so a recomposition does not name the item again.
  */
 @Composable
-private fun GearReturnEffect(
+private fun BarReturnEffect(
     epoch: Int,
-    gearKey: Any,
+    itemKey: Any,
+    pending: Boolean,
     onEntry: (Any) -> Unit,
 ) {
     var seen by remember { mutableIntStateOf(epoch) }
     SideEffect {
         if (epoch == seen) return@SideEffect
         seen = epoch
-        onEntry(gearKey)
+        // A pending item is hidden and unfocusable: a request to it would drop focus, so the move is spent without naming it.
+        if (!pending) onEntry(itemKey)
     }
 }
 
