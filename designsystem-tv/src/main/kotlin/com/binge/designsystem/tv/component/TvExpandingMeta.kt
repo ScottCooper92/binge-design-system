@@ -79,7 +79,8 @@ internal fun TvExpandingMeta(
         val shownScores = (0 until scoreCount).flatMap { index ->
             subcompose("shownScore$index") { TvHeroScore(scores[index]) }.map { it.measure(Constraints()) }
         }
-        val scoresWidth = if (shownScores.isEmpty()) 0 else shownScores.sumOf { it.width } + scoreGapPx * shownScores.size
+        // One gap before each score, so the first has its gap whether it follows facts or badges: an upper bound placement stays within.
+        val scoresWidth = shownScores.sumOf { it.width } + scoreGapPx * shownScores.size
         val available = (constraints.maxWidth - badgesWidth - scoresWidth - if (badgesWidth > 0) gapPx else 0).coerceAtLeast(0)
         var genreCount = shownGenres.size
         while (genreCount > 0 && measurer.measure(tvExpandingFacts(shownGenres, trailingFacts, genreCount), style).size.width > available) {
@@ -103,7 +104,9 @@ internal fun TvExpandingMeta(
             facts.forEach { it.placeRelative(0, (height - it.height) / 2) }
             val badgesX = if (factsWidth > 0) factsWidth + gapPx else 0
             badges.forEach { it.placeRelative(badgesX, (height - it.height) / 2) }
-            var scoreX = badgesX + badgesWidth + scoreGapPx
+            // From the end of whatever was placed last, with no gap for badges that are not there: placement agrees with measuring.
+            val priorEnd = if (badgesWidth > 0) badgesX + badgesWidth else factsWidth
+            var scoreX = if (priorEnd > 0) priorEnd + scoreGapPx else 0
             shownScores.forEach {
                 it.placeRelative(scoreX, (height - it.height) / 2)
                 scoreX += it.width + scoreGapPx
