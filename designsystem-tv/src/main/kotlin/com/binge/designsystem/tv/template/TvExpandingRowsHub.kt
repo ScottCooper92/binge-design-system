@@ -413,8 +413,12 @@ private fun <T : Any> TvHubItem.sourceAs(): T = source as T
  * With [onSeeAll] the row ends in a See-all card, one step right of the last title, for a set whose full list is another screen
  * (a collection). It reads "All [seeAllCount]" when the caller knows how many that set holds, else "See all".
  *
+ * With [tiles] the titles are tiles, as in the hub's tile rows: the logo ([TvHubItem.tileLogoUrl]) whole on a plate, else the name on
+ * the same plate, never blank. A tile has no logo or certification to fetch, so [extras] and [onNeedExtras] are not called.
+ *
  * @param extras a title's logo and certification by [TvHubItem.key], or null while the app has none.
- * @param onNeedExtras the open title's extras are wanted and [extras] has none; load them and put them where [extras] reads. Not called again once it has them.
+ * @param onNeedExtras the open title's extras are wanted and [extras] has none; load them and put them where [extras] reads. Not called again once it has them, nor when [tiles] is true.
+ * @param tiles draw the titles as tiles rather than posters, for a set of names such as studios or networks.
  *
  * @need show one set of titles as a single row that opens already expanded, for a tab or page section
  * @group tv
@@ -431,6 +435,7 @@ fun <T : Any> TvExpandingSingleRow(
     modifier: Modifier = Modifier,
     onSeeAll: (() -> Unit)? = null,
     seeAllCount: Int? = null,
+    tiles: Boolean = false,
 ) {
     val shown = remember(items, item) { items.map { item(it).copy(source = it) } }
     TvExpandingSingleRowContent(
@@ -441,6 +446,7 @@ fun <T : Any> TvExpandingSingleRow(
         modifier = modifier,
         onSeeAll = onSeeAll,
         seeAllCount = seeAllCount,
+        tiles = tiles,
     )
 }
 
@@ -453,12 +459,13 @@ internal fun TvExpandingSingleRowContent(
     modifier: Modifier = Modifier,
     onSeeAll: (() -> Unit)? = null,
     seeAllCount: Int? = null,
+    tiles: Boolean = false,
 ) {
     if (items.isEmpty()) return
     val seeAllLabel = seeAllCount?.let { stringResource(TvR.string.tv_see_all_count, it) } ?: stringResource(DesR.string.gallery_see_all)
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
         TvExpandingRow(
-            row = TvHubRow(key = SINGLE_ROW_KEY, title = title, items = items),
+            row = TvHubRow(key = SINGLE_ROW_KEY, title = title, items = items, tiles = tiles),
             pages = null,
             heldOpen = true,
             settleIn = false,

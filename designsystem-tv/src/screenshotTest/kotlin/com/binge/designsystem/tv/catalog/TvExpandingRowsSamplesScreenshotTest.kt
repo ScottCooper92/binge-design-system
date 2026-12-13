@@ -172,6 +172,16 @@ class TvExpandingRowsSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun singleRowTiles() = Frame { TvExpandingSingleRowTilesSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun singleRowTilesNoLogo() = Frame { TvExpandingSingleRowTilesNoLogoSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun hubSeeAllRow() = Frame { TvExpandingHubSeeAllRowSample() }
 
     /** The same frame at font scales 1.3 and 2.0. */
