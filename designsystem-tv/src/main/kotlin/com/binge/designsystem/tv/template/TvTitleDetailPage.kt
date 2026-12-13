@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
@@ -31,19 +32,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.MaterialTheme
 import coil3.compose.AsyncImage
 import com.binge.designsystem.component.ExternalScore
@@ -237,14 +234,18 @@ fun TvTitleDetailPage(
                     verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_l)),
                 ) {
                     Box(Modifier.padding(start = tvContentGutterStart())) { strip() }
+                    // The fade follows the content's own scroll: none at rest, so a first item's ring and a headerless section sit clear
+                    // of it, and the full height once content has passed under the tabs. A tab that never scrolls has none.
+                    val topFade = remember(selected?.key) { TvTopFadeState() }
                     Box(
                         Modifier
                             .weight(1f)
                             .fillMaxWidth()
-                            .tvTopFade(dimensionResource(TvR.dimen.tv_detail_top_fade))
+                            .tvTopFade(dimensionResource(TvR.dimen.tv_detail_top_fade), topFade)
+                            .testTag(TV_DETAIL_TAB_CONTENT_TAG)
                             .focusRequester(contentFocus)
                             .focusGroup(),
-                    ) { selected?.content?.invoke() }
+                    ) { CompositionLocalProvider(LocalTvTopFade provides topFade) { selected?.content?.invoke() } }
                 }
             } else {
                 TvDetailResting(title, tabsEntry, loading, actions, strip)
@@ -357,17 +358,5 @@ private fun TvDetailInset(url: String) {
 
 private const val INSET_BACKDROP_SCRIM = 0.3f
 
-/** Fades whatever scrolls up to this box's top edge, as the phone's tabs scrim content passing under them, instead of a hard cut. */
-private fun Modifier.tvTopFade(fade: Dp): Modifier =
-    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-        .drawWithContent {
-            drawContent()
-            val fadePx = fade.toPx()
-            drawRect(
-                brush = Brush.verticalGradient(
-                    0f to Color.Transparent,
-                    (fadePx / size.height).coerceIn(0f, 1f) to Color.Black,
-                ),
-                blendMode = BlendMode.DstIn,
-            )
-        }
+/** The box a tab's content is drawn in, for a test to find. */
+internal const val TV_DETAIL_TAB_CONTENT_TAG = "tv-detail-tab-content"
