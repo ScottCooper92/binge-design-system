@@ -45,6 +45,7 @@ class TvExpandingHubInsertAboveUpTest {
     private val opened = mutableListOf<Int>()
     private val rows = mutableStateOf(listOf(row("heist", HEIST_FIRST), row("last", LAST_FIRST)))
     private val hero = mutableStateOf(emptyList<HeroItem>())
+    private val loading = mutableStateOf(false)
 
     @Test
     fun `a hero and three rows inserted above the focused row, then one Up, lands on the row directly above`() {
@@ -108,6 +109,37 @@ class TvExpandingHubInsertAboveUpTest {
         assertEquals(listOf(HEIST_FIRST), opened)
     }
 
+    @Test
+    fun `focus handed to the first row after the hero and rows left, then they return in waves, then one Up`() {
+        loading.value = true
+        setHub()
+        enterFromBar()
+        // A key on the hero plate, so the user has moved.
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        // The server went away: the hero slot and the rows above are gone, and focus is handed to the first row left.
+        loading.value = false
+        composeTestRule.waitForIdle()
+        composeTestRule.pressFocused(Key.DirectionCenter)
+        assertEquals("focus was handed to the heist row", listOf(HEIST_FIRST), opened)
+        opened.clear()
+
+        // The server came back: rows then the hero return above, at different moments.
+        rows.value = listOf(row("c", C_FIRST)) + rows.value
+        composeTestRule.waitForIdle()
+        rows.value = listOf(row("b", B_FIRST)) + rows.value
+        composeTestRule.waitForIdle()
+        hero.value = listOf(HeroItem(id = 9, imageUrl = null, title = "The hero", rating = 7f))
+        composeTestRule.waitForIdle()
+        rows.value = listOf(row("a", A_FIRST)) + rows.value
+        composeTestRule.waitForIdle()
+
+        composeTestRule.pressFocused(Key.DirectionUp)
+        composeTestRule.pressFocused(Key.DirectionCenter)
+
+        assertEquals(listOf(C_FIRST), opened)
+    }
+
     private fun enterFromBar() {
         composeTestRule.onNodeWithTag(BAR).requestFocus()
         composeTestRule.waitForIdle()
@@ -119,7 +151,7 @@ class TvExpandingHubInsertAboveUpTest {
             BingeTvTheme {
                 Column {
                     Row(Modifier.testTag(BAR).size(BAR_SIZE).focusable()) {}
-                    TvExpandingRowsHub(rows = rows.value, onItemClick = { opened += it }, heroItems = hero.value)
+                    TvExpandingRowsHub(rows = rows.value, onItemClick = { opened += it }, heroItems = hero.value, loading = loading.value)
                 }
             }
         }

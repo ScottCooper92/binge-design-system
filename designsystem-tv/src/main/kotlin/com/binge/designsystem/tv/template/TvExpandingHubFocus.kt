@@ -49,6 +49,12 @@ internal class TvExpandingHubFocus(
     var focusedRowIndex by mutableIntStateOf(-1)
         private set
 
+    /**
+     * Where a row key sits in the list now, -1 if it is not there. Set by the hub on each composition, so a move is judged against the
+     * list as it is, not as it was when the last row took focus.
+     */
+    var indexOfKey: (String) -> Int = { -1 }
+
     /** Whether focus last moved down the list: a row arrived at from above settles in briefly, one from below is just open. */
     var movedDown by mutableStateOf(true)
         private set
@@ -58,10 +64,12 @@ internal class TvExpandingHubFocus(
         index: Int,
         nextKey: String? = null,
     ) {
+        // Where the row focus came from sits now, not where it sat when it took focus: rows that arrived above it have moved it down.
+        val from = if (focusedRowIndex < 0) -1 else savedKey?.let(indexOfKey)?.takeIf { it >= 0 } ?: focusedRowIndex
         savedKey = key
         this.nextKey = nextKey
         // The first row to take focus in this composition (startup, or the return from a page opened from the hub) pins at once.
-        movedDown = focusedRowIndex >= 0 && index > focusedRowIndex
+        movedDown = from >= 0 && index > from
         // Up arrives with no glide: pinned at the next layout, in the frame focus moves, so no frame shows the gap above.
         if (!movedDown) listState.requestScrollToItem(index)
         focusedRowIndex = index
