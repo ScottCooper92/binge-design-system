@@ -88,8 +88,9 @@ private fun TvHeroStatus(status: MediaCardStatus) {
     }
 }
 
+/** One review score: its glyph (an IMDb badge for that source) and value, read as the score's own description. */
 @Composable
-private fun TvHeroScore(score: ExternalScore) {
+internal fun TvHeroScore(score: ExternalScore) {
     Row(
         modifier = Modifier.clearAndSetSemantics { contentDescription = score.contentDescription },
         horizontalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_detail_meta_gap)),

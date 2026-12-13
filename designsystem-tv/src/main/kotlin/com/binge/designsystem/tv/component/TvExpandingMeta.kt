@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.binge.designsystem.component.ExternalScore
+import com.binge.designsystem.tv.template.TvHeroScore
 import com.binge.designsystem.tv.R as TvR
 
 /** The genres then the trailing facts (year, runtime), as one line: the first [genreCount] genres, dropped from the end. */
@@ -33,6 +35,9 @@ internal fun tvExpandingFacts(
 /**
  * Genres and trailing facts, then the rating and certification badges, held to the width it is given. The badges are measured
  * first and always show; genres drop from the end until the rest fits, and the facts alone ellipsize if even they do not.
+ *
+ * [scores] follow the badges, each as the hero draws it. They never wrap: the ones that do not fit beside the badges are dropped
+ * whole from the end, and they take no height of their own, so a line whose scores arrive late is as tall as it was.
  */
 @Composable
 internal fun TvExpandingMeta(
@@ -42,6 +47,7 @@ internal fun TvExpandingMeta(
     certification: String?,
     modifier: Modifier = Modifier,
     failure: String? = null,
+    scores: List<ExternalScore> = emptyList(),
 ) {
     val style = MaterialTheme.typography.titleMedium
     val color = MaterialTheme.colorScheme.onSurface
@@ -58,7 +64,24 @@ internal fun TvExpandingMeta(
             }
         }.map { it.measure(Constraints()) }
         val badgesWidth = badges.maxOfOrNull { it.width } ?: 0
-        val available = (constraints.maxWidth - badgesWidth - if (badgesWidth > 0) gapPx else 0).coerceAtLeast(0)
+        // Each score measured alone, kept while the row of them still fits beside the badges and the trailing facts: the line's own
+        // facts win over the scores, which are dropped from the end before the year or runtime would be cut.
+        val scoreGapPx = gapPx * 2
+        val trailingWidth = tvExpandingFacts(emptyList(), trailingFacts, 0)
+            .takeIf { it.isNotEmpty() }
+            ?.let { measurer.measure(it, style).size.width + gapPx } ?: 0
+        val scoreRoom = (constraints.maxWidth - badgesWidth - trailingWidth - if (badgesWidth > 0) gapPx else 0).coerceAtLeast(0)
+        val scoreWidths = scores.indices.map { index ->
+            subcompose("score$index") { TvHeroScore(scores[index]) }.maxOfOrNull { it.measure(Constraints()).width } ?: 0
+        }
+        var scoreCount = scoreWidths.size
+        while (scoreCount > 0 && scoreWidths.take(scoreCount).sum() + scoreGapPx * scoreCount > scoreRoom) scoreCount--
+        val shownScores = (0 until scoreCount).flatMap { index ->
+            subcompose("shownScore$index") { TvHeroScore(scores[index]) }.map { it.measure(Constraints()) }
+        }
+        // One gap before each score, so the first has its gap whether it follows facts or badges: an upper bound placement stays within.
+        val scoresWidth = shownScores.sumOf { it.width } + scoreGapPx * shownScores.size
+        val available = (constraints.maxWidth - badgesWidth - scoresWidth - if (badgesWidth > 0) gapPx else 0).coerceAtLeast(0)
         var genreCount = shownGenres.size
         while (genreCount > 0 && measurer.measure(tvExpandingFacts(shownGenres, trailingFacts, genreCount), style).size.width > available) {
             genreCount--
@@ -81,6 +104,13 @@ internal fun TvExpandingMeta(
             facts.forEach { it.placeRelative(0, (height - it.height) / 2) }
             val badgesX = if (factsWidth > 0) factsWidth + gapPx else 0
             badges.forEach { it.placeRelative(badgesX, (height - it.height) / 2) }
+            // From the end of whatever was placed last, with no gap for badges that are not there: placement agrees with measuring.
+            val priorEnd = if (badgesWidth > 0) badgesX + badgesWidth else factsWidth
+            var scoreX = if (priorEnd > 0) priorEnd + scoreGapPx else 0
+            shownScores.forEach {
+                it.placeRelative(scoreX, (height - it.height) / 2)
+                scoreX += it.width + scoreGapPx
+            }
         }
     }
 }

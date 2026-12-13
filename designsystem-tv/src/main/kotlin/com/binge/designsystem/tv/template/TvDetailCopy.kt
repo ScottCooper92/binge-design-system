@@ -50,6 +50,7 @@ internal fun TvDetailMeta(title: TvDetailTitle, modifier: Modifier = Modifier) {
         rating = title.rating,
         certification = title.certification,
         modifier = modifier,
+        scores = title.scores,
     )
 }
 
