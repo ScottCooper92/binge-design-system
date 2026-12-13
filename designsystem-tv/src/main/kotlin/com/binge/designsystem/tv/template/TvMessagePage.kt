@@ -94,7 +94,10 @@ fun TvMessagePage(
                 sinkEntry
             },
             enabled = true,
-            key = if (hasAction) primary.label else null,
+            // What there is to land on, not what it says: a relabelled button (a retry that reads "Checking…") is the same
+            // button and must not pull focus back from the other one. A new arrival is the primary first appearing, or the
+            // secondary leaving, which may have held the focus that then goes to the primary.
+            key = if (hasAction) secondary != null else null,
         )
     Box(
         modifier =
