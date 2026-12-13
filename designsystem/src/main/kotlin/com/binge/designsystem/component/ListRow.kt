@@ -57,6 +57,9 @@ import com.binge.designsystem.theme.BingeShapes
  * a [WrappingRow], not a `FlowRow`: `FlowRow` reports fewer lines than it draws, so the card comes out too short and
  * clips what sits below. An optional [footer] spans the full inner width below the main line (e.g. a progress bar that also
  * runs under the poster).
+ * A non-null [flowText] lays a passage out as one paragraph around [leading]: its first lines under the [content] column and beside the
+ * visual, the rest at the full width below the visual's bottom edge. The row is then top-aligned and has no intrinsic measure, so put it in a
+ * plain column, not under an `IntrinsicSize` parent. Null, the default, keeps the row as it was.
  * A non-null [selected] makes the row one choice of a single-select list: it takes `Role.RadioButton` and the selected
  * state, so a screen reader hears "Label, radio button, selected", and paints nothing itself (tint the row with
  * [containerColor], or show a tick, as the caller likes).
@@ -80,6 +83,7 @@ fun ListRow(
     trailingGap: Dp = dimensionResource(R.dimen.list_row_gap),
     footer: (@Composable () -> Unit)? = null,
     selected: Boolean? = null,
+    flowText: ListRowFlowText? = null,
     content: @Composable RowScope.(Modifier) -> Unit,
 ) {
     val clickable = if (onClick != null && selected != null) {
@@ -102,15 +106,27 @@ fun ListRow(
             ).then(clickable)
             .padding(dimensionResource(R.dimen.list_row_padding)),
     ) {
-        Row(modifier = Modifier.height(IntrinsicSize.Min), verticalAlignment = verticalAlignment) {
-            if (leading != null) {
-                leading()
-                Spacer(Modifier.width(dimensionResource(R.dimen.list_row_gap)))
-            }
-            content(Modifier.weight(1f).fillMaxHeight())
-            if (trailingContent != null) {
-                Spacer(Modifier.width(trailingGap))
-                trailingContent()
+        if (flowText != null) {
+            ListRowFlowLine(
+                flow = flowText,
+                gap = dimensionResource(R.dimen.list_row_gap),
+                trailingGap = trailingGap,
+                verticalAlignment = verticalAlignment,
+                leading = leading,
+                trailingContent = trailingContent,
+                content = content,
+            )
+        } else {
+            Row(modifier = Modifier.height(IntrinsicSize.Min), verticalAlignment = verticalAlignment) {
+                if (leading != null) {
+                    leading()
+                    Spacer(Modifier.width(dimensionResource(R.dimen.list_row_gap)))
+                }
+                content(Modifier.weight(1f).fillMaxHeight())
+                if (trailingContent != null) {
+                    Spacer(Modifier.width(trailingGap))
+                    trailingContent()
+                }
             }
         }
         if (footer != null) {

@@ -108,10 +108,10 @@ class CollectionDetailScreenTest {
     fun `the loading rows stand where the loaded parts do`() = loadingRowsStandWhereLoadedPartsDo()
 
     @Test
-    fun `the loading rows are as tall as parts with a three line blurb at 1x font`() = loadingRowsMatchLoadedPartsWithBlurbs(1f)
+    fun `the loading rows are as tall as parts with a blurb that runs to the limit at 1x font`() = loadingRowsMatchLoadedPartsWithBlurbs(1f)
 
     @Test
-    fun `the loading rows are as tall as parts with a three line blurb at 2x font`() = loadingRowsMatchLoadedPartsWithBlurbs(2f)
+    fun `the loading rows are as tall as parts with a blurb that runs to the limit at 2x font`() = loadingRowsMatchLoadedPartsWithBlurbs(2f)
 
     private fun loadingRowsStandWhereLoadedPartsDo() {
         var state by mutableStateOf<CollectionDetailState>(CollectionDetailState.Loading(hasOverview = false, parts = 2))
@@ -136,8 +136,11 @@ class CollectionDetailScreenTest {
 
     /** The first two rows keep their position and their height across the swap, so nothing under them shifts when the parts arrive. */
     private fun loadingRowsMatchLoadedPartsWithBlurbs(fontScale: Float) {
-        val blurb = "A long blurb that runs over the three lines a part row gives it, so the row is as tall as a row ever is. " +
-            "It keeps going: the story picks up after the last film, and the people who lived through it come back."
+        // Long enough to run to the row's line limit at every font size: a placeholder cannot know how much prose is coming, so it holds the most.
+        val blurb = List(6) {
+            "A long blurb that runs over the lines a part row gives it, so the row is as tall as a row ever is. " +
+                "It keeps going: the story picks up after the last film, and the people who lived through it come back."
+        }.joinToString(" ")
         var state by mutableStateOf<CollectionDetailState>(CollectionDetailState.Loading(hasOverview = false, parts = 2))
         rule.setContent {
             val density = LocalDensity.current

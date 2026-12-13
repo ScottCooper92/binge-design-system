@@ -3,6 +3,8 @@ package com.binge.designsystem.catalog
 import androidx.compose.runtime.Composable
 import com.android.tools.screenshot.PreviewTest
 import com.binge.designsystem.preview.ComponentPreviews
+import com.binge.designsystem.preview.RtlPreview
+import com.binge.designsystem.preview.TabletScreenPreview
 import com.binge.designsystem.preview.WorstCaseFontPreviews
 
 /** Screenshot coverage for [com.binge.designsystem.component.MediaResultRow]: each kind, and the long case at 1.3x and 2x font. */
@@ -51,6 +53,20 @@ class MediaResultRowSamplesScreenshotTest {
     @WorstCaseFontPreviews
     @Composable
     fun skeletonBlurb() = MediaResultRowSkeletonBlurbSample()
+
+    @PreviewTest
+    @ComponentPreviews
+    @WorstCaseFontPreviews
+    @RtlPreview
+    @TabletScreenPreview
+    @Composable
+    fun wrappedBlurb() = MediaResultRowWrappedBlurbSample()
+
+    @PreviewTest
+    @ComponentPreviews
+    @WorstCaseFontPreviews
+    @Composable
+    fun skeletonWrappedBlurb() = MediaResultRowSkeletonWrappedBlurbSample()
 
     @PreviewTest
     @ComponentPreviews

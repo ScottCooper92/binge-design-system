@@ -50,6 +50,27 @@ fun RatingChip(
     modifier: Modifier = Modifier,
     size: RatingChipSize = RatingChipSize.Sm,
     tone: RatingChipTone = RatingChipTone.Glass,
+) = RatingChipContent(rating, modifier, size, tone, flushStart = false)
+
+/**
+ * The chip with no padding before its star, for a chip that is first on a line of a [RatingChipTone.Surface] row: it draws no plate there, so
+ * the inner padding only pushes the star in from the text above it.
+ */
+@Composable
+internal fun RatingChipFlush(
+    rating: Float,
+    modifier: Modifier = Modifier,
+    size: RatingChipSize = RatingChipSize.Sm,
+    tone: RatingChipTone = RatingChipTone.Surface,
+) = RatingChipContent(rating, modifier, size, tone, flushStart = true)
+
+@Composable
+private fun RatingChipContent(
+    rating: Float,
+    modifier: Modifier,
+    size: RatingChipSize,
+    tone: RatingChipTone,
+    flushStart: Boolean,
 ) {
     val paddingH = when (size) {
         RatingChipSize.Sm -> dimensionResource(R.dimen.rating_chip_padding_h)
@@ -93,6 +114,7 @@ fun RatingChip(
         iconSize = starSize,
         textStyle = textStyle,
         modifier = modifier,
+        flushStart = flushStart,
     )
 }
 
@@ -116,12 +138,18 @@ internal fun ChipShell(
     textStyle: TextStyle,
     modifier: Modifier = Modifier,
     maxLines: Int = Int.MAX_VALUE,
+    flushStart: Boolean = false,
 ) {
     Row(
         modifier = modifier
             .clip(BingeShapes.Pill)
             .background(background)
-            .padding(horizontal = paddingH, vertical = paddingV),
+            .padding(
+                start = if (flushStart) dimensionResource(R.dimen.zero) else paddingH,
+                end = paddingH,
+                top = paddingV,
+                bottom = paddingV,
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(

@@ -246,6 +246,8 @@ private fun ColumnScope.CollectionContent(
                 onClick = { onOpen(part.key) },
                 modifier = rowAnchor(index).rowImpression(part.key) { deepest = maxOf(deepest ?: index, index) },
                 trailing = partTrailing?.invoke(part),
+                blurbWrapsBelowPicture = true,
+                blurbMaxLines = PART_BLURB_LINES,
             )
         }
     }
@@ -274,6 +276,7 @@ private fun ColumnScope.CollectionPlaceholder(state: CollectionDetailState.Loadi
                 modifier = rowAnchor(index),
                 kind = MediaResultKind.Poster,
                 blurbLines = PART_BLURB_LINES,
+                blurbWrapsBelowPicture = true,
             )
         }
     }
@@ -298,8 +301,8 @@ private fun PartsHeadingPlate() {
     }
 }
 
-/** A part row's blurb runs up to this many lines, so its placeholder holds as many. */
-private const val PART_BLURB_LINES = 3
+/** A part row's blurb runs up to this many lines in all, beside its poster and below it, so its placeholder holds as many. */
+private const val PART_BLURB_LINES = 8
 
 /** The anchors on the first two rows, loaded or loading, so a test can compare where they stand and how tall they are. */
 private fun rowAnchor(index: Int): Modifier =
