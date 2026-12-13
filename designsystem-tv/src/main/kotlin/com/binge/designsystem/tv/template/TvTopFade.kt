@@ -45,6 +45,7 @@ internal val LocalTvTopFade = compositionLocalOf<TvTopFadeState?> { null }
  * @need make the fade under a tv detail page's tabs follow a tab's own vertical scroll
  * @group tv
  * @replaces a hand-built fade under a tab strip
+ * @sample TvTopFadeSourceSample
  */
 @Composable
 fun TvTopFadeSource(scrolledPx: () -> Float) {
