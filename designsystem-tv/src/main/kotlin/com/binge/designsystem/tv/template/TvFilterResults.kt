@@ -155,7 +155,7 @@ internal fun <T : Any> TvFilterResults(
             )
         }
     }
-    if (claimsShellArrival && results is TvGridResults.Empty) TvShellArrivalNone()
+    if (claimsShellArrival && (results is TvGridResults.Empty || (items != null && count == 0))) TvShellArrivalNone()
     TvRetryHold(retry)
 }
 

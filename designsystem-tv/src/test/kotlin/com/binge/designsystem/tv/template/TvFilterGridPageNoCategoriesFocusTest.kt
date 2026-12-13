@@ -122,6 +122,16 @@ class TvFilterGridPageNoCategoriesFocusTest {
     }
 
     @Test
+    fun `a source that hands over no items settles the arrival like an empty result`() {
+        val arrival = TvShellArrival().also { it.arm() }
+        results = items(0)
+        setScreen(arrival)
+
+        composeTestRule.onAllNodes(isFocused()).assertCountEquals(0)
+        assertFalse(arrival.isPending)
+    }
+
+    @Test
     fun `a screen with no arrival armed leaves focus where it was`() {
         setScreen(TvShellArrival())
 

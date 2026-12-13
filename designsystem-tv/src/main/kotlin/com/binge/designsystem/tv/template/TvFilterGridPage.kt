@@ -63,7 +63,7 @@ import com.binge.designsystem.tv.R as TvR
  * `TvFilterRangeLogicTest` and `TvFilterPaneFocusTest`. A host's own test finds the page's first category and first cell by
  * [TV_FILTER_ANCHOR_FIRST_CATEGORY] and [TV_FILTER_ANCHOR_FIRST_CELL].
  *
- * @need lay out a tv filter pane beside a grid of results that follow it
+ * @need lay out a tv filter pane beside results that follow it, or a heading over a full-width grid when there is nothing to filter
  * @group tv
  * @replaces a hand-built tv discover page with its own pane, grid and focus hand-offs
  * @sample TvFilterGridPageResultsSample

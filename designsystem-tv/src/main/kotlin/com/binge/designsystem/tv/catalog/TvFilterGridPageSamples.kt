@@ -28,6 +28,13 @@ private val SampleGridCopy = TvFilterGridCopy(
     retry = "Try again",
 )
 
+/** The words for a list with nothing to filter by: an empty list is not a filter that matched nothing. */
+private val UnfilteredGridCopy = TvFilterGridCopy(
+    empty = "Nothing in your watchlist yet",
+    stale = SampleGridCopy.stale,
+    retry = SampleGridCopy.retry,
+)
+
 private fun sampleResults(count: Int = SAMPLE_RESULTS, stale: Boolean = false): TvGridResults<String> =
     TvGridResults.Items(count = count, key = { it }, at = { "Title ${it + 1}" }, stale = stale)
 
@@ -92,7 +99,7 @@ private fun UnfilteredPage(results: TvGridResults<String>) {
     TvFilterGridPage(
         categories = emptyList(),
         paneCopy = SamplePaneCopy,
-        gridCopy = SampleGridCopy,
+        gridCopy = UnfilteredGridCopy,
         filterCount = 0,
         results = results,
         cell = ::plain,
