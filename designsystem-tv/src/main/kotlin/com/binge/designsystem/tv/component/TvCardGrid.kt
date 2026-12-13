@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -18,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.dimensionResource
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
 import com.binge.designsystem.tv.focus.tvEntryFocusGroup
 import com.binge.designsystem.tv.layout.TvLayoutAnchors
 import com.binge.designsystem.tv.layout.tvLayoutAnchor
@@ -41,6 +45,11 @@ private const val SKELETON_ROWS = 2
  * This is the grid for cells that are not posters, such as a cast list's circles over a caption. For posters, with their art, marks and
  * loading plates drawn for you, use [TvPosterGrid].
  *
+ * [sectionHeading] names the section an item opens: where it returns text for an index, the grid draws that heading across the full
+ * width just before the cell. A heading is not a focus stop, so a step up or down lands on the cell in the next or previous section, and
+ * the indexes the grid reports and takes ([onItemFocused], [initialFocusedIndex], [rememberedIndex]) stay item indexes. A caller that
+ * seeds [state] with a first visible item counts the headings before it, see [tvCardGridPosition]; an item that opens a section starts at its heading.
+ *
  * @need lay out a d-pad grid of cells you draw yourself, not posters, that remembers the cell last focused on a tv screen
  * @group tv
  * @replaces a hand-built tv LazyVerticalGrid with its own entry focus
@@ -60,6 +69,7 @@ fun TvCardGrid(
     onItemFocused: (Int) -> Unit = {},
     entryFocusRequester: FocusRequester? = null,
     rememberedIndex: Int? = null,
+    sectionHeading: (index: Int) -> String? = { null },
     cell: @Composable (index: Int, isFocused: Boolean, onFocusChanged: (Boolean) -> Unit, cellModifier: Modifier) -> Unit,
 ) {
     // The cell the group's entry redirects to: the remembered one, or the **first** before anything has been
@@ -87,7 +97,7 @@ fun TvCardGrid(
         horizontalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_media_row_card_gap)),
         verticalArrangement = Arrangement.spacedBy(dimensionResource(TvR.dimen.tv_media_grid_row_gap)),
     ) {
-        items(count = itemCount, key = itemKey) { index ->
+        val cellAt: @Composable (Int) -> Unit = { index ->
             cell(
                 index,
                 focusedIndex == index,
@@ -107,8 +117,37 @@ fun TvCardGrid(
                     .then(if (index == entryIndex) Modifier.focusRequester(rememberedCell) else Modifier),
             )
         }
+        if (itemCount > 0 && sectionHeading(0) == null && (1 until itemCount).none { sectionHeading(it) != null }) {
+            items(count = itemCount, key = itemKey) { index -> cellAt(index) }
+        } else {
+            for (index in 0 until itemCount) {
+                val heading = sectionHeading(index)
+                if (heading != null) {
+                    item(key = "tv-card-grid-section:$index", span = { GridItemSpan(maxLineSpan) }) { TvCardGridSectionHeading(heading) }
+                }
+                item(key = itemKey(index)) { cellAt(index) }
+            }
+        }
     }
 }
+
+@Composable
+private fun TvCardGridSectionHeading(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.padding(top = dimensionResource(TvR.dimen.tv_grid_section_heading_top)),
+    )
+}
+
+/**
+ * Where to start a [TvCardGrid] whose [sectionHeading] draws headings so that item [index] is in view with its own heading: [index] plus
+ * the headings strictly before it, which is the heading's position when the item opens a section, else the item's own.
+ * Seed `rememberLazyGridState(initialFirstVisibleItemIndex = …)` with this, since the lazy grid counts headings as items.
+ */
+internal fun tvCardGridPosition(index: Int, sectionHeading: (Int) -> String?): Int =
+    index + (0 until index).count { sectionHeading(it) != null }
 
 /**
  * The four-sided insets every TV grid shares.
