@@ -6,6 +6,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
 import com.binge.designsystem.preview.ComponentPreviews
 import com.binge.designsystem.preview.SOURCE_LOCALE
+import com.binge.designsystem.preview.STANDARD_PHONE_WIDTH_DP
 
 /** Screenshot coverage for the [DetailHero][com.binge.designsystem.component.DetailHero] catalog sample. */
 class DetailHeroSamplesScreenshotTest {
@@ -49,6 +50,14 @@ class DetailHeroSamplesScreenshotTest {
     @Composable
     fun FullCopy() {
         DetailHeroFullCopySample()
+    }
+
+    /** A long meta line at font scale 2.0: it wraps past two lines rather than being cut. */
+    @PreviewTest
+    @Preview(name = "font20", widthDp = STANDARD_PHONE_WIDTH_DP, fontScale = 2.0f, uiMode = UI_MODE_NIGHT_YES, locale = SOURCE_LOCALE)
+    @Composable
+    fun LongMeta() {
+        DetailHeroLongMetaSample()
     }
 
     @PreviewTest
