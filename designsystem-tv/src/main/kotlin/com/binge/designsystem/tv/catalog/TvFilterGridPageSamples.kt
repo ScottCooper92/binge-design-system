@@ -28,6 +28,12 @@ private val SampleGridCopy = TvFilterGridCopy(
     retry = "Try again",
 )
 
+private val UnfilteredGridCopy = TvFilterGridCopy(
+    empty = "Nothing in your watchlist yet",
+    stale = "Couldn't update your watchlist.",
+    retry = "Try again",
+)
+
 private fun sampleResults(count: Int = SAMPLE_RESULTS, stale: Boolean = false): TvGridResults<String> =
     TvGridResults.Items(count = count, key = { it }, at = { "Title ${it + 1}" }, stale = stale)
 
@@ -92,7 +98,7 @@ private fun UnfilteredPage(results: TvGridResults<String>) {
     TvFilterGridPage(
         categories = emptyList(),
         paneCopy = SamplePaneCopy,
-        gridCopy = SampleGridCopy,
+        gridCopy = UnfilteredGridCopy,
         filterCount = 0,
         results = results,
         cell = ::plain,
