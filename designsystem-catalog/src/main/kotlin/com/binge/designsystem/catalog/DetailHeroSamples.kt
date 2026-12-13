@@ -50,6 +50,20 @@ fun DetailHeroSample() {
     }
 }
 
+/** A fuller meta line, such as a collection's: it wraps up to four lines at a large font scale before it is cut. */
+@Composable
+fun DetailHeroLongMetaSample() {
+    ScreenshotTheme {
+        DetailHero(
+            title = "The Matrix Collection",
+            backdropUrl = null,
+            tagline = null,
+            metaText = "4 films · 1999–2027 · Science Fiction, Adventure · ★ 7.4 · 1 to request",
+            onBack = {},
+        )
+    }
+}
+
 /** The [DetailHero.metaContent] slot, a row of chips drawn under the title instead of [DetailHero.metaText]. */
 @Composable
 fun DetailHeroMetaContentSample() {

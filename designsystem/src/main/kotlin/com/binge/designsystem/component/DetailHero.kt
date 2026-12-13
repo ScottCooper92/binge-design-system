@@ -46,6 +46,9 @@ private const val HERO_SCRIM_CLEAR_STOP = 0.25f
 private const val HERO_TAGLINE_ALPHA = 0.85f
 private const val HERO_META_ALPHA = 0.80f
 
+// The meta line wraps to this many lines before it is cut: a fuller line at a large font scale needs more than two.
+private const val HERO_META_MAX_LINES = 4
+
 /**
  * Sets the status bar to always-light icons for a screen whose content runs under it — [HeroScrim]
  * and the image viewer's own [BingeTheme.colors.scrim] are both always-black regardless of theme, so
@@ -315,7 +318,7 @@ private fun HeroTextColumn(
                 text = metaText,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = HERO_META_ALPHA),
-                maxLines = 2,
+                maxLines = HERO_META_MAX_LINES,
                 overflow = TextOverflow.Ellipsis,
             )
         }
