@@ -22,16 +22,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -53,13 +50,11 @@ private const val SCRIM_START = 0.5f
 private const val SCRIM_ALPHA = 0.85f
 private const val LOGO_MAX_WIDTH = 0.55f
 private const val LOGO_MAX_HEIGHT = 0.35f
-private const val REFERENCE_SLOT = "reference"
-private const val CONTENT_SLOT = "content"
 private const val SYNOPSIS_LINES = 3
 private const val PLATE_META_FRACTION = 0.7f
 private const val PLATE_LAST_LINE_FRACTION = 0.6f
 
-/** How wide the plate's role bar is, the first of its three lines on a row of credits. */
+/** How wide the plate's role bar is, the one line under the meta line on a row of credits. */
 private const val PLATE_ROLE_FRACTION = 0.35f
 private const val PROGRESS_TRACK_ALPHA = 0.35f
 
@@ -283,7 +278,11 @@ private fun TvExpandingSlotFace(
     }
 }
 
-/** What sits under the slot: the meta line held to the slot's width, then a synopsis that is always three lines tall. */
+/**
+ * What sits under the slot: the meta line held to the slot's width, then a synopsis that is always three lines tall. A card with a role,
+ * or any card of a row of credits ([roles]), shows the role line in the synopsis's place: the open card is as tall for a role as for a
+ * blank one, and the synopsis is not drawn or read.
+ */
 @Composable
 internal fun TvExpandingDetails(
     item: TvHubItem,
@@ -306,59 +305,35 @@ internal fun TvExpandingDetails(
             modifier = Modifier.width(metaWidth),
             failure = item.failure,
         )
-        // The role line and the synopsis are one block of three lines: a role takes one from the synopsis, so the open card is as
-        // tall with a role (blank ones too, which hold their line) as without, and null draws nothing.
-        // A row of credits ([roles]) holds the line for a title that has none, as a blank role does.
+        // A blank role, and a title with none on a row of credits ([roles]), hold the line empty.
         val role = item.role ?: "".takeIf { roles }
         if (role == null) {
-            Column { TvExpandingSynopsis(item) }
+            TvExpandingSynopsis(item)
         } else {
-            TvExpandingRoleBlock(item, role = role)
+            Text(
+                text = role,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                minLines = 1,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
 
-/** The synopsis held to [lines] lines whatever the text, so a short one does not pull the rows below up. */
+/** The synopsis held to three lines whatever the text, so a short one does not pull the rows below up. */
 @Composable
-private fun TvExpandingSynopsis(item: TvHubItem, lines: Int = SYNOPSIS_LINES) {
+private fun TvExpandingSynopsis(item: TvHubItem) {
     Text(
         text = item.overview.orEmpty(),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        minLines = lines,
-        maxLines = lines,
+        minLines = SYNOPSIS_LINES,
+        maxLines = SYNOPSIS_LINES,
         overflow = TextOverflow.Ellipsis,
     )
-}
-
-/**
- * A role line over a two-line synopsis, laid out as tall as the three-line synopsis the same card has without a role. The height is
- * measured from the very synopsis the card draws without a role, not computed from line heights, so pixel rounding between a role line and a
- * text line cannot make the card a pixel taller or shorter than the one without, and nothing below the row moves.
- */
-@Composable
-private fun TvExpandingRoleBlock(item: TvHubItem, role: String) {
-    val body = MaterialTheme.typography.bodyMedium
-    SubcomposeLayout { constraints ->
-        val reference = subcompose(REFERENCE_SLOT) {
-            // A measuring copy only: it is not placed, and says nothing to a screen reader.
-            Box(Modifier.clearAndSetSemantics {}) { TvExpandingSynopsis(item) }
-        }.maxOf { it.measure(constraints).height }
-        val content = subcompose(CONTENT_SLOT) {
-            Column {
-                Text(
-                    text = role,
-                    style = body,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                TvExpandingSynopsis(item, SYNOPSIS_LINES - 1)
-            }
-        }.map { it.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)) }
-        layout(content.maxOf { it.width }, reference) { content.forEach { it.placeRelative(0, 0) } }
-    }
 }
 
 /** A poster of a row whose titles have not arrived, the footprint [TvExpandingPoster] draws. */
@@ -378,8 +353,7 @@ internal fun TvExpandingPosterPlate(
 
 /**
  * What [TvExpandingDetails] reserves under the slot before there is a title: the meta line and the synopsis's three lines. On a row of
- * credits ([roles]) the first of the three is a short bar, the role line, so the plate shows what will arrive and is the height the open
- * details are.
+ * credits ([roles]) the three lines are one, a short bar for the role, so the plate is the height the open details are.
  */
 @Composable
 internal fun TvExpandingDetailsPlate(metaWidth: Dp, roles: Boolean = false) {
@@ -390,12 +364,11 @@ internal fun TvExpandingDetailsPlate(metaWidth: Dp, roles: Boolean = false) {
         verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
     ) {
         TvSkeletonMetaLine(PLATE_META_FRACTION, Modifier.width(metaWidth))
-        TvSkeletonParagraph(
-            MaterialTheme.typography.bodyMedium,
-            SYNOPSIS_LINES,
-            PLATE_LAST_LINE_FRACTION,
-            firstLineFraction = if (roles) PLATE_ROLE_FRACTION else 1f,
-        )
+        if (roles) {
+            TvSkeletonParagraph(MaterialTheme.typography.bodyMedium, 1, PLATE_ROLE_FRACTION)
+        } else {
+            TvSkeletonParagraph(MaterialTheme.typography.bodyMedium, SYNOPSIS_LINES, PLATE_LAST_LINE_FRACTION)
+        }
     }
 }
 

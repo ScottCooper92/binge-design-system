@@ -40,8 +40,8 @@ import org.robolectric.annotation.GraphicsMode
 import com.binge.designsystem.tv.R as TvR
 
 /**
- * The details inside the single row, not on their own: an open credit with a role line is as tall as one without, so nothing below
- * the row moves, and every synopsis line it draws is whole inside the height the row without a role takes. At 1x, 1.3x and 2x.
+ * The details inside the single row, not on their own: an open credit is as tall with a role as with a blank one, so nothing below the
+ * row moves when focus crosses them, and the meta and role lines are whole inside the height the row takes. At 1x, 1.3x and 2x.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class, qualifiers = "w960dp-h540dp-television-xhdpi")
@@ -52,22 +52,22 @@ class TvExpandingSingleRowRoleTest {
     val composeTestRule = createTakeDownKeyboardComposeRule()
 
     @Test
-    fun `at 1x the row is as tall with a role as without`() = sameHeight(1f)
+    fun `at 1x the row is as tall with a role as with a blank one`() = sameHeight(1f)
 
     @Test
-    fun `at 1_3x the row is as tall with a role as without`() = sameHeight(1.3f)
+    fun `at 1_3x the row is as tall with a role as with a blank one`() = sameHeight(1.3f)
 
     @Test
-    fun `at 2x the row is as tall with a role as without`() = sameHeight(2f)
+    fun `at 2x the row is as tall with a role as with a blank one`() = sameHeight(2f)
 
     @Test
-    fun `at 1x every drawn synopsis line is whole inside the height the row takes without a role`() = wholeLines(1f)
+    fun `at 1x every drawn line is whole inside the height the row takes`() = wholeLines(1f)
 
     @Test
-    fun `at 1_3x every drawn synopsis line is whole inside the height the row takes without a role`() = wholeLines(1.3f)
+    fun `at 1_3x every drawn line is whole inside the height the row takes`() = wholeLines(1.3f)
 
     @Test
-    fun `at 2x every drawn synopsis line is whole inside the height the row takes without a role`() = wholeLines(2f)
+    fun `at 2x every drawn line is whole inside the height the row takes`() = wholeLines(2f)
 
     /** The row with a role is as tall as the one without: what sits below the row moves if it is not. */
     @Test
@@ -114,7 +114,7 @@ class TvExpandingSingleRowRoleTest {
         composeTestRule.setContent {
             Scaled(fontScale) {
                 androidx.compose.foundation.layout.Row {
-                    Box(Modifier.testTag(PLAIN).width(SIDE).height(HOST)) { Row(role = null, lead = PLAIN_LEAD) }
+                    Box(Modifier.testTag(PLAIN).width(SIDE).height(HOST)) { Row(role = "", lead = PLAIN_LEAD) }
                     Box(Modifier.testTag(ROLED).width(SIDE).height(HOST)) { Row(role = ROLE, lead = ROLED_LEAD) }
                 }
             }
@@ -155,7 +155,7 @@ class TvExpandingSingleRowRoleTest {
 
     @androidx.compose.runtime.Composable
     private fun PlainDetails() {
-        TvExpandingDetails(item = item(role = null, lead = PLAIN_LEAD), certification = null, metaWidth = META_WIDTH)
+        TvExpandingDetails(item = item(role = ROLE, lead = PLAIN_LEAD), certification = null, metaWidth = META_WIDTH)
     }
 
     private fun item(role: String?, lead: String) =

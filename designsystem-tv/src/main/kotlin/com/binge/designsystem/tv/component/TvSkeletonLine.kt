@@ -98,7 +98,6 @@ internal fun TvSkeletonParagraph(
     lastLineFraction: Float,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.surfaceVariant,
-    firstLineFraction: Float = 1f,
 ) {
     Box(modifier) {
         Text(text = "", style = style, minLines = lines, maxLines = lines, modifier = Modifier.fillMaxWidth())
@@ -109,13 +108,7 @@ internal fun TvSkeletonParagraph(
                         Box(
                             Modifier
                                 .fillMaxWidth(
-                                    if (line == lines - 1) {
-                                        lastLineFraction
-                                    } else if (line == 0) {
-                                        firstLineFraction
-                                    } else {
-                                        1f
-                                    },
+                                    if (line == lines - 1) lastLineFraction else 1f,
                                 ).fillMaxHeight()
                                 .padding(vertical = dimensionResource(DesR.dimen.padding_xs))
                                 .shimmerSkeleton(

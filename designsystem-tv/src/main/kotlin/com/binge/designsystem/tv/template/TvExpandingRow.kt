@@ -77,7 +77,7 @@ internal class TvExpandingTitles(
     val trailing: Boolean = false,
     /** Whether the row's titles are tiles, which are wider than posters and have no extras to load. */
     val tiles: Boolean = false,
-    /** Whether the row's open titles reserve a role line, for a row of credits. */
+    /** Whether the row's open titles show a role line in place of the synopsis, for a row of credits. */
     val roles: Boolean = false,
 ) {
     /** The width of a cell in the strip over its height. */
