@@ -107,9 +107,17 @@ internal const val TV_PROGRESS_BAR_TAG = "tv-progress-bar"
 @Composable
 internal fun TvProgressBar(fraction: Float, modifier: Modifier = Modifier) {
     val inset = dimensionResource(TvR.dimen.tv_progress_bar_inset)
+    TvProgressTrack(fraction, modifier.padding(start = inset, end = inset, bottom = inset))
+}
+
+/**
+ * The bar [TvProgressBar] draws, with no inset of its own: a track as wide as its slot, [fraction] of it filled (clamped to 0..1). A card's
+ * bar is this inside the card's ring; a meter on a page is this at its column's width.
+ */
+@Composable
+internal fun TvProgressTrack(fraction: Float, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .padding(start = inset, end = inset, bottom = inset)
             .fillMaxWidth()
             .height(dimensionResource(TvR.dimen.tv_poster_progress_height))
             .testTag(TV_PROGRESS_BAR_TAG)
