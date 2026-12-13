@@ -193,6 +193,26 @@ class TvExpandingRowsSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun singleRowTilesMixed() = Frame { TvExpandingSingleRowTilesMixedSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun tileRowMixed() = Frame { TvExpandingTileRowMixedSample() }
+
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun singleRowTilesMixedLarge() = Frame { TvExpandingSingleRowTilesMixedSample() }
+
+    @PreviewTest
+    @TvWorstCaseFontPreviews
+    @Composable
+    fun tileRowMixedLarge() = Frame { TvExpandingTileRowMixedSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun hubSeeAllRow() = Frame { TvExpandingHubSeeAllRowSample() }
 
     /** The same frame at font scales 1.3 and 2.0. */

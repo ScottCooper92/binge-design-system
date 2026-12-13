@@ -519,6 +519,46 @@ fun TvExpandingSingleRowTilesNoLogoSample() {
     }
 }
 
+/**
+ * The title page's studios, as its Studios tab draws them: the first name on a plate with no logo, open at the tab's tile size, a
+ * logo tile and two more names beside it. The name carries about the weight a logo does.
+ */
+@Composable
+fun TvExpandingSingleRowTilesMixedSample() {
+    SampleColumn {
+        WithPreviewImage(TILE_LOGO_WIDTH_PX, TILE_LOGO_HEIGHT_PX) {
+            TvExpandingSingleRow(
+                title = "",
+                items = MixedTiles,
+                item = { it },
+                onItemClick = { _, _ -> },
+                extras = { null },
+                onNeedExtras = {},
+                tiles = true,
+            )
+        }
+    }
+}
+
+/** The same studios in a hub row, the smaller tiles: the open tile is a name with no logo and the logo sits beside it, unfocused names after. */
+@Composable
+fun TvExpandingTileRowMixedSample() {
+    SampleColumn {
+        val titles = TvExpandingTitles(count = MixedTiles.size, at = { MixedTiles.getOrNull(it) }, loops = false, tiles = true)
+        WithPreviewImage(TILE_LOGO_WIDTH_PX, TILE_LOGO_HEIGHT_PX) {
+            TvExpandingRowBody(
+                title = "Studios",
+                titles = titles,
+                position = 0,
+                item = MixedTiles[0],
+                extras = { null },
+                state = TvExpandingRowState(isFocused = true, expanded = true, arrival = { 1f }),
+                strip = rememberLazyListState(initialFirstVisibleItemIndex = 1),
+            )
+        }
+    }
+}
+
 private const val TILE_COUNT = 5
 private const val TILE_BACKDROP_WIDTH_PX = 1280
 private const val TILE_BACKDROP_HEIGHT_PX = 720
@@ -526,6 +566,19 @@ private const val TILE_LOGO_WIDTH_PX = 400
 private const val TILE_LOGO_HEIGHT_PX = 160
 
 private val TileNames = listOf("Science Fiction", "Netflix", "Walt Disney Pictures", "Documentary", "Warner Bros.")
+
+/** Studios as a title page lists them: two long names, one with a logo, and one that fits on a single line. */
+private val MixedTileNames = listOf("Kevin Feige Productions", "Netflix", "Walt Disney Pictures", "Metro-Goldwyn-Mayer")
+
+private val MixedTiles = MixedTileNames.mapIndexed { index, name ->
+    TvHubItem(
+        key = "studio_$index",
+        title = name,
+        posterUrl = null,
+        rating = null,
+        tileLogoUrl = "https://preview.invalid/logo_$index.png".takeIf { index == 1 },
+    )
+}
 
 private fun tileItem(
     index: Int,
