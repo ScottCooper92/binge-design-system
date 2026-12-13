@@ -465,7 +465,8 @@ internal fun TvExpandingSingleRowContent(
     val seeAllLabel = seeAllCount?.let { stringResource(TvR.string.tv_see_all_count, it) } ?: stringResource(DesR.string.gallery_see_all)
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
         TvExpandingRow(
-            row = TvHubRow(key = SINGLE_ROW_KEY, title = title, items = items, tiles = tiles),
+            // A row with any role is a row of credits: every open card shows the role line, so a card with none is as tall as the rest.
+            row = TvHubRow(key = SINGLE_ROW_KEY, title = title, items = items, tiles = tiles, roles = items.any { it.role != null }),
             pages = null,
             heldOpen = true,
             settleIn = false,

@@ -16,10 +16,10 @@ import com.binge.designsystem.tv.component.TvImageKind
  *   draws the name over [backdropUrl], or over a plain plate when that is missing too. A poster row does not read it.
  * @property status where a request for the title stands (requested, pending, available), drawn as a dot at the poster's top-end corner
  *   and on the open slot, and announced as its label; null draws none.
- * @property role a credit's role on a person's page, "as The Hero" or, for crew, "Director": drawn as its own one-line row above the overview, in secondary text,
- *   cut with an ellipsis. The app supplies the words, prefix included. Null draws nothing; a blank role holds the line empty, so a row of
- *   credits where some have no role passes "" for those and keeps one height. The synopsis gives up a line to the role, so the open card is
- *   as tall with a role as without.
+ * @property role a credit's role on a person's page, "as The Hero" or, for crew, "Director": drawn as its own one-line row under the meta line, in
+ *   secondary text, cut with an ellipsis, in place of the synopsis, which a card with a role does not show. The app supplies the words,
+ *   prefix included. Null draws the synopsis; a blank role holds the line empty, so a row of credits where some have no role passes ""
+ *   for those and keeps one height whichever card is open.
  * @property failure a line shown in place of the meta line in the error colour, for a card whose action just failed; null shows the meta.
  */
 data class TvHubItem(

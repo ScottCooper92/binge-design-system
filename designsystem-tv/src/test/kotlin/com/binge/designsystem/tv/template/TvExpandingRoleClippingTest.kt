@@ -37,6 +37,14 @@ class TvExpandingRoleClippingTest {
     val composeTestRule = createTakeDownKeyboardComposeRule()
 
     @Test
+    fun `a long role is not clipped at 1x`() {
+        show { Density(density, fontScale = 1f) }
+        composeTestRule.waitForIdle()
+        val checked = composeTestRule.assertNoTextClipped()
+        assertTrue("only $checked text nodes were checked for the open card with a role", checked >= MIN_CHECKED)
+    }
+
+    @Test
     fun `a long role is not clipped at the TV font scale`() {
         show { atTvFontScale() }
         composeTestRule.assertNoTvTextClipped("the open card with a role", MIN_CHECKED)
@@ -51,12 +59,13 @@ class TvExpandingRoleClippingTest {
     }
 
     @Test
-    fun `the details are as tall with a role or a blank role as with none`() {
+    fun `the details are as tall with a role or a blank role, or none on a row of credits`() {
         var role by mutableStateOf<String?>("as The Hero")
+        var roles by mutableStateOf(false)
         composeTestRule.setContent {
             BingeTvTheme(reduceMotion = true) {
                 androidx.compose.foundation.layout
-                    .Box(Modifier.testTag(DETAILS)) { Details(role) }
+                    .Box(Modifier.testTag(DETAILS)) { Details(role, roles) }
             }
         }
 
@@ -66,12 +75,13 @@ class TvExpandingRoleClippingTest {
         composeTestRule.waitForIdle()
         assertTrue("blank role height ${height()} != $withRole", height() == withRole)
         role = null
+        roles = true
         composeTestRule.waitForIdle()
         assertTrue("no role height ${height()} != $withRole", height() == withRole)
     }
 
     @androidx.compose.runtime.Composable
-    private fun Details(role: String?) {
+    private fun Details(role: String?, roles: Boolean) {
         TvExpandingDetails(
             item = TvHubItem(
                 key = "movie_1",
@@ -83,6 +93,7 @@ class TvExpandingRoleClippingTest {
             ),
             certification = null,
             metaWidth = META_WIDTH,
+            roles = roles,
         )
     }
 

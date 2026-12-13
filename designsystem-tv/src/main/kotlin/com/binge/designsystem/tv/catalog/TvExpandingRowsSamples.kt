@@ -146,13 +146,13 @@ fun TvExpandingRowActionFailedSample() {
     SampleColumn { Row(position = 2, expanded = true, isFocused = true, extras = Extras, failure = "Couldn't approve") }
 }
 
-/** A credit on a person's page: the role is its own secondary line between the meta line and the synopsis, as the app worded it. */
+/** A credit on a person's page: the role is its own secondary line under the meta line, in the synopsis's place, as the app worded it. */
 @Composable
 fun TvExpandingRowWithRoleSample() {
     SampleColumn { Row(position = 2, expanded = true, isFocused = true, extras = Extras, role = "as The Hero") }
 }
 
-/** A role on a long synopsis: the synopsis gives up its third line to the role, so the open card is as tall as one with no role. */
+/** A role on a card with a long synopsis: the synopsis is not drawn, the role line takes its place. */
 @Composable
 fun TvExpandingRowWithRoleLongSynopsisSample() {
     SampleColumn {
@@ -449,8 +449,8 @@ fun TvExpandingSingleRowSample() {
 }
 
 /**
- * A credit with a role: the role line over a two-line synopsis, as tall as the three-line synopsis of a card with no role, so the row
- * is the same height with or without one and every line drawn is whole.
+ * A row of credits: each open card shows the meta line and the role line, no synopsis, so the row is the same height whichever card is open
+ * and every line drawn is whole.
  */
 @Composable
 fun TvExpandingSingleRowRoleSample() {
