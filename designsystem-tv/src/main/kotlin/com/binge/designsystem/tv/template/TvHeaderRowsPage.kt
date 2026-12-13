@@ -2,6 +2,7 @@ package com.binge.designsystem.tv.template
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,8 +22,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -41,7 +45,6 @@ import com.binge.designsystem.tv.component.TvSkeletonParagraph
 import com.binge.designsystem.tv.component.tvDetailHeroBand
 import com.binge.designsystem.tv.focus.TvOverlayCloser
 import com.binge.designsystem.tv.focus.tryRequestFocus
-import com.binge.designsystem.tv.focus.tvExitFocusGroup
 import com.binge.designsystem.tv.nav.tvContentGutterStart
 import com.binge.designsystem.R as DesR
 import com.binge.designsystem.tv.R as TvR
@@ -118,8 +121,9 @@ internal fun TvHeaderRowsPage(
     val showMore = stringResource(DesR.string.detail_show_more)
     // A page with its own header is held in place while it is an overlay over a still-composed screen: ↑ from the first row, with no
     // stop above it, stays on it rather than leaking onto what the page covers. A shell destination leaves upward to its top bar.
+    // Only D-pad moves are held: a request for focus from a layer the app opens above the page (a sheet) is let through.
     val traps = header.custom != null && hosting != TvPageHosting.Destination
-    Box(modifier.fillMaxSize().then(if (traps) Modifier.tvExitFocusGroup { closer.trapping } else Modifier)) {
+    Box(modifier.fillMaxSize().then(if (traps) Modifier.holdsDirectionalMoves { closer.trapping } else Modifier)) {
         TvDetailPage(
             entryFocus = entry.takeIf { hasEntry },
             hosting = hosting,
@@ -317,3 +321,20 @@ internal fun TvLoadingPage(
     BackHandler { closer.close() }
     TvDetailRowsSkeleton(modifier, description = description)
 }
+
+/**
+ * A focus group that refuses every D-pad move out of it while [trapping], and lets a programmatic request for focus through, so a layer
+ * the app opens over it can take focus. [tvExitFocusGroup] cancels both.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+private fun Modifier.holdsDirectionalMoves(trapping: () -> Boolean): Modifier =
+    this
+        .focusProperties {
+            onExit = {
+                val moved = when (requestedFocusDirection) {
+                    FocusDirection.Up, FocusDirection.Down, FocusDirection.Left, FocusDirection.Right -> true
+                    else -> false
+                }
+                if (moved && trapping()) cancelFocusChange()
+            }
+        }.focusGroup()

@@ -77,11 +77,14 @@ internal object TvProfileAnchors {
  *
  * @property label what the button says, and what a screen reader reads.
  * @property icon the glyph drawn before the label.
+ * @property focusRequester attached to the button, so an app that opens a sheet from it can return focus to it when the sheet closes
+ *   (the `restoreTo` of the sheet's closer). Null leaves the button to the page's own memory of the button that last held focus.
  */
 @Immutable
 data class TvProfileAction(
     val label: String,
     val icon: ImageVector,
+    val focusRequester: FocusRequester? = null,
     val onClick: () -> Unit,
 )
 
@@ -464,7 +467,8 @@ private fun TvProfileHeader(profile: TvProfile, entry: FocusRequester) {
 @Composable
 private fun TvProfileActions(actions: List<TvProfileAction>, entry: FocusRequester) {
     var last by rememberSaveable { mutableIntStateOf(0) }
-    val requesters = remember(actions.size) { List(actions.size) { FocusRequester() } }
+    val own = remember(actions.size) { List(actions.size) { FocusRequester() } }
+    val requesters = actions.mapIndexed { index, action -> action.focusRequester ?: own[index] }
     WrappingRow(
         modifier = Modifier
             .fillMaxWidth()
