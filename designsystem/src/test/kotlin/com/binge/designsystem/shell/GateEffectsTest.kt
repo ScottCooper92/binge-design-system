@@ -145,4 +145,64 @@ class GateEffectsTest {
         tabs.forEach { assertEquals(1, state.stack(it).size) }
         assertEquals(listOf("root", "detail"), app.names())
     }
+
+    private val hostTabs = listOf("home", "host")
+    private val opensBeside: (androidx.navigation3.runtime.NavKey) -> Boolean = { (it as Route).name.startsWith("beside") }
+    private val isStandIn: (androidx.navigation3.runtime.NavKey) -> Boolean = { (it as Route).name == "standin" }
+
+    private fun hostState(initial: Int) = TabShellState(hostTabs, mutableIntStateOf(initial), hostTabs.associateWith { stackOf(it) })
+
+    @Test
+    fun `a parked page does not come back after the session ends and a new one begins`() {
+        val state = hostState(initial = 1)
+        val app = stackOf("root")
+        val connected = mutableStateOf<Boolean?>(true)
+        rule.setContent { RestartOnSessionEnd(connected.value, state, app) }
+        rule.waitForIdle()
+        state.stack("host").add(Route("beside-1"))
+        app.add(Route("detail"))
+
+        connected.value = false
+        rule.waitForIdle()
+        connected.value = true
+        rule.waitForIdle()
+        state.show("host")
+        state.settleStash(app, "host", opensBeside, isStandIn)
+
+        assertEquals(listOf("host"), state.stack("host").names())
+        assertEquals(listOf("root"), app.names())
+    }
+
+    @Test
+    fun `a session still being worked out leaves a parked tab stack and the selected tab where they are`() {
+        val state = hostState(initial = 1)
+        val app = stackOf("root", "detail")
+        state.stack("host").add(Route("beside-1"))
+        val connected = mutableStateOf<Boolean?>(null)
+        rule.setContent { RestartOnSessionEnd(connected.value, state, app) }
+        rule.waitForIdle()
+        assertEquals(listOf("host", "beside-1"), state.stack("host").names())
+        assertEquals("host", state.selected)
+        assertEquals(listOf("root", "detail"), app.names())
+
+        connected.value = true
+        rule.waitForIdle()
+        assertEquals(listOf("host", "beside-1"), state.stack("host").names())
+        assertEquals("host", state.selected)
+        assertEquals(listOf("root", "detail"), app.names())
+    }
+
+    @Test
+    fun `a first false with a page on the app stack does only what restart does`() {
+        val state = hostState(initial = 1)
+        val app = stackOf("root", "detail")
+        state.stack("host").add(Route("beside-1"))
+        val connected = mutableStateOf<Boolean?>(false)
+        rule.setContent { RestartOnSessionEnd(connected.value, state, app) }
+        rule.waitForIdle()
+
+        assertEquals("home", state.selected)
+        hostTabs.forEach { assertEquals(1, state.stack(it).size) }
+        assertEquals(listOf("root"), app.names())
+    }
 }
