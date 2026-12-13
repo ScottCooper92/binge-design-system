@@ -4,6 +4,7 @@ package com.binge.designsystem.tv.catalog
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Movie
@@ -44,14 +45,18 @@ private val LayerSlots = TvTopBarSlots(
 /**
  * A top-bar shell with the two layers a real app draws over it. "Open title page" opens a page over the bar and the Settings gear opens a
  * sheet over it; Back or Close shuts either, and focus returns to the button that opened the page. Try Back from the page, then press
- * every arrow on it: none reaches the bar beneath.
+ * every arrow on it: none reaches the bar beneath. "Open account page" stands in for a page the avatar's menu opens: closing it
+ * moves `accountReturnEpoch`, and focus returns to the avatar.
  */
 @Composable
 fun TvShellLayersDemo() {
     var pageOpen by remember { mutableStateOf(false) }
     var sheetOpen by remember { mutableStateOf(false) }
     var gearReturn by remember { mutableIntStateOf(0) }
+    var accountPageOpen by remember { mutableStateOf(false) }
+    var accountReturn by remember { mutableIntStateOf(0) }
     val content = remember { FocusRequester() }
+    val handBackEntry = remember { FocusRequester() }
     val pageCloser = rememberTvOverlayCloser(restoreTo = null, onClose = { pageOpen = false })
     val sheetCloser =
         rememberTvOverlayCloser(
@@ -61,7 +66,15 @@ fun TvShellLayersDemo() {
                 sheetOpen = false
             },
         )
-    TvPageTakesFocusBack(topLayerUp = pageOpen, overlayUp = false, contentRequester = content)
+    val accountCloser =
+        rememberTvOverlayCloser(
+            restoreTo = null,
+            onClose = {
+                accountReturn++
+                accountPageOpen = false
+            },
+        )
+    TvPageTakesFocusBack(topLayerUp = pageOpen || accountPageOpen, overlayUp = false, contentRequester = content)
     Box(Modifier.fillMaxSize()) {
         TvTopBarScaffold(
             slots = LayerSlots,
@@ -70,18 +83,37 @@ fun TvShellLayersDemo() {
             onSelect = { if (it == SETTINGS) sheetOpen = true },
             contentDepth = 0,
             onGoHome = {},
-            overlayOpen = pageOpen || sheetOpen,
+            overlayOpen = pageOpen || sheetOpen || accountPageOpen,
             contentFocusRequester = content,
             gearReturnEpoch = gearReturn,
+            accountReturnEpoch = accountReturn,
         ) {
-            TvHandBackHost(entry = remember { FocusRequester() }, active = !sheetOpen, covered = pageOpen, sinkOnlyWhileCovered = true) {
+            TvHandBackHost(
+                entry = handBackEntry,
+                active = !sheetOpen,
+                covered = pageOpen || accountPageOpen,
+                sinkOnlyWhileCovered = true,
+            ) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    TvButton(label = "Open title page", onClick = { pageOpen = true })
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        TvButton(label = "Open title page", onClick = { pageOpen = true })
+                        TvButton(label = "Open account page", onClick = { accountPageOpen = true })
+                    }
                 }
             }
         }
         if (pageOpen) {
             TvShellTopLayer(pageCloser) { closer ->
+                BackHandler(onBack = closer::close)
+                val arrival = remember { FocusRequester() }
+                LaunchedEffect(Unit) { arrival.tryRequestFocus() }
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    TvButton(label = "Close", onClick = closer::close, modifier = Modifier.focusRequester(arrival))
+                }
+            }
+        }
+        if (accountPageOpen) {
+            TvShellTopLayer(accountCloser) { closer ->
                 BackHandler(onBack = closer::close)
                 val arrival = remember { FocusRequester() }
                 LaunchedEffect(Unit) { arrival.tryRequestFocus() }
