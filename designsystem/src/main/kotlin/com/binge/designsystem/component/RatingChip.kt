@@ -20,7 +20,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.binge.designsystem.R
 import com.binge.designsystem.formatRatingForPage
 import com.binge.designsystem.theme.BingeShapes
@@ -145,7 +144,12 @@ internal fun ChipShell(
         modifier = modifier
             .clip(BingeShapes.Pill)
             .background(background)
-            .padding(start = if (flushStart) 0.dp else paddingH, end = paddingH, top = paddingV, bottom = paddingV),
+            .padding(
+                start = if (flushStart) dimensionResource(R.dimen.zero) else paddingH,
+                end = paddingH,
+                top = paddingV,
+                bottom = paddingV,
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(

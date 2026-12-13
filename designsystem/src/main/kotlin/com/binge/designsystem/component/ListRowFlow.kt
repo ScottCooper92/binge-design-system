@@ -21,7 +21,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.max
 
 /**
@@ -92,7 +94,7 @@ internal fun ListRowFlowLine(
 
         val room = leadHeight - headHeight - topGapPx
         val lineHeight = measurer.lineHeightOf(flow.style)
-        val split = flow.split(measurer, headWidth, room, lineHeight)
+        val split = flow.split(measurer, headWidth, room, lineHeight, layoutDirection, density)
 
         val beside =
             if (split.besideLines == 0) {
@@ -143,6 +145,8 @@ private fun ListRowFlowText.split(
     narrowWidth: Int,
     room: Int,
     lineHeight: Int,
+    layoutDirection: LayoutDirection,
+    density: Density,
 ): FlowSplit {
     if (text == null) {
         val fit = if (lineHeight <= 0) 0 else (room / lineHeight).coerceIn(0, maxLines)
@@ -156,6 +160,9 @@ private fun ListRowFlowText.split(
             overflow = TextOverflow.Ellipsis,
             maxLines = maxLines,
             constraints = Constraints(maxWidth = narrowWidth),
+            // The direction and density the real Text is laid out in, so the narrow pass breaks lines where it will.
+            layoutDirection = layoutDirection,
+            density = density,
         )
     val total = narrow.lineCount
     var fit = 0

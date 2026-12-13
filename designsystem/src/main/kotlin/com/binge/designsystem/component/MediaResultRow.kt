@@ -96,6 +96,7 @@ class MediaResult(
  * paragraph: its first lines sit beside a poster or still, and the lines that fall below the picture's bottom edge (and the row's gap) use the full
  * row width from the picture's start edge. It runs to [blurbMaxLines] lines in all, and a blurb that fits beside the picture takes no room below it.
  * Avatars and logos, which are centred on the text, ignore it. A screen reader reads the blurb as one text.
+ * @param blurbMaxLines the most lines the blurb runs to in all, beside and below the picture. It applies only when [blurbWrapsBelowPicture] is on.
  * @param onPosterClick when set, a poster or still is its own tap target with its own ripple, apart from [onClick], which the rest of the row
  * keeps. The picture is never smaller than the minimum touch target. An avatar or a logo is not tappable by itself, so this does not apply to them.
  * @param posterClickLabel what a screen reader announces for the poster's tap, such as "Open title"; the row's own tap is announced as the row.
@@ -365,14 +366,9 @@ fun MediaResultRowSkeleton(
         val top = if (topAligned) dimensionResource(R.dimen.detail_meta_spacing) else dimensionResource(R.dimen.zero)
         // The row's own text at its own font sizes, whether or not it carries a blurb: fixed-height plates stayed as they were at a large font
         // while the loaded row's text grew, and the rows below shifted down when the list loaded.
+        val plateLines = if (flow == null) blurbLines else 0
         BlurbRowPlates(
-            if (flow ==
-                null
-            ) {
-                blurbLines
-            } else {
-                0
-            },
+            plateLines,
             contentModifier.padding(top = top),
             expectedName,
             byline,
