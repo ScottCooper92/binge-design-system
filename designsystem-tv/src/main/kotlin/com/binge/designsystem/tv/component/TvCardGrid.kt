@@ -48,7 +48,7 @@ private const val SKELETON_ROWS = 2
  * [sectionHeading] names the section an item opens: where it returns text for an index, the grid draws that heading across the full
  * width just before the cell. A heading is not a focus stop, so a step up or down lands on the cell in the next or previous section, and
  * the indexes the grid reports and takes ([onItemFocused], [initialFocusedIndex], [rememberedIndex]) stay item indexes. A caller that
- * seeds [state] with a first visible item counts the headings before it, see [tvCardGridPosition].
+ * seeds [state] with a first visible item counts the headings before it, see [tvCardGridPosition]; an item that opens a section starts at its heading.
  *
  * @need lay out a d-pad grid of cells you draw yourself, not posters, that remembers the cell last focused on a tv screen
  * @group tv
@@ -142,10 +142,12 @@ private fun TvCardGridSectionHeading(text: String) {
 }
 
 /**
- * Where item [index] sits in a [TvCardGrid] whose [sectionHeading] draws headings: [index] plus the headings at or before it.
+ * Where to start a [TvCardGrid] whose [sectionHeading] draws headings so that item [index] is in view with its own heading: [index] plus
+ * the headings strictly before it, which is the heading's position when the item opens a section, else the item's own.
  * Seed `rememberLazyGridState(initialFirstVisibleItemIndex = …)` with this, since the lazy grid counts headings as items.
  */
-internal fun tvCardGridPosition(index: Int, sectionHeading: (Int) -> String?): Int = index + (0..index).count { sectionHeading(it) != null }
+internal fun tvCardGridPosition(index: Int, sectionHeading: (Int) -> String?): Int =
+    index + (0 until index).count { sectionHeading(it) != null }
 
 /**
  * The four-sided insets every TV grid shares.

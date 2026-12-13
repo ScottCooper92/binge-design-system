@@ -69,8 +69,7 @@ fun TvAvatarGridPageBlankRoleSample() {
 }
 
 /**
- * A crew list in departments: each heading opens its run of faces, the second cell of the first run starts the next section and has the
- * focus ring under its heading. Headings are not focus stops.
+ * A crew list in departments: each heading opens its run of faces, and the first face under Writing has the focus ring. Headings are not focus stops.
  */
 @Composable
 fun TvAvatarGridPageSectionsSample() {

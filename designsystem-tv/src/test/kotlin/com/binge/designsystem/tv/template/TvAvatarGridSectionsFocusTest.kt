@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.isFocusable
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
@@ -63,8 +64,8 @@ class TvAvatarGridSectionsFocusTest {
     fun `each section's heading is drawn once`() {
         setContent()
 
-        composeTestRule.onNodeWithText("Directing").assertExists()
-        composeTestRule.onNodeWithText("Writing").assertExists()
+        composeTestRule.onNodeWithText("Directing").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Writing").assertIsDisplayed()
         // Camera is below the fold until focus gets there.
         enter()
         repeat(3) { press(Key.DirectionDown) }
