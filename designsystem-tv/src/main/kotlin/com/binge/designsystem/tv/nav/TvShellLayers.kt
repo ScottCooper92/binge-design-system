@@ -20,6 +20,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.zIndex
 import com.binge.designsystem.tv.focus.TvFocusSink
 import com.binge.designsystem.tv.focus.TvOverlayCloser
 import com.binge.designsystem.tv.focus.tryRequestFocus
@@ -146,9 +147,21 @@ fun TvPageWithOverlay(
     page: @Composable () -> Unit,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
-        val pageModifier = if (overlay == null) Modifier else Modifier.focusProperties { canFocus = false }
+        // `canFocus` is read only as far as the next focus target, so a page with a focus group of its own (an entry group on a card row)
+        // keeps its children focusable. The group around the page refuses entry from the overlay, whichever way the D-pad moves.
+        val pageModifier = if (overlay == null) {
+            Modifier
+        } else {
+            Modifier
+                .focusProperties {
+                    canFocus = false
+                    onEnter = { cancelFocusChange() }
+                }.focusGroup()
+        }
+        // The overlay is composed first, and drawn over the page by its z-index: a request into this host (the hand-back after a layer closes)
+        // meets the overlay's group before the page's, which refuses entry, rather than being cancelled by it.
+        overlay?.let { Box(modifier = Modifier.fillMaxSize().zIndex(1f).focusGroup(), content = it) }
         Box(modifier = Modifier.fillMaxSize().then(pageModifier)) { page() }
-        overlay?.let { Box(modifier = Modifier.fillMaxSize().focusGroup(), content = it) }
     }
 }
 
