@@ -57,6 +57,9 @@ private const val CONTENT_SLOT = "content"
 private const val SYNOPSIS_LINES = 3
 private const val PLATE_META_FRACTION = 0.7f
 private const val PLATE_LAST_LINE_FRACTION = 0.6f
+
+/** How wide the plate's role bar is, the first of its three lines on a row of credits. */
+private const val PLATE_ROLE_FRACTION = 0.35f
 private const val PROGRESS_TRACK_ALPHA = 0.35f
 
 /** A poster in a row's strip, sized to the row. */
@@ -270,6 +273,7 @@ internal fun TvExpandingDetails(
     item: TvHubItem,
     certification: String?,
     metaWidth: Dp,
+    roles: Boolean = false,
 ) {
     Column(
         modifier = Modifier
@@ -288,10 +292,12 @@ internal fun TvExpandingDetails(
         )
         // The role line and the synopsis are one block of three lines: a role takes one from the synopsis, so the open card is as
         // tall with a role (blank ones too, which hold their line) as without, and null draws nothing.
-        if (item.role == null) {
+        // A row of credits ([roles]) holds the line for a title that has none, as a blank role does.
+        val role = item.role ?: "".takeIf { roles }
+        if (role == null) {
             Column { TvExpandingSynopsis(item) }
         } else {
-            TvExpandingRoleBlock(item, role = item.role)
+            TvExpandingRoleBlock(item, role = role)
         }
     }
 }
@@ -354,9 +360,13 @@ internal fun TvExpandingPosterPlate(
     )
 }
 
-/** What [TvExpandingDetails] reserves under the slot before there is a title: the meta line and the synopsis's three lines. */
+/**
+ * What [TvExpandingDetails] reserves under the slot before there is a title: the meta line and the synopsis's three lines. On a row of
+ * credits ([roles]) the first of the three is a short bar, the role line, so the plate shows what will arrive and is the height the open
+ * details are.
+ */
 @Composable
-internal fun TvExpandingDetailsPlate(metaWidth: Dp) {
+internal fun TvExpandingDetailsPlate(metaWidth: Dp, roles: Boolean = false) {
     Column(
         modifier = Modifier
             .padding(start = tvContentGutterStart())
@@ -364,7 +374,12 @@ internal fun TvExpandingDetailsPlate(metaWidth: Dp) {
         verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
     ) {
         TvSkeletonMetaLine(PLATE_META_FRACTION, Modifier.width(metaWidth))
-        TvSkeletonParagraph(MaterialTheme.typography.bodyMedium, SYNOPSIS_LINES, PLATE_LAST_LINE_FRACTION)
+        TvSkeletonParagraph(
+            MaterialTheme.typography.bodyMedium,
+            SYNOPSIS_LINES,
+            PLATE_LAST_LINE_FRACTION,
+            firstLineFraction = if (roles) PLATE_ROLE_FRACTION else 1f,
+        )
     }
 }
 

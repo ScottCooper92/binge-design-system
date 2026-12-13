@@ -89,6 +89,12 @@ data class TvHubRow<T>(
      * slot, entry, scroll and visit depth. The poster-card hubs do not read it.
      */
     val tiles: Boolean = false,
+    /**
+     * Whether this row holds credits, so each open title may carry a [TvHubItem.role] line. The expanding hub reserves that line on every
+     * open title of the row, whether or not the title has a role, and on the plate that stands in before the titles arrive, so the row
+     * is one height from the first frame. The poster-card hubs do not read it.
+     */
+    val roles: Boolean = false,
 )
 
 /** What a failed [TvHubRow] says, and the retry it offers. The caller owns the copy, as it does the row's title. */
