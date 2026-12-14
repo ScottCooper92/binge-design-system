@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -12,12 +14,13 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.dimensionResource
 import com.binge.designsystem.R
 import com.binge.designsystem.modifier.describedAs
 import com.binge.designsystem.navOverlayEnd
 import com.binge.designsystem.navOverlayStart
-import com.binge.designsystem.resolvedContentInset
+import com.binge.designsystem.resolvedContentPadding
 
 private const val SKELETON_CARD_COUNT = 6
 
@@ -80,6 +83,10 @@ fun CarouselSkeleton(
  */
 @Composable
 internal fun carouselSkeletonSidePadding(): PaddingValues {
-    val inset = resolvedContentInset()
-    return PaddingValues(start = inset + navOverlayStart(), end = inset + navOverlayEnd())
+    val padding = resolvedContentPadding()
+    val direction = LocalLayoutDirection.current
+    return PaddingValues(
+        start = padding.calculateStartPadding(direction) + navOverlayStart(),
+        end = padding.calculateEndPadding(direction) + navOverlayEnd(),
+    )
 }

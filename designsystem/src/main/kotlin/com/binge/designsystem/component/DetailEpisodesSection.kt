@@ -19,7 +19,9 @@ import androidx.compose.ui.res.dimensionResource
 import com.binge.designsystem.R
 import com.binge.designsystem.layout.LayoutAnchors
 import com.binge.designsystem.layout.layoutAnchorIf
-import com.binge.designsystem.template.readingInset
+import com.binge.designsystem.navOverlayEnd
+import com.binge.designsystem.template.readingEndInset
+import com.binge.designsystem.template.readingStartInset
 
 /** How many episodes a [DetailEpisodesSection] shows before it offers the rest. */
 internal const val EPISODES_SHOWN = 5
@@ -79,11 +81,13 @@ fun DetailEpisodesSection(
     viewAllAlways: Boolean = false,
     stateContent: (@Composable () -> Unit)? = null,
 ) {
-    val inset = readingInset()
+    val start = readingStartInset()
+    val end = readingEndInset()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_s))) {
         SectionHeader(
             title = title,
-            horizontalPadding = inset,
+            horizontalPadding = start,
+            endPadding = end + navOverlayEnd(),
             trailingContent = if (seasonLabel != null && onSeasonClick != null) {
                 { SeasonDropdown(label = seasonLabel, onClick = onSeasonClick) }
             } else {
@@ -93,14 +97,14 @@ fun DetailEpisodesSection(
         if (subtitle != null) {
             Text(
                 subtitle,
-                Modifier.padding(horizontal = inset),
+                Modifier.padding(start = start, end = end),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (stateContent != null) {
             Column(
-                Modifier.padding(horizontal = inset),
+                Modifier.padding(start = start, end = end),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_s)),
             ) { stateContent() }
         } else {
@@ -110,7 +114,7 @@ fun DetailEpisodesSection(
                     name = episode.name,
                     stillUrl = episode.stillUrl,
                     onClick = episode.key?.let { key -> onOpenEpisode?.let { open -> { open(key) } } },
-                    modifier = Modifier.padding(horizontal = inset).layoutAnchorIf(index == 0, EPISODES_FIRST_ROW),
+                    modifier = Modifier.padding(start = start, end = end).layoutAnchorIf(index == 0, EPISODES_FIRST_ROW),
                     rating = episode.rating ?: 0f,
                     airDate = episode.airDate,
                     progress = episode.progress,

@@ -22,8 +22,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.isSpecified
 import com.binge.designsystem.R
-import com.binge.designsystem.template.readingInset
+import com.binge.designsystem.navOverlayEnd
+import com.binge.designsystem.navOverlayStart
+import com.binge.designsystem.template.readingEndInset
+import com.binge.designsystem.template.readingStartInset
 
 /** What a [DetailPeopleRail] draws for one person: their [name], a one-line [subtitle] (a character, a job) and the [photoUrl], already built. */
 @Immutable
@@ -67,10 +71,11 @@ fun <T> DetailPeopleRail(
     onOpen: (T) -> Unit,
     modifier: Modifier = Modifier,
     onSeeAll: (() -> Unit)? = null,
-    horizontalPadding: Dp = readingInset(),
+    horizontalPadding: Dp = Dp.Unspecified,
     cardStyle: PersonCardStyle = PersonCardStyle.Default,
 ) {
     if (people.isEmpty()) return
+    val rail = railInsets(horizontalPadding)
     MediaCarousel(
         title = title,
         items = people,
@@ -78,7 +83,9 @@ fun <T> DetailPeopleRail(
         modifier = modifier,
         onMoreClick = onSeeAll,
         onEndTileClick = null,
-        horizontalPadding = horizontalPadding,
+        horizontalPadding = rail.horizontal,
+        startPadding = rail.startEdge + navOverlayStart(),
+        endPadding = rail.endEdge + navOverlayEnd(),
     ) { _, item ->
         val shown = person(item)
         PersonCard(
@@ -110,16 +117,19 @@ fun <T> DetailPosterRail(
     onOpen: (T) -> Unit,
     modifier: Modifier = Modifier,
     onSeeAll: (() -> Unit)? = null,
-    horizontalPadding: Dp = readingInset(),
+    horizontalPadding: Dp = Dp.Unspecified,
 ) {
     if (items.isEmpty()) return
+    val rail = railInsets(horizontalPadding)
     MediaCarousel(
         title = title,
         items = items,
         itemKey = itemKey,
         modifier = modifier,
         onMoreClick = onSeeAll,
-        horizontalPadding = horizontalPadding,
+        horizontalPadding = rail.horizontal,
+        startPadding = rail.startEdge + navOverlayStart(),
+        endPadding = rail.endEdge + navOverlayEnd(),
     ) { _, item ->
         val shown = poster(item)
         MediaCard(
@@ -155,13 +165,20 @@ fun <T> DetailPeopleLine(
     onOpen: (T) -> Unit,
     modifier: Modifier = Modifier,
     onSeeAll: (() -> Unit)? = null,
-    horizontalPadding: Dp = readingInset(),
+    horizontalPadding: Dp = Dp.Unspecified,
 ) {
     if (people.isEmpty()) return
+    val rail = railInsets(horizontalPadding)
     Column(modifier) {
-        SectionHeader(title = title, onMoreClick = onSeeAll, horizontalPadding = horizontalPadding)
+        SectionHeader(
+            title = title,
+            onMoreClick = onSeeAll,
+            horizontalPadding = rail.horizontal,
+            startPadding = rail.startEdge + navOverlayStart(),
+            endPadding = rail.endEdge + navOverlayEnd(),
+        )
         LazyRow(
-            contentPadding = PaddingValues(horizontal = horizontalPadding),
+            contentPadding = PaddingValues(start = rail.startEdge, end = rail.endEdge),
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_m)),
         ) {
             items(people, key = itemKey) { item ->
@@ -186,3 +203,22 @@ fun <T> DetailPeopleLine(
         }
     }
 }
+
+/**
+ * A detail rail's side insets. A [horizontalPadding] the caller gave is theirs, on both sides; left unspecified, each side is the
+ * page's reading inset at that edge of the pane, which is smaller on the edge a pane shares with another. The overlay a shell
+ * publishes is added by the rail, as for any carousel.
+ */
+@Composable
+private fun railInsets(horizontalPadding: Dp): RailInsets =
+    if (horizontalPadding.isSpecified) {
+        RailInsets(horizontalPadding, horizontalPadding, horizontalPadding)
+    } else {
+        RailInsets(readingStartInset(), readingStartInset(), readingEndInset())
+    }
+
+private class RailInsets(
+    val horizontal: Dp,
+    val startEdge: Dp,
+    val endEdge: Dp,
+)

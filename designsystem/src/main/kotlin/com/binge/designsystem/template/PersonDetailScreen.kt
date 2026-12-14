@@ -49,7 +49,7 @@ import com.binge.designsystem.component.rowImpression
 import com.binge.designsystem.layout.LayoutAnchors
 import com.binge.designsystem.layout.layoutAnchor
 import com.binge.designsystem.navOverlayEnd
-import com.binge.designsystem.resolvedContentInset
+import com.binge.designsystem.resolvedContentPadding
 
 /** The key the credits are reported under; the page has one credits block, so [PersonDetailCallbacks.onCreditsVisible] carries none. */
 private const val CREDITS_ROW_KEY = "person-credits"
@@ -326,10 +326,11 @@ private fun CreditsPlaceholder() {
 /** [count] rail placeholders on the loaded rails' start, the reading inset, so they do not jump sideways when the credits load. */
 @Composable
 private fun CreditRailSkeletons(count: Int) {
-    val inset = readingInset()
+    val start = readingStartInset()
+    val end = readingEndInset()
     repeat(count) { index ->
         CarouselSkeleton(
-            contentPadding = PaddingValues(horizontal = inset),
+            contentPadding = PaddingValues(start = start, end = end),
             headerModifier = if (index == 0) Modifier.layoutAnchor(LayoutAnchors.section(LayoutAnchors.Detail.CREDITS)) else Modifier,
         )
     }
@@ -341,20 +342,14 @@ private fun CreditsEmpty(message: String) {
         text = message,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.fillMaxWidth().readingMargin().padding(
-            horizontal = resolvedContentInset(),
-            vertical = dimensionResource(R.dimen.padding_m),
-        ),
+        modifier = Modifier.fillMaxWidth().readingMargin().padding(resolvedContentPadding(vertical = dimensionResource(R.dimen.padding_m))),
     )
 }
 
 @Composable
 private fun CreditsFailed(failed: CreditsState.Failed, onRetry: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().readingMargin().padding(
-            horizontal = resolvedContentInset(),
-            vertical = dimensionResource(R.dimen.padding_m),
-        ),
+        Modifier.fillMaxWidth().readingMargin().padding(resolvedContentPadding(vertical = dimensionResource(R.dimen.padding_m))),
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_s)),
     ) {
         Text(
@@ -383,7 +378,8 @@ private fun CreditRail(
     onLoadMore: () -> Unit,
     onSeeAll: (() -> Unit)?,
 ) {
-    val inset = readingInset()
+    val start = readingStartInset()
+    val end = readingEndInset() + navOverlayEnd()
     val listState = rememberLazyListState()
     LoadMoreEffect(
         key = listState,
@@ -405,14 +401,13 @@ private fun CreditRail(
             title = section.title,
             modifier = headerModifier,
             onMoreClick = onSeeAll,
-            horizontalPadding = inset,
-            startPadding = inset,
-            endPadding =
-                inset + navOverlayEnd(),
+            horizontalPadding = start,
+            startPadding = start,
+            endPadding = end,
         )
         LazyRow(
             state = listState,
-            contentPadding = PaddingValues(start = inset, end = inset + navOverlayEnd()),
+            contentPadding = PaddingValues(start = start, end = end),
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_sm)),
         ) {
             itemsIndexed(section.items, key = { _, item -> item.key }) { _, item ->

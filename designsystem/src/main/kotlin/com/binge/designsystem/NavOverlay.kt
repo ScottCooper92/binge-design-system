@@ -43,7 +43,7 @@ val LocalNavOverlayInsets = compositionLocalOf { PaddingValues() }
 fun navOverlayPadding(base: PaddingValues = PaddingValues(), bleedStart: Boolean = false): PaddingValues {
     val overlay = LocalNavOverlayInsets.current
     val direction = LocalLayoutDirection.current
-    val start = if (bleedStart) dimensionResource(R.dimen.zero) else overlay.calculateStartPadding(direction)
+    val start = if (bleedStart) dimensionResource(R.dimen.zero) else navOverlayStart()
     return PaddingValues(
         start = base.calculateStartPadding(direction) + start,
         top = base.calculateTopPadding() + overlay.calculateTopPadding(),
@@ -57,12 +57,19 @@ fun navOverlayPadding(base: PaddingValues = PaddingValues(), bleedStart: Boolean
  * first column by so it clears the rail while the surface behind it keeps reaching the panel edge.
  *
  * This is the opt-out half of the overlay contract: bleeding is the default, and the things that must
- * stay clear (a section header, a carousel's first card, the hero's copy) opt out. The inverse — each
+ * stay clear (a section header, a carousel's first card, the hero's copy) opt out. A pane beside another at its start edge is not
+ * under the rail, so it reads zero. The inverse — each
  * bleeding surface widening itself back out past an inset it was given — is the model the TV shell
  * tried first and replaced, because every new full-bleed surface had to remember the trick.
  */
 @Composable
-fun navOverlayStart(): Dp = LocalNavOverlayInsets.current.calculateStartPadding(LocalLayoutDirection.current)
+fun navOverlayStart(): Dp =
+    if (LocalPaneInnerEdge.current?.sharesStart == true) {
+        // A pane that shares its start edge sits beside another pane, not under the rail at the window's edge.
+        dimensionResource(R.dimen.zero)
+    } else {
+        LocalNavOverlayInsets.current.calculateStartPadding(LocalLayoutDirection.current)
+    }
 
 /**
  * Just the end inset from [LocalNavOverlayInsets], the counterpart of [navOverlayStart]: what a child of a
