@@ -57,11 +57,12 @@ private fun sampleCollection(
     overview: String? = OVERVIEW,
     parts: List<MediaResult> = parts(),
     posterUrl: String? = "sample://poster",
+    backdropUrl: String? = "sample://backdrop",
     partsHeading: String? = "Movies",
 ) = CollectionDetail(
     title = "The Lighthouse Collection",
     posterUrl = posterUrl,
-    backdropUrl = posterUrl?.let { "sample://backdrop" },
+    backdropUrl = backdropUrl,
     metaText = "3 movies",
     genres = listOf("Drama", "Mystery"),
     stats =
@@ -78,10 +79,19 @@ private fun sampleCollection(
 )
 
 @Composable
-private fun SampleScreen(state: CollectionDetailState, withFooter: Boolean = false) {
+private fun WithSampleImages(enabled: Boolean, content: @Composable () -> Unit) {
+    if (enabled) WithPreviewImage(PREVIEW_WIDTH_PX, PREVIEW_HEIGHT_PX, content = content) else content()
+}
+
+@Composable
+private fun SampleScreen(
+    state: CollectionDetailState,
+    withFooter: Boolean = false,
+    withImages: Boolean = true,
+) {
     var info by remember { mutableStateOf<String?>(null) }
     ScreenshotTheme(modifier = Modifier.fillMaxSize()) {
-        WithPreviewImage(PREVIEW_WIDTH_PX, PREVIEW_HEIGHT_PX) {
+        WithSampleImages(withImages) {
             CollectionDetailScreen(
                 state = state,
                 callbacks = CollectionDetailCallbacks(onBack = LocalDemoBack.current, onRetry = {}, onOpenPart = { info = it }),
@@ -130,31 +140,15 @@ fun CollectionDetailEmptySample() = SampleScreen(CollectionDetailState.Content(s
 
 /** A collection with a poster and no backdrop, as a hand-made box set often is: the poster is the picture behind the hero, and beside the title at an expanded width. */
 @Composable
-fun CollectionDetailPosterOnlySample() =
-    SampleScreen(
-        CollectionDetailState.Content(
-            sampleCollection().let {
-                CollectionDetail(
-                    it.title,
-                    null,
-                    it.posterUrl,
-                    it.metaText,
-                    it.overview,
-                    it.overviewHeading,
-                    it.partsHeading,
-                    it.parts,
-                    it.emptyTitle,
-                    it.emptyMessage,
-                    it.genres,
-                    it.stats,
-                )
-            },
-        ),
-    )
+fun CollectionDetailPosterOnlySample() = SampleScreen(CollectionDetailState.Content(sampleCollection(backdropUrl = null)))
 
 /** The parts with no picture at all: each card's image is the placeholder, and its text is as tall as it is with one. */
 @Composable
-fun CollectionDetailNoBackdropSample() = SampleScreen(CollectionDetailState.Content(sampleCollection(parts = parts(backdrops = false))))
+fun CollectionDetailNoBackdropSample() =
+    SampleScreen(
+        CollectionDetailState.Content(sampleCollection(parts = parts(backdrops = false), posterUrl = null, backdropUrl = null)),
+        withImages = false,
+    )
 
 /** A collection with an overview and no parts heading: the cards start a gap under the overview rather than hard against it. */
 @Composable

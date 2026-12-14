@@ -35,9 +35,13 @@ private val result =
     )
 
 @Composable
-private fun Sample(result: MediaResult, status: Boolean) {
+private fun Sample(
+    result: MediaResult,
+    status: Boolean,
+    withImages: Boolean = true,
+) {
     ScreenshotTheme {
-        WithPreviewImage(IMAGE_WIDTH_PX, IMAGE_HEIGHT_PX) {
+        val card = @Composable {
             Column(Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.screen_content_inset))) {
                 BackdropResultCard(
                     result = result,
@@ -46,6 +50,7 @@ private fun Sample(result: MediaResult, status: Boolean) {
                 )
             }
         }
+        if (withImages) WithPreviewImage(IMAGE_WIDTH_PX, IMAGE_HEIGHT_PX, content = card) else card()
     }
 }
 
@@ -60,4 +65,4 @@ fun BackdropResultCardNoStatusSample() = Sample(result, status = false)
 /** The card with neither a backdrop nor a poster: the image placeholder stands where the picture goes. */
 @Composable
 fun BackdropResultCardNoImageSample() =
-    Sample(MediaResult("m2", MediaResultKind.Poster, null, "Untitled", blurb = "No picture."), status = true)
+    Sample(MediaResult("m2", MediaResultKind.Poster, null, "Untitled", blurb = "No picture."), status = true, withImages = false)
