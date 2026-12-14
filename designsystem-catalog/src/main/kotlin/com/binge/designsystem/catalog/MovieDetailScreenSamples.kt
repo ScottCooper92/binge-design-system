@@ -4,6 +4,7 @@
 package com.binge.designsystem.catalog
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +34,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import com.binge.designsystem.ErrorKind
+import com.binge.designsystem.LocalIsSinglePaneNav
+import com.binge.designsystem.LocalNavOverlayInsets
 import com.binge.designsystem.PaneContent
 import com.binge.designsystem.PaneEdge
 import com.binge.designsystem.R
@@ -230,6 +234,23 @@ fun MovieDetailScreenInPaneSample() {
     Row(Modifier.fillMaxSize()) {
         Spacer(Modifier.weight(1f).fillMaxHeight())
         Box(Modifier.weight(1f).fillMaxHeight()) { PaneContent(innerEdge = PaneEdge.Start) { MovieDetailScreenSample() } }
+    }
+}
+
+/**
+ * The page in the right pane of two, in a window whose navigation rail sits at the start edge, under the list pane (#1830): the title,
+ * the overview, the actions and the cast rail all start on the pane's own line, and the rail does not push the cast in.
+ */
+@Composable
+fun MovieDetailScreenInPaneBesideRailSample() {
+    CompositionLocalProvider(
+        LocalIsSinglePaneNav provides false,
+        LocalNavOverlayInsets provides PaddingValues(start = dimensionResource(R.dimen.nav_custom_rail_width)),
+    ) {
+        Row(Modifier.fillMaxSize()) {
+            Spacer(Modifier.weight(1f).fillMaxHeight())
+            Box(Modifier.weight(1f).fillMaxHeight()) { PaneContent(innerEdge = PaneEdge.Start) { MovieDetailScreenSample() } }
+        }
     }
 }
 

@@ -38,6 +38,11 @@ class MovieDetailScreenSamplesScreenshotTest {
     fun pageInPane() = MovieDetailScreenInPaneSample()
 
     @PreviewTest
+    @Preview(name = "foldable", device = FOLDABLE_PORTRAIT_SPEC, uiMode = UI_MODE_NIGHT_YES, locale = SOURCE_LOCALE)
+    @Composable
+    fun pageInPaneBesideRail() = MovieDetailScreenInPaneBesideRailSample()
+
+    @PreviewTest
     @ScreenStatePreview
     @Composable
     fun refreshing() = MovieDetailScreenRefreshingSample()
