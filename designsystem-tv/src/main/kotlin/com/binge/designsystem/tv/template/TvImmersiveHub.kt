@@ -145,6 +145,9 @@ private val RowMemorySaver: Saver<SnapshotStateMap<String, Any>, Any> =
  * the hero or a row, [onItemTapped] with a click's row and position, and [onVisitEnded] once as the hub leaves, with
  * the deepest place focus reached. That place counts the hero as 0 and each row by its position in [rows] after it.
  *
+ * [overlayOpen] is true while a page the caller opened over the hub is up (a title drawn over the shell); when it goes, focus returns
+ * to the entry, the card that page was opened from.
+ *
  * @need build a home hub of poster rows over a backdrop
  * @group tv
  * @replaces a hand-built LazyColumn of carousels over an image
@@ -166,6 +169,8 @@ fun <T : Any> TvImmersiveHub(
     initialFocused: Pair<String, Any>? = null,
     entryFocusRequester: FocusRequester? = null,
     hosting: TvPageHosting = currentTvPageHosting(),
+    // True while a page the caller opened over the hub is up; when it goes, focus returns to the hub's entry (the card it was opened from).
+    overlayOpen: Boolean = false,
     seeAllLabel: String? = null,
     // Where a caller aims focus on the tile of a row (to restore it after the set it opened closes).
     seeAllModifier: (rowKey: String) -> Modifier = { Modifier },
@@ -190,6 +195,7 @@ fun <T : Any> TvImmersiveHub(
             mutableStateMapOf<String, Any>().apply { initialFocused?.let { (rowKey, id) -> put(rowKey, id) } }
         }
     val hubEntry = entryFocusRequester ?: remember { FocusRequester() }
+    TvEntryOverlayReturn(overlayOpen, hubEntry)
     var entryRowKey by rememberSaveable { mutableStateOf(initialFocused?.first) }
     // The row whose see-all tile last held focus, so re-entry lands on the tile rather than the last card.
     var seeAllRowKey by rememberSaveable { mutableStateOf<String?>(null) }

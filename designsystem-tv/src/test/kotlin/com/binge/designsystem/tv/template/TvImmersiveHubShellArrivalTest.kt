@@ -1,6 +1,7 @@
 package com.binge.designsystem.tv.template
 
 import android.app.Application
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsFocused
@@ -27,11 +29,14 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.OnBackCompletedFallback
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.binge.designsystem.testing.createTakeDownKeyboardComposeRule
+import com.binge.designsystem.tv.focus.TvOverlayArrivalFocusEffect
 import com.binge.designsystem.tv.focus.tvClickable
 import com.binge.designsystem.tv.nav.TvNavItem
 import com.binge.designsystem.tv.nav.TvTopBarScaffold
@@ -68,6 +73,17 @@ class TvImmersiveHubShellArrivalTest {
     private val selected = mutableStateOf<Any>(REQUESTS)
     private val issuesRows = mutableStateOf(listOf(row("a", 0), row("b", 10)))
     private var retries = 0
+    private val overlay = mutableStateOf(false)
+    private val dispatcher = NavigationEventDispatcher(OnBackCompletedFallback {})
+    private val backInput = DirectNavigationEventInput().also { dispatcher.addInput(it) }
+
+    private fun pressBack() {
+        composeTestRule.runOnUiThread {
+            backInput.backStarted(NavigationEvent(touchX = 0f, touchY = 0f, progress = 0f, swipeEdge = NavigationEvent.EDGE_NONE))
+            backInput.backCompleted()
+        }
+        composeTestRule.waitForIdle()
+    }
 
     private fun row(key: String, firstId: Int) = TvHubRow(key = key, title = key, items = List(ITEMS_PER_ROW) { firstId + it })
 
@@ -143,6 +159,36 @@ class TvImmersiveHubShellArrivalTest {
         composeTestRule.onNodeWithText(RETRY).assertIsFocused()
     }
 
+    @Test
+    fun `back from a title opened over the shell lands on the card it was opened from`() {
+        setShell()
+        chooseIssues()
+        composeTestRule.pressFocused(Key.DirectionDown)
+        composeTestRule.onNodeWithTag("card-10").assertIsFocused()
+
+        // The caller opens a page over the whole shell: it takes focus, and the hub is told it is up.
+        composeTestRule.runOnUiThread { overlay.value = true }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("title-page").assertIsFocused()
+
+        composeTestRule.runOnUiThread { overlay.value = false }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("card-10").assertIsFocused()
+    }
+
+    @Test
+    fun `back on a tab off home goes home and leaves the home tab focused`() {
+        setShell()
+        chooseIssues()
+        composeTestRule.onNodeWithTag("card-0").assertIsFocused()
+
+        pressBack()
+        composeTestRule.onNodeWithContentDescription(ISSUES).assertIsFocused()
+        pressBack()
+
+        composeTestRule.onNodeWithContentDescription(REQUESTS).assertIsFocused()
+    }
+
     private fun chooseIssues() {
         // The bar routes entry to the tab last left, so a request on Issues would land on Requests: arrive on Requests, then move.
         composeTestRule.onNodeWithContentDescription(REQUESTS).requestFocus()
@@ -155,7 +201,7 @@ class TvImmersiveHubShellArrivalTest {
 
     private fun setShell() {
         val owner = object : NavigationEventDispatcherOwner {
-            override val navigationEventDispatcher = NavigationEventDispatcher(OnBackCompletedFallback {})
+            override val navigationEventDispatcher = dispatcher
         }
         composeTestRule.setContent {
             CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides owner) {
@@ -163,31 +209,44 @@ class TvImmersiveHubShellArrivalTest {
                     val content = remember { FocusRequester() }
                     val holder = rememberSaveableStateHolder()
                     var selectedKey by selected
-                    TvTopBarScaffold(
-                        slots =
-                            TvTopBarSlots(
-                                header = TvNavItem("account", "Account", Icons.Filled.Person),
-                                items =
-                                    listOf(
-                                        TvNavItem(REQUESTS, REQUESTS, Icons.Filled.Movie),
-                                        TvNavItem(ISSUES, ISSUES, Icons.Filled.Tv),
-                                    ),
-                                footer = TvNavItem("settings", "Settings", Icons.Filled.Settings),
-                            ),
-                        selectedKey = selectedKey,
-                        homeKey = REQUESTS,
-                        onSelect = { selectedKey = it },
-                        contentDepth = 1,
-                        onGoHome = { selectedKey = REQUESTS },
-                        overlayOpen = false,
-                        contentFocusRequester = content,
-                    ) {
-                        holder.SaveableStateProvider(selectedKey) {
-                            if (selectedKey == REQUESTS) {
-                                Hub(listOf(row("r", 100)), idPrefix = "requests-")
-                            } else {
-                                Hub(issuesRows.value, idPrefix = "")
+                    val titleFocus = remember { FocusRequester() }
+                    Box(Modifier.fillMaxSize()) {
+                        TvTopBarScaffold(
+                            slots =
+                                TvTopBarSlots(
+                                    header = TvNavItem("account", "Account", Icons.Filled.Person),
+                                    items =
+                                        listOf(
+                                            TvNavItem(REQUESTS, REQUESTS, Icons.Filled.Movie),
+                                            TvNavItem(ISSUES, ISSUES, Icons.Filled.Tv),
+                                        ),
+                                    footer = TvNavItem("settings", "Settings", Icons.Filled.Settings),
+                                ),
+                            selectedKey = selectedKey,
+                            homeKey = REQUESTS,
+                            onSelect = { selectedKey = it },
+                            contentDepth = 1,
+                            onGoHome = { selectedKey = REQUESTS },
+                            overlayOpen = overlay.value,
+                            contentFocusRequester = content,
+                        ) {
+                            holder.SaveableStateProvider(selectedKey) {
+                                if (selectedKey == REQUESTS) {
+                                    Hub(listOf(row("r", 100)), idPrefix = "requests-")
+                                } else {
+                                    Hub(issuesRows.value, idPrefix = "")
+                                }
                             }
+                        }
+                        if (overlay.value) {
+                            TvOverlayArrivalFocusEffect(titleFocus)
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .focusRequester(titleFocus)
+                                    .testTag("title-page")
+                                    .focusable(),
+                            )
                         }
                     }
                 }
@@ -206,6 +265,7 @@ class TvImmersiveHubShellArrivalTest {
             artwork = { Box(Modifier.fillMaxSize()) },
             copy = {},
             hosting = TvPageHosting.Destination,
+            overlayOpen = overlay.value,
         ) { item, _, onFocusChanged, onClick, cellModifier ->
             val tag = if (idPrefix.isEmpty()) "card-$item" else "${idPrefix}card-$item"
             Box(cellModifier.aspectRatio(2f / 3f).testTag(tag).tvClickable(onFocusChanged = onFocusChanged, onClick = onClick))
