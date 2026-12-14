@@ -16,11 +16,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -46,7 +48,7 @@ import com.binge.designsystem.tv.R as TvR
  * **Selection follows focus**, as on [TvTabRow]: moving onto a method selects it, and entry is routed to the selected
  * method. A method whose choice starts work (asking a server for a code) should start it from [onSelect] and cancel it
  * when another is selected, never on a timer, so a sweep past it starts and cancels in order and the method the user
- * rests on is the one that runs. The selected method is marked with [TvRowEmphasis]: the focus fill while the list holds
+ * rests on is the one that runs. OK on the selected method moves focus into what it shows, as Right does. The selected method is marked with [TvRowEmphasis]: the focus fill while the list holds
  * focus, the dim accent once focus has moved into what it shows.
  *
  * @need choose between ways to do one thing on tv, such as how to sign in
@@ -67,6 +69,7 @@ fun TvMethodList(
     // One flag for the whole list is enough, because the focused method is always the selected one.
     var listHasFocus by remember { mutableStateOf(initiallyFocused) }
     val selectedEntry = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
     Column(
         modifier =
             modifier
@@ -85,6 +88,9 @@ fun TvMethodList(
                 emphasis = tvRowEmphasis(isDescribedRow = isSelected, columnHasFocus = listHasFocus),
                 selected = isSelected,
                 onSelect = { onSelect(method.key) },
+                // OK on the method showing does what Right does: one move into the panel, to its first control. With nothing focusable
+                // there (a code to scan) it stays put.
+                onEnter = { focusManager.moveFocus(FocusDirection.Right) },
                 modifier = Modifier.tvSelectionTarget(isSelected, selectedEntry),
             )
         }
@@ -106,7 +112,7 @@ data class TvMethodUi(
 
 /**
  * One method's row, coloured by [emphasis]. Both commit paths are guarded on [selected], so neither re-selects the current
- * method and restarts what it shows.
+ * method and restarts what it shows; a click on the selected one calls [onEnter] instead.
  */
 @Composable
 private fun TvMethod(
@@ -114,6 +120,7 @@ private fun TvMethod(
     emphasis: TvRowEmphasis,
     selected: Boolean,
     onSelect: () -> Unit,
+    onEnter: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val labelColor = emphasis.contentColor(resting = MaterialTheme.colorScheme.onSurface)
@@ -127,7 +134,7 @@ private fun TvMethod(
                 .background(emphasis.containerColor(resting = Color.Transparent))
                 .tvClickable(
                     onFocusChanged = { gained -> if (gained && !selected) onSelect() },
-                    onClick = { if (!selected) onSelect() },
+                    onClick = { if (!selected) onSelect() else onEnter() },
                 ).padding(
                     horizontal = dimensionResource(DesR.dimen.padding_s),
                     vertical = dimensionResource(DesR.dimen.padding_xs),
