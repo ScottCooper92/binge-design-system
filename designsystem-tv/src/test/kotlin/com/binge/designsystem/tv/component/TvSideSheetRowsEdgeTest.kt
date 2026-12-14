@@ -178,6 +178,19 @@ class TvSideSheetRowsEdgeTest {
     }
 
     @Test
+    fun `rows inside a wrapper with a line pinned inside the same wrapper stop above the line`() {
+        show(1f) { nav, count ->
+            TvSideSheetTitle("Language")
+            Column(Modifier.fillMaxWidth().weight(1f, fill = false)) {
+                Rows(nav, count)
+                Text("Note", Modifier.testTag("line"))
+            }
+        }
+        assertTrue("the rows run under the line", bottom("rows") <= top("line") + TOLERANCE)
+        assertEquals("the line rests above the overscan", screen - OVERSCAN, bottom("line"), TOLERANCE)
+    }
+
+    @Test
     fun `rows in a wrapper with a line after the wrapper stop above the line`() {
         show(1f) { nav, count ->
             TvSideSheetTitle("Language")
