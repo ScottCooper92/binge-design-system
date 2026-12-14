@@ -275,4 +275,38 @@ class TvSideSheetLoadingFocusTest {
         composeTestRule.onNodeWithText("Row 1").assertIsFocused()
         assertEquals(listOf("row-1"), rowFocus)
     }
+
+    @Test
+    fun `a row swapped under the same key still takes focus from focusEntry`() {
+        var answered by mutableStateOf(false)
+        var captured: TvSideSheetNav? = null
+        composeTestRule.setContent {
+            BingeTvTheme(reduceMotion = true) {
+                val closer = rememberTvOverlayCloser(restoreTo = remember { FocusRequester() }) {}
+                TvSideSheetStack(root = "root", closer = closer, onDismissRequest = {}) { nav ->
+                    captured = nav
+                    TvSideSheetTitle("Your settings")
+                    if (answered) {
+                        TvSideSheetRow("Answered", {}, modifier = nav.row("a"))
+                    } else {
+                        TvSideSheetRow("Ask", {}, modifier = nav.row("a"))
+                    }
+                    TvSideSheetRow("Other", {}, modifier = nav.row("b"))
+                }
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Ask").assertIsFocused()
+
+        answered = true
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Other").requestFocus()
+        composeTestRule.waitForIdle()
+        var took = false
+        composeTestRule.runOnIdle { took = captured!!.focusEntry() }
+        composeTestRule.waitForIdle()
+
+        assertEquals(true, took)
+        composeTestRule.onNodeWithText("Answered").assertIsFocused()
+    }
 }

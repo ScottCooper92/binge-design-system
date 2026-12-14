@@ -148,7 +148,7 @@ internal fun TvSideSheetPanelHost(
     val wash = remember { TvSideSheetWash() }
     // The anchor takes focus when the panel is composed, unless a row has it already, and again each time the panel loses focus
     // while the sheet is held: the focused row left, as a page goes back to loading, and Compose found it a place behind the
-    // sheet. It is the one node that always stays. The request waits for the next frame: made as the row is removed, it lands in
+    // sheet. It is the one node that always stays. The request is made from a LaunchedEffect, which runs after apply: made as the row is removed, it lands in
     // the middle of Compose's own clean-up of the focus the row held, which throws.
     var panelHasFocus by remember { mutableStateOf(false) }
     var needsFocus by remember { mutableStateOf(true) }

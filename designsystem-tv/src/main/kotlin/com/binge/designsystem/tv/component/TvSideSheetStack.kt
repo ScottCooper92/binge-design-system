@@ -128,7 +128,9 @@ internal class RowRequesters(
     private val restoreKey: () -> String? = { null },
 ) {
     private val requesters = mutableMapOf<String, FocusRequester>()
+    private val attached = mutableMapOf<String, Int>()
     private var claimed = false
+    private var displacedFirst: String? = null
     private val placedKeys = mutableSetOf<String>()
     private val refused = mutableSetOf<String>()
     var first: String? = null
@@ -140,6 +142,17 @@ internal class RowRequesters(
         return requesters.getOrPut(key) { FocusRequester() }
     }
 
+    /**
+     * Called as a row [key] holding [requester] is attached. A row swapped for another under the same key is detached and attached
+     * in one apply, in either order, so the key is only dropped when no attached row holds it, and is put back if it was.
+     */
+    fun attached(key: String, requester: FocusRequester) {
+        attached[key] = (attached[key] ?: 0) + 1
+        requesters[key] = requester
+        if (first == null || key == displacedFirst) first = key
+        displacedFirst = null
+    }
+
     fun contains(key: String) = key in requesters
 
     /**
@@ -148,10 +161,19 @@ internal class RowRequesters(
      * the last row is gone the page is as it was before its rows, so the rows that come next take focus as the first did.
      */
     fun gone(key: String) {
+        val left = (attached[key] ?: 1) - 1
+        if (left > 0) {
+            attached[key] = left
+            return
+        }
+        attached -= key
         requesters.remove(key)
         placedKeys -= key
         refused -= key
-        if (first == key) first = requesters.keys.firstOrNull()
+        if (first == key) {
+            displacedFirst = key
+            first = requesters.keys.firstOrNull()
+        }
         if (requesters.isEmpty()) {
             claimed = false
             placedKeys.clear()
@@ -217,7 +239,7 @@ class TvSideSheetNav internal constructor(
     fun row(key: String): Modifier =
         Modifier
             .focusRequester(requesters.requesterFor(key))
-            .then(RowPresenceElement(requesters, key))
+            .then(RowPresenceElement(requesters, key, requesters.requesterFor(key)))
             .onFocusChanged { if (it.hasFocus) onRowFocused(key) }
             .onGloballyPositioned { requesters.placed(key) }
 
@@ -367,24 +389,42 @@ fun TvSideSheetStack(
     }
 }
 
-/** Tells a page's [RowRequesters] when one of its rows leaves the composition. */
+/** Tells a page's [RowRequesters] when one of its rows enters or leaves the composition. */
 private data class RowPresenceElement(
     val requesters: RowRequesters,
     val key: String,
+    val requester: FocusRequester,
 ) : ModifierNodeElement<RowPresenceNode>() {
-    override fun create() = RowPresenceNode(requesters, key)
+    override fun create() = RowPresenceNode(requesters, key, requester)
 
     override fun update(node: RowPresenceNode) {
-        node.requesters = requesters
-        node.key = key
+        node.reattach(requesters, key, requester)
     }
 }
 
 private class RowPresenceNode(
-    var requesters: RowRequesters,
-    var key: String,
+    private var requesters: RowRequesters,
+    private var key: String,
+    private var requester: FocusRequester,
 ) : Modifier.Node() {
+    override fun onAttach() {
+        requesters.attached(key, requester)
+    }
+
     override fun onDetach() {
         requesters.gone(key)
+    }
+
+    fun reattach(
+        requesters: RowRequesters,
+        key: String,
+        requester: FocusRequester,
+    ) {
+        if (this.requesters === requesters && this.key == key && this.requester === requester) return
+        if (isAttached) this.requesters.gone(this.key)
+        this.requesters = requesters
+        this.key = key
+        this.requester = requester
+        if (isAttached) requesters.attached(key, requester)
     }
 }
