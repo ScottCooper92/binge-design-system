@@ -46,6 +46,7 @@ class TvAccountMenuReturnTest {
     private val avatar = FocusRequester()
     private val pageOpen = mutableStateOf(false)
     private val pageFocus = FocusRequester()
+    private val secondRowListed = mutableStateOf(true)
 
     @Test
     fun `back from the page behind the second row lands on the second row`() {
@@ -70,6 +71,17 @@ class TvAccountMenuReturnTest {
         composeTestRule.waitForIdle()
         composeTestRule.runOnIdle { avatar.requestFocus() }
         composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("First").assertIsFocused()
+    }
+
+    @Test
+    fun `back from a page whose row has since gone lands on the first row`() {
+        setMenu()
+        openSecondRowsPage()
+        composeTestRule.runOnUiThread { secondRowListed.value = false }
+
+        closePage()
 
         composeTestRule.onNodeWithText("First").assertIsFocused()
     }
@@ -103,7 +115,7 @@ class TvAccountMenuReturnTest {
                             detail = "Administrator",
                             down = remember { FocusRequester() },
                             avatarFocusRequester = avatar,
-                            rows = listOf("first", "second", "third").map { key ->
+                            rows = listOf("first", "second", "third").filter { it != "second" || secondRowListed.value }.map { key ->
                                 TvAccountMenuRow(key, key.replaceFirstChar { it.uppercase() }, Icons.Filled.Settings, {
                                     if (key == "second") {
                                         pageOpen.value = true

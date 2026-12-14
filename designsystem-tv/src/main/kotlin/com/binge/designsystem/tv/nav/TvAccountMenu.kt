@@ -256,7 +256,11 @@ internal fun TvAccountMenuContent(
     LaunchedEffect(avatarFocused, heldClosed, blocked) {
         if (avatarFocused && !heldClosed && !blocked) {
             withFrameNanos { }
-            val target = returnRowKey?.let { rowRequesters[it] } ?: firstRow
+            // A row that has left `rows` keeps its requester in the map, so the key counts only while the row is still listed.
+            val target = returnRowKey
+                ?.takeIf { key -> ordered.any { it.key == key } }
+                ?.let { rowRequesters[it] }
+                ?: firstRow
             returnRowKey = null
             target?.tryRequestFocus()
         }
