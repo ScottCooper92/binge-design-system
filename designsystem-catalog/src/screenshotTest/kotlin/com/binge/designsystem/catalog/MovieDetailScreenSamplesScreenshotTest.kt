@@ -43,6 +43,21 @@ class MovieDetailScreenSamplesScreenshotTest {
     fun pageInPaneBesideRail() = MovieDetailScreenInPaneBesideRailSample()
 
     @PreviewTest
+    @Preview(name = "foldable", device = FOLDABLE_PORTRAIT_SPEC, uiMode = UI_MODE_NIGHT_YES, locale = SOURCE_LOCALE)
+    @Composable
+    fun titleLogoUnfolded() = MovieDetailScreenTitleLogoSample()
+
+    @PreviewTest
+    @Preview(name = "foldable", device = FOLDABLE_PORTRAIT_SPEC, uiMode = UI_MODE_NIGHT_YES, locale = SOURCE_LOCALE)
+    @Composable
+    fun noTaglineUnfolded() = MovieDetailScreenNoTaglineSample()
+
+    @PreviewTest
+    @Preview(name = "foldable", device = FOLDABLE_PORTRAIT_SPEC, uiMode = UI_MODE_NIGHT_YES, locale = SOURCE_LOCALE)
+    @Composable
+    fun noOverviewUnfolded() = MovieDetailScreenNoOverviewSample()
+
+    @PreviewTest
     @ScreenStatePreview
     @Composable
     fun refreshing() = MovieDetailScreenRefreshingSample()

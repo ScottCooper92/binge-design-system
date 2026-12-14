@@ -4,6 +4,7 @@ import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
+import com.binge.designsystem.preview.FOLDABLE_PORTRAIT_SPEC
 import com.binge.designsystem.preview.SOURCE_LOCALE
 import com.binge.designsystem.preview.TabletScreenPreview
 
@@ -24,6 +25,11 @@ class SeriesDetailScreenSamplesScreenshotTest {
     @TabletScreenPreview
     @Composable
     fun pageWide() = SeriesDetailScreenSample()
+
+    @PreviewTest
+    @Preview(name = "foldable", device = FOLDABLE_PORTRAIT_SPEC, uiMode = UI_MODE_NIGHT_YES, locale = SOURCE_LOCALE)
+    @Composable
+    fun pageUnfolded() = SeriesDetailScreenSample()
 
     @PreviewTest
     @Preview(name = "tall", device = TALL_PHONE_SPEC, uiMode = UI_MODE_NIGHT_YES, locale = SOURCE_LOCALE)
