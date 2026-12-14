@@ -22,8 +22,9 @@ import com.binge.designsystem.layout.LayoutAnchors
 import com.binge.designsystem.layout.layoutAnchor
 
 /**
- * What the expanded header shows beside the backdrop: the [posterUrl], the [synopsis] and the [stats] the single-column page
- * keeps in its body. A page that gives none of it keeps the single-column hero at every width. [onExpandSynopsis] is called when the reader opens a
+ * What the expanded header shows beside the backdrop: the [posterUrl], the [stats] the single-column page keeps in its body and, for
+ * a page that has no section of its own for it, the [synopsis]. The film and series pages pass none: their overview is a section below the
+ * actions at every width. A page that gives none of it keeps the single-column hero at every width. [onExpandSynopsis] is called when the reader opens a
  * synopsis that does not fit, the wide header's counterpart of an overview's expansion in the single column.
  */
 class MediaWideHeader(

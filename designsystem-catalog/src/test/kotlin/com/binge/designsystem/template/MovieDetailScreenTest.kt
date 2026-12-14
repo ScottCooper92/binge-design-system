@@ -65,14 +65,30 @@ class MovieDetailScreenTest {
     @Config(qualifiers = "w411dp-h891dp-xhdpi", fontScale = 2f)
     fun `the skeleton holds them at a font scale of 2`() = check()
 
-    @Test
-    @Config(qualifiers = "w840dp-h891dp-xhdpi")
-    fun `the skeleton holds the hero and the actions at the expanded width`() {
-        val wide = listOf(LayoutAnchors.Detail.HERO, LayoutAnchors.Detail.ACTIONS).map(LayoutAnchors::section)
-        rule.assertSkeletonReservesGeometry(wide, checkSize = true) { resolved ->
+    /** The actions, at the expanded width, as the sample has them; the overview in the same frame, long enough to fold behind its toggle. */
+    private fun checkExpanded() {
+        val actions = listOf(LayoutAnchors.Detail.HERO, LayoutAnchors.Detail.ACTIONS).map(LayoutAnchors::section)
+        rule.assertSkeletonReservesGeometry(actions, checkSize = true) { resolved ->
             if (resolved) MovieDetailScreenSample() else MovieDetailScreenLoadingSample()
         }
     }
+
+    /** The reading column holds the overview in its collapsed lines at a font scale of 1, where an app says so, and not at 2. */
+    private fun checkExpandedOverview(hasOverviewToggle: Boolean) =
+        checkBareTitle(MEDIA_PAGE_OVERVIEW, hasOverviewToggle, listOf(LayoutAnchors.Detail.HERO, LayoutAnchors.Detail.OVERVIEW))
+
+    @Test
+    @Config(qualifiers = "w840dp-h891dp-xhdpi")
+    fun `the skeleton holds the hero and the actions at the expanded width`() = checkExpanded()
+
+    @Test
+    @Config(qualifiers = "w840dp-h891dp-xhdpi")
+    fun `the skeleton holds the hero and the overview at the expanded width`() = checkExpandedOverview(hasOverviewToggle = false)
+
+    @Test
+    @Config(qualifiers = "w840dp-h891dp-xhdpi", fontScale = 2f)
+    fun `the skeleton holds the hero and the overview at the expanded width at a font scale of 2`() =
+        checkExpandedOverview(hasOverviewToggle = true)
 
     /** The rails' keys are kept across a configuration change, so a page with rails must survive being saved and restored. */
     @Test
@@ -100,8 +116,12 @@ class MovieDetailScreenTest {
     fun `an overview that fits its lines holds no toggle at a font scale of 1 point 3`() =
         checkBareTitle(OVERVIEW_THREE_LINES_LARGE, hasOverviewToggle = false)
 
-    private fun checkBareTitle(overview: String, hasOverviewToggle: Boolean = true) {
-        val bare = listOf(LayoutAnchors.Detail.HERO, LayoutAnchors.Detail.STATS, LayoutAnchors.Detail.OVERVIEW).map(LayoutAnchors::section)
+    private fun checkBareTitle(
+        overview: String,
+        hasOverviewToggle: Boolean = true,
+        anchors: List<String> = listOf(LayoutAnchors.Detail.HERO, LayoutAnchors.Detail.STATS, LayoutAnchors.Detail.OVERVIEW),
+    ) {
+        val bare = anchors.map(LayoutAnchors::section)
         rule.assertSkeletonReservesGeometry(bare, checkSize = true) { resolved ->
             ScreenshotTheme(modifier = Modifier.fillMaxSize()) {
                 val detail = MediaDetail(title = "A title", stats = MediaPageStats, overview = overview)
