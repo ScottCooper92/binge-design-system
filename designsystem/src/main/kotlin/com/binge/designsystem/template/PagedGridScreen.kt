@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -240,7 +241,9 @@ fun showsGridFooter(ready: PagedGridState.Ready): Boolean = ready.appending || r
  * @param firstVisibleIndex scrolls the grid to a cell, for a frame of the grid mid-list. Unused when [gridState] is given.
  * @param gridState the grid's scroll state, for an app that restores the place itself (index and offset, e.g. across a process kill);
  *   null, the default, keeps the grid's own saved state.
- * @param filterSheet the sheet the pill opens, given a dismiss callback; the screen keeps whether it is open.
+ * @param filtersOpen whether the sheet behind the pill is open, for an app that keeps it with the grid's other state, as it does [gridState],
+ *   so a second screen on the same grid shows the sheet open or closed as the first left it. The default is the grid's own, saved across a recreate.
+ * @param filterSheet the sheet the pill opens, given a dismiss callback; the screen keeps whether it is open in [filtersOpen].
  * @param bar the top bar: the large collapsing one by default, or `Small`, which hides on scroll down and returns on scroll up. A small bar has no room under its
  *   title for the pill, so the bar's filter action is always shown instead, and [titleTrailing] and [subtitle] are not drawn. Use the large bar for a
  *   screen with a subtitle.
@@ -269,6 +272,7 @@ fun PagedGridScreen(
     reselectKey: Any? = null,
     firstVisibleIndex: Int = 0,
     gridState: LazyGridState? = null,
+    filtersOpen: MutableState<Boolean> = rememberSaveable { mutableStateOf(false) },
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     moreFailedLabel: String = stringResource(R.string.list_more_failed),
     loadingLabel: String = stringResource(R.string.paged_grid_loading),
@@ -299,11 +303,10 @@ fun PagedGridScreen(
     // A small bar's scrim ramps with the drag; a grid that is already part way down, as when it is restored, has no drag to ramp it.
     var pastFirstRow by remember { mutableStateOf(state is PagedGridState.Ready && firstVisibleIndex > 0) }
     val paneBehavior = rememberPaneTopBarScrollBehavior()
-    var filtersOpen by rememberSaveable { mutableStateOf(false) }
     val collapsed = if (small) 1f else paneBehavior.state.collapsedFraction
     val pillInteractive = collapsed < BAR_HANDOVER_COLLAPSE
     val openFilters = {
-        filtersOpen = true
+        filtersOpen.value = true
         callbacks.onOpenFilters()
     }
     BingeScreenScaffold(
@@ -407,7 +410,7 @@ fun PagedGridScreen(
             }
         }
     }
-    if (filtersOpen && filterSheet != null) filterSheet { filtersOpen = false }
+    if (filtersOpen.value && filterSheet != null) filterSheet { filtersOpen.value = false }
     overlays()
 }
 

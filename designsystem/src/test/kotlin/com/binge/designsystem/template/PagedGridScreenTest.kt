@@ -1,12 +1,17 @@
 package com.binge.designsystem.template
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
@@ -386,6 +391,51 @@ class PagedGridScreenTest {
         rule.waitForIdle()
         assertEquals(SCROLLED_TO, state.firstVisibleItemIndex)
         assertEquals(SCROLLED_OFFSET, state.firstVisibleItemScrollOffset)
+    }
+
+    private fun gridWithSheet(filtersOpen: MutableState<Boolean>? = null) {
+        rule.setContent {
+            TestTheme {
+                val sheet: @Composable (() -> Unit) -> Unit = { dismiss ->
+                    Text(
+                        "SHEET",
+                        Modifier.testTag("sheet").clickable(onClick = dismiss),
+                    )
+                }
+                val filterBar = GridFilterBar(1, "Filters", "Filters, 1 applied", pillTestTag = "open-filters")
+                val callbacks = PagedGridCallbacks(onOpenItem = {}, onLoadMore = {}, onRetry = {})
+                val state = PagedGridState.Ready(items(SHORT), hasMore = false)
+                if (filtersOpen == null) {
+                    PagedGridScreen("Discover", state, callbacks, filterBar = filterBar, filterSheet = sheet)
+                } else {
+                    PagedGridScreen("Discover", state, callbacks, filterBar = filterBar, filterSheet = sheet, filtersOpen = filtersOpen)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `without a hoisted state the pill opens the sheet and the sheet closes itself`() {
+        gridWithSheet()
+
+        rule.onNodeWithTag("sheet").assertDoesNotExist()
+        rule.onNodeWithTag("open-filters").performClick()
+        rule.onNodeWithTag("sheet").assertIsDisplayed()
+        rule.onNodeWithTag("sheet").performClick()
+        rule.onNodeWithTag("sheet").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a hoisted open state shows the sheet and follows its opening and closing`() {
+        val open = mutableStateOf(true)
+        gridWithSheet(open)
+
+        rule.onNodeWithTag("sheet").assertIsDisplayed()
+        rule.onNodeWithTag("sheet").performClick()
+        assertEquals("the screen closed it in the state it was given", false, open.value)
+        rule.onNodeWithTag("sheet").assertDoesNotExist()
+        rule.onNodeWithTag("open-filters").performClick()
+        assertEquals("the pill opened it in the state it was given", true, open.value)
     }
 
     @Test
