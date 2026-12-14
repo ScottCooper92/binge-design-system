@@ -354,9 +354,52 @@ class TvTopBarScaffoldFocusTest {
         press(Key.DirectionRight)
         press(Key.DirectionDown)
         composeTestRule.onNodeWithTag(CONTENT).assertIsFocused()
-        pressBack()
+        press(Key.DirectionUp)
         composeTestRule.onNodeWithContentDescription(SHOWS).assertIsFocused()
         composeTestRule.onNodeWithContentDescription(MOVIES).assertIsSelected()
+    }
+
+    /** Down from the bar into the page without choosing a tab is ordinary use; Back from it still goes to the tab that is showing. */
+    @Test
+    fun `back from the content lands on the selected tab after moving along the bar without choosing`() {
+        setBar()
+        pressBack()
+        press(Key.DirectionRight)
+        composeTestRule.onNodeWithContentDescription(SHOWS).assertIsFocused()
+        press(Key.DirectionDown)
+        composeTestRule.onNodeWithTag(CONTENT).assertIsFocused()
+        pressBack()
+        composeTestRule.onNodeWithContentDescription(MOVIES).assertIsFocused()
+        assertEquals(0, systemBacks)
+        // A second Back goes home, which is where the selected tab already is: the app is not left from a tab that is not showing.
+        pressBack()
+        composeTestRule.onNodeWithContentDescription(MOVIES).assertIsFocused()
+    }
+
+    @Test
+    fun `back from the content lands on the selected tab when the avatar was last focused`() {
+        setBar()
+        pressBack()
+        press(Key.DirectionLeft)
+        press(Key.DirectionLeft)
+        composeTestRule.onNodeWithContentDescription(ACCOUNT).assertIsFocused()
+        press(Key.DirectionDown)
+        composeTestRule.onNodeWithTag(CONTENT).assertIsFocused()
+        pressBack()
+        composeTestRule.onNodeWithContentDescription(MOVIES).assertIsFocused()
+    }
+
+    @Test
+    fun `back from the content lands on the selected tab when the gear was last focused`() {
+        setBar()
+        pressBack()
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        composeTestRule.onNodeWithContentDescription(SETTINGS).assertIsFocused()
+        press(Key.DirectionDown)
+        composeTestRule.onNodeWithTag(CONTENT).assertIsFocused()
+        pressBack()
+        composeTestRule.onNodeWithContentDescription(MOVIES).assertIsFocused()
     }
 
     @Test

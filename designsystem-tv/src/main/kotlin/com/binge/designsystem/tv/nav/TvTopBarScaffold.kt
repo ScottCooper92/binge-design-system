@@ -182,9 +182,9 @@ fun TvTopBarScaffold(
         barHasFocus = barHasFocus,
         selectedKey = selectedKey,
         homeKey = homeKey,
-        requesters = requesters,
         onGoHome = { choices.goHome(onGoHome) },
         onChoseBar = choices::noteChoice,
+        onEnterSelected = { barEntryOverride = it },
     )
 
     BarReturnEffect(gearReturnEpoch, slots.footer.key, slots.footer.key in pendingKeys) { barEntryOverride = it }
@@ -340,26 +340,30 @@ private fun BarEntryEffect(
     }
 }
 
-/** Back in the content lands on the bar's selected tab, and Back on the bar goes home, taking focus there. */
+/** Back in the content lands on the bar's selected tab, and Back on the bar goes home, taking focus there. Both name the tab as the bar's one-off entry. */
 @Composable
 private fun TopBarBackHandler(
     enabled: Boolean,
     barHasFocus: Boolean,
     selectedKey: Any,
     homeKey: Any,
-    requesters: Map<Any, FocusRequester>,
     onGoHome: () -> Unit,
     onChoseBar: () -> Unit,
+    onEnterSelected: (Any) -> Unit,
 ) {
     BackHandler(enabled = enabled) {
         when {
             !barHasFocus -> {
                 onChoseBar()
-                requesters.getValue(selectedKey).tryRequestFocus()
+                // The bar routes entry to the tab last focused, so a plain request on the selected tab would be redirected there. Naming
+                // the selected tab as the bar's one-off entry makes the bar's own entry effect take focus to it, once.
+                onEnterSelected(selectedKey)
             }
             else -> {
                 onGoHome()
-                requesters.getValue(homeKey).tryRequestFocus()
+                // Going home can swap the bar for a new one (the home page may lay it out differently), so a request made now would
+                // land on the bar that is going away. Naming the home tab as the entry has the request made after the new bar exists.
+                onEnterSelected(homeKey)
             }
         }
     }

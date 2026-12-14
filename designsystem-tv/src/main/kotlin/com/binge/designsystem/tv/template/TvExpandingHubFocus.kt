@@ -261,12 +261,16 @@ internal fun TvExpandingEntryFocus(
  * that removes the overlay, and places focus once.
  */
 @Composable
-internal fun TvExpandingOverlayReturn(overlayOpen: Boolean, focus: TvExpandingHubFocus) {
+internal fun TvExpandingOverlayReturn(overlayOpen: Boolean, focus: TvExpandingHubFocus) = TvEntryOverlayReturn(overlayOpen, focus.entry)
+
+/** The same return for a page whose entry is a plain [entry] requester: one request when [overlayOpen] goes from true to false. */
+@Composable
+internal fun TvEntryOverlayReturn(overlayOpen: Boolean, entry: FocusRequester) {
     val seen = remember { OverlaySeen(overlayOpen) }
     var returns by remember { mutableIntStateOf(0) }
     SideEffect {
         if (seen.open && !overlayOpen) returns++
         seen.open = overlayOpen
     }
-    if (returns > 0) TvOverlayArrivalFocusEffect(focus.entry, key = returns)
+    if (returns > 0) TvOverlayArrivalFocusEffect(entry, key = returns)
 }
