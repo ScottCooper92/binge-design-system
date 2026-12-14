@@ -46,8 +46,8 @@ import com.binge.designsystem.navOverlayEnd
 /**
  * A movie's page, assembled once for every app: the hero (the cinematic header at the expanded width), the stats, the actions, the
  * overview, the rails of people and of posters, the tags and the facts, in that order, with the spacing, the reading margin and the
- * expanded-width rule held here. At the expanded width the header already carries the stats and the synopsis, so the body leaves both
- * out. The page takes plain values ([DetailState], [MediaDetail]) and reports every tap through [callbacks], so it holds no navigation,
+ * expanded-width rule held here. At the expanded width the header already carries the stats, so the body leaves them out; the overview
+ * is a section below the actions at every width. The page takes plain values ([DetailState], [MediaDetail]) and reports every tap through [callbacks], so it holds no navigation,
  * and the app maps its own state to the model.
  *
  * [DetailState.Loading] draws the page's own skeleton, parameterised by how many stats, round actions and rails the loaded page will have and whether it has a primary action, so
