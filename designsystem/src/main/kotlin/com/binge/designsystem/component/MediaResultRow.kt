@@ -60,7 +60,8 @@ enum class MediaResultKind {
  * [subtitle] is a line the app has already worded (a kind and a year, a role); [meta] is a second muted line, such as genres. [favourite] and
  * [watched] draw a heart and a tick beside the name, the same marks a poster card draws, so an app words a mark one way across the grid and
  * the search; the `trailing` slot of the row stays for anything else. [blurb] is a short passage (an overview), drawn last in up to three lines
- * and ellipsized; a result with none takes no room for it.
+ * and ellipsized; a result with none takes no room for it. [backdropUrl] is the wide picture a [BackdropResultCard] puts on top, falling back to the
+ * poster in [imageUrl]; a row ignores it.
  *
  * [nameSuffix] is drawn after the name in the primary colour (a count, a handle), and a long name ellipsizes before the suffix does, so the suffix
  * stays visible. [statusInline] moves the subtitle off its own line: the row then has no subtitle line, and one wrapping row reads the status first,
@@ -80,6 +81,7 @@ class MediaResult(
     val blurb: String? = null,
     val nameSuffix: String? = null,
     val statusInline: Boolean = false,
+    val backdropUrl: String? = null,
 )
 
 /**

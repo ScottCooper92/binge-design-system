@@ -1,9 +1,13 @@
 package com.binge.designsystem.template
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import com.binge.designsystem.catalog.MEDIA_PAGE_OVERVIEW
+import com.binge.designsystem.component.DetailStat
 import com.binge.designsystem.component.MediaResult
 import com.binge.designsystem.component.MediaResultKind
 import com.binge.designsystem.layout.LayoutAnchors
@@ -44,41 +48,57 @@ class CollectionDetailSkeletonGeometryTest {
 
     // An overview long enough to fill the skeleton's standing lines when collapsed, as the movie page's test uses: a shorter one is shorter than the
     // skeleton by design, since a skeleton cannot know how much prose is coming.
-    private fun loaded(heading: String?, overview: String = MEDIA_PAGE_OVERVIEW + " " + MEDIA_PAGE_OVERVIEW) =
-        CollectionDetailState.Content(
-            CollectionDetail(
-                title = "A collection",
-                metaText = "3 films",
-                overview = overview,
-                partsHeading = heading,
-                parts = List(
-                    PARTS,
-                ) {
-                    MediaResult(
-                        "p$it",
-                        MediaResultKind.Poster,
-                        null,
-                        "Part $it",
-                        rating = 7f,
-                        meta = "200$it",
-                        // Long enough to run to the row's line limit: the placeholder holds the most, as it cannot know the length.
-                        blurb = List(PART_BLURB_COPIES) { MEDIA_PAGE_OVERVIEW }.joinToString(" "),
-                    )
-                },
-            ),
-        )
+    private fun loaded(
+        heading: String?,
+        overview: String = MEDIA_PAGE_OVERVIEW + " " + MEDIA_PAGE_OVERVIEW,
+        poster: Boolean = false,
+        longNames: Boolean = false,
+    ) = CollectionDetailState.Content(
+        CollectionDetail(
+            title = "A collection",
+            posterUrl = if (poster) "sample://poster" else null,
+            metaText = "3 films",
+            genres = listOf("Drama", "Mystery"),
+            stats = STATS,
+            overview = overview,
+            partsHeading = heading,
+            parts = List(
+                PARTS,
+            ) {
+                MediaResult(
+                    "p$it",
+                    MediaResultKind.Poster,
+                    null,
+                    if (longNames) "Part $it, a name that runs to two lines at the widths here" else "Part $it",
+                    rating = 7f,
+                    meta = "200$it",
+                    // Long enough to run to the row's line limit: the placeholder holds the most, as it cannot know the length.
+                    blurb = List(PART_BLURB_COPIES) { MEDIA_PAGE_OVERVIEW }.joinToString(" "),
+                )
+            },
+        ),
+    )
 
-    private fun check(heading: String? = "Films", overview: String? = null) {
+    private fun check(
+        heading: String? = "Films",
+        overview: String? = null,
+        poster: Boolean = false,
+        nameLines: Int = 1,
+    ) {
         rule.assertSkeletonReservesGeometry(anchors, checkSize = true) { resolved ->
             ScreenshotTheme(modifier = Modifier.fillMaxSize()) {
                 CollectionDetailScreen(
                     state = if (resolved) {
-                        loaded(heading, overview ?: LONG_OVERVIEW)
+                        loaded(heading, overview ?: LONG_OVERVIEW, poster, longNames = nameLines > 1)
                     } else {
                         CollectionDetailState.Loading(
                             parts = PARTS,
                             hasPartsHeading = !heading.isNullOrBlank(),
                             hasOverviewToggle = overview == null,
+                            hasPoster = poster,
+                            genres = true,
+                            stats = STATS.size,
+                            partNameLines = nameLines,
                         )
                     },
                     callbacks = CollectionDetailCallbacks(onBack = {}, onRetry = {}, onOpenPart = {}),
@@ -89,6 +109,7 @@ class CollectionDetailSkeletonGeometryTest {
 
     private companion object {
         const val PARTS = 4
+        val STATS = listOf(DetailStat(Icons.Filled.Star, "7.8", "Average"), DetailStat(Icons.Filled.Movie, "3", "Movies"))
         const val PART_BLURB_COPIES = 6
         val LONG_OVERVIEW = MEDIA_PAGE_OVERVIEW + " " + MEDIA_PAGE_OVERVIEW
 
@@ -110,6 +131,19 @@ class CollectionDetailSkeletonGeometryTest {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xhdpi", fontScale = 2f)
     fun `the skeleton holds them at a font scale of 2`() = check()
+
+    @Test
+    @Config(qualifiers = "w840dp-h891dp-xhdpi")
+    fun `at the expanded width, with a poster, the skeleton holds the cards in their two columns`() = check(poster = true)
+
+    @Test
+    @Config(qualifiers = "w840dp-h891dp-xhdpi", fontScale = 2f)
+    fun `at the expanded width at a font scale of 2 the cards' names run to two lines and the skeleton holds them`() =
+        check(poster = true, nameLines = 2)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h891dp-xhdpi")
+    fun `on a tablet the skeleton holds the cards in their three columns`() = check(poster = true)
 
     @Test
     fun `with no heading the first part starts where the loaded one does`() = check(heading = null)

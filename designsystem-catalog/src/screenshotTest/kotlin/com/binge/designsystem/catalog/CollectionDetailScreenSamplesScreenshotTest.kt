@@ -41,6 +41,11 @@ class CollectionDetailScreenSamplesScreenshotTest {
     @PreviewTest
     @ScreenWidthPreviews
     @Composable
+    fun noBackdrop() = CollectionDetailNoBackdropSample()
+
+    @PreviewTest
+    @ScreenWidthPreviews
+    @Composable
     fun noHeading() = CollectionDetailNoHeadingSample()
 
     @PreviewTest
