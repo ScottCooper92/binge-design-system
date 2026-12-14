@@ -528,7 +528,9 @@ private fun SearchBody(
                     }
                 }
             } else {
-                key(state.types?.selectedKey) {
+                // The grid's saved state is keyed on the shown query as well as the type, so a new query's results that arrive with no
+                // loading state between open at the top, with no frame at the old position. The query still being typed is not the shown one.
+                key(shownQuery, state.types?.selectedKey) {
                     CompositionLocalProvider(LocalSearchType provides state.types?.selectedKey) {
                         ResultsList(
                             state = state,
