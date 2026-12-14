@@ -140,7 +140,7 @@ internal fun MediaDetailScreen(
                 topBarActions = topBarActions,
                 genres = detail.genres,
                 tagline = detail.tagline,
-                wideHeader = MediaWideHeader(detail.posterUrl, detail.overview, detail.stats, callbacks.onExpandOverview),
+                wideHeader = MediaWideHeader(detail.posterUrl, null, detail.stats),
                 externalScores = detail.scores,
                 onRefresh = callbacks.onRefresh,
                 isRefreshing = detail.refreshing,
@@ -168,7 +168,7 @@ private fun DetailPageBody(
     episodes: (@Composable () -> Unit)?,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_m))) {
-        // The expanded header already shows the stats and the synopsis.
+        // The expanded header already shows the stats; the overview is below the actions at every width.
         val expanded = isExpandedPane()
         if (!expanded && detail.stats.isNotEmpty()) DetailStatsRows(detail.stats)
         if (primary != null || roundActions.isNotEmpty()) {
@@ -178,13 +178,11 @@ private fun DetailPageBody(
                 modifier = Modifier.readingMargin().layoutAnchor(LayoutAnchors.section(LayoutAnchors.Detail.ACTIONS)),
             )
         }
-        if (!expanded) {
-            DetailOverviewSection(
-                detail.overviewHeading ?: stringResource(R.string.detail_overview_heading),
-                detail.overview,
-                onExpand = callbacks.onExpandOverview,
-            )
-        }
+        DetailOverviewSection(
+            detail.overviewHeading ?: stringResource(R.string.detail_overview_heading),
+            detail.overview,
+            onExpand = callbacks.onExpandOverview,
+        )
         detail.peopleRails.forEachIndexed { index, rail ->
             DetailPeopleRail(
                 title = rail.title,
@@ -270,12 +268,10 @@ private fun DetailPageSkeleton(
                     primary = state.hasPrimary,
                 )
             }
-            if (!cinematic) {
-                DetailOverviewSkeleton(
-                    Modifier.layoutAnchor(LayoutAnchors.section(LayoutAnchors.Detail.OVERVIEW)),
-                    withToggle = state.hasOverviewToggle,
-                )
-            }
+            DetailOverviewSkeleton(
+                Modifier.layoutAnchor(LayoutAnchors.section(LayoutAnchors.Detail.OVERVIEW)),
+                withToggle = state.hasOverviewToggle,
+            )
             repeat(state.rails) { CarouselSkeleton(contentPadding = PaddingValues(start = readingStartInset(), end = readingEndInset())) }
         }
     }

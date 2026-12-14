@@ -116,16 +116,63 @@ private fun movie(refreshing: Boolean = false) =
  * A movie's page assembled by the template, at a phone's width: the hero with a share action in the bar, the four stats, a Play primary
  * with Watched and Favourite round actions under it (tapping them in the catalog flips them, as an app's toggles do), the synopsis, a cast
  * and a crew rail, a collection and a similar-titles rail with a watched badge, the keywords and the facts. At the expanded width the
- * cinematic header carries the stats and the synopsis, and the body leaves both out.
+ * cinematic header carries the stats, and the overview is a section below the actions, as it is on a phone.
  */
 @Composable
-fun MovieDetailScreenSample() {
+fun MovieDetailScreenSample() = MoviePage(movie())
+
+/** The page with no tagline under its genres: at the expanded width the header's copy is one line shorter. */
+@Composable
+fun MovieDetailScreenNoTaglineSample() = MoviePage(movie().withoutTagline())
+
+/** The page with no overview: at the expanded width there is no overview section between the actions and the cast. */
+@Composable
+fun MovieDetailScreenNoOverviewSample() = MoviePage(movie().withoutOverview())
+
+private fun MediaDetail.withoutTagline() =
+    MediaDetail(
+        title,
+        backdropUrl,
+        posterUrl,
+        null,
+        genres,
+        metaText,
+        scores,
+        stats,
+        overview,
+        overviewHeading,
+        peopleRails,
+        posterRails,
+        tags,
+        info,
+    )
+
+private fun MediaDetail.withoutOverview() =
+    MediaDetail(
+        title,
+        backdropUrl,
+        posterUrl,
+        tagline,
+        genres,
+        metaText,
+        scores,
+        stats,
+        null,
+        overviewHeading,
+        peopleRails,
+        posterRails,
+        tags,
+        info,
+    )
+
+@Composable
+private fun MoviePage(detail: MediaDetail) {
     ScreenshotTheme(modifier = Modifier.fillMaxSize()) {
         var watched by remember { mutableStateOf(false) }
         var favourite by remember { mutableStateOf(false) }
         WithPreviewImage(PHOTO_SIZE_PX, PHOTO_SIZE_PX) {
             MovieDetailScreen(
-                state = DetailState.Content(movie()),
+                state = DetailState.Content(detail),
                 callbacks = MediaDetailCallbacks(onBack = LocalDemoBack.current),
                 primary = { modifier ->
                     BingeStatusButton(
