@@ -40,6 +40,7 @@ import com.binge.designsystem.tv.component.TRAILING_KEY
 import com.binge.designsystem.tv.component.TvCardRow
 import com.binge.designsystem.tv.component.TvSeeAllCard
 import com.binge.designsystem.tv.focus.TvStableFocusScroll
+import com.binge.designsystem.tv.focus.tvShellArrivalClaims
 import com.binge.designsystem.tv.layout.TvLayoutAnchors
 import com.binge.designsystem.tv.layout.tvLayoutAnchor
 import com.binge.designsystem.tv.R as TvR
@@ -257,6 +258,12 @@ fun <T : Any> TvImmersiveHub(
     val effectiveEntryKey =
         entryRowKey ?: if (hasHero) null else visibleRows.firstOrNull { it.items.isNotEmpty() || it.failure != null }?.key
 
+    // As a shell destination the entry target claims the arrival the shell owes, once, when it is placed: rows that land after the tab
+    // opened still get it, and a direction press before then clears it. Elsewhere nothing is owed, so nothing is claimed.
+    val claimsArrival = hosting == TvPageHosting.Destination
+
+    fun entryClaim(isEntry: Boolean): Modifier = if (claimsArrival && isEntry) Modifier.tvShellArrivalClaims(hubEntry) else Modifier
+
     Box(modifier = modifier.fillMaxSize().onFocusChanged(reportBodyFocus)) {
         TvImmersiveBackdrop(item = backdropItem, artwork = artwork, copy = copy, layout = copyLayout)
         TvStableFocusScroll {
@@ -278,7 +285,7 @@ fun <T : Any> TvImmersiveHub(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .then(if (entryRowKey == null) Modifier.focusRequester(hubEntry) else Modifier)
+                                    .then(if (entryRowKey == null) Modifier.focusRequester(hubEntry).then(entryClaim(true)) else Modifier)
                                     .focusGroup()
                                     .onFocusChanged {
                                         heroHasFocus = it.hasFocus
@@ -302,7 +309,7 @@ fun <T : Any> TvImmersiveHub(
                             title = row.title,
                             failure = failure,
                             cardWidth = cardWidth,
-                            modifier = rowAnchor,
+                            modifier = rowAnchor.then(entryClaim(row.key == effectiveEntryKey)),
                             entryFocusRequester = hubEntry.takeIf { row.key == effectiveEntryKey },
                             initiallyFocused = initialFocused?.first == row.key,
                             onFocused = {
@@ -323,7 +330,7 @@ fun <T : Any> TvImmersiveHub(
                         items = row.items,
                         key = itemId,
                         cellWidth = cardWidth,
-                        modifier = rowAnchor,
+                        modifier = rowAnchor.then(entryClaim(row.key == effectiveEntryKey)),
                         heading = row.title,
                         entryFocusRequester = hubEntry.takeIf { row.key == effectiveEntryKey },
                         initiallyFocusedKey = initialFocused?.takeIf { it.first == row.key }?.second,
