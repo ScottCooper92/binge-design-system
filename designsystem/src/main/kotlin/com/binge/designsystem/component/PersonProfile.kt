@@ -34,7 +34,7 @@ import com.binge.designsystem.R
 import com.binge.designsystem.layout.LayoutAnchors
 import com.binge.designsystem.layout.layoutAnchor
 import com.binge.designsystem.modifier.skeleton
-import com.binge.designsystem.resolvedContentInset
+import com.binge.designsystem.resolvedContentPadding
 import com.binge.designsystem.template.readingMargin
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.theme.BingeTheme
@@ -167,7 +167,7 @@ private fun ProfileRow(modifier: Modifier, content: @Composable RowScope.() -> U
             modifier
                 .layoutAnchor(LayoutAnchors.section(LayoutAnchors.Detail.PROFILE))
                 .readingMargin()
-                .padding(horizontal = resolvedContentInset(), vertical = dimensionResource(R.dimen.padding_s)),
+                .padding(resolvedContentPadding(vertical = dimensionResource(R.dimen.padding_s))),
         horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_m)),
         verticalAlignment = Alignment.Top,
         content = content,

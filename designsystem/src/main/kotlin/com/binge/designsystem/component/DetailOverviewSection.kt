@@ -12,7 +12,7 @@ import androidx.compose.ui.res.dimensionResource
 import com.binge.designsystem.R
 import com.binge.designsystem.layout.LayoutAnchors
 import com.binge.designsystem.layout.layoutAnchor
-import com.binge.designsystem.resolvedContentInset
+import com.binge.designsystem.resolvedContentPadding
 import com.binge.designsystem.template.readingMargin
 
 /**
@@ -36,7 +36,7 @@ fun DetailOverviewSection(
         modifier
             .layoutAnchor(LayoutAnchors.section(LayoutAnchors.Detail.OVERVIEW))
             .readingMargin()
-            .padding(horizontal = resolvedContentInset()),
+            .padding(resolvedContentPadding()),
     ) {
         Text(heading, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(dimensionResource(R.dimen.detail_meta_spacing)))

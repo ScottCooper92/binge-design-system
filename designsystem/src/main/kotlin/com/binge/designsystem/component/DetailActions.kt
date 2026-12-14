@@ -21,7 +21,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import com.binge.designsystem.R
 import com.binge.designsystem.isExpandedPane
-import com.binge.designsystem.resolvedContentInset
+import com.binge.designsystem.resolvedContentPadding
 import com.binge.designsystem.theme.BingeShapes
 
 /** The cell a spread round action, or its plate, sits in, so a test can compare the loaded row's cells with the skeleton's. */
@@ -74,7 +74,7 @@ fun DetailActions(
 ) {
     val gap = dimensionResource(R.dimen.padding_m)
     val cellSpacing = dimensionResource(R.dimen.detail_action_row_spacing)
-    val edge = modifier.fillMaxWidth().padding(horizontal = resolvedContentInset())
+    val edge = modifier.fillMaxWidth().padding(resolvedContentPadding())
     if (primary == null) {
         Row(modifier = edge, horizontalArrangement = Arrangement.spacedBy(cellSpacing), verticalAlignment = Alignment.Top) {
             RoundActionCells(roundActions)
@@ -144,7 +144,7 @@ fun DetailActionsSkeleton(
     val gap = dimensionResource(R.dimen.padding_m)
     val cellSpacing = dimensionResource(R.dimen.detail_action_row_spacing)
     val plate = Modifier.height(dimensionResource(R.dimen.button_filled_height))
-    val edge = modifier.fillMaxWidth().padding(horizontal = resolvedContentInset())
+    val edge = modifier.fillMaxWidth().padding(resolvedContentPadding())
     if (!primary) {
         Row(modifier = edge, horizontalArrangement = Arrangement.spacedBy(cellSpacing), verticalAlignment = Alignment.Top) {
             repeat(

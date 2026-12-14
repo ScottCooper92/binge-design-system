@@ -45,7 +45,7 @@ import com.binge.designsystem.isExpandedPane
 import com.binge.designsystem.layout.LayoutAnchors
 import com.binge.designsystem.layout.layoutAnchor
 import com.binge.designsystem.navOverlayEnd
-import com.binge.designsystem.resolvedContentInset
+import com.binge.designsystem.resolvedContentPadding
 
 /**
  * What a collection's page shows, as plain values: a series of titles that belong together, such as a film franchise. Every word is already in
@@ -233,11 +233,19 @@ private fun ColumnScope.CollectionContent(
     // A blank heading is no heading, as null is: a row of nothing would only push the parts down, and the skeleton ([CollectionDetailState.Loading.hasPartsHeading])
     // reserves a heading only for words.
     val partsHeading = collection.partsHeading?.takeIf { it.isNotBlank() }
-    partsHeading?.let { SectionHeader(title = it, horizontalPadding = readingInset(), startPadding = readingInset()) }
+    partsHeading?.let {
+        SectionHeader(
+            title = it,
+            horizontalPadding = readingStartInset(),
+            startPadding = readingStartInset(),
+            endPadding =
+                readingEndInset() + navOverlayEnd(),
+        )
+    }
     // A heading brings its own padding; without one the first row would sit hard under the overview.
     if (partsHeading == null && collection.overview != null) Spacer(Modifier.height(dimensionResource(R.dimen.padding_m)))
     Column(
-        Modifier.fillMaxWidth().readingMargin().padding(horizontal = resolvedContentInset()),
+        Modifier.fillMaxWidth().readingMargin().padding(resolvedContentPadding()),
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_s)),
     ) {
         collection.parts.forEachIndexed { index, part ->
@@ -268,7 +276,7 @@ private fun ColumnScope.CollectionPlaceholder(state: CollectionDetailState.Loadi
         Spacer(Modifier.height(dimensionResource(R.dimen.padding_m)))
     }
     Column(
-        Modifier.fillMaxWidth().readingMargin().padding(horizontal = resolvedContentInset()),
+        Modifier.fillMaxWidth().readingMargin().padding(resolvedContentPadding()),
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_s)),
     ) {
         repeat(state.parts) { index ->
@@ -288,7 +296,7 @@ private fun PartsHeadingPlate() {
     Box(
         Modifier
             .fillMaxWidth()
-            .padding(start = readingInset(), end = readingInset() + navOverlayEnd())
+            .padding(start = readingStartInset(), end = readingEndInset() + navOverlayEnd())
             .padding(vertical = dimensionResource(R.dimen.section_header_padding_v))
             .height(dimensionResource(R.dimen.min_touch_target)),
         contentAlignment = Alignment.CenterStart,

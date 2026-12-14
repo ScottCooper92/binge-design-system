@@ -1,10 +1,14 @@
 package com.binge.designsystem.template
 
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import com.binge.designsystem.resolvedContentInset
+import com.binge.designsystem.resolvedContentPadding
 
 /**
  * The margin of a hero page's body, the one Binge's detail pages follow: [HeroDetailScreen] measures the width it leaves the
@@ -30,3 +34,13 @@ fun Modifier.readingMargin(): Modifier = padding(horizontal = LocalHeroReadingMa
  */
 @Composable
 fun readingInset(): Dp = resolvedContentInset() + LocalHeroReadingMargin.current
+
+/** [readingInset] at the pane's start edge: the smaller inset on the edge it shares with another pane, the screen's own otherwise. */
+@Composable
+internal fun readingStartInset(): Dp =
+    resolvedContentPadding().calculateStartPadding(LocalLayoutDirection.current) + LocalHeroReadingMargin.current
+
+/** [readingInset] at the pane's end edge, as [readingStartInset] is at the start. */
+@Composable
+internal fun readingEndInset(): Dp =
+    resolvedContentPadding().calculateEndPadding(LocalLayoutDirection.current) + LocalHeroReadingMargin.current

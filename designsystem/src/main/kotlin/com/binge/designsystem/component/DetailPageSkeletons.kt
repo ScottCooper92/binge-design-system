@@ -28,7 +28,6 @@ import com.binge.designsystem.R
 import com.binge.designsystem.layout.LayoutAnchors
 import com.binge.designsystem.layout.layoutAnchor
 import com.binge.designsystem.modifier.skeleton
-import com.binge.designsystem.resolvedContentInset
 import com.binge.designsystem.resolvedContentPadding
 import com.binge.designsystem.template.readingMargin
 import com.binge.designsystem.theme.BingeShapes
@@ -115,7 +114,7 @@ fun DetailStatsRowsSkeleton(modifier: Modifier = Modifier, count: Int = STAT_COU
  */
 @Composable
 fun DetailOverviewSkeleton(modifier: Modifier = Modifier, withToggle: Boolean = true) {
-    Column(modifier = modifier.readingMargin().padding(horizontal = resolvedContentInset())) {
+    Column(modifier = modifier.readingMargin().padding(resolvedContentPadding())) {
         TextPlate(MaterialTheme.typography.titleMedium, Modifier.width(dimensionResource(R.dimen.skeleton_header_width)))
         Spacer(Modifier.height(dimensionResource(R.dimen.detail_meta_spacing)))
         repeat(OVERVIEW_LINE_COUNT) { index ->

@@ -3,7 +3,9 @@ package com.binge.designsystem.component
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.binge.designsystem.template.readingInset
+import com.binge.designsystem.navOverlayEnd
+import com.binge.designsystem.template.readingEndInset
+import com.binge.designsystem.template.readingStartInset
 
 /**
  * The [heading] over a [DetailInfoGrid] of a page's facts (director, dates, languages, studios), for the end of a film, series or
@@ -23,7 +25,7 @@ fun DetailInfoSection(
 ) {
     if (entries.all { it.value.isBlank() }) return
     Column(modifier) {
-        SectionHeader(title = heading, horizontalPadding = readingInset())
+        SectionHeader(title = heading, horizontalPadding = readingStartInset(), endPadding = readingEndInset() + navOverlayEnd())
         DetailInfoGrid(entries = entries)
     }
 }

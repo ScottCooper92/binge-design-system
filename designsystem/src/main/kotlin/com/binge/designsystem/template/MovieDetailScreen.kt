@@ -41,6 +41,7 @@ import com.binge.designsystem.component.rowImpression
 import com.binge.designsystem.isExpandedPane
 import com.binge.designsystem.layout.LayoutAnchors
 import com.binge.designsystem.layout.layoutAnchor
+import com.binge.designsystem.navOverlayEnd
 
 /**
  * A movie's page, assembled once for every app: the hero (the cinematic header at the expanded width), the stats, the actions, the
@@ -213,12 +214,13 @@ private fun DetailPageBody(
             Column {
                 SectionHeader(
                     section.title,
-                    horizontalPadding = readingInset(),
+                    horizontalPadding = readingStartInset(),
+                    endPadding = readingEndInset() + navOverlayEnd(),
                     bottomPadding = dimensionResource(R.dimen.section_header_padding_bottom_tight),
                 )
                 TagRow(
                     tags = section.tags.map { it.label },
-                    modifier = Modifier.padding(horizontal = readingInset()),
+                    modifier = Modifier.padding(start = readingStartInset(), end = readingEndInset()),
                     compact = true,
                     onTagClick = if (section.tappable) ({ index -> callbacks.onOpenTag(section.tags[index].key) }) else null,
                 )
@@ -274,7 +276,7 @@ private fun DetailPageSkeleton(
                     withToggle = state.hasOverviewToggle,
                 )
             }
-            repeat(state.rails) { CarouselSkeleton(contentPadding = PaddingValues(horizontal = readingInset())) }
+            repeat(state.rails) { CarouselSkeleton(contentPadding = PaddingValues(start = readingStartInset(), end = readingEndInset())) }
         }
     }
 }
