@@ -205,6 +205,8 @@ internal fun TvAccountMenuContent(
     var menuFocused by remember { mutableStateOf(false) }
     var confirming by remember { mutableStateOf<TvAccountMenuRow?>(null) }
     var refocusRow by remember { mutableStateOf<Any?>(null) }
+    // The row whose click opened a page: the next time focus comes back to the avatar, the menu opens on it, once. A fresh opening has none.
+    var returnRowKey by remember { mutableStateOf<Any?>(null) }
     var heldClosed by remember { mutableStateOf(false) }
     var seededOpen by remember { mutableStateOf(initiallyOpen) }
     var seededConfirming by remember {
@@ -254,7 +256,13 @@ internal fun TvAccountMenuContent(
     LaunchedEffect(avatarFocused, heldClosed, blocked) {
         if (avatarFocused && !heldClosed && !blocked) {
             withFrameNanos { }
-            firstRow?.tryRequestFocus()
+            // A row that has left `rows` keeps its requester in the map, so the key counts only while the row is still listed.
+            val target = returnRowKey
+                ?.takeIf { key -> ordered.any { it.key == key } }
+                ?.let { rowRequesters[it] }
+                ?: firstRow
+            returnRowKey = null
+            target?.tryRequestFocus()
         }
     }
     BackHandler(enabled = open) {
@@ -293,7 +301,12 @@ internal fun TvAccountMenuContent(
                     focusedRowKey = initiallyFocusedRowKey,
                     extraContent = extraContent,
                     onRow = { row ->
-                        if (row.confirm != null) confirming = row else row.onClick()
+                        if (row.confirm != null) {
+                            confirming = row
+                        } else {
+                            returnRowKey = row.key
+                            row.onClick()
+                        }
                     },
                     modifier = Modifier
                         .layoutId(AccountSlot.Panel)

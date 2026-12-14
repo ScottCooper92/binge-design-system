@@ -6,10 +6,13 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -224,6 +228,11 @@ private fun TvFieldFrame(
     // text must append, not insert at the start. The text is the field's own while the caller catches up, so a
     // character typed before it has handed the last one back builds on it.
     val caret = rememberFieldCaret(value, TextFieldValue(value, TextRange(value.length)), answerGrace)
+    val latestValue by rememberUpdatedState(value)
+
+    // With the keyboard closed (Back dismissed it while the input kept focus) nothing is typed, so Right at the end of the text leaves.
+    @OptIn(ExperimentalLayoutApi::class)
+    val keyboardUp by rememberUpdatedState(WindowInsets.isImeVisible)
     // Guarded as the TV focus lint asks: a requester with no node returns false, and focus stays where it is.
     LaunchedEffect(editing) {
         if (editing) {
@@ -279,7 +288,17 @@ private fun TvFieldFrame(
                     .then(contentType?.let { type -> Modifier.semantics { this.contentType = type } } ?: Modifier)
                     // Leaving the input, by Back past the keyboard or a move, ends editing: the frame takes over again.
                     .onFocusChanged { if (!it.isFocused && editing) editing = false }
-                    .leavesVertically(focusManager),
+                    .leavesVertically(focusManager)
+                    .leavesRightWhenKeyboardClosed(
+                        focusManager,
+                        keyboardUp = { keyboardUp },
+                        atEnd = {
+                            caret.shown(latestValue).let { shown ->
+                                shown.selection.collapsed &&
+                                    shown.selection.end >= shown.text.length
+                            }
+                        },
+                    ),
             decorationBox = { inner ->
                 Row(
                     modifier = Modifier.fillMaxSize().padding(horizontal = dimensionResource(TvR.dimen.tv_text_field_padding_horizontal)),
@@ -378,4 +397,22 @@ private fun Modifier.leavesVertically(focusManager: FocusManager): Modifier =
             event.key == Key.DirectionUp -> focusManager.moveFocus(FocusDirection.Up)
             else -> false
         }
+    }
+
+/**
+ * With the keyboard closed, → at the end of the typed text moves focus on when there is something to the right, as it does from the
+ * frame; the input would otherwise swallow it as a cursor move it cannot make. With the keyboard open, or with text still to the
+ * right of the caret, → stays the input's.
+ */
+private fun Modifier.leavesRightWhenKeyboardClosed(
+    focusManager: FocusManager,
+    keyboardUp: () -> Boolean,
+    atEnd: () -> Boolean,
+): Modifier =
+    onPreviewKeyEvent { event ->
+        event.type == KeyEventType.KeyDown &&
+            event.key == Key.DirectionRight &&
+            !keyboardUp() &&
+            atEnd() &&
+            focusManager.moveFocus(FocusDirection.Right)
     }
