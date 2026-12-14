@@ -198,3 +198,10 @@ private fun TvScreenshotCanvas(
         }
     }
 }
+
+/**
+ * [TvPreviews] at font scale 1.5, the size a long name is checked at beside the default: 1x and 1.5x. For a heading that wraps.
+ */
+@PreviewWrapper(TvScreenshotThemeWrapper::class)
+@Preview(name = "tv-font15", device = TV_PREVIEW_SPEC, locale = SOURCE_LOCALE, uiMode = UI_MODE_NIGHT_YES, fontScale = 1.5f)
+annotation class TvLargeFontPreviews

@@ -71,6 +71,7 @@ internal fun TvFilterRange(
             icon = Icons.AutoMirrored.Filled.ArrowBack,
             onClick = onBack,
             initiallyFocused = seed.header,
+            labelMaxLines = HEADING_MAX_LINES,
             modifier = leftGoesBack,
         )
         Row(

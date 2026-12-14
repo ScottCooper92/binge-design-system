@@ -52,6 +52,7 @@ internal fun TvFilterRow(
     leadingText: String? = null,
     code: String? = null,
     initiallyFocused: Boolean = false,
+    labelMaxLines: Int = 1,
 ) {
     var focused by remember { mutableStateOf(initiallyFocused) }
     val scheme = MaterialTheme.colorScheme
@@ -79,6 +80,7 @@ internal fun TvFilterRow(
         supportingText = detail,
         leading = filterRowLeading(leadingText = leadingText, logoUrl = logoUrl, icon = icon, tint = content),
         labelStyle = MaterialTheme.typography.titleSmall,
+        labelMaxLines = labelMaxLines,
         supportingStyle = MaterialTheme.typography.bodySmall,
         horizontalPadding = dimensionResource(DesR.dimen.padding_m),
         trailingMaxWidth = Dp.Infinity,

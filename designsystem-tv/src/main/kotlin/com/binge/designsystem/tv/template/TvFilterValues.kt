@@ -181,6 +181,8 @@ private fun TvFilterValuesPinned(
         icon = Icons.AutoMirrored.Filled.ArrowBack,
         onClick = onBack,
         initiallyFocused = seed.header,
+        // A long name wraps to a second line before it ellipsises; one that fits keeps the row's one-line height.
+        labelMaxLines = HEADING_MAX_LINES,
         modifier = leftGoesBack.focusRequester(focus.header),
     )
     val pinnedSpec = servicesOption?.let { pinnedRow(it, selected) }
@@ -278,3 +280,6 @@ private fun TvFilterValue.marker(): ImageVector? =
         IncludeExcludeState.Exclude -> Icons.Filled.Close
         IncludeExcludeState.Neutral -> null
     }
+
+/** How many lines a pane's heading may take before it ellipsises. */
+internal const val HEADING_MAX_LINES = 2

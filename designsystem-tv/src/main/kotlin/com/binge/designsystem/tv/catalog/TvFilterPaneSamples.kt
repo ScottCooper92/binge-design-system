@@ -45,11 +45,12 @@ private fun SamplePane(
     seed: TvFilterSeed = TvFilterSeed(),
     rangeSeed: TvFilterRangeSeed = TvFilterRangeSeed(),
     ratingBound: TvRangeBound = TvRangeBound.Min,
+    renameOpen: String? = null,
 ) {
     var state by remember { mutableStateOf(initial) }
     var open by remember { mutableStateOf(openKey) }
     var position by remember { mutableStateOf(TvFilterPosition()) }
-    val categories = state.categories()
+    val categories = state.categories().map { if (renameOpen != null && it.key == openKey) it.copy(label = renameOpen) else it }
     val entry = remember { FocusRequester() }
     PaneFrame {
         TvFilterPane(
@@ -249,3 +250,17 @@ fun TvFilterPaneDemo() {
         SampleFilterPane(state = state, onState = { state = it }, entry = remember { FocusRequester() }, onOpenServices = {})
     }
 }
+
+/** A category with a long name opened: the heading wraps to a second line before it ellipsises, and the rows under it keep their own heights. */
+@Composable
+fun TvFilterPaneLongHeadingSample() {
+    SamplePane(FilterFixture(genres = ThreeGenres), openKey = CATEGORY_GENRES, renameOpen = LONG_HEADING)
+}
+
+/** The same for a range category: a long name opened over its scale wraps in its heading. */
+@Composable
+fun TvFilterPaneRangeLongHeadingSample() {
+    SamplePane(FilterFixture(ratingFrom = 6f, ratingTo = 8f), openKey = CATEGORY_RATING, renameOpen = LONG_HEADING)
+}
+
+private const val LONG_HEADING = "Twentieth Century Fox"
