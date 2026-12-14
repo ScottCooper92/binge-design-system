@@ -130,7 +130,8 @@ enum class TvAccountMenuPlacement { Below, OverAvatar }
  * [avatarFocusRequester], when set, is the requester the avatar uses in place of its own, so a host that routes entry focus
  * through a requester per bar item can land focus on the avatar. [onOpenChange] is called with the menu's new state each time
  * it opens or closes, so a host can hold its bar at full size meanwhile. The menu counts as open while its confirm dialog is up,
- * and a menu that leaves the composition while open reports closed. Both default to the behaviour without them.
+ * and a menu that leaves the composition while open reports closed. Both default to the behaviour without them. [blocked] keeps the
+ * menu closed whoever has focus, for a host with an overlay open over the bar; focus on the avatar then opens nothing and moves nowhere.
  *
  * @need show an avatar that opens an account menu on tv
  * @group tv
@@ -154,6 +155,7 @@ fun TvAccountMenu(
     selected: Boolean = false,
     initiallyFocusedRowKey: Any? = null,
     initiallyConfirmingRowKey: Any? = null,
+    blocked: Boolean = false,
 ) {
     TvAccountMenuContent(
         avatarLabel = avatarLabel,
@@ -173,6 +175,7 @@ fun TvAccountMenu(
         selected = selected,
         initiallyFocusedRowKey = initiallyFocusedRowKey,
         initiallyConfirmingRowKey = initiallyConfirmingRowKey,
+        blocked = blocked,
     )
 }
 
@@ -196,6 +199,7 @@ internal fun TvAccountMenuContent(
     selected: Boolean = false,
     initiallyFocusedRowKey: Any? = null,
     initiallyConfirmingRowKey: Any? = null,
+    blocked: Boolean = false,
 ) {
     var avatarFocused by remember { mutableStateOf(false) }
     var menuFocused by remember { mutableStateOf(false) }
@@ -219,7 +223,7 @@ internal fun TvAccountMenuContent(
     val panelPaddingDp = dimensionResource(DesR.dimen.padding_m)
     val avatarSizeDp = dimensionResource(TvR.dimen.tv_top_bar_avatar_size)
     val overAvatar = placement == TvAccountMenuPlacement.OverAvatar
-    val open = !heldClosed && (avatarFocused || menuFocused || confirming != null || seededOpen || seededConfirming != null)
+    val open = !blocked && !heldClosed && (avatarFocused || menuFocused || confirming != null || seededOpen || seededConfirming != null)
 
     val reportOpenChange by rememberUpdatedState(onOpenChange)
     var reportedOpen by remember { mutableStateOf(open) }
@@ -247,8 +251,8 @@ internal fun TvAccountMenuContent(
         refocusRow = null
     }
     // The avatar is not a stop of its own while the menu is open: focus landing on it goes straight on to the first row.
-    LaunchedEffect(avatarFocused, heldClosed) {
-        if (avatarFocused && !heldClosed) {
+    LaunchedEffect(avatarFocused, heldClosed, blocked) {
+        if (avatarFocused && !heldClosed && !blocked) {
             withFrameNanos { }
             firstRow?.tryRequestFocus()
         }

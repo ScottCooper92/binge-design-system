@@ -128,6 +128,9 @@ class TvTopBarSlots(
  * anchored to its right edge. A signed-out header, a plain tab, moves the same way. [accountPlacement] opens the menu
  * [TvAccountMenuPlacement.Below] the avatar (the default) or [TvAccountMenuPlacement.OverAvatar], with the menu's avatar over the bar's.
  *
+ * While [overlayOpen] is true the avatar's menu stays shut, whoever has focus: an overlay (a side sheet) over the page covers the
+ * bar, and a menu that opened behind it could be reached and pressed.
+ *
  * Every destination under it claims the focus the shell owes it with [com.binge.designsystem.tv.focus.tvShellArrivalTarget].
  *
  * @need frame a tv screen under a top bar with tabs, with its focus and Back rules
@@ -201,6 +204,8 @@ fun TvTopBarScaffold(
         initiallyOpen = accountInitiallyOpen,
         initiallyFocusedRowKey = accountInitiallyFocusedRowKey,
         initiallyConfirmingRowKey = accountInitiallyConfirmingRowKey,
+        // An overlay over the page also covers the bar: the menu stays shut under it, whoever has focus.
+        blocked = overlayOpen,
     )
 
     val bar: @Composable () -> Unit = {
