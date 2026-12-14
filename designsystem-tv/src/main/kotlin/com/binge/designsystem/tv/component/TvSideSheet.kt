@@ -36,6 +36,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -46,6 +48,8 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.binge.designsystem.DISABLED_ALPHA
@@ -106,8 +110,9 @@ internal fun TvSideSheetHost(
 /**
  * The sheet's visible panel, with no scrim and no focus request of its own, so a frame can render it. On a
  * [TvSideSheetStack] page the stack pulls focus to the page's first row, or to the row [TvSideSheetNav.arriveAt] names. The panel is flush to the screen's end, top and bottom edges, so its content keeps
- * the overscan margin from them. [toBottomEdge] drops the bottom margin, for content that scrolls: it runs to the screen's
- * edge, and [TvSideSheetRows] carries the bottom overscan inside its scroll, so its last row can still scroll clear of the edge.
+ * the overscan margin from them. The bottom margin is kept under whatever a page pins under its [TvSideSheetRows], and the rows themselves run to the screen's
+ * edge with the bottom overscan inside their scroll, so the last row can still scroll clear of it; a page decides this for itself, with no flag.
+ * [toBottomEdge] is rarely needed now: it drops the margin for content that is not rows, so that content runs to the edge too.
  * Given the [closer] that closes it, the panel stops trapping focus as the close starts and traps again once it is disposed.
  *
  * The panel takes no focus itself: the caller must put focus on something in it, or the remote keeps driving what is behind it
@@ -173,18 +178,21 @@ internal fun TvSideSheetPanelHost(
                     if (!it.hasFocus) needsFocus = true
                 }.tvExitFocusGroup { closer?.trapping ?: true },
     ) {
+        val bottom = remember { TvSideSheetBottom() }
+        val overscan = dimensionResource(TvR.dimen.tv_overscan_vertical)
+        val spacing = dimensionResource(DesR.dimen.padding_s)
         Column(
             modifier =
                 Modifier
-                    .fillMaxSize()
+                    .fillMaxWidth()
                     .padding(
                         start = dimensionResource(DesR.dimen.padding_l),
-                        top = dimensionResource(TvR.dimen.tv_overscan_vertical),
+                        top = overscan,
                         end = dimensionResource(TvR.dimen.tv_overscan_horizontal),
-                    ).then(if (toBottomEdge) Modifier else Modifier.padding(bottom = dimensionResource(TvR.dimen.tv_overscan_vertical))),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
+                    ).keepOverscanUnderPinned(bottom, overscan, spacing, toBottomEdge),
+            verticalArrangement = Arrangement.spacedBy(spacing),
         ) {
-            CompositionLocalProvider(LocalTvSideSheetToBottomEdge provides toBottomEdge, LocalTvSideSheetWash provides wash) { content() }
+            CompositionLocalProvider(LocalTvSideSheetBottom provides bottom, LocalTvSideSheetWash provides wash) { content() }
         }
         if (anchor != null) {
             // Focusable, not a bare focus target, so it is a node a screen reader can land on: it reads the page's title.
@@ -198,6 +206,57 @@ internal fun TvSideSheetPanelHost(
         }
     }
 }
+
+/**
+ * Decides the panel content's bottom edge. The content is measured as if its [TvSideSheetRows] were last, so they run to the
+ * screen's edge with the overscan inside their scroll. If the rows' viewport ends above the content's bottom by more than the
+ * gap between children, something pinned sits under them, and the content is measured again with the overscan kept below it.
+ * A child under the rows that takes no height leaves only that gap, which the rows then absorb. A page with no rows keeps the
+ * margin. [toBottomEdge] skips all of this and lets the content reach the edge.
+ *
+ * The content is first measured as it was last time. When what it shows has changed, the second measure is the answer, and the
+ * lines Compose holds then differ from those the first read, which asks for one more measure that finds the answer unchanged:
+ * the loop ends there, inside the one layout pass, so no frame shows a guess.
+ */
+private fun Modifier.keepOverscanUnderPinned(
+    bottom: TvSideSheetBottom,
+    overscan: Dp,
+    spacing: Dp,
+    toBottomEdge: Boolean,
+): Modifier =
+    layout { measurable, constraints ->
+        val available = if (constraints.hasBoundedHeight) constraints.maxHeight else Constraints.Infinity
+        val margin = overscan.roundToPx()
+        val gap = spacing.roundToPx()
+        val open = constraints.copy(minHeight = 0)
+
+        fun measureIn(mode: TvSideSheetBottomMode): Placeable {
+            bottom.mode = mode
+            bottom.carryOverscan = mode != TvSideSheetBottomMode.Margin
+            val maxHeight =
+                when (mode) {
+                    TvSideSheetBottomMode.Carry -> available
+                    TvSideSheetBottomMode.CarryPastGap -> available + gap
+                    TvSideSheetBottomMode.Margin -> (available - margin).coerceAtLeast(0)
+                }
+            return measurable.measure(open.copy(maxHeight = maxHeight))
+        }
+
+        var placeable = measureIn(if (toBottomEdge) TvSideSheetBottomMode.Carry else bottom.mode)
+        if (!toBottomEdge && available != Constraints.Infinity) {
+            val line = placeable[TvSideSheetRowsBottomLine]
+            val below = if (line == AlignmentLine.Unspecified) Int.MAX_VALUE else placeable.height - line
+            val wanted =
+                when {
+                    below > gap + 1 -> TvSideSheetBottomMode.Margin
+                    below > 0 -> TvSideSheetBottomMode.CarryPastGap
+                    else -> TvSideSheetBottomMode.Carry
+                }
+            if (wanted != bottom.mode) placeable = measureIn(wanted)
+        }
+        val height = if (available == Constraints.Infinity) placeable.height else minOf(placeable.height, available)
+        layout(placeable.width, height) { placeable.place(0, 0) }
+    }
 
 /**
  * The sheet's heading: what its rows act on. On a page opened over another in a [TvSideSheetStack] it carries [TvSideSheetBack]

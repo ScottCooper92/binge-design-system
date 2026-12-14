@@ -1,10 +1,12 @@
 package com.binge.designsystem.tv.catalog
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -483,13 +485,13 @@ private fun SheetValue(text: String, isFocused: Boolean) {
 }
 
 /**
- * A sheet whose rows run to the screen's bottom edge: the panel keeps no bottom margin, and [TvSideSheetRows] carries the
- * bottom overscan inside its scroll, so the last row can still scroll clear of the edge.
+ * A sheet whose rows are the last thing in it. The panel needs no flag: they run to the screen's bottom edge with the bottom
+ * overscan inside their scroll, so the last row can still scroll clear of the edge.
  */
 @Composable
 fun TvSideSheetToBottomEdgeSample() {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
-        TvSideSheetPanel(toBottomEdge = true) {
+        TvSideSheetPanel {
             TvSideSheetTitle("Maintenance")
             TvSideSheetRows {
                 BottomEdgeJobs.forEachIndexed { index, job ->
@@ -499,6 +501,57 @@ fun TvSideSheetToBottomEdgeSample() {
         }
     }
 }
+
+/** A long language picker at rest: the list runs to the screen's bottom edge, so the cut row reads as "there is more". */
+@Composable
+fun TvSideSheetLongListSample() {
+    LongListSheet(scrollState = rememberScrollState())
+}
+
+/** The same picker scrolled to its end: the last row rests clear of the bottom overscan, with the list still running to the edge. */
+@Composable
+fun TvSideSheetLongListEndSample() {
+    // A start past the end is held to the end once the list is measured.
+    LongListSheet(scrollState = rememberScrollState(initial = Int.MAX_VALUE))
+}
+
+@Composable
+private fun LongListSheet(scrollState: ScrollState) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
+        TvSideSheetPanel {
+            TvSideSheetTitle("Language")
+            TvSideSheetRows(scrollState = scrollState) {
+                Languages.forEachIndexed { index, language ->
+                    TvSideSheetRow(label = language, onClick = {}, selected = index == 0, initiallyFocused = index == 0)
+                }
+            }
+        }
+    }
+}
+
+private val Languages =
+    listOf(
+        "English",
+        "Arabic",
+        "Chinese",
+        "Czech",
+        "Danish",
+        "Dutch",
+        "Finnish",
+        "French",
+        "German",
+        "Greek",
+        "Hebrew",
+        "Hindi",
+        "Hungarian",
+        "Italian",
+        "Japanese",
+        "Korean",
+        "Norwegian",
+        "Polish",
+        "Portuguese",
+        "Spanish",
+    )
 
 private val BottomEdgeJobs =
     listOf("Scan the library", "Refresh the cache", "Sync watchlists", "Check availability", "Clean up downloads", "Rebuild posters")
