@@ -92,7 +92,10 @@ class TvUserMovesScaffoldTest {
             backInput.backStarted(NavigationEvent(touchX = 0f, touchY = 0f, progress = 0f, swipeEdge = NavigationEvent.EDGE_NONE))
             backInput.backCompleted()
         }
-        repeat(SETTLE_FRAMES) { composeTestRule.mainClock.advanceTimeByFrame() }
+        // Back names the selected tab as the bar's entry, and the bar's entry effect takes focus there once the clock runs.
+        composeTestRule.mainClock.autoAdvance = true
+        composeTestRule.waitForIdle()
+        composeTestRule.mainClock.autoAdvance = false
         composeTestRule.onNodeWithTag(ARRIVAL).assertIsNotFocused()
 
         gateOpen.value = true

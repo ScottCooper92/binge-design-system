@@ -185,6 +185,7 @@ fun TvTopBarScaffold(
         requesters = requesters,
         onGoHome = { choices.goHome(onGoHome) },
         onChoseBar = choices::noteChoice,
+        onEnterSelected = { barEntryOverride = it },
     )
 
     BarReturnEffect(gearReturnEpoch, slots.footer.key, slots.footer.key in pendingKeys) { barEntryOverride = it }
@@ -350,12 +351,15 @@ private fun TopBarBackHandler(
     requesters: Map<Any, FocusRequester>,
     onGoHome: () -> Unit,
     onChoseBar: () -> Unit,
+    onEnterSelected: (Any) -> Unit,
 ) {
     BackHandler(enabled = enabled) {
         when {
             !barHasFocus -> {
                 onChoseBar()
-                requesters.getValue(selectedKey).tryRequestFocus()
+                // The bar routes entry to the tab last focused, so a plain request on the selected tab would be redirected there. Naming
+                // the selected tab as the bar's one-off entry makes the bar's own entry effect take focus to it, once.
+                onEnterSelected(selectedKey)
             }
             else -> {
                 onGoHome()
