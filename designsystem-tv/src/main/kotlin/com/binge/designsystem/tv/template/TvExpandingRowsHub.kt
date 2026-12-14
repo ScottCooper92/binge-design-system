@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -87,6 +88,15 @@ internal fun TvExpandingRowsHubContent(
     val firstKey = hubFirstKey(hasHeroSlot, visibleRows)
     val rowKeys = visibleRows.map { it.key }
     val entryKey = tvExpandingEntryKey(focus.savedKey, hasHeroSlot, rowKeys, focus.nextKey)
+    SideEffect {
+        val offset = if (hasHeroSlot) 1 else 0
+        focus.indexOfKey = { key ->
+            when {
+                key == TV_EXPANDING_HERO_KEY -> if (hasHeroSlot) 0 else -1
+                else -> rowKeys.indexOf(key).let { if (it < 0) -1 else it + offset }
+            }
+        }
+    }
     TvExpandingHubHeadFollow(focus, firstKey, listState)
     TvExpandingEntryFocus(takeFocusOnEntry, hasHeroSlot, focus)
     TvExpandingOverlayReturn(overlayOpen, focus)
