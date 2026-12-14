@@ -52,6 +52,48 @@ internal fun <T : Any> TvGridMemory?.isStaleIn(results: TvGridResults<T>): Boole
     return items.key(memory.index) != remembered
 }
 
+/**
+ * Follows the remembered cell by its key through changes to the content that keep most of it: a card removed above it moves it up,
+ * and the card itself removed hands the memory to the one that slid into its place (the new last, if it was last). Content that
+ * shares no card with what was shown before is a different list, not an edit, so its memory stays retired and the grid starts at
+ * the top. A plain holder read while the grid composes, as the hub's seen-key holders are: [resolve] reads and [note] records.
+ */
+internal class TvGridKeyTrail {
+    private var shown: Set<Any> = emptySet()
+    private var replacedFor: TvGridMemory? = null
+
+    /** The memory as the current [results] honour it: moved to where its key sits now, or to the card that took its place. */
+    fun <T : Any> resolve(memory: TvGridMemory?, results: TvGridResults<T>): TvGridMemory? {
+        val remembered = memory?.key ?: return memory
+        val items = results as? TvGridResults.Items ?: return memory
+        // A memory past the end is the last card removed, so it is followed like any other card that left.
+        if (memory.index < 0 || items.count == 0) return memory
+        val inRange = memory.index < items.count
+        // The common case: nothing moved.
+        if (inRange && items.at(memory.index) != null && items.key(memory.index) == remembered) return memory
+        val loaded = loadedKeys(items)
+        loaded.firstNotNullOfOrNull { (index, key) -> if (key == remembered) index else null }?.let { return TvGridMemory(it, remembered) }
+        if ((inRange && items.at(memory.index) == null) || replacedFor == memory) return memory
+        // Gone, and cards from before remain: an edit. Gone with none of them: a replacement.
+        if (shown.isEmpty() || loaded.none { (_, key) -> key in shown }) {
+            replacedFor = memory
+            return memory
+        }
+        val neighbour = memory.index.coerceAtMost(items.count - 1)
+        return if (items.at(neighbour) == null) memory else TvGridMemory(neighbour, items.key(neighbour))
+    }
+
+    /** Records the cards shown, to tell an edit from a replacement next time. */
+    fun <T : Any> note(results: TvGridResults<T>) {
+        val items = results as? TvGridResults.Items
+        shown = if (items == null) emptySet() else loadedKeys(items).mapTo(HashSet()) { it.second }
+    }
+
+    private fun <T : Any> loadedKeys(items: TvGridResults.Items<T>): List<Pair<Int, Any>> =
+        // Keys only: reading a cell is what pages it in, and a scan must not page the whole list.
+        (0 until items.count).map { it to items.key(it) }
+}
+
 /** Sends a grid whose memory retired back to the top, so the next entry has a composed first cell to land on. */
 @Composable
 internal fun ResetScrollWhenStale(
@@ -79,6 +121,17 @@ internal class TvBodyFocusKeeper {
     private var bodyHasFocus = false
     private var owed = false
     private var lastKind: Any? = null
+    private var cellRequester: FocusRequester? = null
+
+    /**
+     * The focused cell has been removed from the content, read in the composition that removes it, while focus is still in the body:
+     * owes one request for [entry], the cell that took its place, made when that cell is placed.
+     */
+    fun focusedCellRemoved(entry: FocusRequester) {
+        if (!bodyHasFocus) return
+        owed = true
+        cellRequester = entry
+    }
 
     fun onFocusChanged(state: FocusState) {
         bodyHasFocus = state.hasFocus
@@ -95,9 +148,11 @@ internal class TvBodyFocusKeeper {
     fun entryPlaced() {
         if (!owed) return
         owed = false
+        val cell = cellRequester
+        cellRequester = null
         // Only if nothing else got there first: requesting focus on a group that already holds it skips its entry
         // routing and lands on the first cell, off the one the user left.
-        if (!bodyHasFocus) entryFocusRequester?.tryRequestFocus()
+        if (!bodyHasFocus) (cell ?: entryFocusRequester)?.tryRequestFocus()
     }
 }
 
