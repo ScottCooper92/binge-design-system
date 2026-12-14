@@ -62,6 +62,7 @@ import com.binge.designsystem.layout.LayoutAnchors
 import com.binge.designsystem.layout.layoutAnchorIf
 import com.binge.designsystem.mediaGridColumns
 import com.binge.designsystem.navOverlayPadding
+import kotlinx.coroutines.flow.first
 
 /** How many cells from the end the grid asks for the next page. */
 const val PAGED_GRID_LOAD_MORE_AHEAD: Int = 6
@@ -238,7 +239,8 @@ fun showsGridFooter(ready: PagedGridState.Ready): Boolean = ready.appending || r
  * @param reselectKey the tab this grid is the root of, as the shell emits it on the reselect signal (compared by equality, so
  *   pass the same value); tapping it again scrolls to the top. Null for a grid with no tab.
  * @param loadingLabel what a screen reader says of the first loading plate; the app words it ("Loading titles").
- * @param firstVisibleIndex scrolls the grid to a cell, for a frame of the grid mid-list. Unused when [gridState] is given.
+ * @param firstVisibleIndex scrolls the grid to a cell, for a frame of the grid mid-list. Unused when [gridState] is given. A grid that opens past
+ *   its first row, by this or by a [gridState] that starts there, opens with its large bar collapsed, as it is after a scroll.
  * @param gridState the grid's scroll state, for an app that restores the place itself (index and offset, e.g. across a process kill);
  *   null, the default, keeps the grid's own saved state.
  * @param filtersOpen whether the sheet behind the pill is open, for an app that keeps it with the grid's other state, as it does [gridState],
@@ -303,6 +305,17 @@ fun PagedGridScreen(
     // A small bar's scrim ramps with the drag; a grid that is already part way down, as when it is restored, has no drag to ramp it.
     var pastFirstRow by remember { mutableStateOf(state is PagedGridState.Ready && firstVisibleIndex > 0) }
     val paneBehavior = rememberPaneTopBarScrollBehavior()
+    // A grid that opens away from the top has had no drag to collapse its large bar, so the bar would open over the posters: start it collapsed.
+    val opensPastTop = remember {
+        (gridState?.let { it.firstVisibleItemIndex > 0 || it.firstVisibleItemScrollOffset > 0 } ?: false) ||
+            firstVisibleIndex > 0
+    }
+    if (opensPastTop && !small) {
+        LaunchedEffect(paneBehavior) {
+            val limit = snapshotFlow { paneBehavior.state.heightOffsetLimit }.first { it < 0f }
+            paneBehavior.state.heightOffset = limit
+        }
+    }
     val collapsed = if (small) 1f else paneBehavior.state.collapsedFraction
     val pillInteractive = collapsed < BAR_HANDOVER_COLLAPSE
     val openFilters = {

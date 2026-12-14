@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -436,6 +437,35 @@ class PagedGridScreenTest {
         rule.onNodeWithTag("sheet").assertDoesNotExist()
         rule.onNodeWithTag("open-filters").performClick()
         assertEquals("the pill opened it in the state it was given", true, open.value)
+    }
+
+    private fun gridAt(state: LazyGridState?) {
+        rule.setContent {
+            TestTheme {
+                PagedGridScreen(
+                    title = "Discover",
+                    state = PagedGridState.Ready(items(LONG), hasMore = false),
+                    callbacks = PagedGridCallbacks(onOpenItem = {}, onLoadMore = {}, onRetry = {}),
+                    filterBar = GridFilterBar(1, "Filters", "Filters, 1 applied", pillTestTag = "open-filters"),
+                    gridState = state,
+                )
+            }
+        }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun `a grid that opens at the top has its large bar expanded, so the pill under the title can be used`() {
+        gridAt(LazyGridState())
+
+        rule.onNodeWithTag("open-filters", useUnmergedTree = true).assertIsEnabled()
+    }
+
+    @Test
+    fun `a grid whose state starts past the first row opens with its large bar collapsed`() {
+        gridAt(LazyGridState(firstVisibleItemIndex = SCROLLED_TO))
+
+        rule.onNodeWithTag("open-filters", useUnmergedTree = true).assertIsNotEnabled()
     }
 
     @Test
