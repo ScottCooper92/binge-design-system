@@ -67,6 +67,16 @@ class TvOverlaySamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun sideSheetLongList() = Frame { TvSideSheetLongListSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun sideSheetLongListEnd() = Frame { TvSideSheetLongListEndSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun switchOn() = Frame { TvSwitchSample() }
 
     @PreviewTest
