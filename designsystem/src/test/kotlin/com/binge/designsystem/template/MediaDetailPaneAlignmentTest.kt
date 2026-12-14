@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -84,7 +85,11 @@ class MediaDetailPaneAlignmentTest {
 
     private fun left(text: String): Dp = rule.onAllNodesWithText(text)[0].getUnclippedBoundsInRoot().left
 
-    private fun inPane(paneWidth: Dp?, page: @Composable () -> Unit) {
+    private fun inPane(
+        paneWidth: Dp?,
+        overlayStart: Dp = Rail,
+        page: @Composable () -> Unit,
+    ) {
         rule.setContent {
             overviewHeading = stringResource(R.string.detail_overview_heading)
             portraitToName = dimensionResource(R.dimen.person_profile_photo_width) + dimensionResource(R.dimen.padding_m)
@@ -92,7 +97,7 @@ class MediaDetailPaneAlignmentTest {
                 CompositionLocalProvider(
                     LocalPaneWidth provides paneWidth,
                     LocalPaneInnerEdge provides if (paneWidth == null) null else PaneEdge.Start,
-                    LocalNavOverlayInsets provides PaddingValues(start = Rail),
+                    LocalNavOverlayInsets provides PaddingValues(start = overlayStart),
                 ) {
                     Box(Modifier.width(paneWidth ?: 1280.dp).fillMaxHeight()) { page() }
                 }
@@ -163,5 +168,35 @@ class MediaDetailPaneAlignmentTest {
         inPane(null) { MovieDetailScreen(DetailState.Content(film), MediaDetailCallbacks(onBack = {})) }
 
         assertTrue("the rail's heading starts past the navigation rail", left(RAIL).value >= Rail.value)
+    }
+
+    @Test
+    fun `a wide collection page with a poster starts the overview, the parts heading and the cards at the header's own padding`() {
+        val withPoster = CollectionDetail(
+            title = TITLE,
+            posterUrl = "sample://poster",
+            overview = "The films that make up the collection.",
+            partsHeading = PARTS,
+            parts = listOf(MediaResult("1", MediaResultKind.Poster, null, "A film in the collection")),
+        )
+        inPane(null) {
+            CollectionDetailScreen(
+                CollectionDetailState.Content(withPoster),
+                CollectionDetailCallbacks(onBack = {}, onRetry = {}, onOpenPart = {}),
+            )
+        }
+
+        val padding = 40f
+        assertEquals("overview", padding, left(overviewHeading).value, TOLERANCE)
+        assertEquals("parts heading", padding, left(PARTS).value, TOLERANCE)
+        assertEquals(
+            "first card",
+            padding,
+            rule
+                .onAllNodes(hasClickAction())[0]
+                .getUnclippedBoundsInRoot()
+                .left.value,
+            TOLERANCE,
+        )
     }
 }
