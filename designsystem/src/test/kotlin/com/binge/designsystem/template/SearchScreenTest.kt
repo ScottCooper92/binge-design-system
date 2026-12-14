@@ -1243,6 +1243,83 @@ class SearchScreenTest {
         rule.waitForIdle()
         assertEquals(all.indices.map { "k$it" to it }, seen)
     }
+
+    private fun scrollResultsDown() {
+        repeat(SCROLL_SWIPES) { rule.onRoot().performTouchInput { swipeUp() } }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun `a new query whose results are ready at once opens at the top`() {
+        val first = named("first", MANY_RESULTS)
+        val second = named("second", MANY_RESULTS)
+        var state by mutableStateOf<SearchState>(SearchState.Ready(first, loaded = first.size, hasMore = false, query = "a"))
+        rule.setContent {
+            TestTheme {
+                SearchScreen(title = "Search", text = "a", state = state, callbacks = callbacks(), placeholder = "Search here")
+            }
+        }
+        rule.waitForIdle()
+        scrollResultsDown()
+        rule.onNodeWithText("first title 0").assertIsNotDisplayed()
+
+        state = SearchState.Ready(second, loaded = second.size, hasMore = false, query = "b")
+        rule.waitForIdle()
+
+        rule.onNodeWithText("second title 0").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the same query keeps its place across a configuration change`() {
+        val tester = StateRestorationTester(rule)
+        val shown = named("first", MANY_RESULTS)
+        tester.setContent {
+            TestTheme {
+                SearchScreen(
+                    title = "Search",
+                    text = "a",
+                    state = SearchState.Ready(shown, loaded = shown.size, hasMore = false, query = "a"),
+                    callbacks = callbacks(),
+                    placeholder = "Search here",
+                )
+            }
+        }
+        rule.waitForIdle()
+        scrollResultsDown()
+        rule.onNodeWithText("first title 0").assertIsNotDisplayed()
+
+        tester.emulateSavedInstanceStateRestore()
+        rule.waitForIdle()
+
+        rule.onNodeWithText("first title 0").assertIsNotDisplayed()
+    }
+
+    @Test
+    fun `typing with no new results does not move the list`() {
+        val shown = named("first", MANY_RESULTS)
+        var text by mutableStateOf("a")
+        rule.setContent {
+            TestTheme {
+                SearchScreen(
+                    title = "Search",
+                    text = text,
+                    state = SearchState.Ready(shown, loaded = shown.size, hasMore = false, query = "a"),
+                    callbacks = callbacks(),
+                    placeholder = "Search here",
+                )
+            }
+        }
+        rule.waitForIdle()
+        scrollResultsDown()
+        rule.onNodeWithText("first title 0").assertIsNotDisplayed()
+
+        text = "ab"
+        rule.waitForIdle()
+
+        rule.onNodeWithText("first title 0").assertIsNotDisplayed()
+    }
 }
 
 private const val SHORT_RESULTS = 4
+private const val MANY_RESULTS = 60
+private const val SCROLL_SWIPES = 4
