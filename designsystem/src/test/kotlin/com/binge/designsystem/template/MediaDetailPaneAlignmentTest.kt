@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithText
@@ -55,6 +56,7 @@ class MediaDetailPaneAlignmentTest {
     val rule = createTakeDownComposeRule()
 
     private var overviewHeading = ""
+    private var portraitToName = 0.dp
 
     private val film =
         MediaDetail(
@@ -85,6 +87,7 @@ class MediaDetailPaneAlignmentTest {
     private fun inPane(paneWidth: Dp?, page: @Composable () -> Unit) {
         rule.setContent {
             overviewHeading = stringResource(R.string.detail_overview_heading)
+            portraitToName = dimensionResource(R.dimen.person_profile_photo_width) + dimensionResource(R.dimen.padding_m)
             TestTheme {
                 CompositionLocalProvider(
                     LocalPaneWidth provides paneWidth,
@@ -149,8 +152,10 @@ class MediaDetailPaneAlignmentTest {
             PersonDetailScreen(PersonDetailState.Content(person), PersonDetailCallbacks(onBack = {}, onRetry = {}, onOpenCredit = {}))
         }
 
-        // The name sits beside the portrait, so the line is the biography's and the credit rail's.
         assertOneLine("person", BIOGRAPHY, CREDITS)
+        // The name sits beside the portrait, so the portrait's edge is the name's less the portrait and its gap.
+        val rowLeft = (left(TITLE) - portraitToName).value
+        assertEquals("person: the profile row against the biography", left(BIOGRAPHY).value, rowLeft, TOLERANCE)
     }
 
     @Test
