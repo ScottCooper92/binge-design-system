@@ -60,6 +60,7 @@ internal class TvTopBarAccount(
     val initiallyOpen: Boolean = false,
     val initiallyFocusedRowKey: Any? = null,
     val initiallyConfirmingRowKey: Any? = null,
+    val blocked: Boolean = false,
 )
 
 /**
@@ -145,6 +146,7 @@ internal fun TvTabTopBar(
                     placement = accountPlacement,
                     avatarFocusRequester = requesters.getValue(header.key),
                     onOpenChange = account.onOpenChange,
+                    blocked = account.blocked,
                     selected = header.key == selectedKey,
                     modifier = avatarSlot
                         .reportingSize(dimensionResource(TvR.dimen.tv_top_bar_avatar_size))

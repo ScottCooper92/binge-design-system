@@ -19,6 +19,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.node.ModifierNodeElement
 import com.binge.designsystem.tv.focus.TvOverlayCloser
 import com.binge.designsystem.tv.focus.tryRequestFocus
 import com.binge.designsystem.tv.focus.tvLateEntryFocusGroup
@@ -141,6 +142,23 @@ internal class RowRequesters(
 
     fun contains(key: String) = key in requesters
 
+    /**
+     * Called as the row [key] leaves the composition, so a requester that has no row behind it is never offered focus (a page that
+     * goes back to loading drops its rows, and Compose's own search for somewhere to put focus would be sent to the dead one). When
+     * the last row is gone the page is as it was before its rows, so the rows that come next take focus as the first did.
+     */
+    fun gone(key: String) {
+        requesters.remove(key)
+        placedKeys -= key
+        refused -= key
+        if (first == key) first = requesters.keys.firstOrNull()
+        if (requesters.isEmpty()) {
+            claimed = false
+            placedKeys.clear()
+            refused.clear()
+        }
+    }
+
     private fun targetKey(restoreTo: String?): String? = restoreTo?.takeIf(::contains) ?: arrival ?: first
 
     private fun candidates(): List<String> = listOfNotNull(restoreKey()?.takeIf(::contains), arrival, first).distinct()
@@ -199,6 +217,7 @@ class TvSideSheetNav internal constructor(
     fun row(key: String): Modifier =
         Modifier
             .focusRequester(requesters.requesterFor(key))
+            .then(RowPresenceElement(requesters, key))
             .onFocusChanged { if (it.hasFocus) onRowFocused(key) }
             .onGloballyPositioned { requesters.placed(key) }
 
@@ -223,7 +242,10 @@ class TvSideSheetNav internal constructor(
  * [TvSideSheetNav.push]; Back, or the key pointing away from the panel, goes back one page, and from the root calls
  * [onDismissRequest], where the caller returns focus to what opened the sheet, with `rememberTvOverlayCloser`.
  *
- * Focus follows the pages. A page that opens puts focus on its first row, and going back puts it on the row that opened the
+ * Focus follows the pages, and is in the sheet from the moment it opens: the sheet's anchor takes it, unless a row already has it, so a
+ * sheet whose page has no rows yet (a loading line) holds the remote instead of leaving it on what is behind. Up, Down and OK then do
+ * nothing, and Back and the key pointing away from the panel close it. A page that loses its focused row, going back to loading, gets
+ * focus on the anchor in the same way. A page that opens puts focus on its first row, and going back puts it on the row that opened the
  * page just left, so the user is where they were. Each page keeps its own saved state while a page is open over it, so a
  * list scrolled down comes back where it was, the default scroll of [TvSideSheetRows] included; a page gone back from forgets
  * its own. Pages are keyed by name, so the stack survives a rotation, and no page
@@ -289,6 +311,8 @@ fun TvSideSheetStack(
     val titles = remember { mutableMapOf<String, String>() }
     // Focus rests here while one page's rows replace another's, so no row takes it by chance as the old ones dispose.
     val anchor = remember { FocusRequester() }
+    // The page's title as a screen reader announces the sheet when it opens, so one with no rows yet still says what it is.
+    var paneTitle by remember { mutableStateOf<String?>(null) }
     val back: () -> Unit = {
         if (entries.size > 1) {
             anchor.tryRequestFocus()
@@ -303,14 +327,27 @@ fun TvSideSheetStack(
     // The sheet's window takes focus before the page's effect runs; routing entry to the target keeps it off the first row.
     var currentRows by remember { mutableStateOf<RowRequesters?>(null) }
     val routed = modifier.tvLateEntryFocusGroup { currentRows?.target(restoreTo) }
-    TvSideSheetHost(onDismissRequest = back, modifier = routed, toBottomEdge = toBottomEdge, closer = closer, anchor = anchor) {
+    TvSideSheetHost(
+        onDismissRequest = back,
+        modifier = routed,
+        toBottomEdge = toBottomEdge,
+        closer = closer,
+        anchor = anchor,
+        paneTitle = paneTitle,
+    ) {
         val column = this
         val top = entries.last()
         key(top.page) {
             pageStates.SaveableStateProvider(top.page) {
                 val rows = remember { RowRequesters { restoreTo } }
                 currentRows = rows
-                val page = remember(top.page, top.parentTitle) { TvSideSheetPage(top.parentTitle) { titles[top.page] = it } }
+                val page =
+                    remember(top.page, top.parentTitle) {
+                        TvSideSheetPage(top.parentTitle) {
+                            titles[top.page] = it
+                            paneTitle = it
+                        }
+                    }
                 val nav =
                     TvSideSheetNav(
                         page = top.page,
@@ -327,5 +364,27 @@ fun TvSideSheetStack(
                 CompositionLocalProvider(LocalTvSideSheetPage provides page) { column.content(nav) }
             }
         }
+    }
+}
+
+/** Tells a page's [RowRequesters] when one of its rows leaves the composition. */
+private data class RowPresenceElement(
+    val requesters: RowRequesters,
+    val key: String,
+) : ModifierNodeElement<RowPresenceNode>() {
+    override fun create() = RowPresenceNode(requesters, key)
+
+    override fun update(node: RowPresenceNode) {
+        node.requesters = requesters
+        node.key = key
+    }
+}
+
+private class RowPresenceNode(
+    var requesters: RowRequesters,
+    var key: String,
+) : Modifier.Node() {
+    override fun onDetach() {
+        requesters.gone(key)
     }
 }

@@ -3,6 +3,7 @@ package com.binge.designsystem.tv.component
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,7 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusTarget
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -38,6 +40,9 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -46,6 +51,7 @@ import androidx.tv.material3.Text
 import com.binge.designsystem.DISABLED_ALPHA
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.tv.focus.TvOverlayCloser
+import com.binge.designsystem.tv.focus.tryRequestFocus
 import com.binge.designsystem.tv.focus.tvClickable
 import com.binge.designsystem.tv.focus.tvExitFocusGroup
 import com.binge.designsystem.tv.focus.tvFocusContentColor
@@ -68,6 +74,7 @@ internal fun TvSideSheetHost(
     toBottomEdge: Boolean,
     closer: TvOverlayCloser?,
     anchor: FocusRequester?,
+    paneTitle: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val dismissKey = tvStartDirectionKey()
@@ -91,6 +98,7 @@ internal fun TvSideSheetHost(
             toBottomEdge = toBottomEdge,
             closer = closer,
             anchor = anchor,
+            paneTitle = paneTitle,
         ) { content() }
     }
 }
@@ -102,6 +110,9 @@ internal fun TvSideSheetHost(
  * edge, and [TvSideSheetRows] carries the bottom overscan inside its scroll, so its last row can still scroll clear of the edge.
  * Given the [closer] that closes it, the panel stops trapping focus as the close starts and traps again once it is disposed.
  *
+ * The panel takes no focus itself: the caller must put focus on something in it, or the remote keeps driving what is behind it
+ * (an open sheet with nothing to focus yet, a loading page, is the case that bites). A [TvSideSheetStack] does this for its pages.
+ *
  * @need draw a side sheet panel without a scrim, for a preview
  * @group tv
  * @replaces a hand-built panel Column on the end edge
@@ -112,7 +123,7 @@ fun TvSideSheetPanel(
     toBottomEdge: Boolean = false,
     closer: TvOverlayCloser? = null,
     content: @Composable ColumnScope.() -> Unit,
-) = TvSideSheetPanelHost(modifier, toBottomEdge, closer, anchor = null, content)
+) = TvSideSheetPanelHost(modifier, toBottomEdge, closer, anchor = null, content = content)
 
 /**
  * [TvSideSheetPanel] with an [anchor]: a zero-size focus target beside the rows, inside the panel's trap, that holds focus
@@ -125,6 +136,7 @@ internal fun TvSideSheetPanelHost(
     toBottomEdge: Boolean,
     closer: TvOverlayCloser?,
     anchor: FocusRequester?,
+    paneTitle: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (closer != null) {
@@ -134,6 +146,20 @@ internal fun TvSideSheetPanelHost(
         }
     }
     val wash = remember { TvSideSheetWash() }
+    // The anchor takes focus when the panel is composed, unless a row has it already, and again each time the panel loses focus
+    // while the sheet is held: the focused row left, as a page goes back to loading, and Compose found it a place behind the
+    // sheet. It is the one node that always stays. The request waits for the next frame: made as the row is removed, it lands in
+    // the middle of Compose's own clean-up of the focus the row held, which throws.
+    var panelHasFocus by remember { mutableStateOf(false) }
+    var needsFocus by remember { mutableStateOf(true) }
+    if (anchor != null) {
+        LaunchedEffect(anchor, needsFocus) {
+            if (needsFocus) {
+                needsFocus = false
+                if (!panelHasFocus && closer?.trapping != false) anchor.tryRequestFocus()
+            }
+        }
+    }
     Box(
         modifier =
             modifier
@@ -141,7 +167,11 @@ internal fun TvSideSheetPanelHost(
                 .width(dimensionResource(TvR.dimen.tv_side_sheet_width))
                 .background(MaterialTheme.tvStyle.panel)
                 .tvSideSheetWashBehind(wash)
-                .tvExitFocusGroup { closer?.trapping ?: true },
+                .then(if (paneTitle != null) Modifier.semantics { this.paneTitle = paneTitle } else Modifier)
+                .onFocusChanged {
+                    panelHasFocus = it.hasFocus
+                    if (!it.hasFocus) needsFocus = true
+                }.tvExitFocusGroup { closer?.trapping ?: true },
     ) {
         Column(
             modifier =
@@ -156,7 +186,16 @@ internal fun TvSideSheetPanelHost(
         ) {
             CompositionLocalProvider(LocalTvSideSheetToBottomEdge provides toBottomEdge, LocalTvSideSheetWash provides wash) { content() }
         }
-        if (anchor != null) Spacer(Modifier.layout { _, _ -> layout(0, 0) {} }.focusRequester(anchor).focusTarget())
+        if (anchor != null) {
+            // Focusable, not a bare focus target, so it is a node a screen reader can land on: it reads the page's title.
+            Spacer(
+                Modifier
+                    .layout { _, _ -> layout(0, 0) {} }
+                    .semantics { paneTitle?.let { contentDescription = it } }
+                    .focusRequester(anchor)
+                    .focusable(),
+            )
+        }
     }
 }
 
@@ -183,7 +222,7 @@ private fun SideSheetTitleText(text: String, modifier: Modifier) {
         text = text,
         style = MaterialTheme.typography.titleLarge,
         color = MaterialTheme.colorScheme.onSurface,
-        modifier = modifier,
+        modifier = modifier.semantics { heading() },
     )
 }
 
