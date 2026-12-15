@@ -53,7 +53,8 @@ class TvPosterGridCaptionTest {
         title: String,
         subtitle: String? = null,
         shape: TvPosterShape = TvPosterShape.Poster,
-    ) = TvPosterCell(imageUrl = null, title = title, onClick = {}, subtitle = subtitle, shape = shape)
+        rating: Float? = null,
+    ) = TvPosterCell(imageUrl = null, title = title, onClick = {}, subtitle = subtitle, shape = shape, rating = rating)
 
     @Test
     fun `a subtitle is drawn under the poster`() {
@@ -93,5 +94,23 @@ class TvPosterGridCaptionTest {
 
         assertEquals(bounds[1].width, bounds[1].height, 0.5f)
         assertEquals(bounds[0].width * 3 / 2, bounds[0].height, 1f)
+    }
+
+    @Test
+    fun `a rating is spoken once, after the subtitle, on the card's own name`() {
+        setGrid(listOf(cell("Heat", subtitle = "Crime · 1995", rating = 8.3f)))
+
+        composeTestRule
+            .onAllNodesWithContentDescription("Heat, Crime · 1995, Rating: 8.3 out of 10", useUnmergedTree = true)
+            .assertCountEquals(1)
+        composeTestRule.onAllNodesWithContentDescription("Rating", substring = true, useUnmergedTree = true).assertCountEquals(1)
+    }
+
+    @Test
+    fun `a rating without a subtitle follows the title, and no rating or zero leaves the name as it was`() {
+        setGrid(listOf(cell("Heat", rating = 8.3f), cell("Ronin", rating = 0f), cell("Hero")))
+
+        composeTestRule.onAllNodesWithContentDescription("Heat, Rating: 8.3 out of 10", useUnmergedTree = true).assertCountEquals(1)
+        composeTestRule.onAllNodesWithContentDescription("Rating", substring = true, useUnmergedTree = true).assertCountEquals(1)
     }
 }

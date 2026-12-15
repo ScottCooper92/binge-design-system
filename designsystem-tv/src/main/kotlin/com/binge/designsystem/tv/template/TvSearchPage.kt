@@ -48,6 +48,8 @@ class TvSearchCell(
      * Null draws none; a page whose cells all have none is laid out as it always was. Not set on a recommendation's cells.
      */
     val heading: String? = null,
+    /** The title's rating, drawn as a small badge on the poster's bottom start corner and spoken after the caption; null or zero draws none. */
+    val rating: Float? = null,
 )
 
 /** What the results pane is showing, which is also what the page's focus and plates follow. */

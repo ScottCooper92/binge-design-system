@@ -29,6 +29,7 @@ internal fun TvSearchGrid(
                     onClick = it.onClick,
                     subtitle = it.subtitle,
                     shape = it.shape,
+                    rating = it.rating,
                 )
             }
         }
