@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.android.tools.screenshot.PreviewTest
+import com.binge.designsystem.tv.preview.TvLargeFontPreviews
 import com.binge.designsystem.tv.preview.TvPreviews
 import com.binge.designsystem.tv.preview.TvScreenshotTheme
 import com.binge.designsystem.tv.preview.TvWorstCaseFontPreviews
@@ -77,6 +78,18 @@ class TvFilterPaneSamplesScreenshotTest {
     @TvPreviews
     @Composable
     fun genresValueFocused() = Frame { TvFilterPaneGenresValueFocusedSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @TvLargeFontPreviews
+    @Composable
+    fun genresLongHeading() = Frame { TvFilterPaneLongHeadingSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @TvLargeFontPreviews
+    @Composable
+    fun rangeLongHeading() = Frame { TvFilterPaneRangeLongHeadingSample() }
 
     @PreviewTest
     @TvPreviews
