@@ -102,6 +102,28 @@ class TvImmersiveHubShellArrivalTest {
     }
 
     @Test
+    fun `OK on the tab selected at launch, before any switch, focuses its first card`() {
+        setShell()
+        composeTestRule.onNodeWithTag("requests-card-100").assertIsFocused()
+        composeTestRule.pressFocused(Key.DirectionUp)
+        composeTestRule.onNodeWithContentDescription(REQUESTS).assertIsFocused()
+        composeTestRule.pressFocused(Key.DirectionCenter)
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("requests-card-100").assertIsFocused()
+    }
+
+    @Test
+    fun `OK on the selected tab after a switch focuses its content again`() {
+        setShell()
+        chooseIssues()
+        composeTestRule.pressFocused(Key.DirectionUp)
+        composeTestRule.onNodeWithContentDescription(ISSUES).assertIsFocused()
+        composeTestRule.pressFocused(Key.DirectionCenter)
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("card-0").assertIsFocused()
+    }
+
+    @Test
     fun `OK on a tab whose rows land later focuses the first card when it arrives`() {
         issuesRows.value = listOf(pending("a"), pending("b"))
         setShell()

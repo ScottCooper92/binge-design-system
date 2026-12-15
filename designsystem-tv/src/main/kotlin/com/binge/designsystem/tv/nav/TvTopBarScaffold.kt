@@ -208,13 +208,26 @@ fun TvTopBarScaffold(
         blocked = overlayOpen,
     )
 
+    // OK on the tab that is already selected changes no selection, so nothing arms an arrival and no destination is placed to claim
+    // one: the content is already there. Entering it is what Down does, so OK does the same.
+    val currentOnSelect by rememberUpdatedState(onSelect)
+    val tabKeys = slots.items.map { it.key }
+    val chooseTab: (Any) -> Unit = { key ->
+        if (key == selectedKey && key in tabKeys) {
+            choices.noteChoice()
+            contentFocusRequester.tryRequestFocus()
+        } else {
+            currentOnSelect(key)
+        }
+    }
+
     val bar: @Composable () -> Unit = {
         TvTabTopBar(
             slots = slots,
             selectedKey = selectedKey,
             requesters = requesters,
             down = contentFocusRequester,
-            onSelect = onSelect,
+            onSelect = chooseTab,
             onFocusedChange = { barHasFocus = it },
             holdOpen = menuOpen,
             entryOverride = barEntryOverride,
