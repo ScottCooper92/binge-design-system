@@ -89,6 +89,12 @@ class TvFilterPaneSamplesScreenshotTest {
     @TvPreviews
     @TvLargeFontPreviews
     @Composable
+    fun rootLongHeading() = Frame { TvFilterPaneRootLongHeadingSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @TvLargeFontPreviews
+    @Composable
     fun rangeLongHeading() = Frame { TvFilterPaneRangeLongHeadingSample() }
 
     @PreviewTest

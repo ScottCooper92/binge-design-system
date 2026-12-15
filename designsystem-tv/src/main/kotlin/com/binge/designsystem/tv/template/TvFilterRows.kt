@@ -156,6 +156,7 @@ internal fun TvFilterPinnedRow(
     icon: ImageVector? = null,
     action: String? = null,
     initiallyFocused: Boolean = false,
+    labelMaxLines: Int = 1,
 ) {
     var focused by remember { mutableStateOf(initiallyFocused) }
     val scheme = MaterialTheme.colorScheme
@@ -176,6 +177,7 @@ internal fun TvFilterPinnedRow(
         isFocused = focused,
         selected = false,
         supportingText = null,
+        labelMaxLines = labelMaxLines,
         leading = icon?.let {
             {
                 Icon(
@@ -210,6 +212,8 @@ internal fun TvFilterClearRow(
         onClick = onClear,
         modifier = modifier,
         initiallyFocused = initiallyFocused,
+        // A long heading wraps to a second line before it ellipsises, as on the drilled-in pages; one that fits keeps one line.
+        labelMaxLines = HEADING_MAX_LINES,
     )
 }
 
