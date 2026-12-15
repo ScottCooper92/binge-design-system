@@ -45,8 +45,8 @@ private val TABS = listOf(DETAILS, CAST, VIDEOS)
 
 /**
  * The detail page's expand and fold, driven with real keys: ↓ from the actions reaches the tabs, ↓ or OK on a tab expands the page
- * onto it with the tabs moved to the top, ←/→ across the tabs swap the content, and ↑ from the top tabs or Back folds it again
- * with focus back on the tab. Back goes through a navigation-event dispatcher, the one `BackHandler` registers with here.
+ * onto it with the tabs moved to the top, ←/→ across the tabs swap the content, and ↑ from the top tabs folds it again
+ * with focus back on the tab, and Back steps out one level: content to the open tab, then the tab to the fold. Back goes through a navigation-event dispatcher, the one `BackHandler` registers with here.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class, qualifiers = "w960dp-h540dp-television-xhdpi")
@@ -58,6 +58,7 @@ class TvTitleDetailPageFocusTest {
     val leanback = LeanbackRule()
 
     private var systemBacks = 0
+    private var innerBacks = 0
     private val shown = mutableListOf<String>()
     private val dispatcher = NavigationEventDispatcher(OnBackCompletedFallback { systemBacks++ })
     private val backInput = DirectNavigationEventInput().also { dispatcher.addInput(it) }
@@ -119,7 +120,49 @@ class TvTitleDetailPageFocusTest {
     }
 
     @Test
-    fun `back folds an expanded page, and with it folded is left to the system`() {
+    fun `back from the content goes to the open tab, then folds on it, then is the system's`() {
+        setPage()
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+        composeTestRule.onNodeWithTag("content-$DETAILS").assertIsFocused()
+
+        pressBack()
+
+        assertContentShown(DETAILS)
+        composeTestRule.onNode(hasText(DETAILS) and isFocused()).assertExists()
+        assertEquals(0, systemBacks)
+        pressBack()
+        assertContentShown(null)
+        composeTestRule.onNode(hasText(DETAILS) and isFocused()).assertExists()
+        assertEquals(0, systemBacks)
+        pressBack()
+        assertEquals(1, systemBacks)
+    }
+
+    @Test
+    fun `back steps out the same way on a tab that is not the first`() {
+        setPage()
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+        press(Key.DirectionRight)
+        press(Key.DirectionDown)
+        composeTestRule.onNodeWithTag("content-$CAST").assertIsFocused()
+
+        pressBack()
+
+        assertContentShown(CAST)
+        composeTestRule.onNode(hasText(CAST) and isFocused()).assertExists()
+        pressBack()
+        assertContentShown(null)
+        composeTestRule.onNode(hasText(CAST) and isFocused()).assertExists()
+        assertEquals(0, systemBacks)
+        pressBack()
+        assertEquals(1, systemBacks)
+    }
+
+    @Test
+    fun `back with focus on a tab folds the page`() {
         setPage()
         press(Key.DirectionDown)
         press(Key.DirectionDown)
@@ -130,8 +173,33 @@ class TvTitleDetailPageFocusTest {
         assertContentShown(null)
         composeTestRule.onNode(hasText(CAST) and isFocused()).assertExists()
         assertEquals(0, systemBacks)
+    }
+
+    @Test
+    fun `down after the first back returns to the content`() {
+        setPage()
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
         pressBack()
-        assertEquals(1, systemBacks)
+
+        press(Key.DirectionDown)
+
+        composeTestRule.onNodeWithTag("content-$DETAILS").assertIsFocused()
+    }
+
+    @Test
+    fun `an inner back handler in the content goes before the page's`() {
+        setPage(innerBack = true)
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+
+        pressBack()
+
+        assertEquals(1, innerBacks)
+        assertContentShown(DETAILS)
+        composeTestRule.onNodeWithTag("content-$DETAILS").assertIsFocused()
     }
 
     @Test
@@ -197,7 +265,11 @@ class TvTitleDetailPageFocusTest {
         composeTestRule.onNodeWithText(TABS.first() + "!").assertExists()
     }
 
-    private fun setPage(tabNames: List<String> = TABS, label: (String) -> String = { it }) {
+    private fun setPage(
+        tabNames: List<String> = TABS,
+        label: (String) -> String = { it },
+        innerBack: Boolean = false,
+    ) {
         val owner = object : NavigationEventDispatcherOwner {
             override val navigationEventDispatcher: NavigationEventDispatcher = dispatcher
         }
@@ -208,7 +280,10 @@ class TvTitleDetailPageFocusTest {
                     TvTitleDetailPage(
                         title = TITLE,
                         tabs = tabNames.map { name ->
-                            TvDetailTab(name, label(name)) { Box(Modifier.size(CONTENT_SIZE).testTag("content-$name").focusable()) }
+                            TvDetailTab(name, label(name)) {
+                                if (innerBack) androidx.activity.compose.BackHandler { innerBacks++ }
+                                Box(Modifier.size(CONTENT_SIZE).testTag("content-$name").focusable())
+                            }
                         },
                         actionsFocus = actionsFocus,
                         hasActions = true,
