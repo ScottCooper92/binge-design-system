@@ -18,6 +18,7 @@ import androidx.compose.ui.res.dimensionResource
 import com.binge.designsystem.catalog.SelfDescribing
 import com.binge.designsystem.tv.nav.tvContentGutterStart
 import com.binge.designsystem.tv.template.TvFilterPane
+import com.binge.designsystem.tv.template.TvFilterPaneCopy
 import com.binge.designsystem.tv.template.TvFilterPaneSkeleton
 import com.binge.designsystem.tv.template.TvFilterPosition
 import com.binge.designsystem.tv.template.TvFilterRangeSeed
@@ -46,6 +47,7 @@ private fun SamplePane(
     rangeSeed: TvFilterRangeSeed = TvFilterRangeSeed(),
     ratingBound: TvRangeBound = TvRangeBound.Min,
     renameOpen: String? = null,
+    copy: TvFilterPaneCopy = SamplePaneCopy,
 ) {
     var state by remember { mutableStateOf(initial) }
     var open by remember { mutableStateOf(openKey) }
@@ -58,7 +60,7 @@ private fun SamplePane(
             open = categories.firstOrNull { it.key == open },
             position = position,
             entry = entry,
-            copy = SamplePaneCopy,
+            copy = copy,
             filterCount = state.filterCount,
             onClearAll = { state = FilterFixture(content = state.content, sort = state.sort, savedProviders = state.savedProviders) },
             onDrill = { open = it },
@@ -262,5 +264,24 @@ fun TvFilterPaneLongHeadingSample() {
 fun TvFilterPaneRangeLongHeadingSample() {
     SamplePane(FilterFixture(ratingFrom = 6f, ratingTo = 8f), openKey = CATEGORY_RATING, renameOpen = LONG_HEADING)
 }
+
+/** The root page with a long, caller-worded heading: it wraps to a second line before it ellipsises, Clear staying at its end. */
+@Composable
+fun TvFilterPaneRootLongHeadingSample() {
+    SamplePane(FilterFixture(genres = ThreeGenres), copy = rootLongHeadingCopy())
+}
+
+private fun rootLongHeadingCopy() =
+    TvFilterPaneCopy(
+        noFilters = SamplePaneCopy.noFilters,
+        filterCount = { LONG_HEADING },
+        noneSelected = SamplePaneCopy.noneSelected,
+        selectedCount = SamplePaneCopy.selectedCount,
+        clear = SamplePaneCopy.clear,
+        any = SamplePaneCopy.any,
+        excludedFormat = SamplePaneCopy.excludedFormat,
+        minimum = SamplePaneCopy.minimum,
+        maximum = SamplePaneCopy.maximum,
+    )
 
 private const val LONG_HEADING = "Twentieth Century Fox"
