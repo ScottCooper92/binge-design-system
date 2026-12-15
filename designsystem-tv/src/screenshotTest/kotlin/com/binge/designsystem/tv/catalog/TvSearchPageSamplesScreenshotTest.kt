@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.android.tools.screenshot.PreviewTest
+import com.binge.designsystem.tv.preview.TvLargeFontPreviews
 import com.binge.designsystem.tv.preview.TvPreviews
 import com.binge.designsystem.tv.preview.TvScreenshotTheme
 
@@ -38,6 +39,21 @@ class TvSearchPageSamplesScreenshotTest {
     @TvPreviews
     @Composable
     fun resultsCaptioned() = Frame { TvSearchPageCaptionedResultsSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun resultsRated() = Frame { TvSearchPageRatedResultsSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun ratedCellFocused() = Frame { TvSearchPageRatedCellFocusedSample() }
+
+    @PreviewTest
+    @TvLargeFontPreviews
+    @Composable
+    fun resultsRatedLargeText() = Frame { TvSearchPageRatedResultsSample() }
 
     @PreviewTest
     @TvPreviews

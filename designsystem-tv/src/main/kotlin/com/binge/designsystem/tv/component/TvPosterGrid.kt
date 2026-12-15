@@ -42,6 +42,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -80,6 +81,8 @@ enum class TvPosterShape(
  * The marks are for a grid of titles the viewer has a relationship with, and each draws nothing by default: [watched] a tick,
  * [unwatchedCount] a count badge for a show with episodes left (zero or less draws none; a [watched] cell shows the tick instead), [favourite] a heart, and [progress]
  * a bar along the foot for how far through it they are, a fraction from 0 to 1 (null draws none).
+ * A [rating] draws as a small badge in the bottom start corner, above the [progress] bar when there is one (null or zero draws none), and a screen reader
+ * hears it on the card's name, after the [subtitle].
  */
 class TvPosterCell(
     val imageUrl: String?,
@@ -91,6 +94,7 @@ class TvPosterCell(
     val progress: Float? = null,
     val subtitle: String? = null,
     val shape: TvPosterShape = TvPosterShape.Poster,
+    val rating: Float? = null,
 )
 
 /**
@@ -341,12 +345,12 @@ private fun TvPosterGridCell(
  * A captioned poster is named on the card itself, title then subtitle, because the visible caption is hidden from a screen reader
  * so it is not heard twice. A poster without a caption is named by its image, or by its title when it has no art. A plate has no name.
  */
-private fun TvPosterCell?.cardName(): String =
-    when {
-        this == null -> ""
-        subtitle == null -> title
-        else -> "$title, $subtitle"
-    }
+@Composable
+private fun TvPosterCell?.cardName(): String {
+    if (this == null) return ""
+    val rated = tvRatingValue(rating)?.let { stringResource(DesR.string.cd_rating_out_of_ten, it) }
+    return listOfNotNull(title, subtitle, rated).joinToString(", ")
+}
 
 /** A resolved cell's art: the image, or the name standing in for it when there is none (a caption already names it). */
 @Composable

@@ -14,6 +14,8 @@ import com.binge.designsystem.tv.component.TvPosterGrid
 import com.binge.designsystem.tv.R as TvR
 
 private const val SAMPLE_CELLS = 12
+private const val ALL_MARKS_PROGRESS = 0.6f
+private const val ALL_MARKS_RATING = 8.1f
 
 /** The poster grid resolved. The cells carry no art, so each draws its title in its place. */
 @Composable
@@ -45,6 +47,18 @@ fun TvPosterGridFocusedPlateSample() {
     PosterGrid(loading = true, seededIndex = 1, stablePlates = true)
 }
 
+/** A cell with every mark and a rating: the badge sits bottom start, above the progress bar, clear of the tick and the heart. */
+@Composable
+fun TvPosterGridAllMarksRatedSample() {
+    PosterGrid(loading = false, cell = { index ->
+        if (index == 0) {
+            TvPosterCell(null, "Title 1", {}, watched = true, favourite = true, progress = ALL_MARKS_PROGRESS, rating = ALL_MARKS_RATING)
+        } else {
+            TvPosterCell(null, "Title ${index + 1}", {})
+        }
+    })
+}
+
 /** The grid skeleton on its own, with the shared insets: plates in the geometry the results will take. */
 @Composable
 fun TvMediaGridSkeletonSample() {
@@ -56,11 +70,12 @@ private fun PosterGrid(
     loading: Boolean,
     seededIndex: Int? = null,
     stablePlates: Boolean = false,
+    cell: (Int) -> TvPosterCell = { TvPosterCell(imageUrl = null, title = "Title $it", onClick = {}) },
 ) {
     Box(Modifier.fillMaxSize().padding(start = dimensionResource(TvR.dimen.tv_overscan_horizontal))) {
         TvPosterGrid(
             count = SAMPLE_CELLS,
-            posterAt = { TvPosterCell(imageUrl = null, title = "Title $it", onClick = {}) },
+            posterAt = cell,
             loading = loading,
             entry = remember { FocusRequester() },
             entryIndex = 0,

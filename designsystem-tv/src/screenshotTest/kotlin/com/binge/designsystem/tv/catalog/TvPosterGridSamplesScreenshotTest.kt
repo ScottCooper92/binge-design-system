@@ -34,6 +34,11 @@ class TvPosterGridSamplesScreenshotTest {
     @Composable
     fun focusedPlate() = Frame { TvPosterGridFocusedPlateSample() }
 
+    @PreviewTest
+    @TvPreviews
+    @Composable
+    fun allMarksRated() = Frame { TvPosterGridAllMarksRatedSample() }
+
     @Composable
     private fun Frame(content: @Composable () -> Unit) {
         TvScreenshotTheme(modifier = Modifier.fillMaxSize()) { content() }

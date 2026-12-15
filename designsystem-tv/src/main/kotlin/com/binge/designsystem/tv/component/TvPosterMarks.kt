@@ -38,7 +38,11 @@ import com.binge.designsystem.tv.R as TvR
 /** What a [TvPosterCell] says about the title beyond its art; draws nothing for a cell with no marks. */
 @Composable
 internal fun TvPosterMarks(poster: TvPosterCell) {
-    val hasMarks = poster.watched || poster.unwatchedCount > 0 || poster.favourite || poster.progress != null
+    val hasMarks = poster.watched ||
+        poster.unwatchedCount > 0 ||
+        poster.favourite ||
+        poster.progress != null ||
+        tvRatingValue(poster.rating) != null
     if (!hasMarks) return
     val inset = dimensionResource(DesR.dimen.padding_xs)
     Box(Modifier.fillMaxSize()) {
@@ -73,6 +77,26 @@ internal fun TvPosterMarks(poster: TvPosterCell) {
                     .align(Alignment.TopStart)
                     .padding(inset)
                     .size(dimensionResource(TvR.dimen.tv_poster_mark_size)),
+            )
+        }
+        if (tvRatingValue(poster.rating) != null) {
+            // Inset as the progress bar is, so the focus ring and the card's corner never cover it; above that bar when there is one.
+            val clear = dimensionResource(TvR.dimen.tv_progress_bar_inset)
+            TvRatingBadge(
+                rating = poster.rating,
+                size = TvRatingBadgeSize.Card,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = clear, bottom = clear)
+                    .then(
+                        if (poster.progress != null) {
+                            Modifier.padding(bottom = dimensionResource(TvR.dimen.tv_poster_progress_height) + inset)
+                        } else {
+                            Modifier
+                        },
+                    )
+                    // The rating is on the card's own name, so the badge is silent.
+                    .clearAndSetSemantics {},
             )
         }
         poster.progress?.let { fraction -> TvProgressBar(fraction, Modifier.align(Alignment.BottomStart)) }

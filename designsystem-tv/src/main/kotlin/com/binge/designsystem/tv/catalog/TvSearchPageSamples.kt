@@ -49,6 +49,19 @@ private val CaptionedResults = List(RESULT_COUNT) { index ->
     )
 }
 
+/** Rated, unrated and square cells in one grid: the badge sits on the poster's bottom start corner, and a square cell takes it too. */
+private val RatedResults = List(RESULT_COUNT) { index ->
+    TvSearchCell(
+        key = "rated_${index + 1}",
+        imageUrl = null,
+        title = "Result ${index + 1}",
+        onClick = {},
+        subtitle = if (index % 4 == 1) "Studio ${index + 1}" else "Film · 20${10 + index}",
+        shape = if (index % 4 == 1) TvPosterShape.Square else TvPosterShape.Poster,
+        rating = if (index % 3 == 2) null else 5f + index % 5,
+    )
+}
+
 /** Two runs under headings: the second starts in the first column, so the short first run leaves its row part-filled. */
 private val HeadedResults = List(HEADED_MOVIES + HEADED_SHOWS) { index ->
     val movie = index < HEADED_MOVIES
@@ -132,6 +145,23 @@ fun TvSearchPageCaptionedResultsSample() {
 @Composable
 fun TvSearchPageHeadedResultsSample() {
     SamplePage(state = TvSearchState.Results(NOLAN), cells = HeadedResults, query = NOLAN)
+}
+
+/** Results with a rating on most posters, an unrated one and a square one among them. */
+@Composable
+fun TvSearchPageRatedResultsSample() {
+    SamplePage(state = TvSearchState.Results(NOLAN), cells = RatedResults, query = NOLAN)
+}
+
+/** A rated result focused: the ring stays clear of the badge. */
+@Composable
+fun TvSearchPageRatedCellFocusedSample() {
+    SamplePage(
+        state = TvSearchState.Results(NOLAN),
+        cells = RatedResults,
+        query = NOLAN,
+        seededFocus = TvSearchSeededFocus(cellKey = "rated_1"),
+    )
 }
 
 /** A result in the second row focused. The scroll that pins its row is a runtime effect a static frame does not run. */
