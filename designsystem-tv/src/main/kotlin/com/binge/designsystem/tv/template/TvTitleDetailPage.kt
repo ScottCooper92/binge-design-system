@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -117,7 +118,8 @@ val TV_DETAIL_LOADING_TITLE = TvDetailTitle("", null, null, "", emptyList(), emp
  * A title's page: the backdrop, the copy, an action row and tabs that expand over it.
  *
  * At rest the copy sits bottom-left with the [actions] row and the [tabs] along the foot. ↓ or OK on a tab expands the page, moving
- * the tabs to the top over that tab's content (reported through [onTabShown]). ↑ from the top tabs, or Back, folds it.
+ * the tabs to the top over that tab's content (reported through [onTabShown]). ↑ from the top tabs folds it. Back steps out one level: from the
+ * content it moves focus to the open tab, and from a tab it folds the page. Back on the folded page is the host's.
  * [initialExpanded] and [initialTabKey] seed the saved state, for a frame.
  * Focus is offered once, as the page mounts: to the open tab's content when expanded, else the actions' primary slot (the real
  * primary, drawn busy while [loading]), else the tabs. Nothing offers it again.
@@ -190,7 +192,12 @@ fun TvTitleDetailPage(
         expandedState = false
         foldEpoch++
     }
-    BackHandler(enabled = expanded) { fold() }
+    // Back steps out one level: from the open tab's content to the tab, then from the tab to the fold. Nothing focused in the content,
+    // or a refused request, folds, so Back never does nothing. A handler inside the content, or a sheet over the page, is nearer and goes first.
+    var contentHasFocus by remember { mutableStateOf(false) }
+    BackHandler(enabled = expanded) {
+        if (!(contentHasFocus && tabsEntry.tryRequestFocus())) fold()
+    }
     // One movable node, read through state rather than parameters, so its requesters never go stale.
     val currentTabs by rememberUpdatedState(tabs)
     val isLoadingNow by rememberUpdatedState(isLoading)
@@ -243,6 +250,7 @@ fun TvTitleDetailPage(
                             .fillMaxWidth()
                             .tvTopFade(dimensionResource(TvR.dimen.tv_detail_top_fade), topFade)
                             .testTag(TV_DETAIL_TAB_CONTENT_TAG)
+                            .onFocusChanged { contentHasFocus = it.hasFocus }
                             .focusRequester(contentFocus)
                             .focusGroup(),
                     ) { CompositionLocalProvider(LocalTvTopFade provides topFade) { selected?.content?.invoke() } }

@@ -43,7 +43,7 @@ private const val SELECTED_TAB_ALPHA = 0.2f
 
 /**
  * The tabs, behind a chevron that says which way the page will fold. At rest OK or ↓ on a tab expands onto it; expanded,
- * focusing a tab shows it and ↑ folds the page.
+ * focusing a tab shows it and ↑ folds the page (Back from the content goes to the tab first).
  */
 @Composable
 internal fun TvDetailTabStrip(

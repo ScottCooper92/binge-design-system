@@ -14,10 +14,13 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
@@ -56,6 +59,7 @@ class TvDetailPopRestoreTest {
     val leanback = LeanbackRule()
 
     private val dispatcher = NavigationEventDispatcher()
+    private val backInput = DirectNavigationEventInput().also { dispatcher.addInput(it) }
     private var shown by mutableStateOf(true)
     private val opened = mutableListOf<Int>()
 
@@ -78,6 +82,31 @@ class TvDetailPopRestoreTest {
         assertSlotFocusedOn("Cleo")
         composeTestRule.pressFocused(Key.DirectionCenter)
         assertEquals(listOf(2, 2), opened)
+    }
+
+    @Test
+    fun `back after the return goes to the tab, and down returns to the member left`() {
+        setPage()
+        repeat(DOWNS_TO_CONTENT) { composeTestRule.pressFocused(Key.DirectionDown) }
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionRight)
+        composeTestRule.pressFocused(Key.DirectionCenter)
+        shown = false
+        composeTestRule.waitForIdle()
+        shown = true
+        composeTestRule.waitForIdle()
+        assertSlotFocusedOn("Cleo")
+
+        composeTestRule.runOnUiThread {
+            backInput.backStarted(NavigationEvent(touchX = 0f, touchY = 0f, progress = 0f, swipeEdge = NavigationEvent.EDGE_NONE))
+            backInput.backCompleted()
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNode(hasText(CAST) and isFocused()).assertExists()
+        composeTestRule.onNodeWithTag(ACTIONS).assertDoesNotExist()
+        composeTestRule.pressFocused(Key.DirectionDown)
+        assertSlotFocusedOn("Cleo")
     }
 
     /** Expanded onto the tab (the resting actions are gone), the slot captions the card stepped to, and something holds focus. */

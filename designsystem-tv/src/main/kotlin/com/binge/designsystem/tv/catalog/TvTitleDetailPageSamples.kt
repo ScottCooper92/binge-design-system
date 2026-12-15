@@ -152,7 +152,7 @@ fun TvTitleDetailPageScoresSample() {
     SamplePage(initialExpanded = false, scores = true)
 }
 
-/** The page expanded onto a tab: the tabs move to the top over the tab's content, and Up or Back folds it. */
+/** The page expanded onto a tab: the tabs move to the top over the tab's content, Up folds it, and Back goes to the tab first and then folds. */
 @Composable
 fun TvTitleDetailPageExpandedSample() {
     SamplePage(initialExpanded = true, initialTab = CAST)
