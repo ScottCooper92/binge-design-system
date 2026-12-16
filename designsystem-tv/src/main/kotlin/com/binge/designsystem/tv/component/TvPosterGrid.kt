@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -352,6 +353,8 @@ private fun TvPosterCell?.cardName(): String {
     return listOfNotNull(title, subtitle, rated).joinToString(", ")
 }
 
+private const val NO_ART_TITLE_LINES = 4
+
 /** A resolved cell's art: the image, or the name standing in for it when there is none (a caption already names it). */
 @Composable
 private fun PosterArt(poster: TvPosterCell) {
@@ -368,6 +371,9 @@ private fun PosterArt(poster: TvPosterCell) {
                         text = poster.title,
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        maxLines = NO_ART_TITLE_LINES,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }

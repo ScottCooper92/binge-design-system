@@ -184,17 +184,19 @@ internal fun List<TvHubItem>.seeAllPeek(): List<@Composable BoxScope.() -> Unit>
 
 /**
  * The artwork, or a flat plate where there is none: `surfaceVariant` rather than a spinner, since a row is a dozen of these at once.
- * Only the error slot, which Coil also routes a null model to, gets the typed placeholder.
+ * Only the error slot, which Coil also routes a null model to, gets the typed placeholder, with the [title] on it, so a title with no
+ * poster is named rather than blank.
  */
 @Composable
 internal fun TvHubPosterImage(
     posterUrl: String?,
     kind: TvImageKind,
     title: String?,
+    contentDescription: String? = null,
 ) {
     SubcomposeAsyncImage(
         model = posterUrl,
-        contentDescription = null,
+        contentDescription = contentDescription,
         contentScale = ContentScale.Crop,
         modifier = Modifier.fillMaxSize(),
         loading = { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant)) },

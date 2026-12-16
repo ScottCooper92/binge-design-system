@@ -17,6 +17,11 @@ class TvPosterCardSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun noArt() = Frame { TvPosterCardNoArtSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun backdropCopy() = Frame { TvBackdropCopySample() }
 
     @PreviewTest
