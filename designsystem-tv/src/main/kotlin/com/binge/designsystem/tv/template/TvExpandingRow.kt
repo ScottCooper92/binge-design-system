@@ -360,8 +360,11 @@ internal fun TvExpandingRowBody(
                 )
             }
         }
-        // Composed only while open, so it goes in the frame the row closes rather than lingering beneath it.
-        if (state.expanded) TvExpandingOpenDetails(item, extras, state, slotWidth, readable = !atSeeAll, roles = titles.roles)
+        // Composed only while open, so it goes in the frame the row closes rather than lingering beneath it. A tile has no meta
+        // line and no synopsis, so a row of tiles reserves nothing here: the next row follows at the normal gap.
+        if (state.expanded && !titles.tiles) {
+            TvExpandingOpenDetails(item, extras, state, slotWidth, readable = !atSeeAll, roles = titles.roles)
+        }
     }
 }
 

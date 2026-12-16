@@ -4,6 +4,7 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -175,9 +176,16 @@ internal fun TvExpandingRowsHubContent(
                     }
                 }
             }
+            // A last row of tiles has no details under it, so the list is shorter than the pane and the row could not scroll up to the
+            // top as every other open row does. One pane of room after it lets it settle where a poster row does.
+            if (visibleRows.lastOrNull()?.let { it.tiles && it.items.isNotEmpty() } == true) {
+                item(key = TAIL_KEY) { Spacer(Modifier.fillParentMaxHeight()) }
+            }
         }
     }
 }
+
+private const val TAIL_KEY = "binge:tv-expanding-hub-tail"
 
 @Composable
 private fun FailedRowSlot(
