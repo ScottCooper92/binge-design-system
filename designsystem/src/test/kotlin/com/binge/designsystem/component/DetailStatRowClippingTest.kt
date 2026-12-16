@@ -16,9 +16,11 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import com.binge.designsystem.testing.ShadowMeshSpecification
 import com.binge.designsystem.testing.createTakeDownComposeRule
 import com.binge.designsystem.theme.BingeExpressiveTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -133,4 +135,28 @@ class DetailStatRowClippingTest {
     @Test fun `no label of the cinematic header is cropped on a foldable at 1_3`() = assertHeaderNothingCropped(840.dp, 1.3f)
 
     @Test fun `no label of the cinematic header is cropped on a foldable at 2_0`() = assertHeaderNothingCropped(840.dp, 2.0f)
+
+    /** One label wraps and the others do not: every cell's icon still starts at the row's top edge, so they share one edge. */
+    private fun assertIconsShareTopEdge(fontScale: Float) {
+        val mixed = listOf("Playing now", "Users", "Movies", "Series").mapIndexed { index, label ->
+            DetailStat(Icons.Filled.Star, "v$index", label)
+        }
+        rule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = fontScale)) {
+                BingeExpressiveTheme(dynamicColor = false) {
+                    Box(Modifier.width(360.dp)) { DetailStatRow(stats = mixed) }
+                }
+            }
+        }
+        rule.waitForIdle()
+        val tops = mixed.map { rule.onNodeWithText(it.value, useUnmergedTree = true).getBoundsInRoot().top }
+        tops.forEach { assertEquals("every value sits at ${tops.first()}", tops.first().value, it.value, 0.5f) }
+        val labelHeights = mixed.map { rule.onNodeWithText(it.label, useUnmergedTree = true).getBoundsInRoot().height }
+        if (fontScale >= 2f) assertTrue("one label wraps, so the sample tests something", labelHeights.max() > labelHeights.min() + 1.dp)
+    }
+
+    @Test fun `the icons of a row with a wrapped label share a top edge at 1_0`() = assertIconsShareTopEdge(1.0f)
+
+    @Test fun `the icons of a row with a wrapped label share a top edge at 2_0`() = assertIconsShareTopEdge(2.0f)
 }

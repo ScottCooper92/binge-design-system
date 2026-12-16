@@ -52,12 +52,14 @@ fun DetailStatRow(
             .padding(contentPadding)
             .height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically,
+        // Top, so the icons and numbers of cells share one edge when one label wraps and the others do not.
+        verticalAlignment = Alignment.Top,
     ) {
         stats.forEachIndexed { index, stat ->
             if (index > 0) {
                 VerticalDivider(
                     modifier = Modifier
+                        .align(Alignment.CenterVertically)
                         .height(dimensionResource(R.dimen.detail_stat_divider_height))
                         .padding(vertical = dimensionResource(R.dimen.detail_meta_spacing)),
                 )
@@ -91,6 +93,11 @@ private fun StatCell(
             color = stat.accent.takeOrElse { valueColor },
             textAlign = TextAlign.Center,
         )
-        Text(text = stat.label, style = MaterialTheme.typography.labelSmall, color = stat.accent.takeOrElse { labelColor })
+        Text(
+            text = stat.label,
+            style = MaterialTheme.typography.labelSmall,
+            color = stat.accent.takeOrElse { labelColor },
+            textAlign = TextAlign.Center,
+        )
     }
 }
