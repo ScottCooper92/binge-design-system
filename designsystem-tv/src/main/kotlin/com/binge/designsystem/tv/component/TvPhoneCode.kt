@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.dimensionResource
@@ -27,7 +28,8 @@ import com.binge.designsystem.tv.R as TvR
  * bug report. [TvPairingCard] is the same hand-off for a sign-in, with a code to type beside the QR code.
  *
  * The QR code is focusable and draws a focus ring, so the remote can land on it and scroll a long pane to it.
- * [isFocused] draws that ring for a frame without a focus request; production leaves it null. [qrDescription] is what a
+ * The code is centred across the width the pane gives; the title and body stay at the start. In a pane narrower than
+ * [qrSize] it fills the width. [isFocused] draws that ring for a frame without a focus request; production leaves it null. [qrDescription] is what a
  * screen reader says for the code, and must say what scanning does.
  *
  * @need ask the user to scan a code with their phone to carry on
@@ -47,15 +49,23 @@ fun TvPhoneCode(
     var focused by remember { mutableStateOf(false) }
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s)),
+        // The code sits further from the text than the text does from itself, so its focus ring clears the body.
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_m)),
     ) {
-        Text(text = title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-        Text(text = body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_s))) {
+            Text(text = title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                text = body,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         TvQrCode(
             content = payload,
             contentDescription = qrDescription,
             modifier =
                 Modifier
+                    .align(Alignment.CenterHorizontally)
                     .widthIn(max = qrSize)
                     .fillMaxWidth()
                     .onFocusChanged { focused = it.isFocused }
