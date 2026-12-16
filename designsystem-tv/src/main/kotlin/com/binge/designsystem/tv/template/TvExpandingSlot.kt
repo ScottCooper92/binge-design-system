@@ -189,6 +189,13 @@ internal fun TvExpandingProgress(progress: Float, modifier: Modifier = Modifier)
 /**
  * The focused row's fixed slot: the title's backdrop and name, crossfading as ←/→ change the title. The name is its logo when
  * [extras] has one, its text once [extras] says there is none, and nothing while they load, so a name never flashes ahead of a logo.
+ *
+ * The picture follows the same rule. A backdrop the item carries is drawn at once. With none, the plain plate stays while [extras] is
+ * still loading (null), and the poster, whole, is drawn only once [extras] has answered: a failed read counts as an answer, so a title
+ * with no backdrop ends on its poster. When the details of the open title arrive, the item changes but its key does not, and the slot
+ * updates in place without a crossfade. The slot cannot tell which of the two, the extras or the item's new backdrop, lands first, so
+ * a caller that fills a backdrop in from the details should publish it with the extras, or before them: extras first would show the
+ * poster for the frames between.
  */
 @Composable
 internal fun TvExpandingSlot(
@@ -217,7 +224,10 @@ internal fun TvExpandingSlot(
             } else if (tile) {
                 TvExpandingTile(shown, width, height, MaterialTheme.typography.headlineSmall)
             } else {
-                TvExpandingSlotFace(shown, extras(shown.key), width, height)
+                // The same title with new details is the same card: the outgoing layer draws the current item, so the fade between the
+                // two is invisible and the old, backdrop-less one cannot show a poster the extras have since allowed.
+                val face = item?.takeIf { it.key == shown.key } ?: shown
+                TvExpandingSlotFace(face, extras(face.key), width, height)
             }
         }
         item?.progress?.let { TvExpandingProgress(it, Modifier.align(Alignment.BottomCenter)) }
@@ -235,7 +245,9 @@ private fun TvExpandingSlotFace(
 ) {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant)) {
         AsyncImage(
-            model = shown.backdropUrl ?: shown.posterUrl,
+            // The poster stands in for a missing backdrop only once the extras have answered, so a backdrop on its way does not
+            // meet a poster first; until then the plate behind shows.
+            model = shown.backdropUrl ?: shown.posterUrl.takeIf { extras != null },
             contentDescription = shown.title,
             // A poster is portrait, so cropped to the wide slot it is a fragment; with no backdrop it is shown whole.
             contentScale = if (shown.backdropUrl != null) ContentScale.Crop else ContentScale.Fit,
