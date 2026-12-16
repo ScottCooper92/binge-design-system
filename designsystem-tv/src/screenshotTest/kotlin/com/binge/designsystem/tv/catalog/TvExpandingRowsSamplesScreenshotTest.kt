@@ -62,6 +62,11 @@ class TvExpandingRowsSamplesScreenshotTest {
     @PreviewTest
     @TvPreviews
     @Composable
+    fun rowWithRuntime() = Frame { TvExpandingRowWithRuntimeSample() }
+
+    @PreviewTest
+    @TvPreviews
+    @Composable
     fun rowRtl() = Frame { TvExpandingRowRtlSample() }
 
     @PreviewTest

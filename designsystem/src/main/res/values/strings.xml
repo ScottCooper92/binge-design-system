@@ -55,6 +55,7 @@
         <item quantity="other">%1$d unwatched</item>
     </plurals>
     <string name="hero_meta_runtime">%1$dh %2$dm</string>
+    <string name="hero_meta_runtime_short">%1$dm</string>
     <plurals name="hero_meta_seasons">
         <item quantity="one">%1$d season</item>
         <item quantity="other">%1$d seasons</item>

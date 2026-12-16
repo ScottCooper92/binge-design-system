@@ -89,6 +89,7 @@ private fun Row(
     failure: String? = null,
     role: String? = null,
     overview: String? = null,
+    runtimeMinutes: Int? = null,
 ) {
     val items = List(count) { hubItem(it) }
     val titles = TvExpandingTitles(count = count, at = { items.getOrNull(it) }, loops = count >= LOOP_MIN)
@@ -100,7 +101,14 @@ private fun Row(
             titles.index(
                 position,
             ),
-        ].let { shown -> shown.copy(failure = failure, role = role, overview = overview ?: shown.overview) },
+        ].let { shown ->
+            shown.copy(
+                failure = failure,
+                role = role,
+                overview = overview ?: shown.overview,
+                runtimeMinutes = runtimeMinutes,
+            )
+        },
         extras = { extras },
         state = TvExpandingRowState(isFocused = isFocused, expanded = expanded, arrival = { 1f }),
         strip = rememberLazyListState(initialFirstVisibleItemIndex = if (expanded) position + 1 else position),
@@ -138,6 +146,12 @@ fun TvExpandingRowRestingSample() {
 @Composable
 fun TvExpandingRowFocusedSample() {
     SampleColumn { Row(position = 2, expanded = true, isFocused = true, extras = Extras) }
+}
+
+/** An open card with a runtime: the year, then the runtime, after the genres. */
+@Composable
+fun TvExpandingRowWithRuntimeSample() {
+    SampleColumn { Row(position = 2, expanded = true, isFocused = true, extras = Extras, runtimeMinutes = 108) }
 }
 
 /** A card whose action failed: the failure line takes the meta line's place, in the error colour, and the poster and ring are as before. */
