@@ -39,9 +39,19 @@ internal fun favouriteTintFor(
     favourite: Color,
     scrim: Color,
     onScrim: Color,
+): Color = markTintFor(favourite, scrim, onScrim)
+
+/**
+ * The rule every glyph on a poster's scrim disc shares: the [accent] where it holds [FAVOURITE_MIN_CONTRAST] against the disc over the brightest
+ * poster, otherwise [onScrim].
+ */
+internal fun markTintFor(
+    accent: Color,
+    scrim: Color,
+    onScrim: Color,
 ): Color {
     val worstBackdrop = scrim.copy(alpha = FAVOURITE_BACKDROP_ALPHA).compositeOver(Color.White)
-    return if (favourite.contrastRatio(worstBackdrop) >= FAVOURITE_MIN_CONTRAST) favourite else onScrim
+    return if (accent.contrastRatio(worstBackdrop) >= FAVOURITE_MIN_CONTRAST) accent else onScrim
 }
 
 /**
