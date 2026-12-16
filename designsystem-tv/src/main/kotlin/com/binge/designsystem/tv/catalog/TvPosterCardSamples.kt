@@ -30,7 +30,7 @@ private val CARD_WIDTH = 120.dp
 private val BAND_HEIGHT = 140.dp
 private val ARTWORK_SIZE = 160.dp
 
-/** Two poster cards, one at rest and one focused with a state chip in its corner; with no artwork the card is a flat plate. */
+/** Two poster cards, one at rest and one focused with a state chip in its corner; with no artwork the card shows its title on the plate. */
 @Composable
 fun TvPosterCardSample() {
     Row(
@@ -56,6 +56,31 @@ fun TvPosterCardSample() {
             modifier = Modifier.width(CARD_WIDTH),
             badge = { TvPosterIconChip(icon = Icons.Filled.CheckCircle, tint = MaterialTheme.colorScheme.primary) },
         )
+    }
+}
+
+/** A poster card with no artwork: a short title, a long one held to two lines by an ellipsis, and a focused one. */
+@Composable
+fun TvPosterCardNoArtSample() {
+    Row(
+        modifier = Modifier.padding(dimensionResource(DesR.dimen.padding_l)),
+        horizontalArrangement = Arrangement.spacedBy(dimensionResource(DesR.dimen.padding_l)),
+    ) {
+        listOf(
+            "Ashfall" to false,
+            "The Lord of the Rings: The Fellowship of the Ring" to false,
+            "Severance" to true,
+        ).forEach { (name, focused) ->
+            TvPosterCard(
+                title = name,
+                posterUrl = null,
+                isFocused = focused,
+                onFocusChanged = {},
+                enabled = true,
+                onClick = {},
+                modifier = Modifier.width(CARD_WIDTH),
+            )
+        }
     }
 }
 

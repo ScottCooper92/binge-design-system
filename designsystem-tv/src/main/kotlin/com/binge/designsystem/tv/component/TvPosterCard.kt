@@ -20,7 +20,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
-import coil3.compose.AsyncImage
+import coil3.compose.SubcomposeAsyncImage
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.theme.BingeTheme
 import com.binge.designsystem.tv.focus.tvClickable
@@ -36,7 +36,7 @@ private const val CHIP_SCRIM_ALPHA = 0.7f
  * and [badge] draws over the poster, as [TvPosterIconChip] does for a state.
  *
  * [aspect] is the card's width over its height, a poster's 2:3 by default. [art] draws in place of the [posterUrl] image when a caller
- * needs its own fallback for a missing one. [ringInside] draws the white ring inside the art, as [TvPosterGrid] does, instead of the
+ * needs its own fallback for a missing one. With no [art] a card whose poster is missing or fails to load shows its [title] on the plate. [ringInside] draws the white ring inside the art, as [TvPosterGrid] does, instead of the
  * indicator outside it: a grid's top row sits at its clip edge, where an outside ring would be cut off.
  *
  * @need draw a poster card for an immersive hub row or grid on tv
@@ -70,9 +70,16 @@ fun TvPosterCard(
         if (art != null) {
             art()
         } else {
-            posterUrl?.let {
-                AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            }
+            SubcomposeAsyncImage(
+                model = posterUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+                loading = {},
+                // Coil routes a null model here too, so a title with no poster shows its name; a poster still loading stays plain,
+                // and a loading plate, which has no name yet, stays a bare plate.
+                error = { if (title.isNotBlank()) TvImagePlaceholder(kind = TvImageKind.Photo, title = title) },
+            )
         }
         badge?.invoke(this)
         if (ringInside && isFocused) PosterFocusRing()
