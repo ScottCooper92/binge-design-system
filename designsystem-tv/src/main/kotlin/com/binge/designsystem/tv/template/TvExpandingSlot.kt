@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
+import com.binge.designsystem.formatRuntime
 import com.binge.designsystem.theme.BingeShapes
 import com.binge.designsystem.theme.BingeTheme
 import com.binge.designsystem.theme.LocalReduceMotion
@@ -299,7 +300,7 @@ internal fun TvExpandingDetails(
         TvExpandingMeta(
             genres = item.genres,
             // A series card that opens one episode names it where a title's year would be.
-            trailingFacts = listOfNotNull(item.year),
+            trailingFacts = listOfNotNull(item.year, item.runtimeMinutes?.let { formatRuntime(it) }),
             rating = item.rating,
             certification = certification,
             modifier = Modifier.width(metaWidth),

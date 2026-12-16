@@ -20,6 +20,7 @@ import com.binge.designsystem.tv.component.TvImageKind
  *   secondary text, cut with an ellipsis, in place of the synopsis, which a card with a role does not show. The app supplies the words,
  *   prefix included. Null draws the synopsis; a blank role holds the line empty, so a row of credits where some have no role passes ""
  *   for those and keeps one height whichever card is open.
+ * @property runtimeMinutes the title's runtime in minutes, drawn after the year on the open card through `formatRuntime`; null draws none.
  * @property failure a line shown in place of the meta line in the error colour, for a card whose action just failed; null shows the meta.
  */
 data class TvHubItem(
@@ -37,6 +38,7 @@ data class TvHubItem(
     val tileLogoUrl: String? = null,
     val status: MediaCardStatus? = null,
     val role: String? = null,
+    val runtimeMinutes: Int? = null,
     /** The caller's own item this was drawn from, handed back by the hub's callbacks; the hub never reads it. */
     internal val source: Any? = null,
 )
