@@ -74,7 +74,7 @@ class TvExpandingTileRowGapTest {
     }
 
     @Test
-    fun `a pending tile row is followed at the normal row gap, and so is the same row open once its tiles land`() {
+    fun `a pending tile row is followed at the normal row gap`() {
         setHub(listOf(pendingTiles("pending"), posters("after")))
         assertEquals(rowGap, bottomToNextTop(0), TOLERANCE)
     }

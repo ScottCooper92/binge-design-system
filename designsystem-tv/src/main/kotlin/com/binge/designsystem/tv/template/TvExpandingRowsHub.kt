@@ -185,7 +185,7 @@ internal fun TvExpandingRowsHubContent(
     }
 }
 
-private const val TAIL_KEY = "tail"
+private const val TAIL_KEY = "binge:tv-expanding-hub-tail"
 
 @Composable
 private fun FailedRowSlot(
