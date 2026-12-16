@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.binge.designsystem.R
@@ -22,20 +23,28 @@ import com.binge.designsystem.theme.BingeTheme
  */
 @Composable
 internal fun WatchedMark(modifier: Modifier = Modifier) {
+    val colors = BingeTheme.colors
     Box(
         modifier = modifier
             .size(dimensionResource(R.dimen.media_card_favourite_size))
-            .background(BingeTheme.colors.scrim.copy(alpha = FAVOURITE_BACKDROP_ALPHA), CircleShape),
+            .background(colors.scrim.copy(alpha = FAVOURITE_BACKDROP_ALPHA), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = Icons.Filled.Check,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = watchedTintFor(MaterialTheme.colorScheme.primary, colors.scrim, colors.onScrim),
             modifier = Modifier.size(dimensionResource(R.dimen.media_card_favourite_icon_size)),
         )
     }
 }
+
+/** The tick's tint: the theme's primary where it holds 3:1 on the disc over the brightest poster, `onScrim` where it does not. */
+internal fun watchedTintFor(
+    primary: Color,
+    scrim: Color,
+    onScrim: Color,
+): Color = markTintFor(primary, scrim, onScrim)
 
 /**
  * How many episodes or titles of a card are still unwatched, as a count badge at the top-end corner. The card announces it ("3 unwatched") in
