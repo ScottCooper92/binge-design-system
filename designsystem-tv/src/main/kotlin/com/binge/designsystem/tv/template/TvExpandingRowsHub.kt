@@ -284,7 +284,7 @@ private fun HeroSlot(
  *
  * @param item what the hub draws for a title; its key must be stable across reloads, as focus position and extras follow it.
  * @param onItemClick the hero's id, as [HeroItem] has one; [onRowItemClick] is the row titles' click.
- * @param extras a title's logo and certification by [TvHubItem.key], or null while the app has none; the hub draws what it returns. A hero
+ * @param extras a title's logo and certification by [TvHubItem.key], or null while the app has none. Return a non-null [TvTitleExtras] once the load ends, including when it fails (for example `TvTitleExtras(logoUrl = null, certification = null)`): until then an open card whose title has no backdrop shows neither its name nor its poster, only the plain plate. If you fill a backdrop in from the same details, publish it with the extras or before them. The hub draws what it returns. A hero
  * slide is asked for by its [heroKey], so a slide that shares a row title's key shares its extras. The hub caches nothing: keep them in your own state.
  * @param onNeedExtras a title's extras are wanted and [extras] has none: its row is open on it, or the hero is on or about to reach it. Called when
  * the title comes into play, not every frame, and not again once [extras] returns something for the key. Load them and put them where [extras] reads.
@@ -435,6 +435,7 @@ private fun <T : Any> TvHubItem.sourceAs(): T = source as T
  * the same plate, never blank. A tile has no logo or certification to fetch, so [extras] and [onNeedExtras] are not called.
  *
  * @param extras a title's logo and certification by [TvHubItem.key], or null while the app has none.
+ *   Return a non-null [TvTitleExtras] once the load ends, including when it fails (for example `TvTitleExtras(logoUrl = null, certification = null)`): until then an open card whose title has no backdrop shows neither its name nor its poster, only the plain plate. If you fill a backdrop in from the same details, publish it with the extras or before them.
  * @param onNeedExtras the open title's extras are wanted and [extras] has none; load them and put them where [extras] reads. Not called again once it has them, nor when [tiles] is true.
  * @param tiles draw the titles as tiles rather than posters, for a set of names such as studios or networks.
  *
