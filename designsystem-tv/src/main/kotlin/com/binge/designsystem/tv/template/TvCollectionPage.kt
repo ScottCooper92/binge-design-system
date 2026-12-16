@@ -73,6 +73,7 @@ private const val PARTS_KEY = "parts"
  * @param closer closes the overlay the page is in; Back calls it, and the page reports its disposal to it.
  * @param onPartClick a title was opened: its position in the row and the item.
  * @param extras a title's logo and certification by [TvHubItem.key], or null while the app has none.
+ *   Return a non-null [TvTitleExtras] once the load ends, including when it fails (for example `TvTitleExtras(logoUrl = null, certification = null)`): until then an open card whose title has no backdrop shows neither its name nor its poster, only the plain plate. If you fill a backdrop in from the same details, publish it with the extras or before them.
  * @param onNeedExtras a title's extras are wanted and [extras] has none; load them and put them where [extras] reads. Not called again once it has them.
  * @param onVisitEnded how far down the page the visit got, as the index of the deepest part focus reached (the header is 0, the row
  *   1), once as the page leaves; null when focus never reached any.
